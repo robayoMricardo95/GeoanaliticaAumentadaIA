@@ -853,3 +853,24 @@ Luego, en serie: T044 → T045 → T046 → T047 → T048
 8. F13: cierre, validación y etiqueta `modulo-01`.
 
 Cada incremento se valida con su "Independent Test" antes de seguir.
+
+---
+
+## Phase 14: Ajustes del 2026-11-28 (constitución v4.0.0 y cambio de alcance)
+
+**Purpose**:
+- cumplir la constitución v4.0.0;
+- trasladar al módulo 02 las tasas, los tres tipos de datos y los delitos simulados (pensum
+  vigente). En el módulo 01 quedan solo como adelanto.
+
+- [X] T077 Crear `app/main.py` con `st.Page` y `st.navigation` (regla 2.1); mover la portada a `app/pages/inicio.py`.
+- [X] T078 Actualizar `.env.ejemplo` (reglas 17 y 18.1) y `requirements.txt` (sin langchain-openai, con langsmith==0.16.2).
+- [X] T079 Agregar `solo_lectura()` en `geoia/introduccion.py` y usarlo en todas las herramientas de `geoia/tools.py` (regla 21.1), con su prueba en `tests/test_tools.py`.
+- [X] T080 Crear `tests/evaluacion_agente/` con `preguntas.json` y su prueba (regla 18.1).
+- [X] T081 Mover los insumos a `docs-MdRuta/` con los nombres de la regla 38.
+- [X] T082 Agregar `chequear_capa` y `mapa_limites_provincia` en `geoia/introduccion.py`, con pruebas.
+- [X] T083 Reducir `HERRAMIENTAS` a 4 herramientas de lectura y chequeo; `zonas_con_mayor_tasa` pasa al módulo 02.
+- [X] T084 Rehacer `app/pages/01_introduccion.py` como "lectura y chequeo de capas".
+- [X] T085 Cuaderno: reemplazar población, delitos, tasas y tres tipos por "7.2 Chequear una capa" y "8. Adelanto del módulo 02".
+- [X] T086 Presentación: reemplazar las diapositivas de §7 por "Ecuador en datos" y "Adelanto del módulo 02"; quitar las figuras que ya no se usan.
+- [X] T087 Actualizar la especificación, los contratos, la guía de validación y `CAMBIOS.md`; ejecutar todas las pruebas y el cuaderno.

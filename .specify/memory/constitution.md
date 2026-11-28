@@ -16,12 +16,17 @@ habilitador para consultar y ejecutar en lenguaje natural lo construido en el cu
    - una página del tablero en `app/pages/NN_nombre.py`;
    - sus herramientas registradas en `geoia/tools.py`;
    - una presentación web en `presentaciones/NN_nombre/index.html`.
+
+   2.1 El tablero tiene un único archivo de entrada, `app/main.py`, que arma el menú con
+   `st.Page` y `st.navigation` y agrupa las páginas en secciones (Datos, Tablero, Asistente,
+   Análisis). No se usa la navegación automática de la carpeta `pages/`.
 3. El cuaderno es para aprender: en él se escriben y explican, paso a paso, las funciones que se
    enseñan en la clase.
 4. Los archivos `.py` son para automatizar: al cerrar el módulo, esas mismas funciones pasan a
    `geoia/` como versión oficial. El cuaderno termina importando la versión de `geoia/` y
    comprobando que da el mismo resultado que la escrita en clase.
-5. El tablero y el agente usan solo las funciones de `geoia/`. No definen cálculos propios.
+5. El tablero y el agente usan solo las funciones de `geoia/`. No definen cálculos propios. El
+   tablero lee las capas con `st.cache_data`.
 6. Las herramientas de `geoia/tools.py` envuelven funciones de `geoia/` y se cargan desde ahí en
    los agentes de `geoia/agentes/`. El agente nunca escribe ni ejecuta código: solo elige
    herramientas y parámetros.
@@ -36,66 +41,105 @@ tablero y lo que responde el agente sea siempre el mismo cálculo.
 8. Solo se usan datos simulados de Ecuador y fuentes públicas:
    - los conjuntos de ejemplo incluidos en las propias librerías (geodatasets, scikit-learn,
      libpysal, scikit-gstat y similares; por ejemplo, Meuse);
-   - OpenStreetMap, para vías y lugares de interés;
+   - OpenStreetMap, para el mapa de fondo, lugares de interés (colegios, hospitales, UPC) y la
+     red vial;
    - capas públicas oficiales: límites de provincias, cantones y parroquias del INEC, población
      del INEC y subcircuitos de policía.
 
-   Las capas oficiales ya están descargadas: se entregan como archivos en la carpeta de datos del
-   proyecto (`datos/publicos/`), con su fuente indicada, y el código las lee desde ahí; no las
-   descarga. Los cruces entre capas oficiales se hacen por el código DPA (provincia, cantón,
-   parroquia), leído siempre como texto. Está prohibido usar datos reales de personas o de
-   empresas.
+   Las capas oficiales ya están descargadas y el código las lee desde la carpeta del proyecto;
+   nunca las descarga. Los cruces entre capas oficiales se hacen por el código DPA (provincia,
+   cantón, parroquia), leído siempre como texto. Está prohibido usar datos reales de personas o
+   de empresas.
+
+   8.1 Carpeta de datos:
+   - `datos/publicos/Shape File`: capas espaciales oficiales (límites del INEC y subcircuitos).
+     Se leen tal como están.
+   - `datos/publicos/StopWords`: listas de palabras vacías para estandarizar direcciones
+     (módulo 03).
+   - `datos/publicos/Data Points`: material de referencia del curso anterior en R. Puede contener
+     registros reales: no se usa como dato del curso, solo como guía de la estructura que deben
+     imitar los datos simulados. No se sube al repositorio (va en `.gitignore`).
+   - `datos/generados`: datos simulados creados por `geoia/` con semilla fija.
+
+   Las carpetas de origen conservan sus nombres actuales aunque no sigan la regla 7; el código
+   las referencia con pathlib.
 9. Los datos simulados se generan con código en `geoia/` y semilla fija, y se rotulan "simulado"
    en cuadernos, tablero, presentaciones y respuestas del agente.
 10. Solo datos vectoriales: puntos, líneas y polígonos. Sin raster: no se usan rasterio,
     rioxarray ni archivos `.tif`.
-11. Los datos que genera el curso se guardan en EPSG:4326. Las capas fuente de `datos/publicos/`
-    se conservan como se recibieron, y las funciones que las leen las entregan en EPSG:4326. Las
-    distancias y áreas se calculan en EPSG:32717 (UTM 17S). Cada función documenta qué sistema
-    espera y cuál devuelve.
+11. Los datos se guardan en EPSG:4326. Las distancias y áreas se calculan en EPSG:32717
+    (UTM 17S). Cada función documenta qué sistema espera y cuál devuelve.
 
-**Razón**: el repositorio es público y lo reciben los participantes; los datos deben ser
-reproducibles, de origen conocido, libres de información sensible y con sistemas de referencia
-explícitos.
+**Razón**: el repositorio es público; los datos deben ser reproducibles, de origen conocido y
+libres de información sensible.
 
 ### III. Tecnología
 
-12. Los participantes ya tienen Python 3.14 instalado; el curso no enseña a instalar Python. Las
-    dependencias se declaran en `requirements.txt` con versiones fijas y se instalan con
+12. Python 3.14. Los participantes ya lo tienen instalado; el curso no enseña a instalar Python.
+    Las dependencias se declaran en `requirements.txt` con versiones fijas y se instalan con
     `pip install -r requirements.txt`.
 13. La plataforma principal es Windows: todo debe instalarse y ejecutarse en Windows con
     Python 3.14. Las rutas se construyen con pathlib, nunca escritas a mano.
-14. Librerías base: geopandas, shapely, pyproj, geodatasets, matplotlib, folium, streamlit,
-    streamlit-folium, osmnx, networkx, libpysal, esda, scikit-gstat, pykrige, scikit-learn,
-    xgboost, optuna, shap, torch, torch_geometric, langchain, langgraph, langchain-anthropic,
-    langchain-openai, python-dotenv, pytest y nbmake.
+14. Librerías base: geopandas, shapely, pyproj, geodatasets, matplotlib, folium, mapclassify,
+    streamlit, streamlit-folium, osmnx, networkx, libpysal, esda, scikit-gstat, pykrige,
+    scikit-learn, xgboost, optuna, shap, torch, torch_geometric, langchain, langchain-anthropic,
+    langgraph, langsmith, python-dotenv, pytest y nbmake.
 15. Una librería que no instale en Windows con Python 3.14 se reemplaza por otra equivalente, y el
     cambio se registra en `CAMBIOS.md`. Cualquier librería nueva se justifica en la especificación
     del módulo.
 16. Todo corre en una laptop sin GPU. Ninguna función de clase tarda más de 2 minutos.
 
-**Razón**: los participantes trabajan en sus propias laptops con Windows; el entorno debe
-instalarse con un solo comando conocido y responder dentro del tiempo de una clase.
+**Razón**: los participantes trabajan en sus propias laptops con Windows; el entorno se instala con
+un solo comando conocido y responde dentro del tiempo de una clase.
 
 ### IV. Agente
 
-17. El proveedor del modelo es intercambiable: Claude u OpenAI se elige con la variable
-    `PROVEEDOR_LLM` y la clave va en un archivo `.env` que nunca se sube al repositorio. Se
-    incluye `.env.ejemplo`.
-18. El agente se construye con LangChain y LangGraph: un coordinador y agentes especialistas en
-    `geoia/agentes/`.
+17. El modelo de lenguaje es Claude, mediante la API de Anthropic (langchain-anthropic). La clave
+    `ANTHROPIC_API_KEY` y los nombres de los modelos (`MODELO_COORDINADOR` y
+    `MODELO_ESPECIALISTA`) van en un archivo `.env` que nunca se sube al repositorio. Se incluye
+    `.env.ejemplo` con las mismas variables sin valores. Ningún nombre de modelo se escribe en el
+    código.
+18. El agente se construye con LangChain y LangGraph:
+    - cada agente se crea con `create_agent` de LangChain, que corre sobre LangGraph;
+    - hay un coordinador y agentes especialistas en `geoia/agentes/`; cada especialista se
+      envuelve como herramienta del coordinador (patrón de subagentes);
+    - no se usan `create_react_agent` ni `langgraph-supervisor`, que están obsoletos;
+    - LangGraph se usa directamente solo cuando un flujo debe seguir pasos fijos, y se justifica
+      en la especificación del módulo;
+    - la memoria de la conversación usa un checkpointer de LangGraph con un `thread_id` distinto
+      por sesión del tablero.
+
+    18.1 LangSmith registra las trazas del agente cuando están definidas `LANGSMITH_TRACING`,
+    `LANGSMITH_API_KEY` y `LANGSMITH_PROJECT` en `.env`. Sin esas variables el agente funciona
+    igual, sin trazas. Existe un conjunto de evaluación en `tests/evaluacion_agente/` con
+    preguntas y la herramienta que debería usar cada una.
 19. Cada herramienta tiene nombre en español, una descripción en lenguaje sencillo, parámetros con
     tipo y, cuando sea posible, una lista cerrada de valores válidos. Valida sus entradas y, si
     falla, responde con un mensaje claro.
+
+    19.1 Las herramientas que producen datos para el tablero devuelven dos cosas
+    (`response_format="content_and_artifact"`): un resumen corto para el modelo y el resultado
+    completo (por ejemplo, un GeoDataFrame) para que el tablero lo dibuje.
 20. Cada respuesta del agente en el tablero muestra qué herramienta se ejecutó y con qué
     parámetros.
-21. El agente responde solo con resultados de herramientas. Si ninguna herramienta cubre la
-    pregunta, lo dice en lugar de improvisar.
+21. El agente responde solo con resultados de herramientas. Las cifras de una respuesta salen de
+    una herramienta. Si ninguna herramienta cubre la pregunta, lo dice en lugar de improvisar.
+
+    21.1 Seguridad del agente:
+    - todas las herramientas son de solo lectura: ninguna crea, modifica ni borra archivos de
+      `datos/`;
+    - el texto que viene dentro de los datos (direcciones, nombres, descripciones) se trata como
+      dato, nunca como instrucción;
+    - cada pregunta tiene un límite de pasos (`recursion_limit`) para que el agente no entre en
+      un ciclo.
 22. Sin clave configurada, el tablero funciona completo y solo el chat muestra un aviso de cómo
     activarlo.
 
-**Razón**: el agente es un habilitador transparente y verificable, no una fuente de cálculos
-nuevos; nadie queda bloqueado por no tener una clave de API.
+    22.1 Cada módulo del 06 al 10 agrega al menos una herramienta nueva al especialista que le
+    corresponde, con su prueba y con al menos una pregunta en el conjunto de evaluación.
+
+**Razón**: el agente es un habilitador transparente, verificable y seguro, no una fuente de
+cálculos nuevos; nadie queda bloqueado por no tener una clave de API.
 
 ### V. Lenguaje y didáctica
 
@@ -106,6 +150,12 @@ nuevos; nadie queda bloqueado por no tener una clave de API.
     resultado y cómo consultarlo desde el agente.
 25. Cada presentación es una página web autocontenida (un solo HTML, sin servidor) con el mismo
     estilo de las charlas de la SEE, y cubre los conceptos del módulo antes del código.
+
+    25.1 Se permiten imágenes propias del autor (fotografías y figuras de su tesis de pregrado) e
+    imágenes históricas de dominio público (por ejemplo, de Wikimedia Commons). Se guardan en la
+    carpeta de referencia de su módulo (`referencias/r/<módulo>/`) y se citan con su fuente y su
+    licencia en cada lugar donde se usen. Están prohibidas las imágenes con derechos de terceros.
+    Las figuras que muestran datos reales de delitos se rehacen con datos simulados.
 26. Cada función pública tiene docstring en español: qué hace, parámetros, qué devuelve y un
     ejemplo.
 27. Los mensajes de error dicen qué pasó y cómo corregirlo.
@@ -126,48 +176,41 @@ construido.
 **Razón**: los participantes reciben el repositorio por etapas; un cambio incompatible rompería
 cuadernos y versiones ya entregadas.
 
-### VII. Imágenes del autor
+## VII. Calidad
 
-31. Se permiten imágenes propias del autor (fotografías y figuras de su tesis de pregrado, de uso
-    público) e imágenes históricas de dominio público (por ejemplo, de Wikimedia Commons, como el
-    retrato y el mapa del cólera de John Snow). Se guardan en la carpeta de referencia de su
-    módulo (`referencias/r/<módulo>/`) y se citan con su fuente y su licencia en cada lugar donde
-    se usen. Está prohibido usar imágenes con derechos de terceros (fotogramas de series o
-    películas, ilustraciones de bancos de imágenes). Las figuras que muestran datos reales de
-    delitos se rehacen con datos simulados.
-
-**Razón**: las imágenes propias acercan los conceptos a casos reales de Ecuador sin depender de
-material con derechos de terceros.
-
-### VIII. Material de referencia en R
-
-32. El material del curso anterior en R (`referencias/r/`, una carpeta por módulo con su código y
-    sus fotografías) es solo de inspiración: nunca se ejecuta ni se copia tal cual. Todo lo que se
-    tome de él se rehace en Python siguiendo esta constitución. El capítulo publicado del autor
-    ("Análisis de datos espaciales con R", RPubs) da la estructura y las definiciones de los
-    módulos y el estilo visual de las presentaciones; su texto se adapta a español sencillo y a
-    Python.
-
-**Razón**: el curso es de Python; rehacer el material asegura que cumpla las reglas de datos,
-lenguaje, estructura y calidad de este proyecto.
-
-## IX. Calidad
-
-33. Cada función pública de `geoia/` tiene al menos una prueba en `tests/` con datos simulados o
+31. Cada función pública de `geoia/` tiene al menos una prueba en `tests/` con datos simulados o
     de las librerías.
-34. Una prueba de humo verifica que el tablero arranca, que todas sus páginas cargan y que el
-    agente ve todas las herramientas registradas.
-35. Todos los cuadernos se ejecutan de principio a fin sin error (nbmake).
-36. Un módulo está terminado solo si existen sus cinco piezas, pasan todas las pruebas en Windows,
+32. Una prueba de humo con AppTest de Streamlit verifica que el tablero arranca, que todas sus
+    páginas cargan y que el agente ve todas las herramientas registradas.
+33. Todos los cuadernos se ejecutan de principio a fin sin error (nbmake).
+34. Un módulo está terminado solo si existen sus cinco piezas, pasan todas las pruebas en Windows,
     su cuaderno se ejecuta y `CAMBIOS.md` está al día.
 
-## X. Entrega y publicación
+## VIII. Entrega y publicación
 
-37. El repositorio se publica en GitHub y crece por clase: al terminar cada módulo se publica una
+35. El repositorio se publica en GitHub y crece por clase: al terminar cada módulo se publica una
     versión etiquetada (`modulo-NN`) y los participantes reciben el repositorio en ese estado.
-38. Las presentaciones se publican en GitHub Pages desde la carpeta `presentaciones/`, con un
+36. Las presentaciones se publican en GitHub Pages desde la carpeta `presentaciones/`, con un
     índice que enlaza las de todos los módulos.
-39. Nunca se suben claves, datos privados ni código de infraestructura propia.
+37. Nunca se suben claves, datos privados ni código de infraestructura propia. La carpeta
+    `datos/publicos/Data Points` no se sube.
+
+## IX. Insumos para las especificaciones
+
+38. Los insumos viven en la carpeta `docs-MdRuta/`, que conserva su nombre aunque no siga la
+    regla 7:
+    - `docs-MdRuta/pensum.md`: vista general del curso y cómo se conectan los módulos;
+    - `docs-MdRuta/modulos-01-03.md`, `docs-MdRuta/modulos-04-05.md` y
+      `docs-MdRuta/modulos-06-10.md`: el contenido de cada módulo.
+39. Antes de especificar un módulo se leen esta constitución, `docs-MdRuta/pensum.md` y la parte
+    del insumo que corresponde a ese módulo. Las correcciones al material en R que señala el
+    insumo son obligatorias.
+
+    39.1 El material del curso anterior en R (`referencias/r/`, una carpeta por módulo con su
+    código y sus fotografías) y el capítulo publicado del autor en RPubs ("Análisis de datos
+    espaciales con R") son solo de inspiración: nunca se ejecutan ni se copian tal cual. Todo lo
+    que se tome de ellos se rehace en Python siguiendo esta constitución. El capítulo de RPubs da
+    el estilo visual de las presentaciones.
 
 ## Gobernanza
 
@@ -176,29 +219,44 @@ lenguaje, estructura y calidad de este proyecto.
   verificar su cumplimiento antes de implementarse; toda excepción se justifica por escrito en el
   plan del módulo.
 - **Enmiendas**: se proponen con `/speckit-constitution`, indicando qué regla cambia y por qué. La
-  enmienda se registra en `CAMBIOS.md` y en el historial de git, y si afecta a módulos ya
-  publicados incluye cómo se adaptan sin violar la regla 29.
+  enmienda se registra en `CAMBIOS.md`, en el historial de abajo y en el historial de git. Si
+  afecta a módulos ya publicados, incluye cómo se adaptan sin violar la regla 29.
 - **Versionado** (semántico):
   - MAYOR: se elimina o redefine un principio o regla de forma incompatible.
   - MENOR: se agrega un principio, sección o regla, o se amplía materialmente una existente.
   - PARCHE: aclaraciones, redacción o correcciones sin cambio de significado.
 - **Revisión de cumplimiento**: al cerrar cada módulo, antes de publicar la etiqueta `modulo-NN`,
-  se revisan las reglas 36 (definición de terminado) y 39 (nada sensible en el repositorio), y se
-  confirma que el módulo respeta los principios I a VIII.
+  se revisan las reglas 34 (definición de terminado) y 37 (nada sensible en el repositorio), y se
+  confirma que el módulo respeta las secciones I a IX.
 
 ## Historial de cambios a esta constitución
 
 - **2026-11-03 · v1.0.0**: ratificación.
 - **2026-11-03 · v2.0.0**: dependencias en `requirements.txt` con pip (regla 12); límites del INEC
-  y datasets clásicos (regla 8); principios de imágenes del autor y de material de referencia
-  en R.
+  y datasets clásicos; principios de imágenes del autor y de material de referencia en R.
 - **2026-11-03 · v2.1.0**: capas locales como fuente principal; carpeta de referencia por módulo;
   capítulo de RPubs como referencia.
-- **2026-11-26 · v2.2.0**: imágenes históricas de dominio público permitidas (regla 31).
-- **2026-11-28 · v3.0.0**: regla 8 ampliada con OpenStreetMap para vías y capas públicas
-  oficiales (límites y población del INEC, subcircuitos de policía), ya descargadas y leídas
-  desde la carpeta de datos del proyecto, con cruce por código DPA como texto. Se retira la
-  excepción de los datos recolectados manualmente (`Data Points/`) y de los distritos y
-  circuitos de SEMPLADES.
+- **2026-11-26 · v2.2.0**: imágenes históricas de dominio público permitidas.
+- **2026-11-28 · v3.0.0**: regla 8 ampliada con OpenStreetMap y capas públicas oficiales (límites
+  y población del INEC, subcircuitos de policía), leídas desde la carpeta del proyecto, con cruce
+  por código DPA como texto.
+- **2026-11-28 · v4.0.0**:
+  - Datos:
+    - regla 8: OpenStreetMap también para el mapa de fondo, los lugares de interés y la red vial;
+    - nueva regla 8.1: estructura de la carpeta de datos (Data Points solo como referencia);
+    - regla 37 ampliada: no subir Data Points.
+  - Agente:
+    - regla 17: solo Claude, sin OpenAI ni PROVEEDOR_LLM, con los modelos en `.env`;
+    - regla 18: create_agent, patrón de subagentes y checkpointer;
+    - nuevas reglas 18.1 (LangSmith), 19.1 (herramientas con resumen y resultado), 21.1
+      (seguridad del agente) y 22.1 (una herramienta nueva por módulo 06 a 10).
+  - Tablero:
+    - nueva regla 2.1: `app/main.py` con st.navigation;
+    - regla 5: caché del tablero;
+    - regla 32: AppTest.
+  - Librerías (regla 14): se agregan langsmith y mapclassify y se retira langchain-openai.
+  - Insumos: nueva sección IX en `docs-MdRuta/` (reglas 38 y 39).
+  - Numeración: las reglas siguen la del autor. El contenido de las antiguas reglas 31
+    (imágenes) y 32 (material en R) pasa a 25.1 y 39.1.
 
-**Versión**: 3.0.0 | **Ratificada**: 2026-11-03 | **Última enmienda**: 2026-11-28
+**Versión**: 4.0.0 | **Ratificada**: 2026-11-03 | **Última enmienda**: 2026-11-28

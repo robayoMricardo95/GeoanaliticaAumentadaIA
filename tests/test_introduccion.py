@@ -493,3 +493,42 @@ def test_mapa_provincia_invalida():
         gi.mapa_provincia("Atlantis")
     with pytest.raises(ErrorGeoIA):
         gi.mapa_provincia("Pichincha", color_por="color")
+
+
+# ---------------------------------------------------------------- Lectura y chequeo de capas
+
+
+@pytest.mark.parametrize(
+    ("nivel", "codigo"),
+    [("provincias", "codigo_provincia"), ("cantones", "codigo_canton"),
+     ("parroquias", "codigo_parroquia")],
+)
+def test_chequear_capa_inec(nivel, codigo):
+    resultado = gi.chequear_capa(nivel)
+    assert resultado["lista_para_usar"], resultado["problemas"]
+    assert resultado["columna_codigo"] == codigo
+    assert resultado["codigos_duplicados"] == 0 and resultado["codigos_como_texto"]
+    assert resultado["sistema_coordenadas"] == "EPSG:4326"
+
+
+def test_chequear_capa_detecta_problemas():
+    capa = gpd.GeoDataFrame({"codigo_zona": [1, 1], "nombre": ["a", None]},
+                            geometry=[Point(0, 0), None])
+    resultado = gi.chequear_capa(capa)
+    assert not resultado["lista_para_usar"]
+    texto = " ".join(resultado["problemas"])
+    for frase in ("sistema de coordenadas", "vacías", "se repite", "como texto", "vacíos"):
+        assert frase in texto
+    with pytest.raises(ErrorGeoIA, match="vacía"):
+        gi.chequear_capa(capa.iloc[0:0])
+    with pytest.raises(ErrorGeoIA, match="no existe"):
+        gi.chequear_capa(capa, columna_codigo="codigo_x")
+
+
+@pytest.mark.parametrize("nivel", ["cantones", "parroquias"])
+def test_mapa_limites_provincia(nivel):
+    mapa = gi.mapa_limites_provincia("Loja", nivel)
+    assert isinstance(mapa, folium.Map)
+    assert "Loja" in mapa.get_root().render()
+    with pytest.raises(ErrorGeoIA):
+        gi.mapa_limites_provincia("Loja", "barrios")

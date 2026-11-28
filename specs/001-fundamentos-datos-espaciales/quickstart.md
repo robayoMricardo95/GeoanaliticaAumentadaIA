@@ -47,13 +47,13 @@ en clase.
 ## 4. Tablero (US8, FR-027 a FR-029, SC-004)
 
 ```powershell
-streamlit run app/Inicio.py
+streamlit run app/main.py
 ```
 
 **Esperado**:
 1. La portada muestra el propósito y el enlace a "01 · Introducción".
 2. En la página del módulo, al elegir "Galápagos" y luego "Pichincha", el mapa aparece en menos
-   de 5 s con delitos rotulados "simulado" y la explicación del sistema de coordenadas.
+   de 5 s con la explicación del sistema de coordenadas, el área y el chequeo de la capa.
 3. Sin `.env`, no aparece ningún error.
 
 ## 5. Herramientas (US9, FR-030, SC-005)
@@ -62,7 +62,7 @@ streamlit run app/Inicio.py
 python -c "from geoia.tools import HERRAMIENTAS as H; print([h.name for h in H]); print(H[0].invoke({}))"
 ```
 
-**Esperado**: los cinco nombres y la lista de 24 provincias.
+**Esperado**: los cuatro nombres y la lista de 24 provincias.
 
 ## 6. Presentación (US10, FR-031 y FR-032, SC-006)
 
@@ -87,9 +87,7 @@ En el cuaderno o con `python -c`, se comprueban estos valores:
 | Envolvente convexa de las cafeterías | 5 vértices |
 | Área de la Zona EPN | ≈ 395 700 m² |
 | Distorsión de EPSG:32717 | Quito ≈ 0,06 %, Galápagos ≈ 1,36 % |
-| `calcular_tasa(60, 40_000)` | 150 |
-| `calcular_tasa(1_000, 2_000_000)` | 50 |
-| Cantón pequeño destacado | entre las 10 tasas más altas, pero fuera de los 10 conteos más altos |
+| `chequear_capa("parroquias")` | lista para usarse; código único `codigo_parroquia` como texto |
 
 ## 7. Revisión de EPSG:32317 (FR-014, SC-007)
 

@@ -73,7 +73,18 @@ a `to_crs`. El cuaderno muestra primero el método de geopandas y después la fu
 | `capas_disponibles() -> dict[str, Callable]` | nombre → función que carga la capa |
 | `mapa_provincia(provincia: str, color_por: Literal["conteo","tasa"] = "tasa", con_delitos: bool = True) -> folium.Map` | cantones coloreados y delitos agrupados |
 
-## §7 Tres tipos de datos
+## Lectura y chequeo de capas (agregado el 2026-11-28)
+
+| Firma | Comportamiento |
+|---|---|
+| `chequear_capa(capa, columna_codigo=None) -> dict` | sistema, geometrías vacías e inválidas, celdas vacías, código único y como texto; `problemas` y `lista_para_usar` |
+| `mapa_limites_provincia(provincia, nivel: Literal["cantones","parroquias"] = "cantones") -> folium.Map` | mapa de la provincia con sus zonas del INEC |
+| `solo_lectura()` | administrador de contexto: dentro de él no se escribe nada en `datos/` (regla 21.1) |
+
+> Las funciones de población y delitos simulados, tasas y los tres tipos de datos siguen en
+> `geoia/introduccion.py` (regla 29), pero su enseñanza pasa al módulo 02.
+
+## §7 Tres tipos de datos (se enseña en el módulo 02)
 
 | Firma | Comportamiento |
 |---|---|

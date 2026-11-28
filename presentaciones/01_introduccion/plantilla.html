@@ -428,97 +428,38 @@ mapa</code></pre>
   </ul></aside>
 </section>
 
-<!-- ===================== 7.1 ===================== -->
+<!-- ===================== Ecuador en datos ===================== -->
 <section class="diapo">
-  <h2><span class="num">7.1</span>Los tres tipos de datos espaciales</h2>
-  <p>Una sola pregunta: <b>¿qué es lo que varía por azar?</b></p>
+  <h2><span class="num">7</span>Ecuador en datos: leer y chequear una capa</h2>
+  <p>Las capas oficiales del INEC traen un <b>código único</b> por zona: provincia (2 dígitos), cantón (4) y parroquia (6). Los primeros dígitos dicen a qué zona mayor pertenece.</p>
   <table>
-    <tr><th>Tipo</th><th>Qué tengo</th><th>Ejemplo</th><th>Pregunta típica</th></tr>
-    <tr><td><b>1. Geoestadístico</b></td><td>Mediciones en algunos puntos de algo que existe en todas partes</td><td>Temperatura en estaciones</td><td>¿Cuánto hace en mi casa, donde no hay estación?</td></tr>
-    <tr><td><b>2. De áreas (lattice)</b></td><td>Un valor por cada zona</td><td>Tasa de robos por parroquia</td><td>¿Las parroquias con más robos están juntas?</td></tr>
-    <tr><td><b>3. Patrón de puntos</b></td><td>La ubicación de eventos</td><td>Dónde ocurrió cada accidente</td><td>¿Se amontonan en ciertas esquinas?</td></tr>
+    <tr><th>Antes de usar una capa, revisar…</th><th>Por qué</th></tr>
+    <tr><td>¿Tiene sistema de coordenadas?</td><td>Sin él, los números no son un lugar</td></tr>
+    <tr><td>¿Hay geometrías vacías o inválidas?</td><td>Dan errores al medir áreas</td></tr>
+    <tr><td>¿Hay celdas vacías?</td><td>Esconden información que falta</td></tr>
+    <tr><td>¿El código es único y está como <b>texto</b>?</td><td>Azuay es <b>01</b>: como número, el cero se pierde y los cruces fallan</td></tr>
   </table>
-  <blockquote class="gancho">"Es como el clima, la libreta de calificaciones y los mosquitos. El clima está en todas partes y solo lo medimos en algunos puntos. Las notas vienen por materia, ya agrupadas. Y los mosquitos… aparecen donde les da la gana."</blockquote>
   <aside class="notas"><ul>
-    <li>Fuente: Cressie, <i>Statistics for Spatial Data</i> (1993).</li>
-    <li>Geoestadístico: región fija y continua; aleatorio el valor. Lattice: zonas fijas que se cuentan; aleatorio el valor de cada zona. Patrón: aleatorias las ubicaciones.</li>
-    <li><b>Corrección de fondo del blog:</b> "fijo" significa dado de antemano, no "elegido por el investigador".</li>
-    <li>Aquí solo se aprende a reconocer el tipo; cómo se analiza va en su módulo.</li>
+    <li>Capas del INEC (2012): 25 provincias (24 + zona no delimitada, código 90), 224 cantones y 1 040 parroquias.</li>
+    <li>En el cuaderno: <code>gi.chequear_capa("parroquias")</code> y <code>gi.tabla_frecuencias(parroquias, "canton")</code>.</li>
+    <li>Galápagos es un multipolígono: por eso Ecuador no cabe en un solo polígono.</li>
   </ul></aside>
 </section>
 
-<!-- ===================== 7.2 ===================== -->
+<!-- ===================== Adelanto ===================== -->
 <section class="diapo">
-  <h2><span class="num">7.2</span>Tipo 1 · Datos geoestadísticos <span class="simulado">simulado</span></h2>
-  <p>Llueve en todas partes, pero solo hay estaciones en algunos puntos. Estimar donde no se midió se llama <b>interpolar</b>.</p>
-  <figure><img src="figuras/geoestadistico.jpg" alt="Estaciones y superficie estimada"><figcaption>Estaciones de lluvia simuladas en Quito y superficie ilustrativa (promedio ponderado por distancia)</figcaption></figure>
-  <blockquote class="gancho">"Interpolar es lo que hacen las abuelas cuando dicen <i>si en la casa de la vecina llovió, aquí también llovió</i>. La geoestadística hace lo mismo, pero con matemáticas y diciendo qué tan segura está."</blockquote>
-  <aside class="notas"><ul>
-    <li>Definición: fenómeno que varía de forma continua, observado en un número finito de ubicaciones [Cressie, 1993].</li>
-    <li>No toda interpolación es geoestadística: esta superficie solo promedia vecinos; el kriging da además el margen de error.</li>
-    <li><b>Corrección del blog:</b> el investigador elige los puntos de muestreo, no "el área"; el mapa de burbujas de Argentina eran datos de área.</li>
-  </ul></aside>
-</section>
-
-<section class="diapo">
-  <h2><span class="num">7.2</span>Un clásico: Meuse</h2>
-  <figure><img src="figuras/meuse.jpg" alt="Meuse: plomo según las coordenadas"><figcaption>Meuse: plomo en 155 muestras de las llanuras del río Mosa (Stein, Países Bajos). Datos del paquete sp de R, vía scikit-gstat</figcaption></figure>
-  <aside class="notas"><ul>
-    <li>El plomo baja al alejarse del río: hay una tendencia según la coordenada.</li>
-    <li>Para negocio: estimar demanda, precios de vivienda o señal celular donde no hay medición.</li>
-  </ul></aside>
-</section>
-
-<!-- ===================== 7.3 ===================== -->
-<section class="diapo">
-  <h2><span class="num">7.3</span>Tipo 2 · Datos de áreas: el mapa de conteos que miente <span class="simulado">simulado</span></h2>
-  <figure><img src="figuras/conteo_tasa_provincias.jpg" alt="Conteo frente a tasa por provincia"><figcaption>Delitos simulados: número frente a tasa por 100 000 habitantes, por provincia</figcaption></figure>
-  <p>Con el <b>número</b> de delitos, Guayas y Pichincha salen siempre arriba: ahí vive más gente. Un mapa de conteos casi siempre es un mapa de <b>dónde vive la gente</b>.</p>
-  <aside class="notas"><ul>
-    <li>Las zonas vienen dadas (INEC, municipio); cada valor resume toda la zona: no tiene sentido interpolar.</li>
-    <li>Rehace con datos simulados los gráficos 3.3 y 3.4 de la tesis del autor (que usaban datos reales).</li>
-  </ul></aside>
-</section>
-
-<section class="diapo">
-  <h2><span class="num">7.3</span>La solución: tasas por 100 000 habitantes</h2>
-  <p style="text-align:center;font-size:clamp(18px,2.4vw,28px)">tasa = <sup>número de casos</sup>&frasl;<sub>población</sub> × 100 000</p>
+  <h2><span class="num">→</span>Adelanto del módulo 02</h2>
+  <p>Antes de analizar, una pregunta: <b>¿qué es lo que varía por azar?</b></p>
   <table>
-    <tr><th>Cantón (simulado)</th><th>Robos</th><th>Población</th><th>Tasa por 100 000 hab.</th></tr>
-    <tr><td>Grande</td><td>1 000</td><td>2 000 000</td><td>50</td></tr>
-    <tr><td>Pequeño</td><td>60</td><td>40 000</td><td><b>150</b></td></tr>
+    <tr><th>Tipo</th><th>Qué tengo</th><th>Ejemplo</th></tr>
+    <tr><td><b>Geoestadístico</b></td><td>Mediciones en algunos puntos de algo que existe en todas partes</td><td>Lluvia en estaciones</td></tr>
+    <tr><td><b>De áreas (lattice)</b></td><td>Un valor por cada zona</td><td>Robos por parroquia</td></tr>
+    <tr><td><b>Patrón de puntos</b></td><td>La ubicación de eventos</td><td>Dónde ocurrió cada accidente</td></tr>
   </table>
-  <p>Con conteos, el grande parece 16 veces peor. Con tasas, el pequeño tiene <b>el triple de riesgo</b>.</p>
-  <figure><img src="figuras/conteo_tasa_cantones.jpg" alt="Conteo frente a tasa por cantón" style="max-height:38vh"><figcaption>Por cantón: un cantón pequeño queda entre las tasas más altas con pocos delitos (simulado)</figcaption></figure>
-  <blockquote class="gancho">"Decir que Quito tiene más robos que Puerto Quito es como decir que una familia de diez come más arroz que una de dos. Cierto, pero no nos dice quién come más por persona."</blockquote>
+  <p>Y para comparar zonas: <b>tasas por 100 000 habitantes, no conteos</b>. Un mapa de conteos casi siempre es un mapa de dónde vive la gente.</p>
+  <blockquote class="gancho">"Es como el clima, la libreta de calificaciones y los mosquitos."</blockquote>
   <aside class="notas"><ul>
-    <li>Lo importante es el <b>mismo denominador</b> para todas las zonas; 100 000 es convención [CDC, NCHS].</li>
-    <li>Advertencias: (1) con poca gente la tasa salta por azar (1 caso en 2 000 hab. da 50; 2 casos dan 100); (2) en salud se usan tasas ajustadas por edad.</li>
-    <li><b>Corrección del blog:</b> "accidentalidad en sitios de una ciudad" son puntos; el ejemplo es "por parroquia urbana".</li>
-  </ul></aside>
-</section>
-
-<!-- ===================== 7.4 ===================== -->
-<section class="diapo">
-  <h2><span class="num">7.4</span>Tipo 3 · Patrones de puntos <span class="simulado">simulado</span></h2>
-  <p>Lo interesante <b>no es un valor medido, sino el lugar mismo</b>. Nadie decide dónde ocurre un accidente.</p>
-  <figure><img src="figuras/patrones.jpg" alt="Patrones aleatorio, agrupado y regular"><figcaption>Patrones simulados: aleatorio, agrupado y regular</figcaption></figure>
-  <blockquote class="gancho">"Las gasolineras se evitan entre ellas; las panaderías del centro, en cambio, se juntan. Ese comportamiento tiene nombre y se puede medir."</blockquote>
-  <aside class="notas"><ul>
-    <li>Aleatoriedad espacial completa: cada evento cae al azar, sin depender de los demás (se prueba en su módulo).</li>
-    <li>Patrón marcado: cada evento trae un dato extra (tipo de delito).</li>
-    <li><b>Correcciones del blog:</b> en un patrón de puntos no se seleccionan sitios; los eventos son discretos, lo continuo puede ser su marca.</li>
-  </ul></aside>
-</section>
-
-<section class="diapo">
-  <h2><span class="num">7.4</span>Delitos simulados en Quito y Guayaquil <span class="simulado">simulado</span></h2>
-  <div class="dos">
-    <figure><img src="figuras/patron_quito.jpg" alt="Delitos simulados en Quito"><figcaption>Quito, por parroquias (simulado)</figcaption></figure>
-    <figure><img src="figuras/patron_guayaquil.jpg" alt="Delitos simulados en Guayaquil"><figcaption>Guayaquil, por parroquias (simulado)</figcaption></figure>
-  </div>
-  <aside class="notas"><ul>
-    <li>Rehacen con delitos <b>simulados</b> los gráficos 3.5 y 3.6 de la tesis del autor (que usaban datos reales).</li>
+    <li>Solo un adelanto (pensum): los tres tipos (Cressie, 1993) y las tasas se enseñan a fondo en el módulo 02, con incidentes simulados unidos a las parroquias.</li>
   </ul></aside>
 </section>
 
@@ -532,12 +473,12 @@ mapa</code></pre>
     <li>Un dato espacial es un dato que sabe <b>dónde</b> está.</li>
     <li>Se representa con <b>puntos, líneas y polígonos</b>.</li>
     <li>Sin <b>sistema de coordenadas</b>, las coordenadas son solo números. <b>Se guarda en grados, se mide en metros.</b></li>
-    <li>Hay <b>tres tipos</b> de datos espaciales, y saber cuál tengo decide cómo lo analizo.</li>
-    <li>Para comparar zonas, <b>tasas, no conteos</b>.</li>
+    <li>Antes de usar una capa, se <b>chequea</b>: sistema, geometrías, vacíos y códigos como texto.</li>
+    <li>En el módulo 02: los <b>tres tipos</b> de datos espaciales y <b>tasas, no conteos</b>.</li>
   </ol>
   <aside class="notas"><ul>
     <li>El agente de IA es un <b>habilitador</b> para consultar y ejecutar lo construido, no algo que "programa solo".</li>
-    <li>Ya existen 5 herramientas: listar provincias, mostrar el mapa de una provincia, describir una capa, tabla de frecuencias y zonas con mayor tasa.</li>
+    <li>Ya existen 4 herramientas: listar provincias, mostrar el mapa de una provincia, describir y chequear una capa, y tabla de frecuencias.</li>
   </ul></aside>
 </section>
 
@@ -598,7 +539,7 @@ mapa</code></pre>
     <li>Tobler, W. R. (1970). <i>Economic Geography</i>, 46, 234–240.</li>
     <li>Wackernagel, H. (2013). <i>Basics in Geostatistics</i>.</li>
   </ul>
-  <p style="font-size:14px">Imágenes: retrato y mapa de John Snow, Wikimedia Commons, dominio público. Datos: INEC (2012); Meuse (sp de R vía scikit-gstat); todo lo demás es <b>simulado</b>.</p>
+  <p style="font-size:14px">Imágenes: retrato y mapa de John Snow, Wikimedia Commons, dominio público. Datos: INEC (2012); las cafeterías son <b>simuladas</b>.</p>
 </section>
 
 </main>

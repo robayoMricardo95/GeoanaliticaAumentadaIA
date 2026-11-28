@@ -1,13 +1,13 @@
 """Portada del tablero del curso GeoIA con Python.
 
-Ejecutar desde la carpeta del curso:
+Es una página del menú que arma app/main.py. Ejecutar desde la carpeta del curso:
 
-    streamlit run app/Inicio.py
+    streamlit run app/main.py
 """
 
 import streamlit as st
 
-st.set_page_config(page_title="GeoIA con Python", page_icon="🗺️", layout="wide")
+
 
 st.title("GeoIA con Python")
 st.caption("Sociedad Ecuatoriana de Estadística · Ricardo Robayo Martínez")
@@ -31,9 +31,9 @@ st.page_link(
     label="01 · Introducción a la geoanalítica",
     icon="📍",
 )
-st.caption("Elija una provincia y compare el número de delitos simulados con su tasa por "
-           "100 000 habitantes.")
+st.caption("Elija una provincia, véala con sus cantones o parroquias del INEC y revise si la "
+           "capa está lista para usarse.")
 
 st.divider()
-st.caption("El chat con el agente de IA se activa en el módulo 04. Sin clave configurada, "
+st.caption("El chat con el agente de IA se activa en el módulo 05. Sin clave configurada, "
            "todo lo demás funciona.")

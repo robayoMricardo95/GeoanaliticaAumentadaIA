@@ -14,6 +14,13 @@
 **Hilo conductor**: dato con ubicación → cómo se representa → cómo se mide → qué tipo de dato es.
 El módulo termina mostrando que todo lo construido se podrá consultar con un agente de IA.
 
+> **Cambio de alcance (2026-11-28, pensum vigente).** Las historias US6 (tres tipos de datos) y
+> US7 (población y delitos simulados, tasas) y sus requisitos (FR-020 a FR-026) **pasan al módulo
+> 02**. En el módulo 01 quedan solo como **adelanto** (una sección del cuaderno y una diapositiva).
+> El módulo 01 se centra en geometrías, sistemas de coordenadas, **lectura y chequeo de capas** del
+> INEC y primeros mapas. Las funciones de `geoia` que ya existen para tasas y delitos se conservan
+> sin cambios, para que el módulo 02 las retome (regla 29). US8 y US9 se ajustaron (ver abajo).
+
 ## User Scenarios & Testing *(mandatory)*
 
 Actores:
@@ -159,7 +166,7 @@ mapas estáticos e interactivos.
 
 ---
 
-### User Story 6 - Reconocer los tres tipos de datos espaciales (Priority: P2)
+### User Story 6 - Reconocer los tres tipos de datos espaciales (Priority: P2) · TRASLADADA AL MÓDULO 02
 
 Siguiendo §7, el participante clasifica un dato con la pregunta "¿qué es lo que varía por azar?":
 
@@ -197,7 +204,7 @@ Siguiendo §7, el participante clasifica un dato con la pregunta "¿qué es lo q
 
 ---
 
-### User Story 7 - Generar los datos simulados del curso (Priority: P2)
+### User Story 7 - Generar los datos simulados del curso (Priority: P2) · TRASLADADA AL MÓDULO 02
 
 El participante genera los primeros conjuntos simulados, que se reutilizarán en los módulos
 siguientes:
@@ -223,50 +230,53 @@ delito cae dentro de su parroquia.
 
 ---
 
-### User Story 8 - Explorar el tablero (Priority: P2)
+### User Story 8 - Explorar el tablero: lectura y chequeo de capas (Priority: P2)
 
-El participante abre la portada del tablero y la página "01 · Introducción", elige una provincia
-y ve sus delitos simulados y sus cantones coloreados por **conteo** o por **tasa**, con la
-explicación del sistema de coordenadas y las zonas con mayor tasa.
+El participante abre el tablero (`app/main.py`), ve la portada y entra en la página
+"01 · Introducción" (sección Datos). Ahí elige una provincia y si quiere ver cantones o
+parroquias. El tablero le muestra:
+- el mapa interactivo de la provincia;
+- la explicación del sistema de coordenadas;
+- el área de la provincia en km²;
+- el chequeo de la capa: si está lista para usarse;
+- cuántas parroquias tiene cada cantón.
 
-**Why this priority**: muestra el producto a un público no técnico y crea la portada del curso.
+**Why this priority**: muestra a un público no técnico lo construido y crea la estructura del tablero.
 
-**Independent Test**: arrancar el tablero, elegir "Pichincha" y luego "Galápagos".
+**Independent Test**: arrancar el tablero, elegir "Pichincha" y luego "Galápagos" con "Parroquias".
 
 **Acceptance Scenarios**:
 
-1. **Given** la portada, **When** se abre, **Then** muestra el propósito del curso, el aviso sobre
-   datos simulados y el enlace al módulo.
-2. **Given** la página del módulo, **When** se elige una provincia y "Tasa", **Then** el mapa
-   colorea los cantones por tasa por 100 000 habitantes y muestra los delitos simulados.
-3. **Given** que no hay clave de IA, **When** se usa el tablero, **Then** todo funciona sin
-   errores.
+1. **Given** la portada, **When** se abre, **Then** muestra el propósito, el aviso sobre datos
+   simulados y el enlace al módulo.
+2. **Given** la página del módulo, **When** se elige una provincia y un nivel, **Then** se ven el
+   mapa, el área, el chequeo ("lista para usarse") y la tabla de parroquias por cantón.
+3. **Given** que no hay clave de IA, **When** se usa el tablero, **Then** todo funciona sin errores.
 
 ---
 
-### User Story 9 - Herramientas del agente listas para el módulo 04 (Priority: P3)
+### User Story 9 - Herramientas del agente listas para el módulo 05 (Priority: P3)
 
-Quedan registradas y probadas cinco herramientas, que responden preguntas como "muéstrame los
-delitos simulados de Manabí" o "¿qué parroquia tiene la tasa más alta en Pichincha?":
-- listar provincias;
-- mostrar el mapa de una provincia;
-- describir una capa;
-- tabla de frecuencias;
-- zonas con mayor tasa.
+Quedan registradas y probadas cuatro herramientas de lectura y chequeo de capas, que responden
+preguntas como "muéstrame el mapa de Manabí con sus parroquias" o "¿cuántas parroquias tiene cada
+cantón de Loja?":
+- `listar_provincias`;
+- `mostrar_mapa_provincia` (cantones o parroquias);
+- `describir_capa` (incluye el chequeo);
+- `tabla_frecuencias`.
 
-**Why this priority**: el chat se activa en el módulo 04.
+`zonas_con_mayor_tasa` pasa al módulo 02.
+
+**Why this priority**: el chat se activa en el módulo 05.
 
 **Independent Test**: llamar cada herramienta con entradas válidas e inválidas.
 
 **Acceptance Scenarios**:
 
 1. **Given** cada herramienta, **When** se llama con una entrada válida, **Then** responde con
-   datos de `geoia`.
-2. **Given** una entrada inválida, **When** se llama, **Then** responde con un mensaje claro y
-   los valores permitidos.
-3. **Given** "zonas con mayor tasa" en parroquias de Pichincha, **When** se llama, **Then**
-   devuelve las 5 parroquias con mayor tasa, con conteo, población simulada, tasa y aviso de
-   población pequeña cuando aplique.
+   datos de `geoia`, sin crear archivos (regla 21.1).
+2. **Given** una entrada inválida, **When** se llama, **Then** responde con un mensaje claro y los
+   valores permitidos.
 
 ---
 
@@ -403,7 +413,7 @@ parte B va en las notas del expositor. Termina con el glosario y la bibliografí
 - **FR-019**: El sistema MUST filtrar provincias por nombre (sin distinguir tildes ni
   mayúsculas) o código, y dibujar mapas estáticos e interactivos.
 
-**Datos simulados y tasas**
+**Datos simulados y tasas** · *trasladados al módulo 02 (FR-020 a FR-023)*
 
 - **FR-020**: El sistema MUST generar con semilla fija una **población simulada** por parroquia
   (total nacional cercano a 18 millones), en la que Guayas y Pichincha son las provincias más
@@ -420,7 +430,7 @@ parte B va en las notas del expositor. Termina con el glosario y la bibliografí
 - **FR-023**: El sistema MUST producir la tabla de frecuencias (absoluta, relativa, absoluta
   acumulada y relativa acumulada) de cualquier variable categórica.
 
-**Tres tipos de datos**
+**Tres tipos de datos** · *trasladados al módulo 02 (FR-024 a FR-026)*
 
 - **FR-024**: Para el tipo geoestadístico, el sistema MUST:
   - generar estaciones de lluvia simuladas en Quito;
@@ -433,7 +443,11 @@ parte B va en las notas del expositor. Termina con el glosario y la bibliografí
   - dibujar los delitos simulados sobre las parroquias de Quito y de Guayaquil;
   - generar los tres patrones de ejemplo (aleatorio, agrupado y regular).
 
-**Tablero**
+- **FR-037** *(nuevo)*: El sistema MUST chequear una capa (sistema de coordenadas, geometrías
+  vacías o inválidas, celdas vacías, código único y leído como texto) y decir si está lista para
+  usarse (`chequear_capa`).
+
+**Tablero** · *FR-028 ajustado: lectura y chequeo de capas (ver US8)*
 
 - **FR-027**: MUST existir una portada con el propósito del curso, el aviso sobre datos simulados
   y el acceso a cada módulo.
@@ -445,7 +459,7 @@ parte B va en las notas del expositor. Termina con el glosario y la bibliografí
   - las 5 zonas con mayor tasa.
 - **FR-029**: El tablero MUST usar solo funciones de `geoia` y funcionar sin clave de IA.
 
-**Herramientas del agente**
+**Herramientas del agente** · *FR-030 ajustado: 4 herramientas (ver US9)*
 
 - **FR-030**: MUST registrarse cinco herramientas:
   - `listar_provincias`;

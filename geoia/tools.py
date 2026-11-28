@@ -1,14 +1,19 @@
-"""Herramientas del agente de IA (se activan en el chat del módulo 04).
+"""Herramientas del agente de IA (el chat se activa en el módulo 05).
 
 Cada herramienta envuelve funciones oficiales de ``geoia``: el agente nunca escribe ni ejecuta
 código, solo elige una herramienta y sus parámetros. Si un parámetro no es válido, la
 herramienta responde con un mensaje claro y los valores permitidos (no lanza errores).
 
-Todas se reúnen en la lista ``HERRAMIENTAS``.
+Todas son de solo lectura (constitución, regla 21.1): ninguna crea, modifica ni borra archivos
+de datos/. El texto que viene dentro de los datos se trata como dato, nunca como instrucción.
+
+Módulo 01 · lectura y chequeo de capas: ``listar_provincias``, ``mostrar_mapa_provincia``,
+``describir_capa`` y ``tabla_frecuencias``. Todas se reúnen en la lista ``HERRAMIENTAS``.
 """
 
 from __future__ import annotations
 
+import functools
 from typing import Literal
 
 from langchain_core.tools import tool
@@ -17,20 +22,19 @@ from pydantic import BaseModel, Field, ValidationError
 from geoia import ErrorGeoIA
 from geoia import introduccion as gi
 
-CapaDisponible = Literal[
-    "provincias",
-    "cantones",
-    "parroquias",
-    "delitos_simulados",
-    "poblacion_simulada",
-    "cafeterias_simuladas",
-    "estaciones_lluvia_simuladas",
-    "meuse",
-]
+#: Capas que el agente puede consultar en el módulo 01.
+CapaDisponible = Literal["provincias", "cantones", "parroquias", "cafeterias_simuladas"]
 
 
-def _lista_provincias() -> str:
-    return ", ".join(gi.listar_provincias()["provincia"])
+def _de_solo_lectura(funcion):
+    """Ejecuta la herramienta sin crear ni modificar archivos de datos/ (regla 21.1)."""
+
+    @functools.wraps(funcion)
+    def envoltura(*args, **kwargs):
+        with gi.solo_lectura():
+            return funcion(*args, **kwargs)
+
+    return envoltura
 
 
 def _a_markdown(tabla) -> str:
@@ -51,8 +55,6 @@ def _mensaje_validacion(error: ValidationError) -> str:
         texto = f"El parámetro '{campo}' no es válido"
         if permitidos:
             texto += f". Valores permitidos: {str(permitidos).replace(' or ', ' o ')}"
-        elif detalle.get("type", "").startswith(("greater", "less")):
-            texto += ". Debe estar entre 1 y 20"
         partes.append(texto + ".")
     return " ".join(partes) or "Parámetros no válidos."
 
@@ -64,10 +66,8 @@ class _SinParametros(BaseModel):
     pass
 
 
-@tool(
-    "listar_provincias",
-    args_schema=_SinParametros,
-)
+@tool("listar_provincias", args_schema=_SinParametros)
+@_de_solo_lectura
 def listar_provincias() -> str:
     """Muestra las 24 provincias del Ecuador con su código de dos dígitos."""
     tabla = gi.listar_provincias()
@@ -81,11 +81,9 @@ class _ParametrosMapa(BaseModel):
             "'Pichincha', 'Manabí' o '17'."
         )
     )
-    color_por: Literal["conteo", "tasa"] = Field(
-        default="tasa",
-        description="'tasa' (delitos por 100 000 habitantes) o 'conteo' (número de delitos).",
+    nivel: Literal["cantones", "parroquias"] = Field(
+        default="cantones", description="Dibujar los 'cantones' o las 'parroquias'."
     )
-    con_delitos: bool = Field(default=True, description="Dibujar los delitos simulados.")
 
 
 @tool(
@@ -93,63 +91,72 @@ class _ParametrosMapa(BaseModel):
     args_schema=_ParametrosMapa,
     response_format="content_and_artifact",
 )
-def mostrar_mapa_provincia(provincia: str, color_por: str = "tasa", con_delitos: bool = True):
-    """Dibuja el mapa de una provincia con sus cantones coloreados por número de delitos
-    simulados o por tasa por 100 000 habitantes."""
+@_de_solo_lectura
+def mostrar_mapa_provincia(provincia: str, nivel: str = "cantones"):
+    """Dibuja el mapa de una provincia del Ecuador con sus cantones o parroquias (INEC)."""
     try:
         codigo = gi._resolver_provincia(provincia)
-        mapa = gi.mapa_provincia(codigo, color_por=color_por, con_delitos=con_delitos)
+        mapa = gi.mapa_limites_provincia(codigo, nivel=nivel)
     except ErrorGeoIA as error:
         return str(error), None
-    cantones = gi.tasas_por_zona("cantones", codigo)
+    zonas = gi.filtrar_provincias(codigo, nivel=nivel)
     nombre = gi.listar_provincias().set_index("codigo_provincia").loc[codigo, "provincia"]
-    delitos = int(cantones["delitos"].sum())
-    poblacion = int(cantones["poblacion"].sum())
-    tasa = gi.calcular_tasa(delitos, poblacion)
+    area = gi.medir_area(gi.filtrar_provincias(codigo))["area_km2"].iloc[0]
     texto = (
-        f"Mapa de {nombre} (datos simulados): {len(cantones)} cantones, {delitos} delitos "
-        f"simulados, tasa provincial {tasa} por 100 000 habitantes. Cantones coloreados por "
-        f"{'tasa' if color_por == 'tasa' else 'número de delitos'}. Sistema EPSG:4326."
+        f"Mapa de {nombre} con sus {len(zonas)} {nivel} (INEC 2012). Área de la provincia: "
+        f"{area:,.0f} km², medida en EPSG:32717. El mapa está en EPSG:4326."
     )
     return texto, mapa
 
 
 class _ParametrosCapa(BaseModel):
-    capa: CapaDisponible = Field(description="Nombre de la capa a describir.")
+    capa: CapaDisponible = Field(description="Nombre de la capa a describir y revisar.")
 
 
-@tool(
-    "describir_capa",
-    args_schema=_ParametrosCapa,
-)
+@tool("describir_capa", args_schema=_ParametrosCapa)
+@_de_solo_lectura
 def describir_capa(capa: str) -> str:
-    """Indica el tipo de geometría, cuántos elementos tiene, su sistema de coordenadas y de
-    dónde vienen los datos."""
+    """Lee una capa y dice qué tiene: tipo de geometría, número de elementos, sistema de
+    coordenadas, origen y si está lista para usarse (geometrías válidas, sin vacíos y con
+    códigos únicos)."""
     try:
         d = gi.describir_capa(capa)
+        chequeo = gi.chequear_capa(capa)
     except ErrorGeoIA as error:
         return str(error)
+    estado = (
+        "Está lista para usarse."
+        if chequeo["lista_para_usar"]
+        else "Tiene problemas: " + " ".join(chequeo["problemas"])
+    )
+    codigo = (
+        f" Su código único es '{chequeo['columna_codigo']}' (leído como texto)."
+        if chequeo["columna_codigo"]
+        else ""
+    )
     return (
         f"Capa '{capa}': {d['numero_elementos']} elementos de tipo {d['tipo_geometria']}. "
         f"Sistema {d['sistema_coordenadas']} ({d['tipo_sistema']}, en {d['unidades']}). "
-        f"Origen: {d['origen']}. {d['explicacion']}"
+        f"Origen: {d['origen']}.{codigo} {estado}"
     )
 
 
 class _ParametrosFrecuencias(BaseModel):
     capa: CapaDisponible = Field(description="Nombre de la capa.")
-    variable: str = Field(description="Columna categórica a contar, por ejemplo 'categoria'.")
+    variable: str = Field(
+        description="Columna a contar, por ejemplo 'provincia' o 'canton' en la capa de "
+        "parroquias."
+    )
     provincia: str | None = Field(
         default=None, description="Nombre o código de provincia para filtrar (opcional)."
     )
 
 
-@tool(
-    "tabla_frecuencias",
-    args_schema=_ParametrosFrecuencias,
-)
+@tool("tabla_frecuencias", args_schema=_ParametrosFrecuencias)
+@_de_solo_lectura
 def tabla_frecuencias(capa: str, variable: str, provincia: str | None = None) -> str:
-    """Cuenta cuántas veces aparece cada valor de una variable y su porcentaje."""
+    """Cuenta cuántas veces aparece cada valor de una variable y su porcentaje. Por ejemplo,
+    cuántas parroquias tiene cada cantón de una provincia."""
     try:
         datos = gi.capas_disponibles()[capa]()
         if provincia is not None:
@@ -166,45 +173,12 @@ def tabla_frecuencias(capa: str, variable: str, provincia: str | None = None) ->
     return f"{encabezado}{nota}:\n\n{_a_markdown(tabla)}"
 
 
-class _ParametrosTasas(BaseModel):
-    nivel: Literal["provincias", "cantones", "parroquias"] = Field(
-        default="parroquias", description="Nivel de las zonas a ordenar."
-    )
-    provincia: str | None = Field(
-        default=None, description="Nombre o código de provincia para limitar (opcional)."
-    )
-    cantidad: int = Field(default=5, ge=1, le=20, description="Cuántas zonas mostrar (1 a 20).")
-
-
-@tool(
-    "zonas_con_mayor_tasa",
-    args_schema=_ParametrosTasas,
-)
-def zonas_con_mayor_tasa(
-    nivel: str = "parroquias", provincia: str | None = None, cantidad: int = 5
-) -> str:
-    """Ordena las provincias, cantones o parroquias por tasa de delitos simulados por cada
-    100 000 habitantes."""
-    try:
-        tabla = gi.zonas_con_mayor_tasa(nivel, provincia, cantidad)
-    except ErrorGeoIA as error:
-        return str(error)
-    columnas = [c for c in ("provincia", "canton", "parroquia") if c in tabla.columns]
-    vista = tabla[columnas + ["delitos", "poblacion", "tasa", "aviso"]]
-    return (
-        f"Las {len(vista)} {nivel} con mayor tasa de delitos simulados por 100 000 habitantes"
-        f"{' en ' + str(provincia) if provincia else ''}:\n\n{_a_markdown(vista)}\n\n"
-        "Las tasas permiten comparar zonas de distinto tamaño (datos simulados)."
-    )
-
-
 #: Herramientas registradas que cargarán los agentes de ``geoia/agentes``.
 HERRAMIENTAS = [
     listar_provincias,
     mostrar_mapa_provincia,
     describir_capa,
     tabla_frecuencias,
-    zonas_con_mayor_tasa,
 ]
 
 for _herramienta in HERRAMIENTAS:

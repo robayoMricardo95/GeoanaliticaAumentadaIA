@@ -38,3 +38,49 @@ Formato: **fecha · módulo · qué cambió · por qué** (constitución, regla 
   - Ya no se pueden usar `datos/publicos/Data Points/` ni los distritos y circuitos de SEMPLADES; se agregaron a `.gitignore` para no publicarlos.
 - **Por qué**: se precisan las fuentes públicas oficiales y se prohíben sin excepción los datos reales de personas o de empresas.
 - **Efecto en módulos publicados**: ninguno. El módulo 01 no usa esos datos, su población es simulada y ya lee los códigos DPA como texto (regla 29).
+
+## 2026-11-28 · Constitución · Enmienda a v4.0.0
+
+- **Qué cambió**:
+  - **Agente**:
+    - usa solo Claude, con los modelos definidos en `.env` (regla 17);
+    - se construye con `create_agent` y el patrón de subagentes (regla 18);
+    - registra trazas en LangSmith y tiene un conjunto de evaluación (18.1);
+    - sus herramientas devuelven un resumen y el resultado completo (19.1);
+    - sus herramientas son de solo lectura (21.1);
+    - cada módulo del 06 al 10 agrega una herramienta (22.1).
+  - **Tablero**: entrada única `app/main.py` con `st.navigation` (2.1).
+  - **Datos**: estructura de la carpeta de datos (8.1); `Data Points` no se sube (37).
+  - **Librerías**: se agregan langsmith y mapclassify y se retira langchain-openai (14).
+  - **Insumos**: nueva sección IX en `docs-MdRuta/`.
+  - **Numeración**: las reglas siguen la numeración del autor; las antiguas reglas de imágenes y de material en R pasan a 25.1 y 39.1.
+- **Por qué**: definir el stack del agente y del tablero antes de los módulos 04 y 05, y fijar dónde están los insumos.
+
+## 2026-11-28 · Módulo 01 · Ajustes a la constitución v4.0.0
+
+- **Qué cambió**:
+  - **Tablero**:
+    - nueva entrada única `app/main.py`, con `st.navigation` y la sección "Datos";
+    - la portada pasa de `app/Inicio.py` a `app/pages/inicio.py`;
+    - se arranca con `streamlit run app/main.py`.
+  - **`.env.ejemplo`**: ahora tiene `ANTHROPIC_API_KEY`, `MODELO_COORDINADOR`, `MODELO_ESPECIALISTA` y las variables de LangSmith; se quitan `PROVEEDOR_LLM` y `OPENAI_API_KEY`.
+  - **`requirements.txt`**: se quita `langchain-openai` y se fija `langsmith==0.16.2`.
+  - **Solo lectura**: nuevo `geoia.introduccion.solo_lectura()`; las 5 herramientas trabajan dentro de él y ya no crean copias de trabajo en `datos/generados` (regla 21.1).
+  - **Pruebas**:
+    - nuevo conjunto de evaluación en `tests/evaluacion_agente/` (regla 18.1);
+    - nueva prueba de que las herramientas no escriben archivos;
+    - la prueba de humo del tablero ahora parte de `app/main.py`.
+  - **Insumos**: se movieron de `datos/MdRuta/` a `docs-MdRuta/` con los nombres de la regla 38.
+- **Por qué**: cumplir la constitución v4.0.0. No se renombró ni se eliminó ninguna función, herramienta ni parámetro (regla 29). Las 96 pruebas y el cuaderno pasan (regla 30).
+
+## 2026-11-28 · Módulo 01 · Cambio de alcance según el pensum vigente
+
+- **Qué cambió**:
+  - **Contenido trasladado al módulo 02**: las tasas por 100 000 habitantes, los tres tipos de datos espaciales y la población y los delitos simulados (antes US6 y US7). En el módulo 01 quedan solo como adelanto.
+  - **Nuevas funciones**: `chequear_capa` y `mapa_limites_provincia` (lectura y chequeo de capas).
+  - **Herramientas del agente**: quedan 4 (`listar_provincias`, `mostrar_mapa_provincia`, `describir_capa` con chequeo, `tabla_frecuencias`). `zonas_con_mayor_tasa` pasa al módulo 02, y `mostrar_mapa_provincia` ahora dibuja cantones o parroquias (parámetro `nivel`).
+  - **Tablero**: la página 01 muestra la lectura y el chequeo de capas del INEC.
+  - **Cuaderno y presentación**: se reemplazaron las secciones de delitos, tasas y tres tipos por "Chequear una capa" y "Adelanto del módulo 02". Se quitaron 7 figuras que ya no se usan.
+  - **Pensum**: el stack dice pip y `requirements.txt` (decisión del autor).
+- **Por qué**: el pensum vigente pone las tasas y los tres tipos en el módulo 02, y la lectura y chequeo de capas en el 01.
+- **Compatibilidad (regla 29)**: el módulo 01 aún no se publicó (no tiene etiqueta `modulo-01`). Las funciones de tasas, delitos y tres tipos se conservan en `geoia/introduccion.py` con sus pruebas, para que el módulo 02 las retome.

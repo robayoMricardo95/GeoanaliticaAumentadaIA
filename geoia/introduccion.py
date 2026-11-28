@@ -9,6 +9,8 @@ Todo dato simulado lleva la columna ``origen = "simulado"``.
 
 from __future__ import annotations
 
+import contextlib
+import contextvars
 import functools
 import unicodedata
 import warnings
@@ -146,6 +148,40 @@ _CLAVE_NIVEL = {
 }
 _VERSION_DATOS = "v2"
 
+#: Cuando es True, las funciones calculan en memoria y no escriben en datos/ (regla 21.1).
+_SOLO_LECTURA = contextvars.ContextVar("solo_lectura", default=False)
+
+
+@contextlib.contextmanager
+def solo_lectura():
+    """Ejecuta un bloque sin crear ni modificar archivos de ``datos/``.
+
+    Lo usan las herramientas del agente (constitución, regla 21.1): si una capa simulada o
+    simplificada no está en ``datos/generados``, se calcula en memoria y no se guarda.
+
+    Devuelve:
+        Un administrador de contexto para usar con ``with``.
+
+    Sistema de coordenadas: no aplica.
+
+    Ejemplo:
+        >>> with solo_lectura():
+        ...     delitos = simular_delitos()  # no escribe ningún archivo
+    """
+    marca = _SOLO_LECTURA.set(True)
+    try:
+        yield
+    finally:
+        _SOLO_LECTURA.reset(marca)
+
+
+def _guardar_cache(capa: gpd.GeoDataFrame, ruta: Path, **opciones) -> None:
+    """Guarda una copia de trabajo en datos/generados, salvo en modo solo lectura."""
+    if _SOLO_LECTURA.get():
+        return
+    DATOS_GENERADOS.mkdir(parents=True, exist_ok=True)
+    capa.to_file(ruta, **opciones)
+
 
 # ---------------------------------------------------------------------------
 # Utilidades internas
@@ -253,8 +289,7 @@ def _leer_limites_simplificados(nivel: str) -> gpd.GeoDataFrame:
     simplificada = completa.copy()
     simplificada["geometry"] = shapely.make_valid(simplificadas)
     simplificada = simplificada.to_crs(EPSG_GUARDAR)
-    DATOS_GENERADOS.mkdir(parents=True, exist_ok=True)
-    simplificada.to_file(ruta, layer=nivel, driver="GPKG")
+    _guardar_cache(simplificada, ruta, layer=nivel, driver="GPKG")
     return simplificada
 
 
@@ -1353,8 +1388,7 @@ def _delitos(n: int, semilla: int) -> gpd.GeoDataFrame:
     columnas = ["id_delito", "categoria", "tipo", "fecha", "codigo_parroquia", "parroquia",
                 "codigo_canton", "canton", "codigo_provincia", "provincia", "origen", "geometry"]
     capa = capa[columnas]
-    DATOS_GENERADOS.mkdir(parents=True, exist_ok=True)
-    capa.to_file(ruta, driver="GPKG")
+    _guardar_cache(capa, ruta, driver="GPKG")
     return capa
 
 
@@ -1702,6 +1736,132 @@ def mapa_provincia(
     xmin, ymin, xmax, ymax = cantones.total_bounds
     mapa.fit_bounds([[ymin, xmin], [ymax, xmax]])
     folium.LayerControl().add_to(mapa)
+    return mapa
+
+
+# ---------------------------------------------------------------------------
+# Lectura y chequeo de capas (módulo 01)
+# ---------------------------------------------------------------------------
+
+
+def chequear_capa(capa: gpd.GeoDataFrame | str, columna_codigo: str | None = None) -> dict:
+    """Revisa si una capa está lista para usarse: sistema, geometrías, vacíos y códigos.
+
+    Es el "chequeo" que se hace siempre al leer una capa nueva.
+
+    Parámetros:
+        capa: GeoDataFrame o nombre de una capa de ``capas_disponibles()``.
+        columna_codigo: columna de código que debe ser única (por ejemplo,
+            ``codigo_provincia``). Si no se indica, se busca una columna ``codigo_*``.
+
+    Devuelve:
+        Diccionario con ``numero_elementos``, ``tiene_sistema``, ``sistema_coordenadas``,
+        ``geometrias_vacias``, ``geometrias_invalidas``, ``columnas_con_vacios`` (columna →
+        cantidad), ``columna_codigo``, ``codigos_duplicados``, ``codigos_como_texto``,
+        ``problemas`` (lista de frases) y ``lista_para_usar`` (True si no hay problemas).
+
+    Sistema de coordenadas: no cambia nada; solo revisa.
+
+    Ejemplo:
+        >>> chequear_capa("provincias")["lista_para_usar"]
+        True
+    """
+    if isinstance(capa, str):
+        disponibles = capas_disponibles()
+        if capa not in disponibles:
+            raise ErrorGeoIA(
+                f"No conozco la capa '{capa}'. Capas disponibles: {', '.join(disponibles)}."
+            )
+        capa = disponibles[capa]()
+    if len(capa) == 0:
+        raise ErrorGeoIA("La capa está vacía: no tiene ningún elemento que revisar.")
+    problemas = []
+    tiene_sistema = capa.crs is not None
+    if not tiene_sistema:
+        problemas.append("No tiene sistema de coordenadas: asígnelo con asignar_crs(capa, 4326).")
+    vacias = int(capa.geometry.is_empty.sum() + capa.geometry.isna().sum())
+    if vacias:
+        problemas.append(f"Hay {vacias} geometrías vacías.")
+    invalidas = int((~capa.geometry.dropna().is_valid).sum())
+    if invalidas:
+        problemas.append(f"Hay {invalidas} geometrías inválidas: repárelas con reparar_geometria.")
+    atributos = capa.drop(columns=capa.geometry.name)
+    con_vacios = {c: int(n) for c, n in atributos.isna().sum().items() if n}
+    if con_vacios:
+        problemas.append(f"Hay columnas con valores vacíos: {con_vacios}.")
+    if columna_codigo is None:
+        candidatas = [c for c in atributos.columns if str(c).startswith("codigo_")]
+        # El código de la capa es el más detallado: el que tiene más valores distintos.
+        columna_codigo = (max(candidatas, key=lambda c: atributos[c].nunique())
+                          if candidatas else None)
+    duplicados = None
+    como_texto = None
+    if columna_codigo is not None:
+        if columna_codigo not in capa.columns:
+            raise ErrorGeoIA(
+                f"La columna '{columna_codigo}' no existe. Columnas: {list(atributos.columns)}."
+            )
+        duplicados = int(capa[columna_codigo].duplicated().sum())
+        if duplicados:
+            problemas.append(f"El código '{columna_codigo}' se repite {duplicados} veces.")
+        como_texto = bool(pd.api.types.is_string_dtype(capa[columna_codigo])
+                          or capa[columna_codigo].dtype == object)
+        if not como_texto:
+            problemas.append(
+                f"El código '{columna_codigo}' no está como texto: se perderían los ceros a la "
+                "izquierda (por ejemplo '01'). Léalo como texto."
+            )
+    return {
+        "numero_elementos": int(len(capa)),
+        "tiene_sistema": tiene_sistema,
+        "sistema_coordenadas": describir_crs(capa)["codigo"] if tiene_sistema else None,
+        "geometrias_vacias": vacias,
+        "geometrias_invalidas": invalidas,
+        "columnas_con_vacios": con_vacios,
+        "columna_codigo": columna_codigo,
+        "codigos_duplicados": duplicados,
+        "codigos_como_texto": como_texto,
+        "problemas": problemas,
+        "lista_para_usar": not problemas,
+    }
+
+
+def mapa_limites_provincia(
+    provincia: str,
+    nivel: Literal["cantones", "parroquias"] = "cantones",
+) -> folium.Map:
+    """Mapa interactivo de una provincia con sus cantones o parroquias del INEC.
+
+    Parámetros:
+        provincia: nombre (con o sin tildes) o código de 2 dígitos.
+        nivel: "cantones" o "parroquias".
+
+    Devuelve:
+        Mapa de folium sobre OpenStreetMap; al pasar el ratón se ve el nombre de cada zona.
+
+    Sistema de coordenadas: usa EPSG:4326 (bordes simplificados a 200 m).
+
+    Ejemplo:
+        >>> mapa = mapa_limites_provincia("Pichincha", "parroquias")
+    """
+    if nivel not in ("cantones", "parroquias"):
+        raise ErrorGeoIA("Use nivel 'cantones' o 'parroquias'.")
+    codigo = _resolver_provincia(provincia)
+    zonas = cargar_limites(nivel, simplificado=True)
+    zonas = zonas[zonas["codigo_provincia"] == codigo]
+    clave, _ = _CLAVE_NIVEL[nivel]
+    mapa = _mapa_base()
+    folium.GeoJson(
+        zonas[[clave, "nombre_visible", "geometry"]],
+        name=nivel.capitalize(),
+        style_function=lambda _: {"color": "#2c5d8a", "weight": 1.2, "fillOpacity": 0.15},
+        tooltip=folium.GeoJsonTooltip(
+            fields=[clave, "nombre_visible"],
+            aliases=["Código", "Cantón" if nivel == "cantones" else "Parroquia"],
+        ),
+    ).add_to(mapa)
+    xmin, ymin, xmax, ymax = zonas.total_bounds
+    mapa.fit_bounds([[ymin, xmin], [ymax, xmax]])
     return mapa
 
 
@@ -2089,10 +2249,12 @@ def graficar_patrones(semilla: int = SEMILLA_CURSO) -> Figure:
 
 __all__ = [
     "EPSG_RECHAZADOS",
+    "solo_lectura",
     "asignar_crs",
     "calcular_tasa",
     "cambiar_crs",
     "canton_destacado",
+    "chequear_capa",
     "capas_disponibles",
     "cargar_limites",
     "cargar_meuse",
@@ -2117,6 +2279,7 @@ __all__ = [
     "mapa_conteo_vs_tasa",
     "mapa_estatico",
     "mapa_interactivo",
+    "mapa_limites_provincia",
     "mapa_patron_delitos",
     "mapa_provincia",
     "mapa_zona_epn",

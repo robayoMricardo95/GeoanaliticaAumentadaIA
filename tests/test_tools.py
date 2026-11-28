@@ -8,13 +8,12 @@ from geoia.tools import HERRAMIENTAS
 POR_NOMBRE = {h.name: h for h in HERRAMIENTAS}
 
 
-def test_cinco_herramientas_registradas():
+def test_herramientas_del_modulo_01():
     assert set(POR_NOMBRE) == {
         "listar_provincias",
         "mostrar_mapa_provincia",
         "describir_capa",
         "tabla_frecuencias",
-        "zonas_con_mayor_tasa",
     }
     for herramienta in HERRAMIENTAS:
         assert herramienta.description.strip()
@@ -29,47 +28,55 @@ def test_listar_provincias():
 def test_mostrar_mapa_provincia_con_artefacto():
     mensaje = POR_NOMBRE["mostrar_mapa_provincia"].invoke(
         {"type": "tool_call", "id": "1", "name": "mostrar_mapa_provincia",
-         "args": {"provincia": "Manabí"}}
+         "args": {"provincia": "Manabí", "nivel": "parroquias"}}
     )
-    assert "simulado" in mensaje.content and "Manabí" in mensaje.content
+    assert "Manabí" in mensaje.content and "parroquias" in mensaje.content
+    assert "km²" in mensaje.content
     assert isinstance(mensaje.artifact, folium.Map)
 
 
-def test_describir_capa():
-    respuesta = POR_NOMBRE["describir_capa"].invoke({"capa": "delitos_simulados"})
-    assert "EPSG:4326" in respuesta and "10000" in respuesta
+def test_describir_capa_incluye_chequeo():
+    respuesta = POR_NOMBRE["describir_capa"].invoke({"capa": "parroquias"})
+    assert "EPSG:4326" in respuesta and "1040" in respuesta
+    assert "codigo_parroquia" in respuesta and "lista para usarse" in respuesta
 
 
 def test_tabla_frecuencias():
     respuesta = POR_NOMBRE["tabla_frecuencias"].invoke(
-        {"capa": "delitos_simulados", "variable": "categoria"}
+        {"capa": "parroquias", "variable": "canton", "provincia": "Loja"}
     )
-    assert "contra la propiedad" in respuesta and "simulados" in respuesta
-    filtrada = POR_NOMBRE["tabla_frecuencias"].invoke(
-        {"capa": "delitos_simulados", "variable": "tipo", "provincia": "Loja"}
-    )
-    assert "hurto" in filtrada
-
-
-def test_zonas_con_mayor_tasa():
-    respuesta = POR_NOMBRE["zonas_con_mayor_tasa"].invoke(
-        {"nivel": "parroquias", "provincia": "Pichincha"}
-    )
-    filas = [l for l in respuesta.splitlines() if l.startswith("| PICHINCHA")]
-    assert len(filas) == 5
+    assert "LOJA" in respuesta and "frecuencia_absoluta" in respuesta
 
 
 @pytest.mark.parametrize(
     ("nombre", "argumentos", "esperado"),
     [
         ("mostrar_mapa_provincia", {"provincia": "Atlantis"}, "Azuay"),
-        ("describir_capa", {"capa": "barrios"}, "delitos_simulados"),
-        ("tabla_frecuencias", {"capa": "delitos_simulados", "variable": "color"}, "categoria"),
-        ("zonas_con_mayor_tasa", {"cantidad": 0}, "entre 1 y 20"),
-        ("zonas_con_mayor_tasa", {"nivel": "barrios"}, "parroquias"),
+        ("mostrar_mapa_provincia", {"provincia": "Loja", "nivel": "barrios"}, "parroquias"),
+        ("describir_capa", {"capa": "barrios"}, "cafeterias_simuladas"),
+        ("tabla_frecuencias", {"capa": "parroquias", "variable": "color"}, "canton"),
+        ("tabla_frecuencias", {"capa": "cafeterias_simuladas", "variable": "nombre",
+                               "provincia": "Loja"}, "no tiene provincia"),
     ],
 )
 def test_entradas_invalidas_responden_con_mensaje(nombre, argumentos, esperado):
     respuesta = POR_NOMBRE[nombre].invoke(argumentos)
     texto = respuesta if isinstance(respuesta, str) else respuesta[0]
     assert esperado in texto
+
+
+def test_herramientas_no_escriben_en_datos(tmp_path, monkeypatch):
+    """Regla 21.1: aunque falten las copias de trabajo, ninguna herramienta crea archivos."""
+    from geoia import introduccion as gi
+
+    monkeypatch.setattr(gi, "DATOS_GENERADOS", tmp_path)
+    gi._leer_limites.cache_clear()
+    try:
+        POR_NOMBRE["describir_capa"].invoke({"capa": "cantones"})
+        POR_NOMBRE["mostrar_mapa_provincia"].invoke(
+            {"type": "tool_call", "id": "2", "name": "mostrar_mapa_provincia",
+             "args": {"provincia": "Loja"}}
+        )
+        assert list(tmp_path.iterdir()) == []
+    finally:
+        gi._leer_limites.cache_clear()

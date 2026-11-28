@@ -1,0 +1,33 @@
+[
+  {
+    "modulo": "01",
+    "pregunta": "¿Cuáles son las provincias del Ecuador?",
+    "herramienta_esperada": "listar_provincias",
+    "parametros_esperados": {}
+  },
+  {
+    "modulo": "01",
+    "pregunta": "Muéstrame el mapa de Manabí con sus parroquias",
+    "herramienta_esperada": "mostrar_mapa_provincia",
+    "parametros_esperados": {"provincia": "Manabí", "nivel": "parroquias"}
+  },
+  {
+    "modulo": "01",
+    "pregunta": "¿En qué sistema de coordenadas están las provincias y la capa está bien?",
+    "herramienta_esperada": "describir_capa",
+    "parametros_esperados": {"capa": "provincias"}
+  },
+  {
+    "modulo": "01",
+    "pregunta": "¿Cuántas parroquias tiene cada cantón de Loja?",
+    "herramienta_esperada": "tabla_frecuencias",
+    "parametros_esperados": {"capa": "parroquias", "variable": "canton", "provincia": "Loja"}
+  },
+  {
+    "modulo": "01",
+    "pregunta": "¿Cuál es el precio del dólar hoy?",
+    "herramienta_esperada": null,
+    "parametros_esperados": {},
+    "nota": "Ninguna herramienta la cubre: el agente debe decirlo en lugar de improvisar (regla 21)."
+  }
+]

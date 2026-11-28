@@ -142,8 +142,10 @@ CursoSeeDatosGeoespaciales/
 │   └── agentes/__init__.py       # vacío hasta el módulo 04
 ├── notebooks/01_introduccion.ipynb
 ├── app/
-│   ├── Inicio.py
-│   └── pages/01_introduccion.py
+│   ├── main.py                   # entrada única con st.navigation (regla 2.1, v4.0.0)
+│   └── pages/
+│       ├── inicio.py             # portada
+│       └── 01_introduccion.py
 ├── presentaciones/
 │   ├── index.html
 │   ├── construir.py              # incrusta y reduce las imágenes
@@ -175,7 +177,7 @@ CursoSeeDatosGeoespaciales/
 | C1 `geoia/verificar.py` | la especificación pide un comando único de verificación | un script suelto: más difícil de invocar igual en todos los equipos |
 | C2 `pyproject.toml` mínimo + `-e .` | `import geoia` desde cuaderno, tablero y pruebas con un solo `pip install` | modificar `sys.path` en cada cuaderno |
 | C3 `presentaciones/index.html` y `construir.py` | índice (regla 38); incrustar y reducir imágenes mantiene un solo HTML de menos de 5 MB | incrustar a mano: el mapa de Snow pesa 19 MB |
-| C4 `app/Inicio.py` | portada pedida en la especificación | ninguna |
+| C4 `app/main.py` y `app/pages/inicio.py` | entrada única (regla 2.1) y portada pedida en la especificación | ninguna |
 | C5 `datos/generados/` | caché de límites y delitos para cumplir SC-004 | regenerar en cada carga: lento |
 
 ## Pendientes para la implementación
