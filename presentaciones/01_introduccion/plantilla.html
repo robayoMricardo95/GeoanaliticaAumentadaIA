@@ -1,0 +1,638 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Introducción a la geoanalítica</title>
+<style>
+  :root {
+    --fondo: #ffffff;
+    --texto: #222222;
+    --suave: #5f6b76;
+    --acento: #2c5d8a;
+    --acento-claro: #e8f0f8;
+    --gancho: #fff6e0;
+    --borde: #d9dee3;
+    --notas: #fbfbf4;
+    --codigo: #f4f6f8;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--fondo); color: var(--texto);
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
+  header.cabecera { position: fixed; top: 0; left: 0; right: 0; z-index: 5; display: flex;
+    justify-content: space-between; gap: 12px; padding: 8px 20px; font-size: 13px;
+    color: var(--suave); border-bottom: 1px solid var(--borde); background: var(--fondo); }
+  header.cabecera b { color: var(--acento); }
+  main { position: absolute; top: 40px; bottom: 48px; left: 0; right: 0; overflow: hidden; }
+  section.diapo { display: none; height: 100%; overflow-y: auto; padding: 28px 6vw 24px; }
+  section.diapo.activa { display: block; }
+  h1 { font-size: clamp(28px, 4.5vw, 52px); color: var(--acento); margin: 0.2em 0; }
+  h2 { font-size: clamp(22px, 3.2vw, 36px); color: var(--acento); margin: 0 0 0.5em;
+    border-bottom: 3px solid var(--acento-claro); padding-bottom: 6px; }
+  h3 { font-size: clamp(17px, 2.2vw, 24px); margin: 0.6em 0 0.3em; }
+  p, li { font-size: clamp(16px, 2vw, 22px); line-height: 1.45; }
+  .num { color: var(--suave); font-weight: normal; margin-right: 8px; }
+  table { border-collapse: collapse; width: 100%; margin: 10px 0; font-size: clamp(14px, 1.7vw, 19px); }
+  th, td { border: 1px solid var(--borde); padding: 6px 10px; text-align: left; vertical-align: top; }
+  th { background: var(--acento-claro); }
+  blockquote.gancho { background: var(--gancho); border-left: 6px solid #e0a800; margin: 14px 0;
+    padding: 10px 16px; font-size: clamp(16px, 2vw, 22px); font-style: italic; }
+  .portada { display: flex; flex-direction: column; justify-content: center; min-height: 100%; }
+  .portada p { color: var(--suave); }
+  figure { margin: 10px 0; text-align: center; }
+  figure img { max-width: 100%; max-height: 58vh; border: 1px solid var(--borde); }
+  figcaption { font-size: 13px; color: var(--suave); margin-top: 4px; }
+  .dos { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
+  pre { background: var(--codigo); border: 1px solid var(--borde); padding: 12px; overflow-x: auto;
+    font-size: clamp(12px, 1.5vw, 16px); line-height: 1.4; }
+  code { font-family: Consolas, "Courier New", monospace; }
+  .simulado { display: inline-block; background: #fde2e1; color: #8a1c17; font-size: 12px;
+    padding: 1px 8px; border-radius: 10px; font-weight: bold; }
+  aside.notas { display: none; margin-top: 18px; background: var(--notas); border: 1px dashed #b9b37a;
+    padding: 10px 16px; font-size: 15px; }
+  aside.notas li, aside.notas p { font-size: 15px; }
+  aside.notas::before { content: "Notas del expositor"; display: block; font-weight: bold;
+    color: #6b6520; margin-bottom: 6px; }
+  body.ver-notas aside.notas { display: block; }
+  footer.pie { position: fixed; bottom: 0; left: 0; right: 0; height: 48px; display: flex;
+    align-items: center; justify-content: space-between; padding: 0 20px;
+    border-top: 1px solid var(--borde); background: var(--fondo); font-size: 13px; color: var(--suave); }
+  footer.pie button { font-size: 15px; padding: 6px 14px; border: 1px solid var(--borde);
+    background: var(--acento-claro); border-radius: 6px; cursor: pointer; }
+  @media (max-width: 700px) {
+    .dos { grid-template-columns: 1fr; }
+    section.diapo { padding: 18px 16px; }
+    header.cabecera span.ocultable { display: none; }
+  }
+</style>
+</head>
+<body>
+<header class="cabecera">
+  <span><b>GeoIA con Python</b> · Módulo 01</span>
+  <span class="ocultable">Sociedad Ecuatoriana de Estadística · Ricardo Robayo Martínez</span>
+</header>
+
+<main>
+
+<!-- ===================== Portada ===================== -->
+<section class="diapo portada">
+  <p>GeoIA con Python · Módulo 01</p>
+  <h1>Introducción a la geoanalítica con Python</h1>
+  <p>Ricardo Robayo Martínez · Sociedad Ecuatoriana de Estadística</p>
+  <p>Dato con ubicación → cómo se representa → cómo se mide → qué tipo de dato es</p>
+  <p style="font-size:14px">Flechas ← → para avanzar · tecla <b>N</b> para las notas del expositor</p>
+  <aside class="notas"><ul>
+    <li>Hilo conductor del módulo: dato con ubicación → cómo se representa → cómo se mide → qué tipo de dato es.</li>
+    <li>Mensaje de negocio desde el minuto uno: el curso termina en un <b>producto de datos</b> (tablero + agente de IA), no en un cuaderno suelto.</li>
+  </ul></aside>
+</section>
+
+<!-- ===================== Apertura ===================== -->
+<section class="diapo">
+  <h2><span class="num">0</span>Apertura · ¿Dónde estás?</h2>
+  <blockquote class="gancho">"Levanten la mano si hoy alguien les preguntó <i>¿dónde estás?</i>"</blockquote>
+  <p>Esa pregunta, que hacemos veinte veces al día, es el corazón de este curso. Cuando pides un taxi por aplicación, cuando Google Maps te dice que llegas en 12 minutos, cuando tu banco te bloquea la tarjeta porque "compraste" en otro país… detrás hay alguien analizando <b>dónde</b> pasan las cosas.</p>
+  <p>Eso es <b>geoanalítica</b>. Y no solo vamos a entenderla: vamos a construir un producto que cualquiera pueda consultar con una pregunta en español.</p>
+  <aside class="notas"><ul>
+    <li>Casi todos levantan la mano: úsalo para conectar con la vida diaria.</li>
+    <li>Anticipa el final: tablero + agente de IA que responde "¿dónde?".</li>
+  </ul></aside>
+</section>
+
+<!-- ===================== 1.1 ===================== -->
+<section class="diapo">
+  <h2><span class="num">1.1</span>¿Qué es un dato espacial?</h2>
+  <p>Una factura del supermercado tiene fecha, productos, montos… y un dato que casi nadie mira: <b>la dirección del local</b>. Con ella, la factura se convierte en un <b>punto en el mapa</b>.</p>
+  <p>Un <b>dato espacial</b> es un dato que, además de decir <i>qué</i> pasó, dice <b>dónde</b> pasó.</p>
+  <table>
+    <tr><th>Parte</th><th>Pregunta que responde</th><th>Ejemplo: un pedido a domicilio</th></tr>
+    <tr><td><b>Geometría</b></td><td>¿Dónde está y qué forma tiene?</td><td>El punto exacto de la entrega</td></tr>
+    <tr><td><b>Atributos</b></td><td>¿Qué sabemos de él?</td><td>Plato, hora, monto, tiempo de entrega</td></tr>
+  </table>
+  <blockquote class="gancho">"Si su encebollado llegó frío, el problema no fue la receta: fue la geografía."</blockquote>
+  <aside class="notas"><ul>
+    <li><b>Definición formal:</b> una técnica es espacial si y solo si sus resultados cambian cuando se cambian de lugar los objetos analizados [Goodchild, 2008].</li>
+    <li>El ingreso promedio de un grupo no es análisis espacial; el centro de población del país sí lo es [Longley et al., 2005].</li>
+    <li>La ubicación puede venir como coordenadas, dirección o código de zona (código de parroquia del INEC).</li>
+    <li><b>Para negocio:</b> casi toda base de clientes ya es espacial porque tiene dirección; el valor está en <b>geocodificar</b> (pasar de dirección a coordenadas).</li>
+  </ul></aside>
+</section>
+
+<!-- ===================== 1.2 ===================== -->
+<section class="diapo">
+  <h2><span class="num">1.2</span>¿Dónde se encuentran los datos espaciales?</h2>
+  <ul>
+    <li>El celular en el bolsillo (el GPS sabe más de nuestras rutinas que nuestra familia).</li>
+    <li>El pago con tarjeta en la tienda de la esquina.</li>
+    <li>La foto que subimos a redes sociales con ubicación.</li>
+    <li>La denuncia en el ECU 911.</li>
+    <li>El sensor que mide la lluvia en el Pichincha.</li>
+  </ul>
+  <blockquote class="gancho">"Ustedes generan datos espaciales hasta durmiendo: su celular reporta que pasaron ocho horas en el mismo punto. Eso, para un analista, es un <i>hogar</i>."</blockquote>
+  <p>Para practicar usamos fuentes <b>públicas y abiertas</b>: <b>OpenStreetMap</b>, el <b>INEC</b> y los datos de ejemplo de las librerías de Python.</p>
+  <aside class="notas"><ul>
+    <li><b>OpenStreetMap</b>: fundado por Steve Coast en 2004 (University College London). Licencia ODbL: se cita "© colaboradores de OpenStreetMap".</li>
+    <li><b>Regla del curso:</b> datos simulados de Ecuador y bases públicas; todo dato simulado se rotula "simulado".</li>
+    <li>Los mapas de delitos del blog usaban datos reales; aquí se reemplazan por delitos simulados con semilla fija.</li>
+  </ul></aside>
+</section>
+
+<!-- ===================== 1.3 ===================== -->
+<section class="diapo">
+  <h2><span class="num">1.3</span>¿Para qué sirven?</h2>
+  <table>
+    <tr><th>Si sé dónde…</th><th>…puedo decidir</th></tr>
+    <tr><td>viven mis clientes</td><td>dónde abrir la próxima sucursal</td></tr>
+    <tr><td>ocurren los robos</td><td>dónde patrullar esta noche</td></tr>
+    <tr><td>están los hospitales</td><td>qué barrios quedan lejos de una emergencia</td></tr>
+    <tr><td>llueve más</td><td>cuándo sembrar o cosechar</td></tr>
+    <tr><td>se concentran mis ventas</td><td>a quién dirigir la próxima campaña</td></tr>
+  </table>
+  <p>En Ecuador: servicios financieros, salud, agricultura, pesca, ecología, climatología, criminología, transporte, comercio y planificación urbana.</p>
+  <blockquote class="gancho">"Las ferias de Quito ya hacen geoanalítica sin saberlo: la casera que pone el puesto junto a la parada del bus sabe más de ubicación que muchos consultores."</blockquote>
+  <aside class="notas"><ul>
+    <li>Las tres preguntas que más se venden: ¿Dónde están? (descriptivo), ¿Hay un patrón? (exploratorio), ¿Qué pasaría si…? (predictivo).</li>
+    <li>Ten a mano un caso propio (banca, seguros, un programa social) para "¿y esto para qué sirve?".</li>
+  </ul></aside>
+</section>
+
+<!-- ===================== 1.4 ===================== -->
+<section class="diapo">
+  <h2><span class="num">1.4</span>¿Por qué Python?</h2>
+  <table>
+    <tr><th></th><th>Con clics (QGIS, ArcGIS)</th><th>Con código (Python)</th></tr>
+    <tr><td>Se parece a…</td><td>Pintar a mano</td><td>Escribir una receta</td></tr>
+    <tr><td>Si hay que repetirlo mañana</td><td>Volver a dar todos los clics</td><td>Volver a correr la receta</td></tr>
+    <tr><td>Fuerte en</td><td>Dibujar mapas finos</td><td>Automatizar, modelar y conectar con IA</td></tr>
+  </table>
+  <ol>
+    <li><b>Es el idioma de la IA.</b></li>
+    <li><b>Es el idioma de los programas de mapas</b> (QGIS y ArcGIS se automatizan con Python).</li>
+    <li><b>Usa el mismo motor que todos.</b></li>
+    <li><b>Llega hasta el producto</b> (Streamlit).</li>
+  </ol>
+  <blockquote class="gancho">"Python y R son como Toyota y Chevrolet: la carrocería cambia, pero el motor lo fabrica el mismo proveedor."</blockquote>
+  <aside class="notas">
+    <table>
+      <tr><th>Librería</th><th>Qué hace</th><th>En Python</th></tr>
+      <tr><td>GDAL</td><td>Lee y escribe formatos de mapa</td><td>pyogrio (en geopandas)</td></tr>
+      <tr><td>PROJ</td><td>Convierte coordenadas</td><td>pyproj</td></tr>
+      <tr><td>GEOS</td><td>Operaciones geométricas</td><td>shapely</td></tr>
+    </table>
+    <ul>
+      <li>GeoPandas nació en SciPy 2013; versión 1.0 el 24 de junio de 2024.</li>
+      <li><b>Corrección del blog:</b> ESRI existe desde 1969 y ARC/INFO salió en 1982; QGIS masificó el SIG <b>libre</b>.</li>
+      <li><b>Corrección del blog:</b> SIG = Sistema de Información <b>Geográfica</b>.</li>
+      <li>R sigue siendo muy fuerte en estadística espacial clásica; Python, en IA y producto [Lovelace et al., 2025].</li>
+      <li>Equivalencias R → Python: sf → geopandas · leaflet → folium · spdep → libpysal + esda · gstat → pykrige / scikit-gstat · osmdata → osmnx · shiny → streamlit.</li>
+    </ul>
+  </aside>
+</section>
+
+<!-- ===================== 1.5 ===================== -->
+<section class="diapo">
+  <h2><span class="num">1.5</span>¿Cuál es cuál?</h2>
+  <table>
+    <tr><th>Término</th><th>En una frase</th></tr>
+    <tr><td><b>Análisis espacial</b></td><td>Analizar datos donde el <i>dónde</i> cambia la respuesta</td></tr>
+    <tr><td><b>Geoanalítica</b></td><td>Usar ese análisis para tomar decisiones</td></tr>
+    <tr><td><b>SIG</b></td><td>El software para guardar, cruzar y dibujar datos con ubicación</td></tr>
+    <tr><td><b>Geocomputación</b></td><td>Hacer todo lo anterior con código, para que se pueda repetir</td></tr>
+    <tr><td><b>Geoestadística</b></td><td>Estimar valores donde no se midió</td></tr>
+    <tr><td><b>GeoIA</b></td><td>Aplicar inteligencia artificial a datos con ubicación</td></tr>
+  </table>
+  <blockquote class="gancho">"El análisis espacial es la técnica, la geoanalítica es el plato que se sirve al cliente y la geocomputación es la receta escrita para que salga igual todas las veces."</blockquote>
+  <aside class="notas"><ul>
+    <li>Análisis geoespacial: sinónimo de análisis espacial [de Smith, Goodchild y Longley, 2018].</li>
+    <li>Geoanalítica: término comercial, "análisis espacial al servicio de una decisión".</li>
+    <li>SIG: Roger Tomlinson, CGIS desde 1963; acuñó el término en 1968 [IEEE Milestone].</li>
+    <li>Geocomputación: conferencia GeoComputation, Leeds 1996 [Openshaw y Abrahart, 2000]; hoy, foco en reproducibilidad [Lovelace et al., 2025].</li>
+    <li>Geoestadística: Matheron; nació en la minería [Wackernagel; Floch, INSEE].</li>
+  </ul></aside>
+</section>
+
+<!-- ===================== 2.1 Snow (broma) ===================== -->
+<section class="diapo portada">
+  <h2><span class="num">2.1</span>¿Quién es John Snow?</h2>
+  <p style="font-size:clamp(20px,3vw,34px)">No, no ese. A ese le decían que no sabía nada.</p>
+  <p style="font-size:clamp(20px,3vw,34px)"><b>Este sí sabía algo</b>, y salvó vidas con un mapa.</p>
+  <aside class="notas"><ul>
+    <li>No usar fotos ni fotogramas de la serie (derechos de HBO): el chiste funciona solo con el texto.</li>
+  </ul></aside>
+</section>
+
+<!-- ===================== 2.1 Snow ===================== -->
+<section class="diapo">
+  <h2><span class="num">2.1</span>John Snow: el que sí sabía algo</h2>
+  <div class="dos">
+    <div>
+      <p>Londres, 1854. El cólera mata a cientos de personas en el <b>Soho</b>. Se creía que venía del "aire malo"; el médico John Snow pensaba que viajaba por <b>el agua</b>.</p>
+      <ol>
+        <li>Fue casa por casa preguntando dónde tomaba agua cada familia.</li>
+        <li>Marcó cada muerte en un mapa de las calles.</li>
+        <li>Las muertes se amontonaban alrededor de la bomba de <b>Broad Street</b>.</li>
+      </ol>
+      <p>En su segundo mapa trazó la línea de <b>igual distancia caminando</b> a las bombas: medir por las calles, no en línea recta.</p>
+      <blockquote class="gancho">"Snow no tenía Python, ni GPS, ni Google Maps. Tenía zapatos, un cuaderno y una pregunta clara: ¿dónde?"</blockquote>
+    </div>
+    <figure>
+      <img src="../../referencias/r/1_Introduccion/john_snow_retrato.jpg" alt="Retrato de John Snow" style="max-height:48vh">
+      <figcaption>Dr. John Snow (1813–1858). Wikimedia Commons, File:John_Snow.jpg · Dominio público</figcaption>
+    </figure>
+  </div>
+  <aside class="notas">
+    <table>
+      <tr><th>Lo que suele contarse</th><th>Lo que dicen las fuentes</th></tr>
+      <tr><td>"Snow quitó la manija"</td><td>Habló con la junta el 7-sep-1854; la retiraron el 8 [UCLA, citando a Snow 1855]</td></tr>
+      <tr><td>"Se acabó la epidemia"</td><td>Ya había disminuido; ayudó a evitar un segundo brote [Snow 1855]</td></tr>
+      <tr><td>"Descubrió la fuente con el mapa"</td><td>La sospecha vino de entrevistas; el mapa sirvió para demostrar y convencer [Brody et al., 2000]</td></tr>
+      <tr><td>"Hizo un mapa"</td><td>Hizo dos (enero y agosto de 1855) [John Snow Archive, MSU]</td></tr>
+    </table>
+    <ul>
+      <li><b>Corrección del blog:</b> era médico, no estadístico; Soho, Broad Street (hoy Broadwick Street).</li>
+      <li>Comparó la mortalidad de casas de dos compañías de agua: "varias veces mayor" con agua contaminada.</li>
+      <li>La línea de Snow es hoy un <b>diagrama de Voronoi</b>.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="diapo">
+  <h2><span class="num">2.1</span>El mapa del cólera (1854)</h2>
+  <figure>
+    <img src="../../referencias/r/1_Introduccion/snow_mapa_colera_1854.jpg" alt="Mapa del cólera de John Snow">
+    <figcaption>Mapa de John Snow de las muertes por cólera en el Soho, Londres (1854). Wikimedia Commons, File:Snow-cholera-map-1.jpg · Dominio público</figcaption>
+  </figure>
+  <aside class="notas"><ul>
+    <li>Cada barrita negra es una muerte; señala la bomba de Broad Street en el centro del grupo.</li>
+    <li>Lo que en el módulo de redes haremos con Python: medir distancias por las calles.</li>
+  </ul></aside>
+</section>
+
+<!-- ===================== 2.2 ===================== -->
+<section class="diapo">
+  <h2><span class="num">2.2</span>La cronología en una diapositiva</h2>
+  <table>
+    <tr><th>Año</th><th>Qué pasó</th><th>Por qué nos importa</th></tr>
+    <tr><td><b>1854</b></td><td>John Snow mapea el cólera en Londres</td><td>El mapa como prueba</td></tr>
+    <tr><td><b>1950</b></td><td>Moran mide si los vecinos se parecen</td><td>Base de la estadística espacial</td></tr>
+    <tr><td><b>1960s</b></td><td>Krige y Matheron: nace la geoestadística</td><td>Estimar donde no se midió</td></tr>
+    <tr><td><b>1963</b></td><td>Tomlinson crea el primer SIG en Canadá</td><td>Mapas en computadora</td></tr>
+    <tr><td><b>1970</b></td><td>Tobler: primera ley de la geografía</td><td>La idea central del curso</td></tr>
+    <tr><td><b>2004–hoy</b></td><td>OpenStreetMap, GeoPandas y la IA</td><td>Datos abiertos, Python y agentes</td></tr>
+  </table>
+  <blockquote class="gancho"><b>Tobler (1970):</b> "Todo está relacionado con todo lo demás, pero las cosas cercanas están más relacionadas que las lejanas."<br>"Vean el precio de las casas: la suya se parece más a la del vecino que a una en Samborondón."</blockquote>
+  <aside class="notas"><ul>
+    <li>Moran (1950), <i>Biometrika</i>, 37, 17–23: origen del índice de Moran.</li>
+    <li>"Krigeage" lo acuñó Pierre Carlier; Matheron lo tradujo como "kriging" en 1963 [Chilès y Desassis, 2018].</li>
+    <li><b>Tobler — corrección del blog:</b> decía 1969; la publicó en <b>1970</b>, <i>Economic Geography</i>, 46, 234–240.</li>
+  </ul></aside>
+</section>
+
+<!-- ===================== 3 ===================== -->
+<section class="diapo">
+  <h2><span class="num">3</span>Cosas que se cuentan y cosas que fluyen</h2>
+  <table>
+    <tr><th>Mirada</th><th>Qué es</th><th>Ejemplos</th></tr>
+    <tr><td><b>Objetos discretos</b></td><td>Cosas con borde claro, que se pueden contar</td><td>Una farmacia, una parroquia, el río Machángara, una parada del Metro</td></tr>
+    <tr><td><b>Fenómenos continuos</b></td><td>Existen en todas partes y cambian poco a poco, sin borde</td><td>La temperatura, la altura, la lluvia, el ruido</td></tr>
+  </table>
+  <blockquote class="gancho">"¿Dónde termina el frío de Quito y empieza el calor de Guayaquil? No hay una línea. En cambio, ¿dónde termina Pichincha? Ahí sí hay una línea, aunque la discutan los alcaldes."</blockquote>
+  <p>Los objetos discretos se representan con <b>datos vectoriales</b>: puntos, líneas y polígonos. Lo que sabemos de cada uno es un <b>atributo</b>.</p>
+  <aside class="notas"><ul>
+    <li><b>Corrección del blog:</b> los fenómenos continuos <b>no tienen límites definidos</b>.</li>
+    <li>"Mapas" e "imágenes satelitales" no son fenómenos, son formas de representarlos.</li>
+    <li>Vector (puntos, líneas, polígonos) frente a raster (cuadrícula de celdas). <b>El curso usa solo vector</b>: dilo en voz alta.</li>
+  </ul></aside>
+</section>
+
+<!-- ===================== 4 ===================== -->
+<section class="diapo">
+  <h2><span class="num">4</span>El modelo vectorial: un juego de Lego</h2>
+  <table>
+    <tr><th>Pieza</th><th>Qué es</th><th>Ejemplo en Quito</th></tr>
+    <tr><td><b>Punto</b></td><td>Una ubicación</td><td>Una farmacia, un cajero, un accidente</td></tr>
+    <tr><td><b>Línea</b></td><td>Puntos unidos en orden; cada punto es un <b>vértice</b></td><td>La ruta del Trole, el río Machángara</td></tr>
+    <tr><td><b>Polígono</b></td><td>Una línea que se cierra y encierra un área (puede tener huecos)</td><td>El parque La Carolina, una parroquia</td></tr>
+  </table>
+  <p>Versiones "en grupo": <b>multipunto</b>, <b>multilínea</b> y <b>multipolígono</b> (Ecuador = continente + Galápagos).</p>
+  <blockquote class="gancho">"Galápagos es la razón por la que Ecuador no cabe en un solo polígono. Las islas siempre complican todo… hasta los mapas."</blockquote>
+  <p><b>Regla de oro:</b> en Python va <b>(longitud, latitud)</b>. Quito es <code>(-78.49, -0.21)</code>. Al revés, Quito cae en la Antártida.</p>
+  <aside class="notas"><ul>
+    <li>Estándar <i>Simple Features</i> (OGC): Point, MultiPoint, LineString, MultiLineString, Polygon, MultiPolygon, GeometryCollection.</li>
+    <li><b>Corrección del blog:</b> vértices, no "nodos" (nodo = cruce en redes de calles).</li>
+    <li>Un polígono en forma de "8" es <b>inválido</b>: se detecta con <code>is_valid</code> y se repara con <code>make_valid</code>.</li>
+    <li>GeoDataFrame: tabla con una columna <code>geometry</code>; cada fila es un objeto, cada columna un atributo.</li>
+  </ul></aside>
+</section>
+
+<section class="diapo">
+  <h2><span class="num">4</span>Las cafeterías de Quito <span class="simulado">simulado</span></h2>
+  <div class="dos">
+    <figure><img src="figuras/cafeterias_puntos.jpg" alt="Cafeterías como puntos"><figcaption>Puntos: tamaño según ganancia (simulado)</figcaption></figure>
+    <figure><img src="figuras/cafeterias_zona.jpg" alt="Zona de cafeterías"><figcaption>Multipunto → envolvente convexa (simulado)</figcaption></figure>
+  </div>
+  <p>Agrupar puntos da un <b>multipunto</b>, no un polígono. El área sale de la <b>envolvente convexa</b>: una liga estirada alrededor de clavos.</p>
+<pre><code>from shapely import MultiPoint
+
+cafeterias = MultiPoint([(-78.494, -0.212), (-78.492, -0.206), (-78.488, -0.205)])
+zona_cafeterias = cafeterias.convex_hull   # ahora sí es un polígono</code></pre>
+  <aside class="notas"><ul>
+    <li><b>Corrección del blog:</b> agrupar las cafeterías no da un polígono, da un multipunto.</li>
+    <li>Con las 8 cafeterías, la envolvente convexa tiene 5 vértices; entre A y B hay 661 m.</li>
+  </ul></aside>
+</section>
+
+<section class="diapo">
+  <h2><span class="num">4</span>Guardar las capas</h2>
+  <table>
+    <tr><th>Formato</th><th>A favor</th><th>En contra</th><th>En el curso</th></tr>
+    <tr><td>Shapefile (.shp)</td><td>El más conocido</td><td>Varios archivos; columnas de máximo 10 caracteres</td><td>Solo para leer datos viejos</td></tr>
+    <tr><td><b>GeoPackage (.gpkg)</b></td><td>Un solo archivo, sin límites raros</td><td>Menos conocido</td><td><b>Recomendado</b></td></tr>
+    <tr><td>GeoJSON (.geojson)</td><td>Texto legible, ideal para la web</td><td>Archivos pesados</td><td>Mapas web</td></tr>
+  </table>
+  <aside class="notas"><ul>
+    <li>En el cuaderno: <code>gi.guardar_capa(capa, ruta, "gpkg")</code> y <code>gi.leer_capa(ruta)</code>; con "shp" avisa del límite de 10 caracteres.</li>
+  </ul></aside>
+</section>
+
+<!-- ===================== 5 ===================== -->
+<section class="diapo">
+  <h2><span class="num">5</span>Ver los datos en un mapa web</h2>
+  <p>Un polígono alrededor de la Politécnica y un marcador donde <b>"se venden Poliburgers"</b>, en tres pasos:</p>
+<pre><code>import folium
+import geopandas as gpd
+from shapely import Polygon
+
+# 1. Dibujar el polígono (longitud, latitud): las 10 esquinas de la zona
+zona_epn = Polygon([(-78.493957, -0.211751), (-78.492162, -0.206055), (-78.488182, -0.205250),
+                    (-78.485296, -0.208694), (-78.4865284, -0.2093347), (-78.4875284, -0.2093347),
+                    (-78.490855, -0.210689), (-78.4921097, -0.2101194), (-78.490337, -0.210937),
+                    (-78.493629, -0.212509)])
+
+# 2. Convertirlo en tabla con sistema de coordenadas
+zona = gpd.GeoDataFrame({"nombre": ["Zona EPN"]}, geometry=[zona_epn], crs="EPSG:4326")
+
+# 3. Mostrarlo en un mapa web (ojo: folium pide [latitud, longitud])
+mapa = zona.explore(color="green", style_kwds={"fillOpacity": 0.08})
+folium.Marker([-0.208713, -78.488945], popup="Se venden Poliburgers").add_to(mapa)
+mapa</code></pre>
+  <blockquote class="gancho">"En R esto tomaba cuatro conversiones de objetos. En Python, tres líneas. No es que Python sea mejor persona; es que llegó después y aprendió de los errores."</blockquote>
+  <aside class="notas"><ul>
+    <li><b>Corrección del blog:</b> esto no es "proyección" (sección 6); solo se dibuja sobre un mapa. El código viejo usaba <code>sp</code> de R.</li>
+    <li><b>Trampa:</b> shapely usa (longitud, latitud); <code>folium.Marker</code> usa [latitud, longitud]. Muéstralo en vivo.</li>
+    <li>La Zona EPN mide unos 395 700 m². El fondo muestra "© colaboradores de OpenStreetMap".</li>
+  </ul></aside>
+</section>
+
+<!-- ===================== 6 ===================== -->
+<section class="diapo">
+  <h2><span class="num">6</span>¿Qué convierte unos números en un lugar?</h2>
+  <p>"-78.49 y -0.21" es un lugar solo si sabemos <b>en qué sistema</b> están. Como "nos vemos a las 3": ¿hora de Ecuador o de Madrid? Es el <b>Sistema de Referencia de Coordenadas</b> (CRS).</p>
+  <table>
+    <tr><th></th><th>Geográfico</th><th>Proyectado</th></tr>
+    <tr><td>Cómo ubica</td><td>Con ángulos sobre la Tierra redonda</td><td>Sobre un plano, como una hoja</td></tr>
+    <tr><td>Unidades</td><td>Grados</td><td>Metros</td></tr>
+    <tr><td>Analogía</td><td>Un globo terráqueo</td><td>Un mapa de papel</td></tr>
+    <tr><td>Sirve para</td><td>Guardar y compartir</td><td><b>Medir</b> distancias y áreas</td></tr>
+  </table>
+  <blockquote class="gancho">"En Google Maps, Groenlandia parece del tamaño de África. En la vida real, África es unas 14 veces más grande. Groenlandia no miente: la proyección sí."</blockquote>
+  <aside class="notas"><ul>
+    <li>Elipsoide: la forma matemática de la Tierra. Datum: cómo se amarra a la Tierra real (WGS 84). Proyección: la fórmula que aplana. CRS: el paquete completo.</li>
+    <li><b>Corrección del blog:</b> "3D a 2D" describe solo al CRS proyectado; el geográfico no aplana nada.</li>
+    <li>EPSG: catálogo creado en 1985; desde 2005 lo mantiene la IOGP. EPSG:3857 es la proyección web.</li>
+  </ul></aside>
+</section>
+
+<section class="diapo">
+  <h2><span class="num">6</span>Se guarda en grados, se mide en metros</h2>
+  <table>
+    <tr><th>Código</th><th>Nombre</th><th>Para qué</th></tr>
+    <tr><td><b>EPSG:4326</b></td><td>WGS 84, el del GPS</td><td><b>Guardar</b> los datos</td></tr>
+    <tr><td><b>EPSG:32717</b></td><td>UTM zona 17 Sur</td><td><b>Medir</b> en metros</td></tr>
+  </table>
+  <table>
+    <tr><th>Método</th><th>Qué hace</th><th>Analogía</th></tr>
+    <tr><td><code>set_crs("EPSG:4326")</code></td><td><b>Pone la etiqueta</b>; no cambia los números</td><td>Escribir "dólares" en un sobre que ya tiene dólares</td></tr>
+    <tr><td><code>to_crs("EPSG:32717")</code></td><td><b>Transforma</b> los números</td><td>Cambiar los dólares a euros</td></tr>
+  </table>
+  <table>
+    <tr><th>Lugar</th><th>Zona UTM</th><th>Distorsión al usar 32717</th></tr>
+    <tr><td>Quito</td><td>17</td><td>0,06 %</td></tr>
+    <tr><td>Amazonía este</td><td>18</td><td>0,46 %</td></tr>
+    <tr><td>Galápagos</td><td>15 y 16</td><td>1,36 %</td></tr>
+  </table>
+  <aside class="notas"><ul>
+    <li><b>Corrección del blog:</b> enlazaba 32617 (zona 17 Norte); para Ecuador es <b>32717</b>. El código anterior en R también usaba un código equivocado.</li>
+    <li>UTM Sur suma 10 000 000 m: Esmeraldas (al norte de la línea equinoccial) queda en ≈ 10 106 000 m. No es un error.</li>
+    <li>Medir área en EPSG:4326 da "grados cuadrados"; geopandas advierte.</li>
+  </ul></aside>
+</section>
+
+<!-- ===================== 7.1 ===================== -->
+<section class="diapo">
+  <h2><span class="num">7.1</span>Los tres tipos de datos espaciales</h2>
+  <p>Una sola pregunta: <b>¿qué es lo que varía por azar?</b></p>
+  <table>
+    <tr><th>Tipo</th><th>Qué tengo</th><th>Ejemplo</th><th>Pregunta típica</th></tr>
+    <tr><td><b>1. Geoestadístico</b></td><td>Mediciones en algunos puntos de algo que existe en todas partes</td><td>Temperatura en estaciones</td><td>¿Cuánto hace en mi casa, donde no hay estación?</td></tr>
+    <tr><td><b>2. De áreas (lattice)</b></td><td>Un valor por cada zona</td><td>Tasa de robos por parroquia</td><td>¿Las parroquias con más robos están juntas?</td></tr>
+    <tr><td><b>3. Patrón de puntos</b></td><td>La ubicación de eventos</td><td>Dónde ocurrió cada accidente</td><td>¿Se amontonan en ciertas esquinas?</td></tr>
+  </table>
+  <blockquote class="gancho">"Es como el clima, la libreta de calificaciones y los mosquitos. El clima está en todas partes y solo lo medimos en algunos puntos. Las notas vienen por materia, ya agrupadas. Y los mosquitos… aparecen donde les da la gana."</blockquote>
+  <aside class="notas"><ul>
+    <li>Fuente: Cressie, <i>Statistics for Spatial Data</i> (1993).</li>
+    <li>Geoestadístico: región fija y continua; aleatorio el valor. Lattice: zonas fijas que se cuentan; aleatorio el valor de cada zona. Patrón: aleatorias las ubicaciones.</li>
+    <li><b>Corrección de fondo del blog:</b> "fijo" significa dado de antemano, no "elegido por el investigador".</li>
+    <li>Aquí solo se aprende a reconocer el tipo; cómo se analiza va en su módulo.</li>
+  </ul></aside>
+</section>
+
+<!-- ===================== 7.2 ===================== -->
+<section class="diapo">
+  <h2><span class="num">7.2</span>Tipo 1 · Datos geoestadísticos <span class="simulado">simulado</span></h2>
+  <p>Llueve en todas partes, pero solo hay estaciones en algunos puntos. Estimar donde no se midió se llama <b>interpolar</b>.</p>
+  <figure><img src="figuras/geoestadistico.jpg" alt="Estaciones y superficie estimada"><figcaption>Estaciones de lluvia simuladas en Quito y superficie ilustrativa (promedio ponderado por distancia)</figcaption></figure>
+  <blockquote class="gancho">"Interpolar es lo que hacen las abuelas cuando dicen <i>si en la casa de la vecina llovió, aquí también llovió</i>. La geoestadística hace lo mismo, pero con matemáticas y diciendo qué tan segura está."</blockquote>
+  <aside class="notas"><ul>
+    <li>Definición: fenómeno que varía de forma continua, observado en un número finito de ubicaciones [Cressie, 1993].</li>
+    <li>No toda interpolación es geoestadística: esta superficie solo promedia vecinos; el kriging da además el margen de error.</li>
+    <li><b>Corrección del blog:</b> el investigador elige los puntos de muestreo, no "el área"; el mapa de burbujas de Argentina eran datos de área.</li>
+  </ul></aside>
+</section>
+
+<section class="diapo">
+  <h2><span class="num">7.2</span>Un clásico: Meuse</h2>
+  <figure><img src="figuras/meuse.jpg" alt="Meuse: plomo según las coordenadas"><figcaption>Meuse: plomo en 155 muestras de las llanuras del río Mosa (Stein, Países Bajos). Datos del paquete sp de R, vía scikit-gstat</figcaption></figure>
+  <aside class="notas"><ul>
+    <li>El plomo baja al alejarse del río: hay una tendencia según la coordenada.</li>
+    <li>Para negocio: estimar demanda, precios de vivienda o señal celular donde no hay medición.</li>
+  </ul></aside>
+</section>
+
+<!-- ===================== 7.3 ===================== -->
+<section class="diapo">
+  <h2><span class="num">7.3</span>Tipo 2 · Datos de áreas: el mapa de conteos que miente <span class="simulado">simulado</span></h2>
+  <figure><img src="figuras/conteo_tasa_provincias.jpg" alt="Conteo frente a tasa por provincia"><figcaption>Delitos simulados: número frente a tasa por 100 000 habitantes, por provincia</figcaption></figure>
+  <p>Con el <b>número</b> de delitos, Guayas y Pichincha salen siempre arriba: ahí vive más gente. Un mapa de conteos casi siempre es un mapa de <b>dónde vive la gente</b>.</p>
+  <aside class="notas"><ul>
+    <li>Las zonas vienen dadas (INEC, municipio); cada valor resume toda la zona: no tiene sentido interpolar.</li>
+    <li>Rehace con datos simulados los gráficos 3.3 y 3.4 de la tesis del autor (que usaban datos reales).</li>
+  </ul></aside>
+</section>
+
+<section class="diapo">
+  <h2><span class="num">7.3</span>La solución: tasas por 100 000 habitantes</h2>
+  <p style="text-align:center;font-size:clamp(18px,2.4vw,28px)">tasa = <sup>número de casos</sup>&frasl;<sub>población</sub> × 100 000</p>
+  <table>
+    <tr><th>Cantón (simulado)</th><th>Robos</th><th>Población</th><th>Tasa por 100 000 hab.</th></tr>
+    <tr><td>Grande</td><td>1 000</td><td>2 000 000</td><td>50</td></tr>
+    <tr><td>Pequeño</td><td>60</td><td>40 000</td><td><b>150</b></td></tr>
+  </table>
+  <p>Con conteos, el grande parece 16 veces peor. Con tasas, el pequeño tiene <b>el triple de riesgo</b>.</p>
+  <figure><img src="figuras/conteo_tasa_cantones.jpg" alt="Conteo frente a tasa por cantón" style="max-height:38vh"><figcaption>Por cantón: un cantón pequeño queda entre las tasas más altas con pocos delitos (simulado)</figcaption></figure>
+  <blockquote class="gancho">"Decir que Quito tiene más robos que Puerto Quito es como decir que una familia de diez come más arroz que una de dos. Cierto, pero no nos dice quién come más por persona."</blockquote>
+  <aside class="notas"><ul>
+    <li>Lo importante es el <b>mismo denominador</b> para todas las zonas; 100 000 es convención [CDC, NCHS].</li>
+    <li>Advertencias: (1) con poca gente la tasa salta por azar (1 caso en 2 000 hab. da 50; 2 casos dan 100); (2) en salud se usan tasas ajustadas por edad.</li>
+    <li><b>Corrección del blog:</b> "accidentalidad en sitios de una ciudad" son puntos; el ejemplo es "por parroquia urbana".</li>
+  </ul></aside>
+</section>
+
+<!-- ===================== 7.4 ===================== -->
+<section class="diapo">
+  <h2><span class="num">7.4</span>Tipo 3 · Patrones de puntos <span class="simulado">simulado</span></h2>
+  <p>Lo interesante <b>no es un valor medido, sino el lugar mismo</b>. Nadie decide dónde ocurre un accidente.</p>
+  <figure><img src="figuras/patrones.jpg" alt="Patrones aleatorio, agrupado y regular"><figcaption>Patrones simulados: aleatorio, agrupado y regular</figcaption></figure>
+  <blockquote class="gancho">"Las gasolineras se evitan entre ellas; las panaderías del centro, en cambio, se juntan. Ese comportamiento tiene nombre y se puede medir."</blockquote>
+  <aside class="notas"><ul>
+    <li>Aleatoriedad espacial completa: cada evento cae al azar, sin depender de los demás (se prueba en su módulo).</li>
+    <li>Patrón marcado: cada evento trae un dato extra (tipo de delito).</li>
+    <li><b>Correcciones del blog:</b> en un patrón de puntos no se seleccionan sitios; los eventos son discretos, lo continuo puede ser su marca.</li>
+  </ul></aside>
+</section>
+
+<section class="diapo">
+  <h2><span class="num">7.4</span>Delitos simulados en Quito y Guayaquil <span class="simulado">simulado</span></h2>
+  <div class="dos">
+    <figure><img src="figuras/patron_quito.jpg" alt="Delitos simulados en Quito"><figcaption>Quito, por parroquias (simulado)</figcaption></figure>
+    <figure><img src="figuras/patron_guayaquil.jpg" alt="Delitos simulados en Guayaquil"><figcaption>Guayaquil, por parroquias (simulado)</figcaption></figure>
+  </div>
+  <aside class="notas"><ul>
+    <li>Rehacen con delitos <b>simulados</b> los gráficos 3.5 y 3.6 de la tesis del autor (que usaban datos reales).</li>
+  </ul></aside>
+</section>
+
+<!-- ===================== 8 ===================== -->
+<section class="diapo">
+  <h2><span class="num">8</span>Cierre · Del mapa de Snow al agente</h2>
+  <p>En 1854, un médico tuvo que caminar casa por casa, preguntar, dibujar a mano y convencer a una junta escéptica. Hoy, alguien podrá escribir en un chat <i>¿dónde se concentran los robos simulados en Quito?</i> y recibir el mapa en segundos.</p>
+  <p>La pregunta sigue siendo la de Snow: <b>¿dónde?</b> Lo que cambió es que la respuesta llega a cualquier persona.</p>
+  <h3>Lo que nos llevamos hoy</h3>
+  <ol>
+    <li>Un dato espacial es un dato que sabe <b>dónde</b> está.</li>
+    <li>Se representa con <b>puntos, líneas y polígonos</b>.</li>
+    <li>Sin <b>sistema de coordenadas</b>, las coordenadas son solo números. <b>Se guarda en grados, se mide en metros.</b></li>
+    <li>Hay <b>tres tipos</b> de datos espaciales, y saber cuál tengo decide cómo lo analizo.</li>
+    <li>Para comparar zonas, <b>tasas, no conteos</b>.</li>
+  </ol>
+  <aside class="notas"><ul>
+    <li>El agente de IA es un <b>habilitador</b> para consultar y ejecutar lo construido, no algo que "programa solo".</li>
+    <li>Ya existen 5 herramientas: listar provincias, mostrar el mapa de una provincia, describir una capa, tabla de frecuencias y zonas con mayor tasa.</li>
+  </ul></aside>
+</section>
+
+<!-- ===================== Glosario ===================== -->
+<section class="diapo">
+  <h2>Glosario</h2>
+  <table>
+    <tr><th>Término</th><th>Definición sencilla</th></tr>
+    <tr><td>Dato espacial</td><td>Dato que, además de decir qué pasó, dice dónde</td></tr>
+    <tr><td>Geometría / Atributo</td><td>Dónde está y qué forma tiene / lo que sabemos del objeto</td></tr>
+    <tr><td>Análisis espacial</td><td>Análisis cuyo resultado cambia si cambian las ubicaciones</td></tr>
+    <tr><td>Geoanalítica</td><td>Análisis espacial al servicio de una decisión</td></tr>
+    <tr><td>SIG</td><td>Sistema de Información Geográfica</td></tr>
+    <tr><td>Geocomputación</td><td>Trabajar con datos geográficos usando código, de forma repetible</td></tr>
+    <tr><td>Geoestadística</td><td>Estimar valores de fenómenos continuos donde no se midió</td></tr>
+    <tr><td>GeoIA</td><td>Inteligencia artificial aplicada a datos con ubicación</td></tr>
+    <tr><td>Primera ley de Tobler</td><td>Todo está relacionado, pero lo cercano más que lo lejano</td></tr>
+    <tr><td>Objeto discreto / Fenómeno continuo</td><td>Algo con borde claro que se cuenta / algo que existe en todas partes y cambia poco a poco</td></tr>
+    <tr><td>Vector / Raster</td><td>Puntos, líneas y polígonos / cuadrícula de celdas (no se usa en el curso)</td></tr>
+    <tr><td>Vértice</td><td>Cada punto que forma una línea o el borde de un polígono</td></tr>
+    <tr><td>Envolvente convexa</td><td>El polígono más pequeño que encierra un grupo de puntos</td></tr>
+    <tr><td>GeoDataFrame / GeoPackage</td><td>Tabla con columna de geometría / formato recomendado de un solo archivo</td></tr>
+    <tr><td>CRS</td><td>Regla que convierte números en lugares de la Tierra</td></tr>
+    <tr><td>Proyección / Datum</td><td>Forma de aplanar la Tierra / cómo se amarra el modelo a la Tierra real</td></tr>
+    <tr><td>EPSG:4326 / EPSG:32717</td><td>WGS 84 para guardar / UTM 17 Sur para medir en metros</td></tr>
+    <tr><td><code>set_crs</code> / <code>to_crs</code></td><td>Poner la etiqueta / transformar los números</td></tr>
+    <tr><td>Interpolar</td><td>Estimar un valor donde no se midió usando los puntos cercanos</td></tr>
+    <tr><td>Lattice / Patrón de puntos</td><td>Un valor por zona dada / ubicaciones de eventos</td></tr>
+    <tr><td>Patrón marcado</td><td>Patrón de puntos donde cada evento trae un dato extra</td></tr>
+    <tr><td>Tasa por 100 000 hab.</td><td>Casos divididos para la población, por 100 000</td></tr>
+    <tr><td>Diagrama de Voronoi</td><td>Zonas de "punto más cercano" (la idea de la línea de Snow)</td></tr>
+  </table>
+</section>
+
+<!-- ===================== Bibliografía ===================== -->
+<section class="diapo">
+  <h2>Bibliografía</h2>
+  <h3>Libros de Python para datos espaciales</h3>
+  <ul>
+    <li>Dorman, Graser, Nowosad y Lovelace (2025). <i>Geocomputation with Python</i>. CRC Press · py.geocompx.org</li>
+    <li>Rey, Arribas-Bel y Wolf (2023). <i>Geographic Data Science with Python</i>. CRC Press · geographicdata.science/book</li>
+    <li>Tenkanen, Heikinheimo y Whipp. <i>Introduction to Python for Geographic Data Analysis</i> · pythongis.org</li>
+    <li>McClain (2022). <i>Python for Geospatial Data Analysis</i>. O'Reilly</li>
+    <li>Wu (2025). <i>Introduction to GIS Programming</i> · gispro.gishub.org</li>
+  </ul>
+  <h3>Fuentes citadas</h3>
+  <ul style="font-size:15px">
+    <li>Brody et al. (2000). Map-making and myth-making in Broad Street. <i>The Lancet</i>, 356, 64–68.</li>
+    <li>Chilès y Desassis (2018). Fifty years of kriging. Springer.</li>
+    <li>Cressie, N. (1993). <i>Statistics for Spatial Data</i>. Wiley.</li>
+    <li>de Smith, Goodchild y Longley (2018). <i>Geospatial Analysis</i> (6.ª ed.).</li>
+    <li>Goodchild, M. F. (2008). Data Analysis, Spatial. <i>Encyclopedia of GIS</i>.</li>
+    <li>Longley et al. (2005). <i>Geographic Information Systems and Science</i>. Wiley.</li>
+    <li>Lovelace, Nowosad y Muenchow. <i>Geocomputation with R</i> (2.ª ed.).</li>
+    <li>Moran (1950). <i>Biometrika</i>, 37, 17–23.</li>
+    <li>Openshaw y Abrahart (2000). <i>GeoComputation</i>. Taylor &amp; Francis.</li>
+    <li>Snow, J. (1855). <i>On the Mode of Communication of Cholera</i>.</li>
+    <li>Tobler, W. R. (1970). <i>Economic Geography</i>, 46, 234–240.</li>
+    <li>Wackernagel, H. (2013). <i>Basics in Geostatistics</i>.</li>
+  </ul>
+  <p style="font-size:14px">Imágenes: retrato y mapa de John Snow, Wikimedia Commons, dominio público. Datos: INEC (2012); Meuse (sp de R vía scikit-gstat); todo lo demás es <b>simulado</b>.</p>
+</section>
+
+</main>
+
+<footer class="pie">
+  <button id="anterior" aria-label="Diapositiva anterior">←</button>
+  <span id="contador">1 / 1</span>
+  <span>N: notas</span>
+  <button id="siguiente" aria-label="Diapositiva siguiente">→</button>
+</footer>
+
+<script>
+  (function () {
+    var diapos = Array.prototype.slice.call(document.querySelectorAll("section.diapo"));
+    var actual = 0;
+    var inicial = parseInt((location.hash || "").replace("#", ""), 10);
+    if (!isNaN(inicial) && inicial >= 1 && inicial <= diapos.length) { actual = inicial - 1; }
+    function mostrar(i) {
+      actual = Math.max(0, Math.min(diapos.length - 1, i));
+      diapos.forEach(function (d, j) { d.classList.toggle("activa", j === actual); });
+      document.getElementById("contador").textContent = (actual + 1) + " / " + diapos.length;
+      history.replaceState(null, "", "#" + (actual + 1));
+    }
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowRight" || e.key === "PageDown" || e.key === " ") { mostrar(actual + 1); e.preventDefault(); }
+      if (e.key === "ArrowLeft" || e.key === "PageUp") { mostrar(actual - 1); e.preventDefault(); }
+      if (e.key === "n" || e.key === "N") { document.body.classList.toggle("ver-notas"); }
+      if (e.key === "Home") { mostrar(0); }
+      if (e.key === "End") { mostrar(diapos.length - 1); }
+    });
+    document.getElementById("anterior").addEventListener("click", function () { mostrar(actual - 1); });
+    document.getElementById("siguiente").addEventListener("click", function () { mostrar(actual + 1); });
+    mostrar(actual);
+  })();
+</script>
+</body>
+</html>

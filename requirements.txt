@@ -1,0 +1,49 @@
+# GeoIA con Python - dependencias del curso
+# Verificadas en Windows con Python 3.14 (instaladores ya compilados).
+# Instalar con:  pip install -r requirements.txt
+# Comprobar con: python -m geoia.verificar
+
+# --- Datos espaciales ---
+geopandas==1.2.0
+shapely==2.2.0
+pyproj==3.8.0
+pyogrio==0.13.0
+geodatasets==2026.11.0
+mapclassify==2.11.0
+
+# --- Mapas, graficos y tablero ---
+matplotlib==3.11.2
+folium==0.20.0
+streamlit==1.66.1
+streamlit-folium==0.27.4
+
+# --- Redes y estadistica espacial ---
+osmnx==2.1.1
+networkx==3.7
+libpysal==4.15.1
+esda==2.10.0
+scikit-gstat==1.0.27
+pykrige==1.7.3
+
+# --- Aprendizaje automatico ---
+scikit-learn==1.9.1
+xgboost==3.4.1
+optuna==5.0.0
+shap==0.54.1
+torch==2.15.0
+torch_geometric==2.8.1
+
+# --- Agentes de IA ---
+langchain==1.4.8
+langgraph==1.2.19
+langchain-anthropic==1.7.9
+langchain-openai==1.7.3
+python-dotenv==1.2.4
+
+# --- Pruebas y cuadernos ---
+pytest==9.2.0
+nbmake==1.5.5
+ipykernel==7.4.0
+
+# --- Paquete del curso (geoia) ---
+-e .

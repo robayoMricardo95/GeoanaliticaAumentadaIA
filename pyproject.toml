@@ -1,0 +1,21 @@
+# Solo declara el paquete del curso para poder hacer "import geoia".
+# Las dependencias viven en requirements.txt (constitucion, regla 12).
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "geoia"
+version = "0.1.0"
+description = "Funciones del curso GeoIA con Python (Sociedad Ecuatoriana de Estadistica)"
+requires-python = ">=3.14"
+
+[tool.setuptools]
+packages = ["geoia", "geoia.agentes"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+filterwarnings = [
+    "ignore::DeprecationWarning",
+    "ignore:Se repararon:UserWarning",
+]

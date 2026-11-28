@@ -1,0 +1,76 @@
+# ============================================
+# GeoIA con Python - .gitignore
+# ============================================
+
+# --- Claves y secretos (nunca a Git) ---
+.env
+.env.*
+!.env.ejemplo
+.streamlit/secrets.toml
+
+# --- Claude Code: solo lo personal ---
+# Las skills de Spec Kit (.claude/skills) SÍ se versionan
+.claude/settings.local.json
+.claude/*.local.*
+
+# --- Entornos virtuales ---
+.venv/
+venv/
+env/
+*.doc
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# --- Jupyter ---
+.ipynb_checkpoints/
+
+# --- Pruebas ---
+.pytest_cache/
+.coverage
+htmlcov/
+
+# --- Datos generados (se recrean con el script de datos simulados) ---
+data/generated/
+data/cache/
+datos/generados/*
+!datos/generados/.gitkeep
+
+# --- Caché de redes viales (osmnx descarga mapas aquí) ---
+cache/
+
+# --- Modelos entrenados (ML y DL) ---
+models/
+*.pkl
+*.joblib
+*.pt
+*.pth
+
+# --- Archivos geoespaciales temporales ---
+*.gpkg-journal
+*.gpkg-wal
+*.gpkg-shm
+
+# --- Salidas temporales ---
+outputs/
+*.log
+
+# --- Office (archivos temporales al abrir Word) ---
+~$*
+
+# --- Sistema y editor ---
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+# --- Datos que la constitución v3.0.0 (regla 8) ya no permite usar ---
+datos/publicos/Data Points/
+datos/publicos/Shape File/Semplades/DISTRITOS.*
+datos/publicos/Shape File/Semplades/Distritos.zip
+datos/publicos/Shape File/Semplades/CIRCUITOS.*
