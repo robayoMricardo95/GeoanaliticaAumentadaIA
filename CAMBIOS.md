@@ -84,3 +84,12 @@ Formato: **fecha · módulo · qué cambió · por qué** (constitución, regla 
   - **Pensum**: el stack dice pip y `requirements.txt` (decisión del autor).
 - **Por qué**: el pensum vigente pone las tasas y los tres tipos en el módulo 02, y la lectura y chequeo de capas en el 01.
 - **Compatibilidad (regla 29)**: el módulo 01 aún no se publicó (no tiene etiqueta `modulo-01`). Las funciones de tasas, delitos y tres tipos se conservan en `geoia/introduccion.py` con sus pruebas, para que el módulo 02 las retome.
+
+## 2026-11-29 · Constitución · Enmienda a v4.1.0
+
+- **Qué cambió**:
+  - **Regla 8**: se permiten la encuesta sociodemográfica del INEC (solo agregada) y las bases del curso anterior que el autor modificó con un factor de simulación.
+  - **Regla 8.1**: `Data Points` pasa de "solo referencia" a "datos del curso" y se distribuye por Google Drive, con el enlace en `datos/LEEME.md`.
+  - **Regla 14**: se agregan rdata y openpyxl para leer las bases `.RData` y `.xlsx`.
+  - **Regla 37**: queda referenciado el enlace de Drive.
+- **Por qué**: el módulo 02 usa las mismas bases que los scripts del curso anterior. Son datos simulados por el autor, salvo la encuesta y la población, que son del INEC. Por su peso no se suben al repositorio.

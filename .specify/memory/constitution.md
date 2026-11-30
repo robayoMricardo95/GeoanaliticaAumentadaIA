@@ -44,22 +44,30 @@ tablero y lo que responde el agente sea siempre el mismo cálculo.
    - OpenStreetMap, para el mapa de fondo, lugares de interés (colegios, hospitales, UPC) y la
      red vial;
    - capas públicas oficiales: límites de provincias, cantones y parroquias del INEC, población
-     del INEC y subcircuitos de policía.
+     del INEC y subcircuitos de policía;
+   - la encuesta sociodemográfica del INEC (`Data_Sociodemografica.RData`), anonimizada y
+     pública, que se muestra solo agregada por zona, nunca registro por registro;
+   - las bases del curso anterior modificadas por el autor con un factor de simulación (por
+     ejemplo, `Delitos ECU.xlsx` y los conteos de `Base_Delitos.RData`), que se rotulan
+     "simulado".
 
    Las capas oficiales ya están descargadas y el código las lee desde la carpeta del proyecto;
    nunca las descarga. Los cruces entre capas oficiales se hacen por el código DPA (provincia,
-   cantón, parroquia), leído siempre como texto. Está prohibido usar datos reales de personas o
-   de empresas.
+   cantón, parroquia), leído siempre como texto. Fuera de la encuesta del INEC agregada, está
+   prohibido usar datos reales de personas o de empresas.
 
    8.1 Carpeta de datos:
    - `datos/publicos/Shape File`: capas espaciales oficiales (límites del INEC y subcircuitos).
      Se leen tal como están.
    - `datos/publicos/StopWords`: listas de palabras vacías para estandarizar direcciones
      (módulo 03).
-   - `datos/publicos/Data Points`: material de referencia del curso anterior en R. Puede contener
-     registros reales: no se usa como dato del curso, solo como guía de la estructura que deben
-     imitar los datos simulados. No se sube al repositorio (va en `.gitignore`).
-   - `datos/generados`: datos simulados creados por `geoia/` con semilla fija.
+   - `datos/publicos/Data Points`: bases del curso anterior en R. Todas están modificadas por el
+     autor con un factor de simulación, salvo la encuesta sociodemográfica y la población, que son
+     del INEC. Se usan como datos del curso según la regla 8. Por su peso no se suben al
+     repositorio (van en `.gitignore`): se distribuyen en una carpeta de Google Drive cuyo enlace
+     queda en `datos/LEEME.md`, y cada participante las descarga en esta misma carpeta.
+   - `datos/generados`: datos creados por `geoia/` (simulados con semilla fija o preparados a
+     partir de las fuentes anteriores).
 
    Las carpetas de origen conservan sus nombres actuales aunque no sigan la regla 7; el código
    las referencia con pathlib.
@@ -83,7 +91,8 @@ libres de información sensible.
 14. Librerías base: geopandas, shapely, pyproj, geodatasets, matplotlib, folium, mapclassify,
     streamlit, streamlit-folium, osmnx, networkx, libpysal, esda, scikit-gstat, pykrige,
     scikit-learn, xgboost, optuna, shap, torch, torch_geometric, langchain, langchain-anthropic,
-    langgraph, langsmith, python-dotenv, pytest y nbmake.
+    langgraph, langsmith, python-dotenv, pytest y nbmake. Para leer las bases del curso anterior:
+    rdata (archivos `.RData`) y openpyxl (archivos `.xlsx`).
 15. Una librería que no instale en Windows con Python 3.14 se reemplaza por otra equivalente, y el
     cambio se registra en `CAMBIOS.md`. Cualquier librería nueva se justifica en la especificación
     del módulo.
@@ -193,7 +202,8 @@ cuadernos y versiones ya entregadas.
 36. Las presentaciones se publican en GitHub Pages desde la carpeta `presentaciones/`, con un
     índice que enlaza las de todos los módulos.
 37. Nunca se suben claves, datos privados ni código de infraestructura propia. La carpeta
-    `datos/publicos/Data Points` no se sube.
+    `datos/publicos/Data Points` no se sube: se distribuye por Google Drive, con el enlace en
+    `datos/LEEME.md`.
 
 ## IX. Insumos para las especificaciones
 
@@ -258,5 +268,12 @@ cuadernos y versiones ya entregadas.
   - Insumos: nueva sección IX en `docs-MdRuta/` (reglas 38 y 39).
   - Numeración: las reglas siguen la del autor. El contenido de las antiguas reglas 31
     (imágenes) y 32 (material en R) pasa a 25.1 y 39.1.
+- **2026-11-29 · v4.1.0**:
+  - regla 8: se permiten la encuesta sociodemográfica del INEC (solo agregada) y las bases del
+    curso anterior modificadas por el autor con factor de simulación;
+  - regla 8.1: `Data Points` pasa de "solo referencia" a "datos del curso", distribuidos por
+    Google Drive;
+  - regla 14: rdata y openpyxl;
+  - regla 37: enlace a Drive en `datos/LEEME.md`.
 
-**Versión**: 4.0.0 | **Ratificada**: 2026-11-03 | **Última enmienda**: 2026-11-28
+**Versión**: 4.1.0 | **Ratificada**: 2026-11-03 | **Última enmienda**: 2026-11-29

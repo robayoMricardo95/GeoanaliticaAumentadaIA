@@ -40,6 +40,10 @@ langchain-anthropic==1.7.9
 langsmith==0.16.2
 python-dotenv==1.2.4
 
+# --- Bases del curso anterior (archivos .RData y .xlsx) ---
+rdata==1.1.0
+openpyxl==3.1.5
+
 # --- Pruebas y cuadernos ---
 pytest==9.2.0
 nbmake==1.5.5
