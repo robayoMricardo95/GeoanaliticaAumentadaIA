@@ -15,6 +15,9 @@ packages = ["geoia", "geoia.agentes"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+markers = [
+    "requiere_data_points: necesita datos/publicos/Data Points (se descarga de Drive)",
+]
 filterwarnings = [
     "ignore::DeprecationWarning",
     "ignore:Se repararon:UserWarning",

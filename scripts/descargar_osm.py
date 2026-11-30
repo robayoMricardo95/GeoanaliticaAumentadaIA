@@ -67,19 +67,44 @@ def _vias(poligono) -> gpd.GeoDataFrame:
     return salida.to_crs(EPSG_GUARDAR)
 
 
+SERVIDORES = [
+    "https://overpass-api.de/api",
+    "https://overpass.kumi.systems/api",
+    "https://maps.mail.ru/osm/tools/overpass/api",
+]
+
+
+def _con_reintentos(funcion, *args):
+    """Reintenta con espera creciente y cambia de servidor si Overpass está saturado."""
+    import time
+
+    espera = 20
+    for intento in range(8):
+        ox.settings.overpass_url = SERVIDORES[intento % len(SERVIDORES)]
+        try:
+            return funcion(*args)
+        except Exception as error:  # servidor saturado o caído: se reintenta
+            print(f"  intento {intento + 1} en {ox.settings.overpass_url} falló "
+                  f"({type(error).__name__}); espero {espera} s")
+            time.sleep(espera)
+            espera = min(espera * 2, 300)
+    raise RuntimeError("No se pudo descargar de OpenStreetMap después de 8 intentos.")
+
+
 def main() -> None:
     ox.settings.http_user_agent = "GeoIA-curso/1.0"
     ox.settings.cache_folder = str(DATOS_GENERADOS / "cache_osm")
+    ox.settings.requests_timeout = 300
     CARPETA.mkdir(parents=True, exist_ok=True)
     parroquias = gi.cargar_limites("parroquias")
     poligono = parroquias.loc[
         parroquias["codigo_parroquia"] == PARROQUIA_QUITO_URBANO, "geometry"
     ].iloc[0]
     for nombre, etiquetas in LUGARES.items():
-        capa = _lugares(poligono, etiquetas)
+        capa = _con_reintentos(_lugares, poligono, etiquetas)
         capa.to_file(CARPETA / f"{nombre}.gpkg", driver="GPKG")
         print(f"✔ {nombre}: {len(capa)} lugares")
-    vias = _vias(poligono)
+    vias = _con_reintentos(_vias, poligono)
     vias.to_file(CARPETA / "vias.gpkg", driver="GPKG")
     print(f"✔ vias: {len(vias)} tramos")
     (CARPETA / "fuente.md").write_text(

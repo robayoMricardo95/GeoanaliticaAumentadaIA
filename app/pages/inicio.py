@@ -34,6 +34,14 @@ st.page_link(
 st.caption("Elija una provincia, véala con sus cantones o parroquias del INEC y revise si la "
            "capa está lista para usarse.")
 
+st.page_link(
+    "pages/02_operaciones.py",
+    label="02 · Datos y operaciones espaciales",
+    icon="🗺️",
+)
+st.caption("Cuente los incidentes simulados por zona, compare tasas por provincia y vea mapas "
+           "de puntos, grupos y calor.")
+
 st.divider()
 st.caption("El chat con el agente de IA se activa en el módulo 05. Sin clave configurada, "
            "todo lo demás funciona.")

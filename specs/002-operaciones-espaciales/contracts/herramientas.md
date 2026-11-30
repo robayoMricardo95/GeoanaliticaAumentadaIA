@@ -9,8 +9,8 @@ comunes:
 
 | Herramienta | Parámetros | Respuesta |
 |---|---|---|
-| `contar_por_zona` | `nivel: Literal["provincias","cantones","parroquias","subcircuitos"]`, `provincia: str \| None`, `tipo_delito: Literal[<15 tipos>] \| None`, `cantidad: int = 10` (1–30) | tabla Markdown con las zonas de más incidentes |
-| `calcular_tasa` | `tipo_delito: Literal[<15 tipos>] \| None`, `cantidad: int = 5` (1–23) | ranking de provincias por tasa por 100 000 (población INEC 2017) |
+| `contar_por_zona` | `nivel: Literal["provincias","cantones","parroquias","subcircuitos"]`, `provincia: str \| None`, `tipo_delito: Literal[<29 tipos>] \| None`, `cantidad: int = 10` (1–30) | tabla Markdown con las zonas de más incidentes |
+| `calcular_tasa` | `tipo_delito: Literal[<29 tipos>] \| None`, `cantidad: int = 5` (1–23) | ranking de provincias por tasa por 100 000 (población INEC 2017) |
 | `zona_de_influencia` | `lugar: Literal["colegios","hospitales","upc"]`, `metros: int = 300` (50–2000), `tipo_delito \| None` | "N incidentes simulados a menos de X m de un colegio en Quito urbano"; `content_and_artifact` con el mapa |
 | `mostrar_mapa_incidentes` | `provincia: str`, `tipo_delito \| None`, `tipo_mapa: Literal["coropletico","puntos","grupos","calor"]` | `content_and_artifact`: resumen y `folium.Map` |
 

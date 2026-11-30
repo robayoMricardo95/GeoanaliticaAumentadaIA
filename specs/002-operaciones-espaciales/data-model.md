@@ -13,7 +13,7 @@ Convenciones del curso:
 | `id_incidente` | entero | 1 a 140 479, en el orden del archivo |
 | `fecha` | fecha | 2014 |
 | `hora` | texto `HH:MM` | de la columna `Hora` |
-| `delito` | texto | uno de los 15 tipos de la base (lista cerrada) |
+| `delito` | texto | uno de los 29 tipos de la base (lista cerrada) |
 | `provincia`, `canton`, `parroquia`, `subcircuito` | texto | nombres declarados, con la codificación reparada |
 | `codigo_provincia`, `codigo_canton`, `codigo_parroquia` | texto (2, 4, 6) | pertenencia declarada, homologada con la tabla de la capa de parroquias; vacío si no cruza |
 | `codigo_subcircuito` | texto | pertenencia declarada, homologada con la capa de subcircuitos (nombre dentro de su provincia); vacío si es "S/D" o no cruza |
@@ -47,7 +47,7 @@ Galápagos (20) y la zona 90 no están: su población queda vacía y lleva un av
 | `hombre`, `mujer` | conteos por género (12 a 26 años) |
 | `encuestados` | total de personas de 12 a 26 años encuestadas |
 | `primaria_pct`, `secundaria_pct`, `universitario_pct` | porcentajes sobre `encuestados` |
-| `origen` | "encuesta INEC" |
+| `origen_estadisticas` | "encuesta INEC" (la capa conserva `origen` = "INEC 2012") |
 | `geometry` | polígono del cantón (INEC 2012) |
 
 Unidos a las 224 capas de cantones: 207 tienen datos y `2302` no cruza (se informa).

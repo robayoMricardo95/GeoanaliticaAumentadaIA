@@ -2,6 +2,8 @@
 
 import importlib.metadata
 
+from conftest import HAY_DATA_POINTS
+
 from geoia import verificar
 
 
@@ -14,15 +16,20 @@ def test_revisar_librerias_cubre_requirements():
         assert {"nombre", "version_esperada", "version_instalada", "ok", "motivo"} <= set(r)
 
 
+
 def test_pruebas_minimas_pasan():
     pruebas = verificar.pruebas_minimas()
-    assert len(pruebas) == 3
-    assert all(p["ok"] for p in pruebas), pruebas
+    assert len(pruebas) == 4
+    assert all(p["ok"] for p in pruebas[:3]), pruebas
+    assert pruebas[3]["ok"] is HAY_DATA_POINTS
+    if not HAY_DATA_POINTS:
+        assert "LEEME" in pruebas[3]["detalle"]
 
 
 def test_main_entorno_completo(capsys):
-    assert verificar.main() == 0
-    assert "Entorno listo" in capsys.readouterr().out
+    assert verificar.main() == (0 if HAY_DATA_POINTS else 1)
+    salida = capsys.readouterr().out
+    assert ("Entorno listo" in salida) is HAY_DATA_POINTS
 
 
 def test_main_detecta_libreria_faltante(monkeypatch, capsys):

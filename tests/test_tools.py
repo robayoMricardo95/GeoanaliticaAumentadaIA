@@ -1,20 +1,26 @@
 """Pruebas de las herramientas del agente (geoia.tools)."""
 
+from pathlib import Path
+
 import folium
 import pytest
+from conftest import requiere_data_points
 
 from geoia.tools import HERRAMIENTAS
+
+HAY_OSM = Path(__file__).resolve().parent.parent.joinpath(
+    "datos", "publicos", "OSM", "colegios.gpkg").exists()
 
 POR_NOMBRE = {h.name: h for h in HERRAMIENTAS}
 
 
-def test_herramientas_del_modulo_01():
-    assert set(POR_NOMBRE) == {
-        "listar_provincias",
-        "mostrar_mapa_provincia",
-        "describir_capa",
-        "tabla_frecuencias",
-    }
+def test_herramientas_registradas():
+    nombres = [h.name for h in HERRAMIENTAS]
+    # Las del módulo 01 van primero y no cambian de orden (regla 29).
+    assert nombres[:4] == ["listar_provincias", "mostrar_mapa_provincia", "describir_capa",
+                           "tabla_frecuencias"]
+    assert nombres[4:] == ["contar_por_zona", "calcular_tasa", "zona_de_influencia",
+                           "mostrar_mapa_incidentes"]
     for herramienta in HERRAMIENTAS:
         assert herramienta.description.strip()
         assert herramienta.args_schema is not None
@@ -80,3 +86,68 @@ def test_herramientas_no_escriben_en_datos(tmp_path, monkeypatch):
         assert list(tmp_path.iterdir()) == []
     finally:
         gi._leer_limites.cache_clear()
+
+
+# ---------------------------------------------------------------- Módulo 02
+
+
+@requiere_data_points
+def test_contar_por_zona():
+    respuesta = POR_NOMBRE["contar_por_zona"].invoke(
+        {"nivel": "parroquias", "provincia": "Guayas", "tipo_delito": "HURTO", "cantidad": 3})
+    assert "simulados" in respuesta and "Guayaquil" in respuesta
+
+
+@requiere_data_points
+def test_calcular_tasa():
+    respuesta = POR_NOMBRE["calcular_tasa"].invoke({"tipo_delito": "ROBO A PERSONAS"})
+    assert "100 000" in respuesta and "INEC 2017" in respuesta
+
+
+@requiere_data_points
+@pytest.mark.skipif(not HAY_OSM, reason="Faltan las capas de datos/publicos/OSM")
+def test_zona_de_influencia_con_artefacto():
+    mensaje = POR_NOMBRE["zona_de_influencia"].invoke(
+        {"type": "tool_call", "id": "3", "name": "zona_de_influencia",
+         "args": {"lugar": "colegios", "metros": 300}})
+    assert "a menos de 300 m" in mensaje.content and "simulados" in mensaje.content
+    assert isinstance(mensaje.artifact, folium.Map)
+
+
+@requiere_data_points
+def test_mostrar_mapa_incidentes_con_artefacto():
+    mensaje = POR_NOMBRE["mostrar_mapa_incidentes"].invoke(
+        {"type": "tool_call", "id": "4", "name": "mostrar_mapa_incidentes",
+         "args": {"provincia": "Pichincha", "tipo_mapa": "calor"}})
+    assert "Pichincha" in mensaje.content and isinstance(mensaje.artifact, folium.Map)
+
+
+@pytest.mark.parametrize(
+    ("nombre", "argumentos", "esperado"),
+    [
+        ("contar_por_zona", {"tipo_delito": "VOLAR"}, "HURTO"),
+        ("calcular_tasa", {"cantidad": 0}, "mayor o igual a 1"),
+        ("zona_de_influencia", {"metros": 5}, "mayor o igual a 50"),
+        ("mostrar_mapa_incidentes", {"provincia": "Loja", "tipo_mapa": "barras"}, "calor"),
+    ],
+)
+def test_entradas_invalidas_modulo_02(nombre, argumentos, esperado):
+    respuesta = POR_NOMBRE[nombre].invoke(argumentos)
+    texto = respuesta if isinstance(respuesta, str) else respuesta[0]
+    assert esperado in texto
+
+
+@requiere_data_points
+def test_herramientas_02_no_escriben_en_datos(tmp_path, monkeypatch):
+    from geoia import introduccion as gi
+    from geoia import operaciones as go
+
+    monkeypatch.setattr(gi, "DATOS_GENERADOS", tmp_path)
+    monkeypatch.setattr(go, "DATOS_GENERADOS", tmp_path)
+    go._incidentes.cache_clear()
+    go._encuesta.cache_clear()
+    try:
+        POR_NOMBRE["calcular_tasa"].invoke({})
+        assert list(tmp_path.iterdir()) == []
+    finally:
+        go._incidentes.cache_clear()

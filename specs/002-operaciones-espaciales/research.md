@@ -151,7 +151,7 @@ los datos reales de `datos/publicos/`.
   fija (semilla) y se avisa ("se muestran 5 000 de N").
 - **Capas y etiquetas**: un `LayerControl` permite prender y apagar capas. Las etiquetas van en
   `representative_point()`.
-- **Mapa base**: CartoDB Positron u OpenStreetMap, sin clave (no se usa Stamen).
+- **Mapa base**: OpenStreetMap, sin clave (no se usa Stamen; CartoDB Positron ahora pide clave en folium).
 
 ## R10. Pruebas sin `Data Points`
 

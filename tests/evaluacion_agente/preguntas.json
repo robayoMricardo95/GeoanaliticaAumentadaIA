@@ -9,19 +9,64 @@
     "modulo": "01",
     "pregunta": "Muéstrame el mapa de Manabí con sus parroquias",
     "herramienta_esperada": "mostrar_mapa_provincia",
-    "parametros_esperados": {"provincia": "Manabí", "nivel": "parroquias"}
+    "parametros_esperados": {
+      "provincia": "Manabí",
+      "nivel": "parroquias"
+    }
   },
   {
     "modulo": "01",
     "pregunta": "¿En qué sistema de coordenadas están las provincias y la capa está bien?",
     "herramienta_esperada": "describir_capa",
-    "parametros_esperados": {"capa": "provincias"}
+    "parametros_esperados": {
+      "capa": "provincias"
+    }
   },
   {
     "modulo": "01",
     "pregunta": "¿Cuántas parroquias tiene cada cantón de Loja?",
     "herramienta_esperada": "tabla_frecuencias",
-    "parametros_esperados": {"capa": "parroquias", "variable": "canton", "provincia": "Loja"}
+    "parametros_esperados": {
+      "capa": "parroquias",
+      "variable": "canton",
+      "provincia": "Loja"
+    }
+  },
+  {
+    "modulo": "02",
+    "pregunta": "¿Qué provincia tiene la tasa más alta de robos a personas?",
+    "herramienta_esperada": "calcular_tasa",
+    "parametros_esperados": {
+      "tipo_delito": "ROBO A PERSONAS"
+    }
+  },
+  {
+    "modulo": "02",
+    "pregunta": "¿Cuántos delitos hay a menos de 300 m de un colegio en Quito?",
+    "herramienta_esperada": "zona_de_influencia",
+    "parametros_esperados": {
+      "lugar": "colegios",
+      "metros": 300
+    }
+  },
+  {
+    "modulo": "02",
+    "pregunta": "¿Qué parroquias de Guayas tienen más hurtos?",
+    "herramienta_esperada": "contar_por_zona",
+    "parametros_esperados": {
+      "nivel": "parroquias",
+      "provincia": "Guayas",
+      "tipo_delito": "HURTO"
+    }
+  },
+  {
+    "modulo": "02",
+    "pregunta": "Muéstrame el mapa de calor de Pichincha",
+    "herramienta_esperada": "mostrar_mapa_incidentes",
+    "parametros_esperados": {
+      "provincia": "Pichincha",
+      "tipo_mapa": "calor"
+    }
   },
   {
     "modulo": "01",

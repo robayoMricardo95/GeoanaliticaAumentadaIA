@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Operaciones espaciales</title>
+<style>
+  :root {
+    --fondo: #ffffff;
+    --texto: #222222;
+    --suave: #5f6b76;
+    --acento: #2c5d8a;
+    --acento-claro: #e8f0f8;
+    --gancho: #fff6e0;
+    --borde: #d9dee3;
+    --notas: #fbfbf4;
+    --codigo: #f4f6f8;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--fondo); color: var(--texto);
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
+  header.cabecera { position: fixed; top: 0; left: 0; right: 0; z-index: 5; display: flex;
+    justify-content: space-between; gap: 12px; padding: 8px 20px; font-size: 13px;
+    color: var(--suave); border-bottom: 1px solid var(--borde); background: var(--fondo); }
+  header.cabecera b { color: var(--acento); }
+  main { position: absolute; top: 40px; bottom: 48px; left: 0; right: 0; overflow: hidden; }
+  section.diapo { display: none; height: 100%; overflow-y: auto; padding: 28px 6vw 24px; }
+  section.diapo.activa { display: block; }
+  h1 { font-size: clamp(28px, 4.5vw, 52px); color: var(--acento); margin: 0.2em 0; }
+  h2 { font-size: clamp(22px, 3.2vw, 36px); color: var(--acento); margin: 0 0 0.5em;
+    border-bottom: 3px solid var(--acento-claro); padding-bottom: 6px; }
+  h3 { font-size: clamp(17px, 2.2vw, 24px); margin: 0.6em 0 0.3em; }
+  p, li { font-size: clamp(16px, 2vw, 22px); line-height: 1.45; }
+  .num { color: var(--suave); font-weight: normal; margin-right: 8px; }
+  table { border-collapse: collapse; width: 100%; margin: 10px 0; font-size: clamp(14px, 1.7vw, 19px); }
+  th, td { border: 1px solid var(--borde); padding: 6px 10px; text-align: left; vertical-align: top; }
+  th { background: var(--acento-claro); }
+  blockquote.gancho { background: var(--gancho); border-left: 6px solid #e0a800; margin: 14px 0;
+    padding: 10px 16px; font-size: clamp(16px, 2vw, 22px); font-style: italic; }
+  .portada { display: flex; flex-direction: column; justify-content: center; min-height: 100%; }
+  .portada p { color: var(--suave); }
+  figure { margin: 10px 0; text-align: center; }
+  figure img { max-width: 100%; max-height: 58vh; border: 1px solid var(--borde); }
+  figcaption { font-size: 13px; color: var(--suave); margin-top: 4px; }
+  .dos { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
+  pre { background: var(--codigo); border: 1px solid var(--borde); padding: 12px; overflow-x: auto;
+    font-size: clamp(12px, 1.5vw, 16px); line-height: 1.4; }
+  code { font-family: Consolas, "Courier New", monospace; }
+  .simulado { display: inline-block; background: #fde2e1; color: #8a1c17; font-size: 12px;
+    padding: 1px 8px; border-radius: 10px; font-weight: bold; }
+  aside.notas { display: none; margin-top: 18px; background: var(--notas); border: 1px dashed #b9b37a;
+    padding: 10px 16px; font-size: 15px; }
+  aside.notas li, aside.notas p { font-size: 15px; }
+  aside.notas::before { content: "Notas del expositor"; display: block; font-weight: bold;
+    color: #6b6520; margin-bottom: 6px; }
+  body.ver-notas aside.notas { display: block; }
+  footer.pie { position: fixed; bottom: 0; left: 0; right: 0; height: 48px; display: flex;
+    align-items: center; justify-content: space-between; padding: 0 20px;
+    border-top: 1px solid var(--borde); background: var(--fondo); font-size: 13px; color: var(--suave); }
+  footer.pie button { font-size: 15px; padding: 6px 14px; border: 1px solid var(--borde);
+    background: var(--acento-claro); border-radius: 6px; cursor: pointer; }
+  @media (max-width: 700px) {
+    .dos { grid-template-columns: 1fr; }
+    section.diapo { padding: 18px 16px; }
+    header.cabecera span.ocultable { display: none; }
+  }
+</style>
+</head>
+<body>
+<header class="cabecera">
+  <span><b>GeoIA con Python</b> · Módulo 02</span>
+  <span class="ocultable">Sociedad Ecuatoriana de Estadística · Ricardo Robayo Martínez</span>
+</header>
+
+<main>
+
+<!-- ===================== Portada ===================== -->
+<section class="diapo portada">
+  <p>GeoIA con Python · Módulo 02</p>
+  <h1>Datos y operaciones espaciales</h1>
+  <p>Ricardo Robayo Martínez · Sociedad Ecuatoriana de Estadística</p>
+  <p>De puntos a zonas: contar, comparar con tasas, medir distancias y dibujar mapas</p>
+  <p style="font-size:14px">Flechas ← → para avanzar · tecla <b>N</b> para las notas del expositor</p>
+  <aside class="notas"><ul>
+    <li>Base: blog "Manipulación y tratamiento de datos" y scripts 2, 2.1 y 2.2 del curso en R, reescritos para Python.</li>
+    <li>Datos: incidentes de la base del curso modificada por el autor (<b>simulados</b>); población INEC 2017; encuesta del INEC; OpenStreetMap.</li>
+  </ul></aside>
+</section>
+
+<!-- ===================== 8.1 ===================== -->
+<section class="diapo">
+  <h2><span class="num">8</span>Los tres tipos de datos espaciales</h2>
+  <p>Una sola pregunta: <b>¿qué es lo que varía por azar?</b></p>
+  <table>
+    <tr><th>Tipo</th><th>Qué tengo</th><th>Ejemplo</th><th>Pregunta típica</th></tr>
+    <tr><td><b>1. Geoestadístico</b></td><td>Mediciones en algunos puntos de algo que existe en todas partes</td><td>Temperatura en estaciones</td><td>¿Cuánto hace en mi casa, donde no hay estación?</td></tr>
+    <tr><td><b>2. De áreas (lattice)</b></td><td>Un valor por cada zona</td><td>Tasa de robos por parroquia</td><td>¿Las parroquias con más robos están juntas?</td></tr>
+    <tr><td><b>3. Patrón de puntos</b></td><td>La ubicación de eventos</td><td>Dónde ocurrió cada accidente</td><td>¿Se amontonan en ciertas esquinas?</td></tr>
+  </table>
+  <blockquote class="gancho">"Es como el clima, la libreta de calificaciones y los mosquitos. El clima está en todas partes y solo lo medimos en algunos puntos. Las notas vienen por materia, ya agrupadas. Y los mosquitos… aparecen donde les da la gana."</blockquote>
+  <aside class="notas"><ul>
+    <li>Cressie (1993): geoestadístico (región fija y continua; aleatorio el valor), lattice (zonas fijas que se cuentan; aleatorio el valor de cada zona), patrón de puntos (aleatorias las ubicaciones).</li>
+    <li><b>Corrección del blog:</b> "fijo" significa dado de antemano, no "elegido por el investigador".</li>
+    <li>Aquí solo se aprende a reconocer el tipo; su análisis va en los módulos 7 y 8.</li>
+  </ul></aside>
+</section>
+
+<section class="diapo">
+  <h2><span class="num">8.2</span>Datos geoestadísticos <span class="simulado">simulado</span></h2>
+  <figure><img src="figuras/geoestadistico.jpg" alt="Estaciones y superficie estimada"><figcaption>Estaciones de lluvia simuladas en Quito y superficie ilustrativa</figcaption></figure>
+  <blockquote class="gancho">"Interpolar es lo que hacen las abuelas cuando dicen <i>si en la casa de la vecina llovió, aquí también llovió</i>."</blockquote>
+  <aside class="notas"><ul>
+    <li><b>Corrección del blog:</b> el investigador elige los puntos de muestreo, no "el área". El mapa de burbujas de Argentina eran datos de área.</li>
+  </ul></aside>
+</section>
+
+<section class="diapo">
+  <h2><span class="num">8.3</span>El mapa de conteos que miente <span class="simulado">simulado</span></h2>
+  <figure><img src="figuras/conteo_tasa_provincias.jpg" alt="Conteo frente a tasa por provincia"><figcaption>Incidentes simulados: número frente a tasa por 100 000 habitantes (población INEC 2017)</figcaption></figure>
+  <p style="text-align:center">tasa = <sup>número de casos</sup>&frasl;<sub>población</sub> × 100 000 · Grande: 1 000 en 2 000 000 → <b>50</b> · Pequeño: 60 en 40 000 → <b>150</b></p>
+  <blockquote class="gancho">"Decir que Quito tiene más robos que Puerto Quito es como decir que una familia de diez come más arroz que una de dos."</blockquote>
+  <aside class="notas"><ul>
+    <li><b>Correcciones del blog:</b> las zonas vienen dadas; "accidentalidad en sitios de una ciudad" son puntos: el ejemplo es "por parroquia urbana".</li>
+    <li>Con poca gente la tasa salta por azar; en salud se ajusta por edad. Lo importante: el mismo denominador.</li>
+  </ul></aside>
+</section>
+
+<section class="diapo">
+  <h2><span class="num">8.4</span>Patrones de puntos <span class="simulado">simulado</span></h2>
+  <figure><img src="figuras/patrones.jpg" alt="Patrones aleatorio, agrupado y regular"><figcaption>Aleatorio, agrupado y regular</figcaption></figure>
+  <blockquote class="gancho">"Las gasolineras se evitan entre ellas; las panaderías del centro, en cambio, se juntan."</blockquote>
+  <aside class="notas"><ul>
+    <li><b>Correcciones del blog:</b> en un patrón de puntos no se seleccionan sitios; los eventos son discretos, lo continuo puede ser su marca.</li>
+  </ul></aside>
+</section>
+
+<!-- ===================== 10 ===================== -->
+<section class="diapo">
+  <h2><span class="num">10</span>Un dato espacial en tres pisos</h2>
+  <table>
+    <tr><th>Piso</th><th>Qué es</th><th>En Python</th><th>Analogía</th></tr>
+    <tr><td>1. La forma</td><td>Una geometría suelta</td><td><code>shapely.Point</code>, <code>Polygon</code></td><td>Un dibujo en una servilleta</td></tr>
+    <tr><td>2. La forma con dirección</td><td>Geometrías con su sistema de coordenadas</td><td><code>GeoSeries</code></td><td>El dibujo pegado en el mapa con chinches</td></tr>
+    <tr><td>3. La ficha completa</td><td>Tabla con atributos y geometría</td><td><code>GeoDataFrame</code></td><td>El expediente: quién es, qué hizo y dónde vive</td></tr>
+  </table>
+  <h3>Las capas de la clase</h3>
+  <table>
+    <tr><th>Capa</th><th>Tipo</th><th>De dónde sale</th></tr>
+    <tr><td><b>Incidentes</b></td><td>Puntos</td><td>Base del curso (simulada por el autor), con su <b>pertenencia</b> declarada</td></tr>
+    <tr><td><b>Vías y colegios</b></td><td>Líneas y puntos</td><td>OpenStreetMap (Quito urbano)</td></tr>
+    <tr><td><b>Provincias, parroquias, subcircuitos</b></td><td>Polígonos</td><td>INEC y SEMPLADES</td></tr>
+  </table>
+  <blockquote class="gancho">"Un mapa es como una lasaña: la gracia no está en cada capa por separado, sino en lo que pasa cuando las juntas."</blockquote>
+  <aside class="notas"><ul>
+    <li><code>sfg</code> → shapely; <code>sfc</code> → GeoSeries; <code>sf</code> → GeoDataFrame. <b>Corrección:</b> <code>sfg</code> es <i>simple feature geometry</i>.</li>
+    <li><b>Corrección del blog:</b> EPSG 4326, no 4236. Se elimina la comparación con sp, rgdal y rgeos.</li>
+    <li>Las coordenadas de la base perdieron el punto decimal: se reparan con una caja negra que se explica en el módulo 03.</li>
+  </ul></aside>
+</section>
+
+<section class="diapo">
+  <h2><span class="num">10</span>✏️ Manos a la obra: su capa sobre Quito</h2>
+  <p>Cargue una capa de OpenStreetMap, revise su sistema de coordenadas y póngala sobre Quito urbano.</p>
+  <table><tr><th>Cambie</th><th>Pruebe con</th></tr><tr><td><code>CAPA</code></td><td>"hospitales", "upc", "colegios"</td></tr></table>
+  <blockquote class="gancho">¿Dónde se concentran los hospitales? ¿Y las UPC?</blockquote>
+  <aside class="notas"><ul><li>457 hospitales, 195 UPC y 540 colegios; todos en EPSG:4326.</li></ul></aside>
+</section>
+
+<!-- ===================== 11 ===================== -->
+<section class="diapo">
+  <h2><span class="num">11</span>Atributos sin romper el mapa</h2>
+  <table>
+    <tr><th>Quiero…</th><th>R</th><th>Python</th><th>¿Conserva el mapa?</th></tr>
+    <tr><td>Unas columnas</td><td><code>select()</code></td><td><code>gdf[["col", "geometry"]]</code></td><td>Sí, con <code>geometry</code></td></tr>
+    <tr><td>Unas filas</td><td><code>filter()</code></td><td><code>gdf.query("poblacion &gt; 10000")</code></td><td>Sí</td></tr>
+    <tr><td>Una columna nueva</td><td><code>mutate()</code></td><td><code>gdf.assign(tasa=...)</code></td><td>Sí</td></tr>
+    <tr><td>Unir con otra tabla</td><td><code>left_join()</code></td><td><code>gdf.merge(tabla, on="codigo")</code></td><td>Sí, <b>si el mapa va a la izquierda</b></td></tr>
+  </table>
+  <p><b>Siempre por código DPA y como texto</b>: Azuay es <code>01</code>; como número sería <code>1</code> y la unión falla.</p>
+  <blockquote class="gancho">"Unir tablas es como un matrimonio: si el mapa no entra primero a la iglesia, sale soltero… y sin geometría."</blockquote>
+  <aside class="notas"><ul>
+    <li>El script 2.2 unía por nombre ("Sto. Domingo" ≠ "Santo Domingo"). Aquí la pertenencia se homologa una vez y todo se une por código.</li>
+    <li>El código es jerárquico: <code>str[:2]</code> provincia, <code>str[:4]</code> cantón, 6 dígitos parroquia.</li>
+    <li>Tabla de frecuencias: <code>value_counts()</code> en una línea (en R era la función <code>tablas()</code>).</li>
+  </ul></aside>
+</section>
+
+<section class="diapo">
+  <h2><span class="num">11</span>✏️ Manos a la obra: la encuesta en el mapa</h2>
+  <p>La encuesta del INEC ya está unida a los cantones <b>por código</b>: solo falta pintarla.</p>
+  <table><tr><th>Cambie</th><th>Pruebe con</th></tr><tr><td><code>VARIABLE</code></td><td>"primaria_pct", "secundaria_pct", "universitario_pct"</td></tr><tr><td><code>PROVINCIA</code></td><td>"17", "09", "01" (texto, 2 dígitos)</td></tr></table>
+  <blockquote class="gancho">¿Qué cantones tienen más jóvenes universitarios?</blockquote>
+  <aside class="notas"><ul><li>Si alguien escribe 17 sin comillas, no sale nada: es el momento de repetir «códigos como texto».</li></ul></aside>
+</section>
+
+<!-- ===================== 12 ===================== -->
+<section class="diapo">
+  <h2><span class="num">12</span>Relaciones espaciales</h2>
+  <table>
+    <tr><th>Pregunta</th><th>Nombre</th><th>En Python</th><th>Ejemplo</th></tr>
+    <tr><td>¿Se tocan o se cruzan?</td><td>Intersecta</td><td><code>a.intersects(b)</code></td><td>¿La ruta del bus pasa por mi barrio?</td></tr>
+    <tr><td>¿No tienen nada que ver?</td><td>Disjunto</td><td><code>a.disjoint(b)</code></td><td>Galápagos y Carchi</td></tr>
+    <tr><td>¿Está completamente adentro?</td><td>Dentro de</td><td><code>a.within(b)</code></td><td>La Carolina dentro de Quito</td></tr>
+    <tr><td>¿Solo se rozan?</td><td>Toca</td><td><code>a.touches(b)</code></td><td>Dos casas que comparten pared</td></tr>
+    <tr><td>¿A menos de X metros?</td><td>A distancia</td><td><code>a.dwithin(b, 500)</code></td><td>Farmacias a 500 m</td></tr>
+  </table>
+  <blockquote class="gancho">"Las relaciones espaciales son como las de Facebook: 'es complicado' (intersecta), 'cada uno por su lado' (disjunto) y 'solo nos rozamos en la puerta' (toca)."</blockquote>
+  <aside class="notas"><ul>
+    <li>Ejemplo del blog: el punto 1 está dentro; el punto 2 toca el borde pero no está dentro.</li>
+    <li>Distancias siempre en EPSG:32717; en 4326 serían grados.</li>
+  </ul></aside>
+</section>
+
+<section class="diapo">
+  <h2><span class="num">12</span>De puntos a zonas</h2>
+  <p>Cada incidente dice a qué zona <b>pertenece</b>. Contamos por esa pertenencia (como <code>group_by</code> en R) y unimos el conteo al mapa <b>por código</b>. La tasa se calcula por provincia, con la población del INEC 2017.</p>
+  <figure><img src="figuras/subcircuitos_quito.jpg" alt="Incidentes por subcircuito en Quito" style="max-height:45vh"><figcaption>Incidentes simulados por subcircuito en Quito (rehace con datos simulados los mapas de la tesis del autor)</figcaption></figure>
+  <aside class="notas"><ul>
+    <li>Contar por ubicación (unión espacial) da casi lo mismo en Quito; las diferencias se estudian en el módulo 03.</li>
+    <li>La UPC más cercana a cada incidente: <code>sjoin_nearest</code> en metros.</li>
+  </ul></aside>
+</section>
+
+<section class="diapo">
+  <h2><span class="num">12</span>✏️ Manos a la obra: cada incidente con su lugar más cercano</h2>
+  <p>Cada línea une un incidente con su UPC (u hospital, o colegio) más cercana; el color es la distancia.</p>
+  <table><tr><th>Cambie</th><th>Pruebe con</th></tr><tr><td><code>SUBCIRCUITO</code></td><td>"IÑAQUITO", "MARISCAL", "CHILLOGALLO"</td></tr><tr><td><code>LUGAR</code></td><td>"upc", "hospitales", "colegios"</td></tr></table>
+  <blockquote class="gancho">¿Hay incidentes lejos de toda UPC?</blockquote>
+  <aside class="notas"><ul><li>Iñaquito: 3 823 incidentes, ≈ 367 m de promedio a la UPC más cercana.</li></ul></aside>
+</section>
+
+<!-- ===================== 13 ===================== -->
+<section class="diapo">
+  <h2><span class="num">13</span>Geoprocesos</h2>
+  <table>
+    <tr><th>Geoproceso</th><th>Qué hace</th><th>En Python</th></tr>
+    <tr><td><b>Buffer</b></td><td>Zona a X metros alrededor</td><td><code>gdf.buffer(500)</code></td></tr>
+    <tr><td><b>Intersección</b></td><td>La parte que comparten dos capas</td><td><code>gpd.overlay(a, b, how="intersection")</code></td></tr>
+    <tr><td><b>Recorte</b></td><td>Corta con la forma de otra capa</td><td><code>gpd.clip(vias, parroquia)</code></td></tr>
+    <tr><td><b>Disolución</b></td><td>Junta zonas que comparten un valor</td><td><code>gdf.dissolve(by="canton")</code></td></tr>
+  </table>
+  <figure><img src="figuras/colegios_300m.jpg" alt="Radios de 300 m alrededor de colegios" style="max-height:38vh"><figcaption>¿Cuántos incidentes simulados ocurren a menos de 300 m de un colegio? (Quito urbano, OpenStreetMap)</figcaption></figure>
+  <blockquote class="gancho">"El buffer es la versión geográfica de la distancia social: dibuja la burbuja de dos metros… pero de 500."</blockquote>
+  <aside class="notas"><ul>
+    <li>Un buffer de 300 en EPSG:4326 dibuja 300 <b>grados</b>: el planeta entero. Siempre en EPSG:32717.</li>
+    <li><b>Corrección del script 2:</b> al disolver se suman conteos y población; las tasas se recalculan, nunca se promedian.</li>
+  </ul></aside>
+</section>
+
+<section class="diapo">
+  <h2><span class="num">13</span>✏️ Manos a la obra: ¿cuántos incidentes caen cerca?</h2>
+  <p>Radios en metros alrededor de un tipo de lugar y los incidentes que caen dentro.</p>
+  <table><tr><th>Cambie</th><th>Pruebe con</th></tr><tr><td><code>LUGAR</code></td><td>"hospitales", "upc", "colegios"</td></tr><tr><td><code>DISTANCIAS</code></td><td>[300, 500, 1000]</td></tr></table>
+  <blockquote class="gancho">¿Cuánto crece el conteo al pasar de 300 a 1 000 m?</blockquote>
+  <aside class="notas"><ul><li>Hospitales: 18 523 incidentes a 300 m, 24 481 a 500 m y 28 722 a 1 000 m (simulados).</li></ul></aside>
+</section>
+
+<!-- ===================== 14 ===================== -->
+<section class="diapo">
+  <h2><span class="num">14</span>Cada dato, su mapa</h2>
+  <table>
+    <tr><th>Mapa</th><th>Qué muestra</th><th>Sirve para</th></tr>
+    <tr><td><b>Coroplético</b></td><td>Cada zona según su valor</td><td>Comparar zonas (con tasas)</td></tr>
+    <tr><td><b>De puntos</b></td><td>Cada evento en su lugar</td><td>Ver dónde pasó</td></tr>
+    <tr><td><b>De grupos</b></td><td>Puntos que se juntan en un número</td><td>Muchos puntos sin saturar</td></tr>
+    <tr><td><b>De calor</b></td><td>Mancha donde hay más puntos</td><td>Concentraciones a simple vista</td></tr>
+  </table>
+  <blockquote class="gancho">"El mapa de calor es el chisme del barrio: te dice dónde hay movimiento, pero no si es cierto. Para comprobarlo, esperen al módulo 7."</blockquote>
+  <aside class="notas"><ul>
+    <li><b>Corrección del script 2.1:</b> su "mapa de calor" era un coroplético.</li>
+    <li>Sin jitter; HeatMap recibe [latitud, longitud]; Stamen pide registro: se usa OpenStreetMap.</li>
+  </ul></aside>
+</section>
+
+<section class="diapo">
+  <h2><span class="num">14</span>Un dato, tres cortes, tres historias <span class="simulado">simulado</span></h2>
+  <figure><img src="figuras/tres_cortes.jpg" alt="El mismo coroplético con tres cortes"><figcaption>Tasa por provincia con cuantiles, intervalos iguales y cortes naturales</figcaption></figure>
+  <aside class="notas"><ul>
+    <li>El corte se elige y se dice en la leyenda. Cuantiles: la opción por defecto.</li>
+    <li>Etiquetas en el punto representativo, no en el centroide (Galápagos, zonas en media luna).</li>
+  </ul></aside>
+</section>
+
+<section class="diapo">
+  <h2><span class="num">14</span>✏️ Manos a la obra: el mismo dato, cuatro mapas</h2>
+  <p>Una provincia, un tipo de delito, cuatro formas de verlo.</p>
+  <table><tr><th>Cambie</th><th>Pruebe con</th></tr><tr><td><code>TIPO_DELITO</code></td><td>"ROBO A PERSONAS", "HURTO", None</td></tr><tr><td><code>TIPO_MAPA</code></td><td>"coropletico", "puntos", "grupos", "calor"</td></tr><tr><td><code>CORTE</code></td><td>"quantiles", "equalinterval", "naturalbreaks"</td></tr></table>
+  <blockquote class="gancho">¿Qué cuenta el mapa de calor que no cuenta el coroplético?</blockquote>
+  <aside class="notas"><ul><li>El coroplético muestra tasas por provincia; el de calor, dónde se amontonan los puntos dentro de la provincia.</li></ul></aside>
+</section>
+
+<section class="diapo">
+  <h2>🧩 Taller final: ¿están las UPC donde ocurren los incidentes?</h2>
+  <p>Quito urbano · incidentes <span class="simulado">simulado</span> · UPC de OpenStreetMap</p>
+  <ol>
+    <li>¿Cuántos incidentes con coordenadas reparadas hay?</li>
+    <li>¿Cuál es el tipo de delito más frecuente?</li>
+    <li>¿A qué distancia promedio está un incidente de su UPC más cercana?</li>
+    <li>¿Qué UPC tiene más incidentes cerca?</li>
+    <li>¿Cuántos quedan a más de 1 km de toda UPC, y en qué subcircuitos?</li>
+    <li>Un mapa que lo cuente, y una recomendación en una frase.</li>
+  </ol>
+  <p><code>go.revisar("taller_1", respuesta_1)</code> → ✔ o ✘, sin revelar el valor.</p>
+  <aside class="notas"><ul>
+    <li>Referencia: ≈ 29 450 incidentes; robo a personas; ≈ 413 m; ≈ 840 a más de 1 km.</li>
+    <li>Soluciones en notebooks/02_operaciones_soluciones.ipynb.</li>
+    <li>Los datos son simulados y OpenStreetMap no tiene todas las UPC: se evalúa el método, no a la Policía.</li>
+  </ul></aside>
+</section>
+
+<!-- ===================== Cierre ===================== -->
+<section class="diapo">
+  <h2><span class="num">15</span>Cierre y puente al módulo 03</h2>
+  <ol>
+    <li>Un dato espacial tiene tres pisos: forma, forma con dirección y ficha completa.</li>
+    <li>Las uniones se hacen <b>por código</b>, con el mapa a la izquierda.</li>
+    <li>Para pasar de puntos a zonas contamos por <b>pertenencia</b> y comparamos con <b>tasas</b>.</li>
+    <li>Buffers y distancias, <b>siempre en metros</b>.</li>
+    <li>Cada tipo de dato tiene su mapa.</li>
+  </ol>
+  <blockquote class="gancho">Próxima clase: <i>¿la zona que declara cada registro coincide con el lugar donde cae su punto?</i> Limpieza de datos y coordenadas.</blockquote>
+  <aside class="notas"><ul>
+    <li>Herramientas nuevas del agente: <code>contar_por_zona</code>, <code>calcular_tasa</code>, <code>zona_de_influencia</code> y <code>mostrar_mapa_incidentes</code>.</li>
+  </ul></aside>
+</section>
+
+<section class="diapo">
+  <h2>Fuentes</h2>
+  <ul style="font-size:16px">
+    <li>Dorman, Graser, Nowosad y Lovelace (2025). <i>Geocomputation with Python</i>. CRC Press.</li>
+    <li>Rey, Arribas-Bel y Wolf (2023). <i>Geographic Data Science with Python</i>. CRC Press.</li>
+    <li>Cressie, N. (1993). <i>Statistics for Spatial Data</i>. Wiley.</li>
+    <li>Documentación de GeoPandas (overlay, dissolve, sjoin).</li>
+  </ul>
+  <p style="font-size:14px">Datos: incidentes y conteos modificados por el autor (<b>simulados</b>); población 2017 y encuesta: INEC; capas: INEC y SEMPLADES; vías y lugares: © colaboradores de OpenStreetMap.</p>
+</section>
+
+</main>
+
+<footer class="pie">
+  <button id="anterior" aria-label="Diapositiva anterior">←</button>
+  <span id="contador">1 / 1</span>
+  <span>N: notas</span>
+  <button id="siguiente" aria-label="Diapositiva siguiente">→</button>
+</footer>
+
+<script>
+  (function () {
+    var diapos = Array.prototype.slice.call(document.querySelectorAll("section.diapo"));
+    var actual = 0;
+    var inicial = parseInt((location.hash || "").replace("#", ""), 10);
+    if (!isNaN(inicial) && inicial >= 1 && inicial <= diapos.length) { actual = inicial - 1; }
+    function mostrar(i) {
+      actual = Math.max(0, Math.min(diapos.length - 1, i));
+      diapos.forEach(function (d, j) { d.classList.toggle("activa", j === actual); });
+      document.getElementById("contador").textContent = (actual + 1) + " / " + diapos.length;
+      history.replaceState(null, "", "#" + (actual + 1));
+    }
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowRight" || e.key === "PageDown" || e.key === " ") { mostrar(actual + 1); e.preventDefault(); }
+      if (e.key === "ArrowLeft" || e.key === "PageUp") { mostrar(actual - 1); e.preventDefault(); }
+      if (e.key === "n" || e.key === "N") { document.body.classList.toggle("ver-notas"); }
+      if (e.key === "Home") { mostrar(0); }
+      if (e.key === "End") { mostrar(diapos.length - 1); }
+    });
+    document.getElementById("anterior").addEventListener("click", function () { mostrar(actual - 1); });
+    document.getElementById("siguiente").addEventListener("click", function () { mostrar(actual + 1); });
+    mostrar(actual);
+  })();
+</script>
+</body>
+</html>

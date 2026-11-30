@@ -42,11 +42,11 @@ claro si la carpeta falta. La lógica se prueba también con datos pequeños de 
 
 ## Phase 1: Setup (Shared Infrastructure)
 
-- [ ] T001 Agregar a `requirements.txt`, en una sección nueva "Bases del curso anterior",
+- [X] T001 Agregar a `requirements.txt`, en una sección nueva "Bases del curso anterior",
   `rdata==1.1.0` y `openpyxl==3.1.5` (constitución v4.1.0, regla 14). Reinstalar con
   `.venv\Scripts\python -m pip install -r requirements.txt` y confirmar que termina sin compilar
   nada.
-- [ ] T002 [P] Crear `scripts/descargar_osm.py` (solo lo ejecuta el autor, una vez), según
+- [X] T002 [P] Crear `scripts/descargar_osm.py` (solo lo ejecuta el autor, una vez), según
   [research.md § R6](research.md):
   - polígono de la parroquia urbana Quito (`codigo_parroquia == "170150"`, con
     `gi.cargar_limites`);
@@ -58,14 +58,14 @@ claro si la carpeta falta. La lógica se prueba también con datos pequeños de 
     `longitud_m`;
   - guarda en `datos/publicos/OSM/<capa>.gpkg` (EPSG:4326) y escribe `datos/publicos/OSM/fuente.md`
     con "© colaboradores de OpenStreetMap", la licencia ODbL y la fecha.
-- [ ] T003 Ejecutar `.venv\Scripts\python scripts\descargar_osm.py` y verificar que hay unos 540
+- [X] T003 Ejecutar `.venv\Scripts\python scripts\descargar_osm.py` y verificar que hay unos 540
   colegios, 457 hospitales, 195 UPC y 76 126 tramos de vía, y que `vias.gpkg` pesa menos de
   25 MB.
-- [ ] T004 [P] En `tests/conftest.py`, agregar la marca `requiere_data_points`: un `skipif` que
+- [X] T004 [P] En `tests/conftest.py`, agregar la marca `requiere_data_points`: un `skipif` que
   revisa si existe `DATOS_PUBLICOS / "Data Points" / "Delitos ECU.xlsx"`, con el motivo
   "Descargue Data Points desde el enlace de datos/LEEME.md". Registrar la marca en
   `pyproject.toml` (`[tool.pytest.ini_options] markers`).
-- [ ] T005 [P] En `geoia/verificar.py`, agregar a `pruebas_minimas()` la prueba "Data Points en
+- [X] T005 [P] En `geoia/verificar.py`, agregar a `pruebas_minimas()` la prueba "Data Points en
   su lugar". Comprueba que existen `Delitos ECU.xlsx`, `Base_Delitos.RData` y
   `Data_Sociodemografica.RData`; si falta alguno, el detalle dice cuál y da el enlace de
   `datos/LEEME.md`. Ajustar `tests/test_verificar.py` para que la prueba de entorno completo
@@ -78,7 +78,7 @@ claro si la carpeta falta. La lógica se prueba también con datos pequeños de 
 **Purpose**: lectura de las bases, homologación de pertenencia y reparación de coordenadas, que
 usan todas las historias.
 
-- [ ] T006 Crear `geoia/operaciones.py` con:
+- [X] T006 Crear `geoia/operaciones.py` con:
   - un docstring del módulo y sus imports, incluido `from geoia import introduccion as gi`;
   - las constantes `CARPETA_DATA_POINTS = DATOS_PUBLICOS / "Data Points"`,
     `CARPETA_OSM = DATOS_PUBLICOS / "OSM"` y la ruta de `SUBCIRCUITOS.shp`;
@@ -89,7 +89,7 @@ usan todas las historias.
   - `_leer_rdata(ruta)`: `rdata.conversion.convert(rdata.parser.parse_file(ruta, extension="rda"),
     default_encoding="latin1", force_default_encoding=True)`, silenciando los avisos de
     decodificación.
-- [ ] T007 En `geoia/operaciones.py`, implementar `tipos_de_delito()`, que devuelve los 15 tipos de
+- [X] T007 En `geoia/operaciones.py`, implementar `tipos_de_delito()`, que devuelve los 29 tipos de
   `Delitos ECU` ordenados (constante calculada una vez y guardada en el módulo), y
   `homologar_pertenencia(tabla)`, según [research.md § R2](research.md):
   - de `gi.cargar_limites("parroquias")` construir los diccionarios (provincia) → código de 2
@@ -100,7 +100,7 @@ usan todas las historias.
     o vacío);
   - devolver `(tabla, reporte)`, donde `reporte` da, para cada nivel, el total, los que no tienen
     código y los 10 nombres más frecuentes que no cruzaron. "S/D" cuenta aparte, como "sin dato".
-- [ ] T008 En `geoia/operaciones.py`, implementar `reparar_coordenadas(tabla)`, la caja negra de
+- [X] T008 En `geoia/operaciones.py`, implementar `reparar_coordenadas(tabla)`, la caja negra de
   [research.md § R3](research.md):
   - candidatos `valor / 10**k` para k de 0 a 19 dentro del rectángulo del Ecuador
     (`gi.LIMITES_ECUADOR`);
@@ -110,7 +110,7 @@ usan todas las historias.
   - agrega `latitud`, `longitud` y `estado_coordenadas` ("reparada" o "sin reparar").
 
   Incluir en el docstring: "Caja negra: se explica a fondo en el módulo 03".
-- [ ] T009 En `geoia/operaciones.py`, implementar `cargar_incidentes(reparados=True)`, según
+- [X] T009 En `geoia/operaciones.py`, implementar `cargar_incidentes(reparados=True)`, según
   [data-model.md](data-model.md) "Incidente":
   - lee `Delitos ECU.xlsx` con openpyxl;
   - renombra a `fecha`, `hora` (texto `HH:MM`), `delito`, `provincia`, `canton`, `parroquia`,
@@ -121,7 +121,7 @@ usan todas las historias.
   - guarda la caché en `datos/generados/incidentes_reparados.gpkg` con `gi._guardar_cache`
     (respeta `gi.solo_lectura()`) y la lee si existe;
   - con `reparados=False` devuelve un DataFrame sin geometría.
-- [ ] T010 [P] En `geoia/operaciones.py`, implementar `cargar_poblacion_provincias()`, según
+- [X] T010 [P] En `geoia/operaciones.py`, implementar `cargar_poblacion_provincias()`, según
   [data-model.md](data-model.md) "Provincia con población":
   - lee `Base_Delitos.RData` (`base_final_urbana` y `base_final_rural`) por `cod_provincias`
     (texto);
@@ -131,12 +131,12 @@ usan todas las historias.
   - conteos por tipo sumando urbana y rural, con `origen_conteos="simulado"`;
   - se une **por código** a `gi.cargar_limites("provincias")` (espacial a la izquierda);
   - Galápagos y la zona 90 quedan con la población vacía y el aviso "sin población en la base".
-- [ ] T011 [P] En `geoia/operaciones.py`, implementar `cargar_osm(capa)` (`Literal["vias",
+- [X] T011 [P] En `geoia/operaciones.py`, implementar `cargar_osm(capa)` (`Literal["vias",
   "colegios","hospitales","upc"]`), que lee `datos/publicos/OSM/<capa>.gpkg` y da un error claro
   si falta, y `cargar_subcircuitos()`, que lee `SUBCIRCUITOS.shp` con `encoding="latin1"`,
   renombra `COD_SUBCIR` → `codigo_subcircuito`, `SUBCIRCUIT` → `subcircuito`, etc., y lo entrega
   en EPSG:4326.
-- [ ] T012 [P] Crear `tests/test_operaciones.py` con las pruebas de la base:
+- [X] T012 [P] Crear `tests/test_operaciones.py` con las pruebas de la base:
   - **datos pequeños**: `_arreglar_texto("BAÃ‘OS")` da "BANOS";
   - **datos pequeños**: `reparar_coordenadas` con un DataFrame de 4 filas (Quito con
     `-2.19e12`, que debe dar −0.219…; Guayaquil; un valor ya correcto; uno imposible) da los
@@ -149,7 +149,7 @@ usan todas las historias.
     20 tiene la población vacía;
   - `cargar_osm("colegios")` tiene más de 400 puntos en EPSG:4326, y `cargar_subcircuitos()`
     tiene 1 871.
-- [ ] T013 Crear `notebooks/02_operaciones.ipynb` con un script generador, en el mismo estilo
+- [X] T013 Crear `notebooks/02_operaciones.ipynb` con un script generador, en el mismo estilo
   que el del módulo 01 (título, índice §8 y §10 a §15, celda de imports con `from geoia import
   operaciones as go` y `herramienta = {...}`), y una celda que revisa si está `Data Points` y,
   si no, muestra el enlace.
@@ -165,7 +165,7 @@ usan todas las historias.
 **Independent Test**: la sección del cuaderno se ejecuta y presenta los tres tipos con su tabla,
 sus figuras y el mini-ejercicio.
 
-- [ ] T014 [US1] En el cuaderno, sección **§8 Los tres tipos de datos espaciales** (8.1–8.4):
+- [X] T014 [US1] En el cuaderno, sección **§8 Los tres tipos de datos espaciales** (8.1–8.4):
   - texto A y gancho, y parte B en "Para saber más", con las correcciones del insumo ("fijo" es
     "dado de antemano", no se seleccionan sitios, las zonas vienen dadas, "accidentalidad por
     parroquia urbana", las burbujas de Argentina);
@@ -184,7 +184,7 @@ la unión con la espacial a la derecha pierde el mapa; la encuesta da 207 canton
 
 ### Tests for User Story 2
 
-- [ ] T015 [P] [US2] En `tests/test_operaciones.py`, agregar pruebas:
+- [X] T015 [P] [US2] En `tests/test_operaciones.py`, agregar pruebas:
   - `unir_por_codigo` con datos pequeños: la espacial a la izquierda da un GeoDataFrame; el reporte
     cuenta las filas sin pareja; un código numérico lanza `ErrorGeoIA` con "texto";
   - `requiere_data_points`: `agregar_encuesta_por_canton()` tiene datos en 207 cantones, `2302`
@@ -192,14 +192,14 @@ la unión con la espacial a la derecha pierde el mapa; la encuesta da 207 canton
 
 ### Implementation for User Story 2
 
-- [ ] T016 [US2] En `geoia/operaciones.py`, implementar
+- [X] T016 [US2] En `geoia/operaciones.py`, implementar
   `unir_por_codigo(espacial, tabla, columna, como="left")`:
   - exige que la columna sea texto en ambas tablas y, si no, explica el problema del cero
     inicial;
   - usa `merge(..., indicator=True)` con la espacial a la izquierda;
   - devuelve `(GeoDataFrame, reporte)`, con `filas`, `con_pareja` y `sin_pareja` (lista de
     códigos de la tabla que no encontraron polígono).
-- [ ] T017 [US2] En `geoia/operaciones.py`, implementar `agregar_encuesta_por_canton()`, según
+- [X] T017 [US2] En `geoia/operaciones.py`, implementar `agregar_encuesta_por_canton()`, según
   [research.md § R5](research.md):
   - lee `Data_Sociodemografica.RData`;
   - quita "98 y más" y "No informa" de `Edad` y filtra las edades de 12 a 26;
@@ -210,13 +210,13 @@ la unión con la espacial a la derecha pierde el mapa; la encuesta da 207 canton
   - une a `gi.cargar_limites("cantones")` con `unir_por_codigo`;
   - `origen="encuesta INEC"`;
   - caché en `datos/generados/encuesta_canton.gpkg`.
-- [ ] T018 [US2] En el cuaderno, sección **§10 Anatomía y capas**: los tres pisos (`shapely` →
+- [X] T018 [US2] En el cuaderno, sección **§10 Anatomía y capas**: los tres pisos (`shapely` →
   `GeoSeries` → `GeoDataFrame`) con un ejemplo, la tabla de la lasaña, la carga de incidentes
   (mostrando 5 filas originales con la longitud sin punto y la nota "se repara con una caja
   negra; se explica en el módulo 03"), el reporte de `homologar_pertenencia`, las vías y los
   colegios de OSM, y los subcircuitos. Notas B con las correcciones `sfg`, 4236→4326 y
   sp/rgdal/rgeos.
-- [ ] T019 [US2] En el cuaderno, sección **§11 Atributos sin romper el mapa**:
+- [X] T019 [US2] En el cuaderno, sección **§11 Atributos sin romper el mapa**:
   - la tabla R → pandas con un ejemplo por fila sobre provincias con población;
   - el chiste del matrimonio: unir con la espacial a la derecha y mostrar que se pierde el mapa;
   - `unir_por_codigo` con su reporte;
@@ -239,7 +239,7 @@ la unión con la espacial a la derecha pierde el mapa; la encuesta da 207 canton
 
 ### Tests for User Story 3
 
-- [ ] T020 [P] [US3] En `tests/test_operaciones.py`, agregar pruebas:
+- [X] T020 [P] [US3] En `tests/test_operaciones.py`, agregar pruebas:
   - `ejemplo_relaciones()`: punto 1 `dentro_de` y `intersecta`; punto 2 `toca` y `intersecta`
     pero no `dentro_de`;
   - `relaciones_espaciales` con `metros` usa EPSG:32717 (dos puntos a ≈ 661 m: `a_menos_de` es
@@ -252,13 +252,13 @@ la unión con la espacial a la derecha pierde el mapa; la encuesta da 207 canton
 
 ### Implementation for User Story 3
 
-- [ ] T021 [US3] En `geoia/operaciones.py`, implementar:
+- [X] T021 [US3] En `geoia/operaciones.py`, implementar:
   - `ejemplo_relaciones()`: el polígono, la línea y los 4 puntos del blog, rehechos con shapely
     a partir de `referencias/r/2_DatosYOperaciones`;
   - `relaciones_espaciales(a, b, metros=None)`;
   - `unir_por_ubicacion(puntos, zonas, columnas=None)`: `sjoin` "within", verifica que no haya
     duplicados y devuelve el reporte.
-- [ ] T022 [US3] En `geoia/operaciones.py`, implementar
+- [X] T022 [US3] En `geoia/operaciones.py`, implementar
   `contar_por_zona(nivel, provincia=None, tipo_delito=None)`:
   - conteo **estadístico** por `codigo_provincia`, `codigo_canton`, `codigo_parroquia` o
     `codigo_subcircuito`;
@@ -271,12 +271,12 @@ la unión con la espacial a la derecha pierde el mapa; la encuesta da 207 canton
   - valida `tipo_delito` contra `tipos_de_delito()`.
 
   Implementar también `tasas_por_provincia(tipo_delito=None)`, ordenada por tasa.
-- [ ] T023 [US3] En `geoia/operaciones.py`, implementar `mas_cercano(puntos, lugares,
+- [X] T023 [US3] En `geoia/operaciones.py`, implementar `mas_cercano(puntos, lugares,
   columna_nombre="nombre")` (`sjoin_nearest` en 32717, con `distancia_m`) y
   `comparar_conteos(canton="1701")` (FR-011b): conteo por pertenencia declarada frente a conteo
   por unión espacial con las coordenadas reparadas, por parroquia del cantón; devuelve la tabla y
   el porcentaje de parroquias con igual conteo.
-- [ ] T024 [US3] En el cuaderno, sección **§12 Relaciones espaciales**:
+- [X] T024 [US3] En el cuaderno, sección **§12 Relaciones espaciales**:
   - la tabla de relaciones con su chiste;
   - el ejemplo del blog;
   - unión espacial con datos de clase;
@@ -301,7 +301,7 @@ la unión con la espacial a la derecha pierde el mapa; la encuesta da 207 canton
 
 ### Tests for User Story 4
 
-- [ ] T025 [P] [US4] En `tests/test_operaciones.py`, agregar pruebas:
+- [X] T025 [P] [US4] En `tests/test_operaciones.py`, agregar pruebas:
   - `zona_de_influencia` de un punto en Quito con 300 m da un área entre 282 000 y 283 500 m², y
     `metros=0` lanza un error;
   - `interseccion` y `recortar` con datos pequeños;
@@ -311,7 +311,7 @@ la unión con la espacial a la derecha pierde el mapa; la encuesta da 207 canton
 
 ### Implementation for User Story 4
 
-- [ ] T026 [US4] En `geoia/operaciones.py`, implementar:
+- [X] T026 [US4] En `geoia/operaciones.py`, implementar:
   - `zona_de_influencia(capa, metros)`: 32717 → buffer → 4326;
   - `contar_cerca_de(lugar, metros=300, tipo_delito=None)`: incidentes reparados dentro de la
     unión de buffers en Quito urbano, con `incidentes_unicos` y una tabla por lugar;
@@ -319,7 +319,7 @@ la unión con la espacial a la derecha pierde el mapa; la encuesta da 207 canton
   - `recortar(capa, mascara)` con `clip`;
   - `disolver_por(capa, columna, sumar)`: `dissolve` con suma y `tasa` recalculada si hay
     `incidentes` y `poblacion`.
-- [ ] T027 [US4] En el cuaderno, sección **§13 Geoprocesos**:
+- [X] T027 [US4] En el cuaderno, sección **§13 Geoprocesos**:
   - la tabla y el gancho de la distancia social;
   - el buffer en grados (mostrar que cubre el planeta) frente a metros;
   - delitos a menos de 300 m de un colegio;
@@ -343,7 +343,7 @@ la unión con la espacial a la derecha pierde el mapa; la encuesta da 207 canton
 
 ### Tests for User Story 5
 
-- [ ] T028 [P] [US5] En `tests/test_operaciones.py`, agregar pruebas:
+- [X] T028 [P] [US5] En `tests/test_operaciones.py`, agregar pruebas:
   - `mapa_coropletico` con cada corte devuelve un `folium.Map` cuyo HTML contiene el nombre del
     corte;
   - `mapa_de_calor` con 3 puntos de Quito tiene latitudes negativas cercanas a −0.2 en el HTML;
@@ -354,7 +354,7 @@ la unión con la espacial a la derecha pierde el mapa; la encuesta da 207 canton
 
 ### Implementation for User Story 5
 
-- [ ] T029 [US5] En `geoia/operaciones.py`, implementar:
+- [X] T029 [US5] En `geoia/operaciones.py`, implementar:
   - `mapa_coropletico(capa, columna, corte="quantiles", clases=5, etiquetas=None)` con
     `explore(scheme=..., k=...)`, leyenda "columna · corte · k clases" y etiquetas en
     `representative_point()`;
@@ -364,10 +364,10 @@ la unión con la espacial a la derecha pierde el mapa; la encuesta da 207 canton
   - `mapa_de_calor(incidentes)` (HeatMap con [lat, lon]);
   - `mapa_incidentes(provincia, tipo_delito=None, tipo_mapa="coropletico")`: coroplético de tasa
     por provincia (resaltando la elegida) o puntos, grupos o calor de esa provincia, con
-    LayerControl y mapa base CartoDB Positron;
+    LayerControl y mapa base OpenStreetMap (CartoDB pide clave);
   - `graficar_conteo_vs_tasa_provincias(tipo_delito=None)` (matplotlib, sin Galápagos, rotulado
     "simulado").
-- [ ] T030 [US5] En el cuaderno, sección **§14 Mapas**:
+- [X] T030 [US5] En el cuaderno, sección **§14 Mapas**:
   - la tabla de mapas y el chiste del chisme;
   - el mismo coroplético con tres cortes;
   - puntos por tipo de delito (Iñaquito, como en el script);
@@ -385,11 +385,11 @@ la unión con la espacial a la derecha pierde el mapa; la encuesta da 207 canton
 
 **Independent Test**: la prueba de humo navega a la página y prueba los 4 tipos de mapa.
 
-- [ ] T031 [P] [US6] En `tests/test_tablero.py`, agregar:
+- [X] T031 [P] [US6] En `tests/test_tablero.py`, agregar:
   - navegación con `switch_page("pages/02_operaciones.py")` sin excepciones;
   - con `Data Points`, recorrer los 4 tipos de mapa;
   - sin `Data Points`, verificar que aparece el aviso con "LEEME".
-- [ ] T032 [US6] Crear `app/pages/02_operaciones.py` según
+- [X] T032 [US6] Crear `app/pages/02_operaciones.py` según
   [contracts/tablero.md](contracts/tablero.md):
   - controles de provincia, tipo de delito, tipo de mapa y corte;
   - `st_folium` del mapa de `go.mapa_incidentes`;
@@ -397,7 +397,7 @@ la unión con la espacial a la derecha pierde el mapa; la encuesta da 207 canton
     la tabla de frecuencias por delito;
   - caché con `st.cache_data`;
   - aviso y `st.stop()` si falta `Data Points`.
-- [ ] T033 [US6] Registrar la página en `app/main.py`, sección "Análisis" (`st.Page(PAGINAS /
+- [X] T033 [US6] Registrar la página en `app/main.py`, sección "Análisis" (`st.Page(PAGINAS /
   "02_operaciones.py", title="02 · Operaciones", icon="🗺️")`), y agregar su enlace en
   `app/pages/inicio.py`.
 
@@ -410,25 +410,25 @@ la unión con la espacial a la derecha pierde el mapa; la encuesta da 207 canton
 **Independent Test**: `tests/test_tools.py` y `tests/evaluacion_agente/` pasan; las herramientas
 no escriben archivos.
 
-- [ ] T034 [P] [US7] En `tests/test_tools.py`, agregar:
+- [X] T034 [P] [US7] En `tests/test_tools.py`, agregar:
   - los 8 nombres esperados;
   - con `requiere_data_points`, respuestas válidas de las 4 herramientas nuevas;
   - mensajes ante entradas inválidas (tipo de delito "volar", metros 5, cantidad 0);
   - que no escriben archivos, ampliando la prueba existente.
-- [ ] T035 [US7] En `geoia/tools.py`, agregar las 4 herramientas, cada una con
+- [X] T035 [US7] En `geoia/tools.py`, agregar las 4 herramientas, cada una con
   `@_de_solo_lectura` y pydantic:
   - `contar_por_zona`;
   - `calcular_tasa` (ranking de provincias);
   - `zona_de_influencia` (`content_and_artifact`, con un mapa de los radios y los incidentes);
   - `mostrar_mapa_incidentes` (`content_and_artifact`).
 
-  `tipo_delito` usa `Literal` con los 15 tipos. Si falta `Data Points`, responden con el
+  `tipo_delito` usa `Literal` con los 29 tipos. Si falta `Data Points`, responden con el
   mensaje del enlace. Agregarlas a `HERRAMIENTAS` después de las 4 del módulo 01, sin
   reordenarlas.
-- [ ] T036 [US7] En `tests/evaluacion_agente/preguntas.json`, agregar las 4 preguntas del
+- [X] T036 [US7] En `tests/evaluacion_agente/preguntas.json`, agregar las 4 preguntas del
   contrato con `"modulo": "02"`. Hacer que la prueba de evaluación omita (con
   `requiere_data_points`) las preguntas del módulo 02 si falta la carpeta.
-- [ ] T037 [US7] Agregar al final de cada sección del cuaderno la celda "¿Cómo se lo pedirás al
+- [X] T037 [US7] Agregar al final de cada sección del cuaderno la celda "¿Cómo se lo pedirás al
   agente?" con la herramienta correspondiente.
 
 ---
@@ -440,7 +440,7 @@ no escriben archivos.
 **Independent Test**: abre sin internet, la tecla N funciona, las figuras dicen "simulado" y pesa
 menos de 5 MB.
 
-- [ ] T038 [P] [US8] Crear `presentaciones/figuras_02.py`. Guarda en
+- [X] T038 [P] [US8] Crear `presentaciones/figuras_02.py`. Guarda en
   `presentaciones/02_operaciones/figuras/` (JPEG, 100 dpi):
   - patrones y geoestadístico (del módulo 01);
   - conteo frente a tasa por provincia;
@@ -449,14 +449,14 @@ menos de 5 MB.
     tesis;
   - buffers de colegios;
   - disolución.
-- [ ] T039 [US8] Crear `presentaciones/02_operaciones/plantilla.html`, en el mismo estilo y con
+- [X] T039 [US8] Crear `presentaciones/02_operaciones/plantilla.html`, en el mismo estilo y con
   el mismo JavaScript que `01_introduccion/plantilla.html`:
   - una diapositiva por tema de §8 y §10 a §14, con su gancho y la parte B en
     `<aside class="notas">`;
   - los conceptos antes del código;
   - figuras con "simulado";
   - cierre con el puente al módulo 03 ("¿la pertenencia declarada coincide con el lugar?").
-- [ ] T040 [US8] Ejecutar `presentaciones/figuras_02.py` y
+- [X] T040 [US8] Ejecutar `presentaciones/figuras_02.py` y
   `presentaciones/construir.py 02_operaciones`, agregar el enlace del módulo 02 en
   `presentaciones/index.html` y verificar sin internet que pesa menos de 5 MB.
 
@@ -464,20 +464,20 @@ menos de 5 MB.
 
 ## Phase 11: Polish & Cross-Cutting Concerns
 
-- [ ] T041 En el cuaderno, sección **§15 y cierre**:
+- [X] T041 En el cuaderno, sección **§15 y cierre**:
   - qué se tomó de cada script y qué pasa al módulo 03;
   - comprobación de las funciones de clase (tasa, frecuencias, unión por código) contra
     `geoia.operaciones` (regla 4);
   - glosario de los términos nuevos;
   - bibliografía del insumo.
-- [ ] T042 Revisar que cada función pública de `geoia/operaciones.py` cumpla el contrato
+- [X] T042 Revisar que cada función pública de `geoia/operaciones.py` cumpla el contrato
   [contracts/funciones_geoia.md](contracts/funciones_geoia.md) (firma, docstring con sistema de
   coordenadas, prueba) y que ningún texto visible quede en inglés.
-- [ ] T043 Ejecutar `.venv\Scripts\python -m pytest tests --nbmake
+- [X] T043 Ejecutar `.venv\Scripts\python -m pytest tests --nbmake
   notebooks/01_introduccion.ipynb notebooks/02_operaciones.ipynb` y corregir hasta que todo pase
   (regla 30). Medir que ninguna celda tarde más de 2 minutos.
-- [ ] T044 Ejecutar [quickstart.md](quickstart.md) completo y anotar los valores de referencia.
-- [ ] T045 Actualizar `CAMBIOS.md` con el módulo 02:
+- [X] T044 Ejecutar [quickstart.md](quickstart.md) completo y anotar los valores de referencia.
+- [X] T045 Actualizar `CAMBIOS.md` con el módulo 02:
   - piezas;
   - librerías rdata, openpyxl y mapclassify (regla 15);
   - datos usados y su origen;
@@ -486,6 +486,28 @@ menos de 5 MB.
     pertenencia, `Delitos ECU`).
 
 ---
+
+## Phase 12: Ejercicios en clase y taller final (FR-026, FR-027)
+
+**Origen**: pedido del autor después de implementar: los datos descargados casi no se usaban y
+no había ejercicios aplicados.
+
+- [X] T046 En `geoia/operaciones.py`, agregar `PREGUNTAS_TALLER` y `revisar(ejercicio,
+  respuesta)`: responde ✔, ✘ o "pendiente" (con `None` o `...`), nunca muestra el valor
+  correcto; tolerancia de ±5 m en la distancia promedio y de ±0,5 en los conteos.
+- [X] T047 [P] En `tests/test_operaciones.py`, probar `revisar`: pendiente, ejercicio inválido,
+  respuestas correctas e incorrectas y que la salida no revele la respuesta.
+- [X] T048 En el generador del cuaderno, agregar "Manos a la obra" al final de §10 (capa OSM
+  sobre Quito), §11 (encuesta por cantón), §12 (líneas al lugar más cercano), §13 (incidentes a
+  varias distancias) y §14 (el mismo dato en cuatro mapas).
+- [X] T049 En el generador, agregar el taller final antes de §15, con las preguntas 1–5 revisadas
+  y la pregunta 6 (mapa y recomendación) sin revisión automática.
+- [X] T050 Generar `notebooks/02_operaciones_soluciones.ipynb` con el mismo generador
+  (argumento `soluciones`) y verificar que las 5 respuestas den ✔.
+- [X] T051 [P] En `presentaciones/02_operaciones/plantilla.html`, agregar 5 diapositivas "Manos
+  a la obra" y una del taller final; reconstruir `index.html` (menos de 5 MB).
+- [X] T052 Actualizar `quickstart.md`, `contracts/funciones_geoia.md` y `CAMBIOS.md`; ejecutar la
+  suite completa con los tres cuadernos.
 
 ## Dependencies & Execution Order
 

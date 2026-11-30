@@ -23,7 +23,7 @@ aparece ✘ con el enlace.
 
 ```powershell
 pytest tests
-pytest --nbmake notebooks/01_introduccion.ipynb notebooks/02_operaciones.ipynb
+pytest --nbmake notebooks/01_introduccion.ipynb notebooks/02_operaciones.ipynb notebooks/02_operaciones_soluciones.ipynb
 ```
 
 **Esperado**: todo pasa (regla 30). Sin `Data Points`, las pruebas que lo necesitan se omiten
@@ -42,6 +42,8 @@ con un mensaje que lo explica.
 | Área de `zona_de_influencia` de un punto con 300 m | ≈ 282 700 m² (π·300²) |
 | `disolver_por` | la tasa del grupo es igual a la suma de incidentes entre la suma de población |
 | `cargar_osm("colegios")` | ≈ 540 puntos en Quito urbano |
+| Taller final (`02_operaciones_soluciones.ipynb`) | las 5 preguntas en ✔: 29 451 incidentes; robo a personas; ≈ 413 m; osm_id 425420060; 843 a más de 1 km |
+| Taller sin resolver (`02_operaciones.ipynb`) | las 5 preguntas en "pendiente", sin errores |
 
 ## 4. Tablero
 

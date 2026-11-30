@@ -78,14 +78,15 @@ def revisar_librerias() -> list[dict]:
 
 
 def pruebas_minimas() -> list[dict]:
-    """Hace tres pruebas rápidas: leer el INEC, transformar coordenadas y crear un mapa web.
+    """Hace cuatro pruebas rápidas: leer el INEC, transformar coordenadas, crear un mapa web y
+    revisar que esté la carpeta Data Points (se descarga de Drive).
 
     Devuelve:
         Lista de diccionarios con ``prueba``, ``ok`` y ``detalle``.
 
     Ejemplo:
         >>> len(pruebas_minimas())
-        3
+        4
     """
     resultados = []
 
@@ -119,9 +120,23 @@ def pruebas_minimas() -> list[dict]:
         folium.Map(location=[-0.21, -78.49], zoom_start=12).get_root().render()
         return "mapa folium creado"
 
+    def data_points() -> str:
+        from geoia import DATOS_PUBLICOS
+
+        carpeta = DATOS_PUBLICOS / "Data Points"
+        archivos = ["Delitos ECU.xlsx", "Base_Delitos.RData", "Data_Sociodemografica.RData"]
+        faltan = [a for a in archivos if not (carpeta / a).exists()]
+        if faltan:
+            raise RuntimeError(
+                f"faltan {faltan} → descárguelos desde el enlace de datos/LEEME.md y póngalos "
+                "en datos/publicos/Data Points/"
+            )
+        return "Data Points en su lugar"
+
     probar("Leer las capas del INEC", leer_inec)
     probar("Transformar coordenadas a metros", transformar)
     probar("Crear un mapa web", mapa_web)
+    probar("Bases del curso (Data Points)", data_points)
     return resultados
 
 

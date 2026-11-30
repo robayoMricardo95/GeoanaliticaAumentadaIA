@@ -22,7 +22,7 @@ Reglas para todas las funciones:
 | `agregar_encuesta_por_canton() -> GeoDataFrame` | cantones con los conteos y porcentajes de la encuesta (como el script 2.1) |
 | `cargar_osm(capa: Literal["vias","colegios","hospitales","upc"]) -> GeoDataFrame` | capa de OpenStreetMap guardada en `datos/publicos/OSM/` |
 | `cargar_subcircuitos() -> GeoDataFrame` | subcircuitos de policía |
-| `tipos_de_delito() -> list[str]` | los 15 tipos, ordenados |
+| `tipos_de_delito() -> list[str]` | los 29 tipos de la base, ordenados |
 
 ## Atributos y uniones (§11)
 
@@ -62,3 +62,4 @@ Reglas para todas las funciones:
 | `mapa_de_calor(incidentes) -> folium.Map` | HeatMap con [latitud, longitud] |
 | `mapa_incidentes(provincia, tipo_delito=None, tipo_mapa: Literal["coropletico","puntos","grupos","calor"] = "coropletico") -> folium.Map` | el mapa del tablero y de la herramienta; capas con LayerControl |
 | `graficar_conteo_vs_tasa_provincias(tipo_delito=None) -> Figure` | figura estática para la presentación |
+| `revisar(ejercicio: str, respuesta) -> bool \| None` | taller final: ✔ / ✘ / pendiente, sin revelar el valor; `PREGUNTAS_TALLER` lista las 5 preguntas |

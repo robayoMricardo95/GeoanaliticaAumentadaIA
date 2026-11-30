@@ -93,3 +93,51 @@ Formato: **fecha · módulo · qué cambió · por qué** (constitución, regla 
   - **Regla 14**: se agregan rdata y openpyxl para leer las bases `.RData` y `.xlsx`.
   - **Regla 37**: queda referenciado el enlace de Drive.
 - **Por qué**: el módulo 02 usa las mismas bases que los scripts del curso anterior. Son datos simulados por el autor, salvo la encuesta y la población, que son del INEC. Por su peso no se suben al repositorio.
+
+## 2026-11-29 · Módulo 02 · Creación
+
+- **Qué cambió**: se crea el módulo 02 "Datos y operaciones espaciales".
+- **Por qué**: segundo módulo del pensum. Toma como punto de partida el insumo de
+  `docs-MdRuta/modulos-01-03.md` (§8, §10–§15) y los scripts 2, 2.1 y 2.2 del curso en R.
+- **Piezas**:
+  - `notebooks/02_operaciones.ipynb`;
+  - `geoia/operaciones.py`;
+  - `app/pages/02_operaciones.py`, en la sección "Análisis" del menú;
+  - 4 herramientas nuevas en `geoia/tools.py`: `contar_por_zona`, `calcular_tasa`,
+    `zona_de_influencia` y `mostrar_mapa_incidentes` (ahora son 8, todas de solo lectura);
+  - 4 preguntas nuevas en el conjunto de evaluación del agente;
+  - `presentaciones/02_operaciones/index.html` y `presentaciones/figuras_02.py`;
+  - `python -m geoia.verificar` revisa además que estén las bases del curso (Data Points).
+- **Librerías agregadas** (regla 14):
+  - `rdata`: leer `Data_Sociodemografica.RData`, la encuesta del INEC;
+  - `openpyxl`: leer las bases de Excel del curso anterior.
+- **Datos**:
+  - los incidentes y los conteos (Base_Delitos y Delitos ECU) son bases modificadas por el
+    autor con un factor de simulación, así que no son reales y se rotulan *simulado*;
+  - población 2017 y encuesta del INEC, que se muestra solo agregada por cantón;
+  - límites del INEC y subcircuitos de SEMPLADES, unidos por código DPA leído como texto;
+  - colegios, hospitales, UPC y vías de Quito urbano vienen de OpenStreetMap. El autor los
+    descargó una sola vez con `scripts/descargar_osm.py` y quedaron en `datos/publicos/OSM/`;
+    en clase no se descarga nada;
+  - `datos/publicos/Data Points/` no se sube al repositorio; se reparte por Google Drive con
+    el enlace en `datos/LEEME.md` (regla 8.1; el enlace está pendiente).
+- **Desvíos aprobados respecto del insumo**:
+  1. las tasas se calculan por provincia, no por parroquia, porque la población disponible es
+     provincial;
+  2. los conteos se hacen por la pertenencia que declara cada registro (agregación
+     estadística). En Quito se comparan con el conteo por ubicación (unión espacial), y el
+     tema se profundiza en el módulo 03;
+  3. se usan los incidentes de Delitos ECU en lugar de generar incidentes nuevos.
+- **Coordenadas**: la base perdió el punto decimal. Se reparan con una caja negra (99,65 %
+  reparadas), que se explica en el módulo 03.
+- **Ajustes técnicos**:
+  - la base tiene 29 tipos de delito, no los 15 previstos en el plan;
+  - el mapa base es OpenStreetMap, porque CartoDB Positron ahora pide clave en folium.
+- **Ejercicios (agregados a pedido del autor, FR-026 y FR-027)**:
+  - un ejercicio en clase "Manos a la obra" al final de cada sección §10–§14, con los datos
+    descargados. Se ejecuta tal como viene y el estudiante cambia los valores en MAYÚSCULAS;
+  - un taller final: "¿Están las UPC donde ocurren los incidentes?", en Quito urbano. Tiene
+    5 preguntas que revisa `go.revisar` (✔, ✘ o "pendiente", sin revelar la respuesta) y un mapa
+    final que se comenta en clase;
+  - las soluciones están en `notebooks/02_operaciones_soluciones.ipynb`;
+  - la presentación tiene una diapositiva por ejercicio y otra para el taller (20 en total).

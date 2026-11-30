@@ -8,7 +8,10 @@ Todas son de solo lectura (constitución, regla 21.1): ninguna crea, modifica ni
 de datos/. El texto que viene dentro de los datos se trata como dato, nunca como instrucción.
 
 Módulo 01 · lectura y chequeo de capas: ``listar_provincias``, ``mostrar_mapa_provincia``,
-``describir_capa`` y ``tabla_frecuencias``. Todas se reúnen en la lista ``HERRAMIENTAS``.
+``describir_capa`` y ``tabla_frecuencias``.
+Módulo 02 · operaciones espaciales: ``contar_por_zona``, ``calcular_tasa``,
+``zona_de_influencia`` y ``mostrar_mapa_incidentes``.
+Todas se reúnen en la lista ``HERRAMIENTAS``.
 """
 
 from __future__ import annotations
@@ -16,14 +19,20 @@ from __future__ import annotations
 import functools
 from typing import Literal
 
+import pandas as pd
+
 from langchain_core.tools import tool
 from pydantic import BaseModel, Field, ValidationError
 
 from geoia import ErrorGeoIA
 from geoia import introduccion as gi
+from geoia import operaciones as go
 
 #: Capas que el agente puede consultar en el módulo 01.
 CapaDisponible = Literal["provincias", "cantones", "parroquias", "cafeterias_simuladas"]
+
+#: Los 29 tipos de delito de la base del curso (módulo 02).
+TipoDelito = Literal[go.TIPOS_DE_DELITO]
 
 
 def _de_solo_lectura(funcion):
@@ -53,8 +62,13 @@ def _mensaje_validacion(error: ValidationError) -> str:
         campo = ".".join(str(x) for x in detalle.get("loc", ()))
         permitidos = detalle.get("ctx", {}).get("expected")
         texto = f"El parámetro '{campo}' no es válido"
+        contexto = detalle.get("ctx", {})
         if permitidos:
             texto += f". Valores permitidos: {str(permitidos).replace(' or ', ' o ')}"
+        elif "ge" in contexto:
+            texto += f". Debe ser mayor o igual a {contexto['ge']}"
+        elif "le" in contexto:
+            texto += f". Debe ser menor o igual a {contexto['le']}"
         partes.append(texto + ".")
     return " ".join(partes) or "Parámetros no válidos."
 
@@ -173,12 +187,150 @@ def tabla_frecuencias(capa: str, variable: str, provincia: str | None = None) ->
     return f"{encabezado}{nota}:\n\n{_a_markdown(tabla)}"
 
 
+
+# ---------------------------------------------------------------------------
+# Módulo 02 · operaciones espaciales (incidentes simulados)
+# ---------------------------------------------------------------------------
+
+
+class _ParametrosConteo(BaseModel):
+    nivel: Literal["provincias", "cantones", "parroquias", "subcircuitos"] = Field(
+        default="provincias", description="Nivel de las zonas a contar."
+    )
+    provincia: str | None = Field(default=None, description="Nombre o código de provincia (opcional).")
+    tipo_delito: TipoDelito | None = Field(default=None, description="Tipo de delito (opcional).")
+    cantidad: int = Field(default=10, ge=1, le=30, description="Cuántas zonas mostrar (1 a 30).")
+
+
+@tool("contar_por_zona", args_schema=_ParametrosConteo)
+@_de_solo_lectura
+def contar_por_zona(nivel: str = "provincias", provincia: str | None = None,
+                    tipo_delito: str | None = None, cantidad: int = 10) -> str:
+    """Cuenta los incidentes simulados por provincia, cantón, parroquia o subcircuito según la
+    zona a la que pertenece cada incidente, y muestra las zonas con más incidentes."""
+    try:
+        conteo = go.contar_por_zona(nivel, provincia, tipo_delito)
+    except ErrorGeoIA as error:
+        return str(error)
+    nombre = "subcircuito" if nivel == "subcircuitos" else "nombre_visible"
+    tabla = (conteo.sort_values("incidentes", ascending=False)
+             .head(cantidad)[[nombre, "incidentes"]].rename(columns={nombre: "zona"}))
+    reporte = conteo.attrs.get("reporte", {})
+    filtro = f" de {tipo_delito.lower()}" if tipo_delito else ""
+    lugar = f" en {provincia}" if provincia else ""
+    return (
+        f"Las {len(tabla)} {nivel} con más incidentes simulados{filtro}{lugar} (según la zona "
+        f"a la que pertenece cada incidente):\n\n{_a_markdown(tabla)}\n\n"
+        f"Incidentes sin código en este nivel: {reporte.get('sin_codigo', 0)}."
+    )
+
+
+class _ParametrosTasa(BaseModel):
+    tipo_delito: TipoDelito | None = Field(default=None, description="Tipo de delito (opcional).")
+    cantidad: int = Field(default=5, ge=1, le=23, description="Cuántas provincias mostrar (1 a 23).")
+
+
+@tool("calcular_tasa", args_schema=_ParametrosTasa)
+@_de_solo_lectura
+def calcular_tasa(tipo_delito: str | None = None, cantidad: int = 5) -> str:
+    """Ordena las provincias por tasa de incidentes simulados por cada 100 000 habitantes
+    (población del INEC 2017)."""
+    try:
+        ranking = go.tasas_por_provincia(tipo_delito)
+    except ErrorGeoIA as error:
+        return str(error)
+    tabla = ranking.dropna(subset=["tasa"]).head(cantidad)
+    tabla = tabla[["nombre_visible", "incidentes", "poblacion", "tasa"]].rename(
+        columns={"nombre_visible": "provincia"})
+    filtro = f" de {tipo_delito.lower()}" if tipo_delito else ""
+    return (
+        f"Provincias con la tasa más alta de incidentes simulados{filtro} por 100 000 "
+        f"habitantes:\n\n{_a_markdown(tabla)}\n\nPoblación: INEC 2017. Galápagos no tiene "
+        "población en la base."
+    )
+
+
+class _ParametrosInfluencia(BaseModel):
+    lugar: Literal["colegios", "hospitales", "upc"] = Field(
+        default="colegios", description="Lugares de OpenStreetMap en Quito urbano."
+    )
+    metros: int = Field(default=300, ge=50, le=2000, description="Radio en metros (50 a 2000).")
+    tipo_delito: TipoDelito | None = Field(default=None, description="Tipo de delito (opcional).")
+
+
+@tool("zona_de_influencia", args_schema=_ParametrosInfluencia,
+      response_format="content_and_artifact")
+@_de_solo_lectura
+def zona_de_influencia(lugar: str = "colegios", metros: int = 300,
+                       tipo_delito: str | None = None):
+    """Cuenta los incidentes simulados que ocurrieron a menos de X metros de colegios,
+    hospitales o UPC de Quito urbano. Cada incidente cuenta una sola vez."""
+    import folium
+
+    try:
+        resultado = go.contar_cerca_de(lugar, metros, tipo_delito)
+    except ErrorGeoIA as error:
+        return str(error), None
+    mapa = gi._mapa_base()
+    folium.GeoJson(resultado["zona"], name=f"A menos de {metros} m de {lugar}",
+                   style_function=lambda _: {"color": "#2c5d8a", "fillOpacity": 0.15}).add_to(mapa)
+    for punto in resultado["incidentes"].geometry.head(3000):
+        folium.CircleMarker([punto.y, punto.x], radius=2, color="#c0392b").add_to(mapa)
+    xmin, ymin, xmax, ymax = resultado["zona"].total_bounds
+    mapa.fit_bounds([[ymin, xmin], [ymax, xmax]])
+    filtro = f" de {tipo_delito.lower()}" if tipo_delito else ""
+    singular = {"colegios": "colegio", "hospitales": "hospital", "upc": "UPC"}[lugar]
+    texto = (
+        f"Hay {resultado['incidentes_unicos']} incidentes simulados{filtro} a menos de "
+        f"{metros} m de algún {singular} en Quito urbano ({resultado['lugares']} lugares de "
+        "OpenStreetMap). Distancias medidas en EPSG:32717."
+    )
+    return texto, mapa
+
+
+class _ParametrosMapaIncidentes(BaseModel):
+    provincia: str = Field(description="Nombre o código de provincia, por ejemplo 'Pichincha'.")
+    tipo_delito: TipoDelito | None = Field(default=None, description="Tipo de delito (opcional).")
+    tipo_mapa: Literal["coropletico", "puntos", "grupos", "calor"] = Field(
+        default="coropletico",
+        description="'coropletico' (tasa por provincia), 'puntos', 'grupos' o 'calor'.",
+    )
+
+
+@tool("mostrar_mapa_incidentes", args_schema=_ParametrosMapaIncidentes,
+      response_format="content_and_artifact")
+@_de_solo_lectura
+def mostrar_mapa_incidentes(provincia: str, tipo_delito: str | None = None,
+                            tipo_mapa: str = "coropletico"):
+    """Dibuja un mapa de los incidentes simulados: tasa por provincia (coroplético) o los
+    incidentes de una provincia como puntos, grupos o mapa de calor."""
+    try:
+        mapa = go.mapa_incidentes(provincia, tipo_delito, tipo_mapa)
+        conteo = go.contar_por_zona("provincias", tipo_delito=tipo_delito)
+        codigo = gi._resolver_provincia(provincia)
+    except ErrorGeoIA as error:
+        return str(error), None
+    fila = conteo[conteo["codigo_provincia"] == codigo].iloc[0]
+    tasa = "sin población" if pd.isna(fila["tasa"]) else f"{fila['tasa']} por 100 000 habitantes"
+    filtro = f" de {tipo_delito.lower()}" if tipo_delito else ""
+    texto = (
+        f"Mapa de {tipo_mapa} de incidentes simulados{filtro}. {fila['nombre_visible']}: "
+        f"{int(fila['incidentes'])} incidentes, tasa {tasa}."
+    )
+    return texto, mapa
+
+
 #: Herramientas registradas que cargarán los agentes de ``geoia/agentes``.
 HERRAMIENTAS = [
     listar_provincias,
     mostrar_mapa_provincia,
     describir_capa,
     tabla_frecuencias,
+    # Módulo 02
+    contar_por_zona,
+    calcular_tasa,
+    zona_de_influencia,
+    mostrar_mapa_incidentes,
 ]
 
 for _herramienta in HERRAMIENTAS:

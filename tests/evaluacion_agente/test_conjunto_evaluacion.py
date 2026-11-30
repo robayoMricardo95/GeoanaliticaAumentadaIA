@@ -10,10 +10,13 @@ import json
 from pathlib import Path
 
 import pytest
+from conftest import HAY_DATA_POINTS
 
 from geoia.tools import HERRAMIENTAS
 
 ARCHIVO = Path(__file__).with_name("preguntas.json")
+HAY_OSM = (Path(__file__).resolve().parents[2] / "datos" / "publicos" / "OSM"
+           / "colegios.gpkg").exists()
 POR_NOMBRE = {h.name: h for h in HERRAMIENTAS}
 PREGUNTAS = json.loads(ARCHIVO.read_text(encoding="utf-8"))
 
@@ -33,6 +36,10 @@ def test_hay_una_pregunta_sin_herramienta():
     ids=lambda p: p["herramienta_esperada"],
 )
 def test_herramienta_esperada_responde(caso):
+    if caso["modulo"] != "01" and not HAY_DATA_POINTS:
+        pytest.skip("Descargue Data Points desde el enlace de datos/LEEME.md")
+    if caso["herramienta_esperada"] == "zona_de_influencia" and not HAY_OSM:
+        pytest.skip("Faltan las capas de datos/publicos/OSM")
     herramienta = POR_NOMBRE[caso["herramienta_esperada"]]
     if herramienta.response_format == "content_and_artifact":
         mensaje = herramienta.invoke(

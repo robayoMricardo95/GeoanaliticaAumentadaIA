@@ -394,6 +394,17 @@ El expositor presenta el módulo con una página autocontenida que sigue el insu
 - **FR-025**: `CAMBIOS.md` MUST registrar el módulo 02 y la justificación de `mapclassify` (regla
   15). La librería ya está en la lista base de la versión 4.0.0.
 
+- **FR-026** *(agregado tras la implementación, a pedido del autor)*: cada sección §10–§14 del
+  cuaderno MUST terminar con un ejercicio en clase "Manos a la obra" que use los datos
+  descargados (OpenStreetMap, encuesta e incidentes). El ejercicio se ejecuta tal como viene y
+  muestra un mapa o una tabla; el estudiante cambia los valores en MAYÚSCULAS. La presentación
+  MUST tener una diapositiva con la consigna de cada uno.
+- **FR-027** *(agregado tras la implementación)*: el cuaderno MUST cerrar con un taller final:
+  "¿Están las UPC donde ocurren los incidentes?" (Quito urbano). Tiene 5 preguntas revisadas con
+  `go.revisar(ejercicio, respuesta)`, que responde ✔, ✘ o "pendiente" sin revelar el valor, y un
+  mapa final que se comenta en clase. Las soluciones van en
+  `notebooks/02_operaciones_soluciones.ipynb`, que también MUST pasar con nbmake.
+
 ### Key Entities *(include if feature involves data)*
 
 - **Incidente** (`Delitos ECU`, simulado): punto con fecha, hora, tipo de delito, zona declarada
@@ -445,7 +456,7 @@ El expositor presenta el módulo con una página autocontenida que sigue el insu
   funciones de tres tipos del módulo 01 se reutilizan importándolas, sin renombrar ni duplicar.
 - **Herramientas**: se agregan a `geoia/tools.py` junto a las 4 del módulo 01.
 - **Página del tablero**: va en la sección "Análisis" del menú.
-- **Mapa base**: OpenStreetMap o CartoDB Positron, sin clave.
+- **Mapa base**: OpenStreetMap, sin clave (CartoDB Positron ahora pide clave).
 - **Módulo 03**: la corrección de coordenadas (comparar provincia declarada y detectada) se
   enseña allí; aquí solo se detecta e informa.
 - **Subcircuitos**: 1 871 polígonos en EPSG:32717, sin código DPA. Se usan como otra forma de

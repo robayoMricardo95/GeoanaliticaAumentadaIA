@@ -27,7 +27,9 @@ SECCIONES = {
     ],
     "Tablero": [],
     "Asistente": [],
-    "Análisis": [],
+    "Análisis": [
+        st.Page(PAGINAS / "02_operaciones.py", title="02 · Operaciones", icon="🗺️"),
+    ],
 }
 
 navegacion = st.navigation({nombre: paginas for nombre, paginas in SECCIONES.items() if paginas})
