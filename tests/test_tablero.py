@@ -90,3 +90,92 @@ def test_pagina_modulo_03_semaforo_y_direccion():
 
 def test_agente_ve_todas_las_herramientas():
     assert len(HERRAMIENTAS) == 11
+
+
+# ---------------------------------------------------------------- Módulo 04
+
+PAGINA_RESUMEN = str(RAIZ / "app" / "pages" / "04_resumen.py")
+PAGINA_MAPA = str(RAIZ / "app" / "pages" / "04_mapa.py")
+PAGINA_ASISTENTE = str(RAIZ / "app" / "pages" / "05_asistente.py")
+
+
+def test_menu_tiene_las_cuatro_secciones():
+    texto = (RAIZ / "app" / "main.py").read_text(encoding="utf-8")
+    for seccion in ('"Datos"', '"Tablero"', '"Asistente"', '"Análisis"'):
+        assert seccion in texto
+    for pagina in ("04_resumen.py", "04_mapa.py", "05_asistente.py", "01_introduccion.py",
+                   "02_operaciones.py", "03_tratamiento.py"):
+        assert pagina in texto
+    portada = (RAIZ / "app" / "pages" / "inicio.py").read_text(encoding="utf-8")
+    assert "desde el\nmódulo 05" in portada and "05_asistente.py" in portada
+
+
+def test_pagina_resumen():
+    app = AppTest.from_file(PAGINA_RESUMEN, default_timeout=240).run()
+    assert not app.exception
+    if not HAY_DATA_POINTS:
+        assert any("LEEME" in w.value for w in app.warning)
+        return
+    from geoia import tablero as gb
+
+    app.selectbox(key="provincia").set_value("Guayas").run()
+    assert not app.exception
+    esperado = f"{gb.indicadores('09')['incidentes']:,}".replace(",", " ")
+    assert app.metric[0].value == esperado
+    app.selectbox(key="provincia").set_value("Galápagos").run()
+    assert app.metric[1].value == "sin población"
+
+
+def test_pagina_mapa_cadena_clic_y_vistas(tmp_path):
+    app = AppTest.from_file(PAGINA_MAPA, default_timeout=240)
+    app.session_state["ruta_vistas"] = str(tmp_path / "vistas.sqlite")
+    app.run()
+    assert not app.exception
+    if not HAY_DATA_POINTS:
+        assert any("LEEME" in w.value for w in app.warning)
+        return
+    from geoia import tablero as gb
+
+    # filtros en cadena
+    app.selectbox(key="canton").set_value("Quito").run()
+    inicio = time.perf_counter()
+    app.selectbox(key="provincia").set_value("Azuay").run()
+    assert time.perf_counter() - inicio < 5                     # SC-001
+    assert not app.exception
+    assert app.selectbox(key="canton").value == "Todos"        # se reinició
+    validos = set(gb.opciones_cantones("Azuay")["nombre"]) | {"Todos"}
+    assert set(app.selectbox(key="canton").options) <= validos  # SC-003
+    # el clic en una parroquia (lo que hace st_folium) se simula en el estado de la sesión
+    app.selectbox(key="provincia").set_value("Pichincha").run()
+    app.session_state["parroquia_clic"] = "170150"
+    app.run()
+    assert not app.exception
+    assert app.metric[0].label == "Incidentes en Quito"
+    app.button(key="ver_todo").click().run()
+    assert app.session_state["parroquia_clic"] is None
+    # guardar una vista y recuperarla en una sesión nueva
+    app.selectbox(key="canton").set_value("Quito").run()
+    app.text_input(key="nombre_vista").set_value("Quito de prueba").run()
+    app.button(key="guardar_vista").click().run()
+    assert any("guardada" in s.value for s in app.success)
+    nueva = AppTest.from_file(PAGINA_MAPA, default_timeout=240)
+    nueva.session_state["ruta_vistas"] = str(tmp_path / "vistas.sqlite")
+    nueva.run()
+    nueva.selectbox(key="provincia").set_value("Loja").run()
+    nueva.selectbox(key="vista_elegida").set_value("Quito de prueba").run()
+    assert not nueva.exception
+    assert nueva.selectbox(key="provincia").value == "Pichincha"
+    assert nueva.selectbox(key="canton").value == "Quito"      # SC-008
+
+
+def test_pagina_asistente_con_y_sin_clave(monkeypatch):
+    texto = (RAIZ / "app" / "pages" / "05_asistente.py").read_text(encoding="utf-8")
+    assert "langchain" not in texto and "anthropic" not in texto.lower().replace(
+        "anthropic_api_key", "")
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "")
+    app = AppTest.from_file(PAGINA_ASISTENTE, default_timeout=60).run()
+    assert not app.exception and any("módulo 05" in i.value for i in app.info)
+    assert any(".env" in w.value for w in app.warning)
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "clave-de-prueba")
+    app = AppTest.from_file(PAGINA_ASISTENTE, default_timeout=60).run()
+    assert not app.exception and app.success

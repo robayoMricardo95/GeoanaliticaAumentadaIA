@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tableros en Streamlit</title>
+<style>
+  :root {
+    --fondo: #ffffff;
+    --texto: #222222;
+    --suave: #5f6b76;
+    --acento: #2c5d8a;
+    --acento-claro: #e8f0f8;
+    --gancho: #fff6e0;
+    --borde: #d9dee3;
+    --notas: #fbfbf4;
+    --codigo: #f4f6f8;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--fondo); color: var(--texto);
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
+  header.cabecera { position: fixed; top: 0; left: 0; right: 0; z-index: 5; display: flex;
+    justify-content: space-between; gap: 12px; padding: 8px 20px; font-size: 13px;
+    color: var(--suave); border-bottom: 1px solid var(--borde); background: var(--fondo); }
+  header.cabecera b { color: var(--acento); }
+  main { position: absolute; top: 40px; bottom: 48px; left: 0; right: 0; overflow: hidden; }
+  section.diapo { display: none; height: 100%; overflow-y: auto; padding: 28px 6vw 24px; }
+  section.diapo.activa { display: block; }
+  h1 { font-size: clamp(28px, 4.5vw, 52px); color: var(--acento); margin: 0.2em 0; }
+  h2 { font-size: clamp(22px, 3.2vw, 36px); color: var(--acento); margin: 0 0 0.5em;
+    border-bottom: 3px solid var(--acento-claro); padding-bottom: 6px; }
+  h3 { font-size: clamp(17px, 2.2vw, 24px); margin: 0.6em 0 0.3em; }
+  p, li { font-size: clamp(16px, 2vw, 22px); line-height: 1.45; }
+  .num { color: var(--suave); font-weight: normal; margin-right: 8px; }
+  table { border-collapse: collapse; width: 100%; margin: 10px 0; font-size: clamp(14px, 1.7vw, 19px); }
+  th, td { border: 1px solid var(--borde); padding: 6px 10px; text-align: left; vertical-align: top; }
+  th { background: var(--acento-claro); }
+  blockquote.gancho { background: var(--gancho); border-left: 6px solid #e0a800; margin: 14px 0;
+    padding: 10px 16px; font-size: clamp(16px, 2vw, 22px); font-style: italic; }
+  .portada { display: flex; flex-direction: column; justify-content: center; min-height: 100%; }
+  .portada p { color: var(--suave); }
+  figure { margin: 10px 0; text-align: center; }
+  figure img { max-width: 100%; max-height: 58vh; border: 1px solid var(--borde); }
+  figcaption { font-size: 13px; color: var(--suave); margin-top: 4px; }
+  .dos { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
+  pre { background: var(--codigo); border: 1px solid var(--borde); padding: 12px; overflow-x: auto;
+    font-size: clamp(12px, 1.5vw, 16px); line-height: 1.4; }
+  code { font-family: Consolas, "Courier New", monospace; }
+  .simulado { display: inline-block; background: #fde2e1; color: #8a1c17; font-size: 12px;
+    padding: 1px 8px; border-radius: 10px; font-weight: bold; }
+  aside.notas { display: none; margin-top: 18px; background: var(--notas); border: 1px dashed #b9b37a;
+    padding: 10px 16px; font-size: 15px; }
+  aside.notas li, aside.notas p { font-size: 15px; }
+  aside.notas::before { content: "Notas del expositor"; display: block; font-weight: bold;
+    color: #6b6520; margin-bottom: 6px; }
+  body.ver-notas aside.notas { display: block; }
+  footer.pie { position: fixed; bottom: 0; left: 0; right: 0; height: 48px; display: flex;
+    align-items: center; justify-content: space-between; padding: 0 20px;
+    border-top: 1px solid var(--borde); background: var(--fondo); font-size: 13px; color: var(--suave); }
+  footer.pie button { font-size: 15px; padding: 6px 14px; border: 1px solid var(--borde);
+    background: var(--acento-claro); border-radius: 6px; cursor: pointer; }
+  @media (max-width: 700px) {
+    .dos { grid-template-columns: 1fr; }
+    section.diapo { padding: 18px 16px; }
+    header.cabecera span.ocultable { display: none; }
+  }
+</style>
+</head>
+<body>
+<header class="cabecera">
+  <span><b>GeoIA con Python</b> · Módulo 04</span>
+  <span class="ocultable">Sociedad Ecuatoriana de Estadística · Ricardo Robayo Martínez</span>
+</header>
+
+<main>
+
+<!-- ===================== Portada ===================== -->
+<section class="diapo portada">
+  <p>GeoIA con Python · Módulo 04</p>
+  <h1>Tableros en Streamlit</h1>
+  <p>Ricardo Robayo Martínez · Sociedad Ecuatoriana de Estadística</p>
+  <p>¿Cómo le muestro mis análisis al jefe sin mandarle un notebook?</p>
+  <p style="font-size:14px">Flechas ← → para avanzar · tecla <b>N</b> para las notas del expositor</p>
+  <aside class="notas"><ul>
+    <li>Base: insumo "Módulos 4 y 5", sección 4. No hay material en R (Shiny) para este módulo.</li>
+    <li>Datos: los de los módulos 02 y 03 (incidentes simulados, población INEC 2017, cajeros modificados por el autor).</li>
+  </ul></aside>
+</section>
+
+<!-- ===================== 4.1 ===================== -->
+<section class="diapo">
+  <h2><span class="num">4.1</span>Las cuatro piezas de un tablero</h2>
+  <table>
+    <tr><th>Pieza</th><th>Qué es</th><th>En Streamlit</th></tr>
+    <tr><td><b>Páginas</b></td><td>Pestañas del menú lateral</td><td><code>st.Page</code> y <code>st.navigation</code></td></tr>
+    <tr><td><b>Filtros</b></td><td>Lo que el usuario elige</td><td><code>st.sidebar.selectbox</code>, <code>slider</code></td></tr>
+    <tr><td><b>Indicadores</b></td><td>Los números grandes de arriba</td><td><code>st.metric</code></td></tr>
+    <tr><td><b>Secciones</b></td><td>Cómo se acomoda la página</td><td><code>st.columns</code>, <code>st.tabs</code></td></tr>
+  </table>
+  <h3>El menú del curso</h3>
+  <table>
+    <tr><th>Datos</th><th>Tablero</th><th>Asistente</th><th>Análisis</th></tr>
+    <tr><td>01 Introducción · 03 Tratamiento</td><td>Resumen · Mapa</td><td>Chat (módulo 05)</td><td>02 Operaciones</td></tr>
+  </table>
+  <aside class="notas"><ul>
+    <li>Un solo archivo de entrada, <code>app/main.py</code>. La carpeta <code>pages/</code> automática es la forma antigua.</li>
+    <li>La app solo llama funciones de <code>geoia</code>: así el agente del módulo 05 usa las mismas.</li>
+  </ul></aside>
+</section>
+
+<section class="diapo">
+  <h2><span class="num">4.1</span>La regla de oro</h2>
+  <p><b>Cada vez que el usuario mueve un filtro, el archivo se vuelve a ejecutar de arriba abajo.</b></p>
+  <figure><img src="figuras/tiempos_cache.jpg" alt="Tiempos con y sin caché"><figcaption>Leer las parroquias del INEC en cada ejecución, con y sin <code>@st.cache_data</code></figcaption></figure>
+  <blockquote class="gancho">"Streamlit es como el mesero que, cada vez que cambias el pedido, vuelve a cocinar todo el almuerzo. Por eso hay que enseñarle a guardar lo que ya está listo."</blockquote>
+  <aside class="notas"><ul>
+    <li><code>@st.cache_data</code> para leer capas y datos una sola vez: el error número uno de quien empieza.</li>
+    <li><code>st.session_state</code> recuerda entre ejecuciones (filtros, historial del chat)… pero se borra al cerrar el navegador.</li>
+  </ul></aside>
+</section>
+
+<section class="diapo">
+  <h2><span class="num">4.1</span>Filtros en cadena y la página Resumen</h2>
+  <p><b>Provincia → cantón → parroquia</b>: las opciones de cada filtro dependen del anterior, y al cambiar uno se borran los de abajo. Siempre por <b>código DPA como texto</b>.</p>
+  <pre><code>gb.opciones_cantones("Pichincha")     # 8 cantones, todos empiezan con "17"
+gb.indicadores("Guayas")              # incidentes, tasa y puesto, delito, cajeros en verde</code></pre>
+  <table>
+    <tr><th>Indicador (Guayas)</th><th>Valor</th><th>Origen</th></tr>
+    <tr><td>Incidentes</td><td>35 648</td><td>simulado</td></tr>
+    <tr><td>Tasa por 100 000</td><td>847,2 (puesto 6 de 23)</td><td>simulado · INEC 2017</td></tr>
+    <tr><td>Delito más frecuente</td><td>Robo a personas</td><td>simulado</td></tr>
+    <tr><td>Cajeros en verde</td><td>97,5 %</td><td>modificado por el autor</td></tr>
+  </table>
+  <aside class="notas"><ul><li>La tasa es solo por provincia: la población del INEC 2017 es provincial.</li></ul></aside>
+</section>
+
+<section class="diapo">
+  <h2><span class="num">4.1</span>✏️ Manos a la obra</h2>
+  <table>
+    <tr><th>Ejercicio</th><th>Cambie</th><th>Pruebe con</th></tr>
+    <tr><td>¿Cuánto ahorra la caché?</td><td><code>CAPA</code></td><td>"provincias", "cantones", "parroquias"</td></tr>
+    <tr><td>La cadena de su provincia</td><td><code>PROVINCIA</code></td><td>"Manabí", "Loja", "Napo"</td></tr>
+  </table>
+  <aside class="notas"><ul><li>Con provincias (25 polígonos) la caché casi no se nota; con parroquias (más de mil), sí.</li></ul></aside>
+</section>
+
+<!-- ===================== 4.2 ===================== -->
+<section class="diapo">
+  <h2><span class="num">4.2</span>Mapas conectados a los filtros</h2>
+  <div class="dos">
+    <figure><img src="figuras/clic_parroquia.jpg" alt="Clic en una parroquia"><figcaption>Incidentes por parroquia del cantón Quito (simulado)</figcaption></figure>
+    <div>
+      <ul>
+        <li><b>Del filtro al mapa:</b> el filtro recorta la capa y se dibuja lo que queda.</li>
+        <li><b>Del mapa al tablero:</b> el clic devuelve qué parroquia se tocó y eso se usa como filtro.</li>
+      </ul>
+      <pre><code>st_folium(mapa, returned_objects=["last_active_drawing"])</code></pre>
+      <p>Solo se pide el clic: mover o acercar el mapa no vuelve a ejecutar la página.</p>
+    </div>
+  </div>
+  <blockquote class="gancho">"Un mapa que no responde a los filtros es un póster. Bonito, pero de adorno."</blockquote>
+  <aside class="notas"><ul>
+    <li>Se reutilizan <code>mapa_coropletico</code> y <code>mapa_de_calor</code> del módulo 2, con geometrías simplificadas.</li>
+    <li>Se dibuja en EPSG:4326; distancias y áreas en 32717, dentro de <code>geoia</code>, nunca en la app.</li>
+    <li>Alternativa: <code>st.pydeck_chart</code> tiene selección nativa; el curso usa folium para no cambiar de herramienta.</li>
+  </ul></aside>
+</section>
+
+<section class="diapo">
+  <h2><span class="num">4.2</span>✏️ Manos a la obra</h2>
+  <table>
+    <tr><th>Ejercicio</th><th>Cambie</th><th>Pruebe con</th></tr>
+    <tr><td>El mapa de su cantón</td><td><code>PROVINCIA</code>, <code>CANTON</code>, <code>NIVEL</code></td><td>"Guayas", "0901", "calor"</td></tr>
+    <tr><td>Simule un clic</td><td><code>PARROQUIA</code></td><td>"CONOCOTO", "TUMBACO"</td></tr>
+  </table>
+  <blockquote class="gancho">¿Qué cuenta el mapa de calor que no cuenta el coroplético?</blockquote>
+  <aside class="notas"><ul><li>Los barrios urbanos (Chillogallo, Iñaquito) están dentro de la parroquia "Quito" del INEC: buena pregunta para la clase.</li></ul></aside>
+</section>
+
+<!-- ===================== SQLite ===================== -->
+<section class="diapo">
+  <h2>Memoria que sobrevive: una base de datos pequeña</h2>
+  <p>El estado de la sesión se borra al cerrar el navegador. Para recordar de un día para otro: <b>SQLite</b>, un solo archivo, incluido con Python.</p>
+  <pre><code>conexion.execute("CREATE TABLE IF NOT EXISTS vistas (nombre TEXT PRIMARY KEY, ...)")
+conexion.execute("INSERT INTO vistas VALUES (?, ?, ?)", ("Robos en Guayaquil", "09", "0901"))
+conexion.execute("SELECT * FROM vistas WHERE nombre = ?", ("Robos en Guayaquil",))</code></pre>
+  <p>En la página <b>Mapa</b>: "Guardar esta vista" y "Mis vistas".</p>
+  <ul>
+    <li>Siempre con <code>?</code>: nunca se arma la consulta pegando texto (inyección SQL).</li>
+    <li>Solo filtros: nunca datos de personas ni claves. El archivo no se sube al repositorio.</li>
+  </ul>
+  <aside class="notas"><ul>
+    <li>Aquí solo la idea. En el <b>módulo 05</b> la base de datos guarda el historial de las conversaciones del agente y datos históricos.</li>
+    <li>Ejercicio: <code>NOMBRE_VISTA</code> y <code>PROVINCIA</code> → guardar, listar y cargar.</li>
+  </ul></aside>
+</section>
+
+<!-- ===================== 4.3 ===================== -->
+<section class="diapo">
+  <h2><span class="num">4.3</span>Crear el tablero con IA… y revisarlo</h2>
+  <ol>
+    <li><b>Especificar:</b> qué páginas, filtros, mapa y funciones de <code>geoia</code>.</li>
+    <li><b>Generar:</b> Claude Code escribe la página.</li>
+    <li><b>Revisar:</b> con una lista de chequeo, no a ojo.</li>
+    <li><b>Ajustar:</b> cambios concretos ("el filtro de cantón debe depender de la provincia").</li>
+  </ol>
+  <blockquote class="gancho">"La IA es un practicante muy rápido: hace en cinco minutos lo que tú en una tarde, pero alguien tiene que revisarle el trabajo antes de que llegue al gerente."</blockquote>
+  <aside class="notas"><ul>
+    <li>Conexión con Spec Kit: constitución → especificación → plan → tareas → código. Es el mismo ciclo con el que se construyó el curso.</li>
+    <li>Demo en vivo: pedir una página nueva, revisarla con la lista y encontrar al menos un error real.</li>
+  </ul></aside>
+</section>
+
+<section class="diapo">
+  <h2><span class="num">4.3</span>La lista de chequeo, automática</h2>
+  <p><code>gb.mostrar_revision("app/ejemplos/pagina_mala.py")</code></p>
+  <table>
+    <tr><th>#</th><th>Pregunta</th><th>Página mala</th><th>Página Mapa</th></tr>
+    <tr><td>1</td><td>¿Lee los datos con <code>@st.cache_data</code>?</td><td>✘</td><td>✔</td></tr>
+    <tr><td>2</td><td>¿Usa las funciones de <code>geoia</code>?</td><td>✘</td><td>✔</td></tr>
+    <tr><td>3</td><td>¿Códigos DPA como texto?</td><td>✘</td><td>✔</td></tr>
+    <tr><td>4</td><td>¿Metros (32717) solo dentro de <code>geoia</code>?</td><td>✘</td><td>✔</td></tr>
+    <tr><td>5</td><td>¿Sin claves en el código?</td><td>✘ (<code>sk-a…</code>)</td><td>✔</td></tr>
+    <tr><td>6</td><td>¿Se ejecuta y los filtros en cadena funcionan?</td><td>✔</td><td>✔</td></tr>
+  </table>
+  <aside class="notas"><ul>
+    <li>Puntos 1–5: leyendo el código. Punto 6: ejecuta la página con AppTest y cambia la provincia.</li>
+    <li>La revisión nunca muestra una clave completa. Una clave real encontrada se <b>revoca</b>, no solo se borra (pasó en el script 3.1).</li>
+    <li>Ejercicio: <code>PAGINA</code> → revisar otra página del tablero.</li>
+  </ul></aside>
+</section>
+
+<!-- ===================== 4.4 ===================== -->
+<section class="diapo">
+  <h2><span class="num">4.4</span>La página del Asistente</h2>
+  <p>Este módulo no crea herramientas del agente: deja lista la página <b>Asistente</b>, que en el módulo 05 se vuelve un chat.</p>
+  <ul>
+    <li>Sin clave: explica cómo activarla (<code>.env</code>).</li>
+    <li>Con o sin clave: todavía no consulta ningún modelo.</li>
+    <li>El tablero completo funciona sin clave.</li>
+  </ul>
+</section>
+
+<!-- ===================== Nube ===================== -->
+<section class="diapo">
+  <h2>¿Y en la nube? (opcional)</h2>
+  <p>Se puede: el expositor lo muestra. <b>No es parte del curso.</b></p>
+  <table>
+    <tr><th>Opción</th><th>Costo</th><th>Ojo</th></tr>
+    <tr><td>Streamlit Community Cloud</td><td>Gratis</td><td>Repositorio y app públicos; sin las bases del curso</td></tr>
+    <tr><td>Servidor o nube privada</td><td>De pago</td><td>Para usuarios, contraseñas y datos privados</td></tr>
+  </table>
+  <ul>
+    <li>Las claves van en los <b>secretos</b> del servicio, nunca en el repositorio.</li>
+    <li>Sin Data Points, las páginas muestran el aviso de descarga.</li>
+  </ul>
+  <aside class="notas"><ul><li>Guía: <code>app/PUBLICAR_EN_LA_NUBE.md</code>. Pasar la lista de chequeo antes de publicar.</li></ul></aside>
+</section>
+
+<!-- ===================== Taller ===================== -->
+<section class="diapo">
+  <h2>🧩 Taller final: pídaselo a Claude Code y revíselo</h2>
+  <ol>
+    <li>Abra Claude Code en la carpeta del curso.</li>
+    <li>Péguele la especificación de ejemplo: la página <b>«Cajeros por institución»</b> (<code>app/pages/04_taller_cajeros.py</code>).</li>
+    <li>Revísela: <code>gb.mostrar_revision("app/pages/04_taller_cajeros.py")</code> → ✔, ✘ o pendiente.</li>
+    <li>Pida ajustes concretos hasta que pase los 6 puntos.</li>
+    <li>Abra el tablero: aparece sola en la sección <b>Tablero</b>.</li>
+  </ol>
+  <p>Pregunta abierta: ¿qué ajuste tuvo que pedirle a la IA, y por qué?</p>
+  <aside class="notas"><ul>
+    <li>Referencia: <code>app/ejemplos/cajeros_por_institucion.py</code> (pasa los 6 puntos); soluciones en <code>notebooks/04_tableros_soluciones.ipynb</code>.</li>
+    <li>Errores típicos: leer el Excel directamente (punto 2), olvidar la caché (punto 1), filtro de institución que no depende de la provincia (punto 6).</li>
+  </ul></aside>
+</section>
+
+<section class="diapo">
+  <h2>Cómo abrir el tablero</h2>
+  <pre><code>streamlit run app/main.py</code></pre>
+  <p>Menú: <b>Datos</b>, <b>Tablero</b>, <b>Asistente</b> y <b>Análisis</b>.</p>
+  <p>Próximo módulo: la página <b>Asistente</b> se vuelve un chat. El gerente pregunta en español y un agente responde con las mismas funciones de <code>geoia</code>.</p>
+  <blockquote class="gancho">"El gerente ya no te pide 'mándame el mapa de…'. Le pregunta al tablero."</blockquote>
+</section>
+</main>
+
+<footer class="pie">
+  <button id="anterior" aria-label="Diapositiva anterior">←</button>
+  <span id="contador">1 / 1</span>
+  <span>N: notas</span>
+  <button id="siguiente" aria-label="Diapositiva siguiente">→</button>
+</footer>
+
+<script>
+  (function () {
+    var diapos = Array.prototype.slice.call(document.querySelectorAll("section.diapo"));
+    var actual = 0;
+    var inicial = parseInt((location.hash || "").replace("#", ""), 10);
+    if (!isNaN(inicial) && inicial >= 1 && inicial <= diapos.length) { actual = inicial - 1; }
+    function mostrar(i) {
+      actual = Math.max(0, Math.min(diapos.length - 1, i));
+      diapos.forEach(function (d, j) { d.classList.toggle("activa", j === actual); });
+      document.getElementById("contador").textContent = (actual + 1) + " / " + diapos.length;
+      history.replaceState(null, "", "#" + (actual + 1));
+    }
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowRight" || e.key === "PageDown" || e.key === " ") { mostrar(actual + 1); e.preventDefault(); }
+      if (e.key === "ArrowLeft" || e.key === "PageUp") { mostrar(actual - 1); e.preventDefault(); }
+      if (e.key === "n" || e.key === "N") { document.body.classList.toggle("ver-notas"); }
+      if (e.key === "Home") { mostrar(0); }
+      if (e.key === "End") { mostrar(diapos.length - 1); }
+    });
+    document.getElementById("anterior").addEventListener("click", function () { mostrar(actual - 1); });
+    document.getElementById("siguiente").addEventListener("click", function () { mostrar(actual + 1); });
+    mostrar(actual);
+  })();
+</script>
+</body>
+</html>

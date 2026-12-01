@@ -196,3 +196,41 @@ Formato: **fecha · módulo · qué cambió · por qué** (constitución, regla 
 - **Ejercicios**: un "Manos a la obra" en §16, §17, §18, §19 (geocodificación y semáforo) y en
   el puente con el módulo 02; taller final "¿Cuánto le creemos a los cajeros de Guayas?" con 5
   preguntas revisadas por `gt.revisar` y un mapa que se comenta en clase.
+
+## 2026-12-01 · Módulo 04 · Creación
+
+- **Qué cambió**: se crea el módulo 04 "Tableros en Streamlit".
+- **Por qué**: cuarto módulo del pensum. Toma como punto de partida el insumo
+  `docs-MdRuta/modulos-04-05.md` (sección "Módulo 4"); no hay material en R (Shiny) para este
+  módulo.
+- **Piezas**:
+  - `notebooks/04_tableros.ipynb` y `notebooks/04_tableros_soluciones.ipynb` (generados con
+    `scripts/construir_cuaderno_04.py`);
+  - `geoia/tablero.py`: filtros en cadena, indicadores, mapa conectado, clic de vuelta, vistas
+    guardadas en SQLite y la revisión automática de páginas con la lista de chequeo;
+  - páginas nuevas: `app/pages/04_resumen.py` y `app/pages/04_mapa.py` (sección "Tablero") y
+    `app/pages/05_asistente.py` (sección "Asistente", vacía hasta el módulo 05);
+  - `app/ejemplos/`: material de clase (regla de oro, página mala con una clave falsa, página de
+    referencia del taller y su especificación);
+  - `app/PUBLICAR_EN_LA_NUBE.md`: guía **opcional**;
+  - `presentaciones/04_tableros/index.html` (14 diapositivas) y `presentaciones/figuras_04.py`.
+- **Desvío de la regla 2 (lo pide el pensum)**: el módulo 04 **no agrega herramientas al
+  agente**; siguen siendo 11.
+- **Cambios a piezas anteriores** (regla 28, sin renombrar ni quitar nada):
+  - `app/main.py`: secciones "Tablero" y "Asistente"; la página del taller aparece solo si existe;
+  - `app/pages/inicio.py`: enlaza todas las páginas y corrige "desde el módulo 04" por "desde el
+    módulo 05" (el chat llega en el 05).
+- **Decisiones del autor (30 nov)**:
+  - publicar en la nube es opcional: el autor muestra una demo; Streamlit Community Cloud es
+    gratis solo para repositorios públicos y no tendría las bases del curso;
+  - una base **SQLite** muy pequeña guarda vistas del tablero (solo filtros) en
+    `datos/generados/vistas_tablero.sqlite`, que no se sube. Es la antesala del módulo 05, donde
+    la base de datos guarda el historial del agente. `sqlite3` viene con Python: no es librería
+    nueva.
+- **Revisión automática**: `gb.revisar_pagina` revisa la caché, el uso de `geoia`, los códigos
+  como texto, las medidas en metros, las claves (nunca las muestra completas) y que la página
+  funcione con AppTest. Todas las páginas oficiales pasan los 6 puntos (prueba automática).
+- **Edición de cuadernos**: `notebooks/COMO_EDITAR.md` explica qué cuadernos se generan con
+  script (02 a 04) y cuáles se editan a mano (01). `scripts/comparar_cuaderno.py NN` muestra,
+  celda por celda, lo que un cuaderno editado a mano tiene distinto de su script, para no perder
+  ediciones.
