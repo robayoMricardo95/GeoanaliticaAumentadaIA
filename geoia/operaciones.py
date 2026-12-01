@@ -1416,13 +1416,24 @@ def revisar(ejercicio: str, respuesta) -> bool | None:
         >>> revisar("taller_1", None)  # doctest: +SKIP
         ⏳ taller_1: pendiente. ¿Cuántos incidentes con coordenadas reparadas hay en Quito urbano?
     """
-    if ejercicio not in PREGUNTAS_TALLER:
+    return _revisar_con(PREGUNTAS_TALLER, _respuestas_taller, _TOLERANCIA_TALLER,
+                        ejercicio, respuesta)
+
+
+def _revisar_con(preguntas: dict, respuestas, tolerancias: dict, ejercicio: str,
+                 respuesta) -> bool | None:
+    """Lógica común de ``revisar`` (módulos 02 y 03): ✔, ✘ o pendiente, sin revelar el valor.
+
+    ``respuestas`` es una función sin parámetros que devuelve el dict de respuestas correctas;
+    solo se llama cuando la respuesta no está pendiente.
+    """
+    if ejercicio not in preguntas:
         raise ErrorGeoIA(f"Ejercicio '{ejercicio}' no existe. Use uno de: "
-                         f"{', '.join(PREGUNTAS_TALLER)}.")
+                         f"{', '.join(preguntas)}.")
     if respuesta is None or respuesta is Ellipsis:
-        print(f"⏳ {ejercicio}: pendiente. {PREGUNTAS_TALLER[ejercicio]}")
+        print(f"⏳ {ejercicio}: pendiente. {preguntas[ejercicio]}")
         return None
-    esperado = _respuestas_taller()[ejercicio]
+    esperado = respuestas()[ejercicio]
     if isinstance(esperado, str):
         correcto = _normalizar(str(respuesta)) == _normalizar(esperado)
     else:
@@ -1431,7 +1442,7 @@ def revisar(ejercicio: str, respuesta) -> bool | None:
         except (TypeError, ValueError):
             correcto = False
         else:
-            correcto = abs(valor - esperado) <= _TOLERANCIA_TALLER.get(ejercicio, 0.5)
+            correcto = abs(valor - esperado) <= tolerancias.get(ejercicio, 0.5)
     if correcto:
         print(f"✔ {ejercicio}: correcto.")
     else:

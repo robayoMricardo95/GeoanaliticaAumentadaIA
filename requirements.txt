@@ -44,6 +44,9 @@ python-dotenv==1.2.4
 rdata==1.1.0
 openpyxl==3.1.5
 
+# --- Geocodificación (demo con Nominatim de OpenStreetMap, módulo 03) ---
+geopy==2.5.0
+
 # --- Pruebas y cuadernos ---
 pytest==9.2.0
 nbmake==1.5.5

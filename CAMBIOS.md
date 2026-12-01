@@ -141,3 +141,55 @@ Formato: **fecha · módulo · qué cambió · por qué** (constitución, regla 
     final que se comenta en clase;
   - las soluciones están en `notebooks/02_operaciones_soluciones.ipynb`;
   - la presentación tiene una diapositiva por ejercicio y otra para el taller (20 en total).
+
+## 2026-11-30 · Módulo 03 · Creación
+
+- **Qué cambió**: se crea el módulo 03 "Tratamiento de datos".
+- **Por qué**: tercer módulo del pensum. Toma como punto de partida el insumo de
+  `docs-MdRuta/modulos-01-03.md` (Parte III, §16–§20) y los scripts 3.1, 3.2 y 3.3 del curso
+  en R, con todas sus correcciones.
+- **Piezas**:
+  - `notebooks/03_tratamiento.ipynb` y `notebooks/03_tratamiento_soluciones.ipynb`
+    (generados con `scripts/construir_cuaderno_03.py`);
+  - `geoia/tratamiento.py`;
+  - `app/pages/03_tratamiento.py`, en la sección "Datos" del menú;
+  - 3 herramientas nuevas en `geoia/tools.py`: `contar_calidad_coordenadas`,
+    `estandarizar_direccion` y `geocodificar_direccion` (ahora son 11, todas de solo lectura);
+  - 3 preguntas nuevas en el conjunto de evaluación del agente;
+  - `presentaciones/03_tratamiento/index.html` (22 diapositivas) y `presentaciones/figuras_03.py`;
+  - `scripts/demo_nominatim.py`: consulta única del autor a Nominatim.
+- **Librería agregada** (regla 14): `geopy` 2.5.0, solo para la demo de Nominatim
+  (OpenStreetMap). La similitud de direcciones usa scikit-learn, que ya estaba; se descartó
+  `rapidfuzz`.
+- **Datos**:
+  - `Cajeros_2020.xlsx` (25 028 registros, enero a abril de 2020), modificada por el autor y
+    rotulada *simulado (modificado por el autor)*. Se usa **sin anonimizar**, por decisión del
+    autor (30 nov), que reemplaza la anonimización acordada antes;
+  - `capa_competencia_1.csv` (salida del script 3.2) para comparar el semáforo con R;
+  - las direcciones de §18 y de la demo de Nominatim son **simuladas** a partir de cruces reales
+    de calles de OpenStreetMap (semilla 2026);
+  - `datos/publicos/Nominatim/demo_nominatim.csv` sí se versiona: 30 resultados públicos (ODbL)
+    sobre direcciones simuladas, consultados una sola vez a 1 consulta por segundo.
+- **Cambio a un módulo anterior** (regla 28): en `geoia/operaciones.py` se extrajo el ayudante
+  privado `_revisar_con`, que usan `go.revisar` y `gt.revisar`. `go.revisar` conserva su firma
+  y su comportamiento; pasan todas las pruebas de los módulos 01 y 02 (regla 30).
+- **Desvíos respecto del insumo**:
+  1. IA: solo Claude (regla 17 de la constitución v4); el insumo todavía mencionaba OpenAI y
+     `PROVEEDOR_LLM`;
+  2. la muestra de §18 y la demo de Nominatim usan direcciones simuladas, porque hace falta
+     conocer la respuesta correcta;
+  3. Nominatim no entiende cruces "calle X y calle Y" (0 de 15): la demo agrega un segundo
+     intento con solo la calle y mide la distancia al cruce real;
+  4. al corregir coordenadas se prefiere la corrección más pequeña (primero el signo, después el
+     punto decimal); solo hay ambigüedad entre versiones del mismo nivel;
+  5. la provincia declarada solo se corrige si la ciudad es un **cantón** de otra provincia.
+- **Resultados**: semáforo 97,0 % verde, 0,6 % amarillo, 0,6 % naranja, 0,1 % revisión y 1,7 %
+  rojo; 98,6 % de coincidencia con R en 12 418 registros emparejados; la caja negra del
+  módulo 02 se reproduce fila por fila (99,65 % reparadas).
+- **Seguridad**: la clave de Google escrita en el script 3.1 se borró del archivo y del
+  historial de git, y el autor la revocó (30 nov). Cualquier clave va en `.env`.
+- **Entorno**: el `.venv` se recreó con uv (Python 3.14.7) porque el control de aplicaciones de
+  Windows bloqueó el ejecutable anterior.
+- **Ejercicios**: un "Manos a la obra" en §16, §17, §18, §19 (geocodificación y semáforo) y en
+  el puente con el módulo 02; taller final "¿Cuánto le creemos a los cajeros de Guayas?" con 5
+  preguntas revisadas por `gt.revisar` y un mapa que se comenta en clase.

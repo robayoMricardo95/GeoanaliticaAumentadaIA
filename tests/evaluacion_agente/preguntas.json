@@ -69,6 +69,32 @@
     }
   },
   {
+    "modulo": "03",
+    "pregunta": "¿Cuántos puntos tienen calidad baja en Guayas?",
+    "herramienta_esperada": "contar_calidad_coordenadas",
+    "parametros_esperados": {
+      "provincia": "Guayas",
+      "calidad": "naranja"
+    }
+  },
+  {
+    "modulo": "03",
+    "pregunta": "Estandariza esta dirección: av. amazonas n36-152 y nnuu s/n",
+    "herramienta_esperada": "estandarizar_direccion",
+    "parametros_esperados": {
+      "direccion": "av. amazonas n36-152 y nnuu s/n"
+    }
+  },
+  {
+    "modulo": "03",
+    "pregunta": "¿Dónde queda 10 de Agosto y Cuero y Caicedo en Quito?",
+    "herramienta_esperada": "geocodificar_direccion",
+    "parametros_esperados": {
+      "direccion": "10 de Agosto y Cuero y Caicedo",
+      "canton": "Quito"
+    }
+  },
+  {
     "modulo": "01",
     "pregunta": "¿Cuál es el precio del dólar hoy?",
     "herramienta_esperada": null,

@@ -15,6 +15,7 @@
 
 # --- Entornos virtuales ---
 .venv/
+.venv_bloqueado/
 venv/
 env/
 *.doc

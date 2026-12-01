@@ -11,6 +11,8 @@ Módulo 01 · lectura y chequeo de capas: ``listar_provincias``, ``mostrar_mapa_
 ``describir_capa`` y ``tabla_frecuencias``.
 Módulo 02 · operaciones espaciales: ``contar_por_zona``, ``calcular_tasa``,
 ``zona_de_influencia`` y ``mostrar_mapa_incidentes``.
+Módulo 03 · tratamiento de datos: ``contar_calidad_coordenadas``, ``estandarizar_direccion`` y
+``geocodificar_direccion``.
 Todas se reúnen en la lista ``HERRAMIENTAS``.
 """
 
@@ -27,6 +29,7 @@ from pydantic import BaseModel, Field, ValidationError
 from geoia import ErrorGeoIA
 from geoia import introduccion as gi
 from geoia import operaciones as go
+from geoia import tratamiento as gt
 
 #: Capas que el agente puede consultar en el módulo 01.
 CapaDisponible = Literal["provincias", "cantones", "parroquias", "cafeterias_simuladas"]
@@ -320,6 +323,101 @@ def mostrar_mapa_incidentes(provincia: str, tipo_delito: str | None = None,
     return texto, mapa
 
 
+# ---------------------------------------------------------------------------
+# Módulo 03 · Tratamiento de datos
+# ---------------------------------------------------------------------------
+
+#: Colores del semáforo de calidad que el agente puede consultar.
+ColorSemaforo = Literal["verde", "amarillo", "naranja", "revisión", "rojo"]
+_CALIDAD_DE_COLOR = {"verde": "alta", "amarillo": "media", "naranja": "baja",
+                     "revisión": "ambigua", "rojo": "sin corregir"}
+
+
+class _ParametrosCalidad(BaseModel):
+    provincia: str = Field(description="Nombre o código de la provincia.")
+    institucion: str | None = Field(default=None, description="Institución (opcional).")
+    calidad: ColorSemaforo | None = Field(
+        default=None, description="Color del semáforo a contar (opcional): verde = alta, "
+        "amarillo = media, naranja = baja, revisión = ambigua, rojo = sin corregir.")
+
+
+@tool("contar_calidad_coordenadas", args_schema=_ParametrosCalidad)
+@_de_solo_lectura
+def contar_calidad_coordenadas(provincia: str, institucion: str | None = None,
+                               calidad: str | None = None) -> str:
+    """Cuenta cuántos cajeros simulados de una provincia tienen cada color del semáforo de
+    calidad de coordenadas (abril de 2020). Sirve para preguntas como "¿cuántos puntos tienen
+    calidad baja en Guayas?"."""
+    try:
+        cajeros = gt.cargar_cajeros()
+        abril = cajeros[cajeros["mes"] == "2020-04-01"]
+        resumen = gt.resumen_semaforo(abril, provincia, institucion)
+        nombre = gi.listar_provincias().set_index("codigo_provincia").loc[
+            gi._resolver_provincia(provincia), "provincia"]
+    except ErrorGeoIA as error:
+        return str(error)
+    filtro = f" de {institucion}" if institucion else ""
+    if calidad:
+        fila = resumen.set_index("semaforo").loc[calidad]
+        return (f"En {nombre} hay {int(fila['registros'])} cajeros{filtro} en {calidad} (calidad "
+                f"{_CALIDAD_DE_COLOR[calidad]}), el {fila['porcentaje']} % de los de abril de "
+                "2020. Datos simulados (modificados por el autor).")
+    return (f"Semáforo de calidad de los cajeros{filtro} de {nombre} (abril de 2020):\n\n"
+            f"{_a_markdown(resumen)}\n\nDatos simulados (modificados por el autor).")
+
+
+class _ParametrosDireccion(BaseModel):
+    direccion: str = Field(min_length=3, max_length=200, description="La dirección a limpiar.")
+    usar_ia: bool = Field(default=False, description="True para separarla también con Claude "
+                          "(solo si hay clave).")
+
+
+@tool("estandarizar_direccion", args_schema=_ParametrosDireccion)
+@_de_solo_lectura
+def estandarizar_direccion(direccion: str, usar_ia: bool = False) -> str:
+    """Estandariza una dirección: la limpia (mayúsculas, sin tildes, conservando la Ñ), muestra
+    sus palabras útiles y la separa en calle principal, número, intersección, referencia y
+    cantón. Con usar_ia=True y clave configurada, también la separa con IA y la revisa."""
+    campos = gt.separar_campos(direccion)
+    lineas = [f"Versión limpia: {gt.limpiar_direccion(direccion)}",
+              f"Palabras útiles: {', '.join(gt.palabras_direccion(direccion)) or 'ninguna'}",
+              "Campos (reglas): " + "; ".join(f"{c}: {campos[c] or '—'}"
+                                             for c in gt.CAMPOS_DIRECCION)]
+    if usar_ia:
+        if not gt.hay_clave_ia():
+            lineas.append("La IA no está disponible: falta la clave de Claude en .env.")
+        else:
+            ia = gt.estandarizar_direccion_ia(direccion)
+            lineas.append("Campos (IA): " + "; ".join(f"{c}: {ia[c] or '—'}"
+                                                       for c in gt.CAMPOS_DIRECCION)
+                          + f" · estado: {ia['estado']} {ia['nota']}".rstrip())
+    return "\n".join(lineas)
+
+
+class _ParametrosGeocodificar(BaseModel):
+    direccion: str = Field(min_length=3, max_length=200, description="La dirección a ubicar.")
+    canton: str = Field(description="Nombre del cantón o su código de 4 dígitos.")
+
+
+@tool("geocodificar_direccion", args_schema=_ParametrosGeocodificar)
+@_de_solo_lectura
+def geocodificar_direccion(direccion: str, canton: str) -> str:
+    """Ubica una dirección en el mapa buscándola en el catálogo local de direcciones con punto
+    confiable (cajeros de calidad alta) del mismo cantón. Si no se parece lo suficiente, dice
+    "sin resultado"; nunca inventa un punto."""
+    try:
+        resultado = gt.geocodificar(direccion, canton).iloc[0]
+    except ErrorGeoIA as error:
+        return str(error)
+    if resultado["resultado"] != "encontrado":
+        return f"Sin resultado para «{direccion}»: {resultado['motivo']}. No se inventa un punto."
+    punto = resultado.geometry
+    return (f"«{direccion}» se parece a «{resultado['direccion_encontrada']}» (similitud "
+            f"{resultado['similitud']:.2f}, {gt.clasificar_similitud(resultado['similitud'])}). "
+            f"Punto: latitud {punto.y:.6f}, longitud {punto.x:.6f} (EPSG:4326). Fuente: catálogo "
+            "de cajeros de calidad alta (simulados).")
+
+
 #: Herramientas registradas que cargarán los agentes de ``geoia/agentes``.
 HERRAMIENTAS = [
     listar_provincias,
@@ -331,6 +429,10 @@ HERRAMIENTAS = [
     calcular_tasa,
     zona_de_influencia,
     mostrar_mapa_incidentes,
+    # Módulo 03
+    contar_calidad_coordenadas,
+    estandarizar_direccion,
+    geocodificar_direccion,
 ]
 
 for _herramienta in HERRAMIENTAS:

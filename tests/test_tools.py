@@ -4,7 +4,7 @@ from pathlib import Path
 
 import folium
 import pytest
-from conftest import requiere_data_points
+from conftest import HAY_DATA_POINTS, requiere_data_points
 
 from geoia.tools import HERRAMIENTAS
 
@@ -19,8 +19,10 @@ def test_herramientas_registradas():
     # Las del módulo 01 van primero y no cambian de orden (regla 29).
     assert nombres[:4] == ["listar_provincias", "mostrar_mapa_provincia", "describir_capa",
                            "tabla_frecuencias"]
-    assert nombres[4:] == ["contar_por_zona", "calcular_tasa", "zona_de_influencia",
-                           "mostrar_mapa_incidentes"]
+    assert nombres[4:8] == ["contar_por_zona", "calcular_tasa", "zona_de_influencia",
+                            "mostrar_mapa_incidentes"]
+    assert nombres[8:] == ["contar_calidad_coordenadas", "estandarizar_direccion",
+                           "geocodificar_direccion"]
     for herramienta in HERRAMIENTAS:
         assert herramienta.description.strip()
         assert herramienta.args_schema is not None
@@ -151,3 +153,63 @@ def test_herramientas_02_no_escriben_en_datos(tmp_path, monkeypatch):
         assert list(tmp_path.iterdir()) == []
     finally:
         go._incidentes.cache_clear()
+
+
+# ---------------------------------------------------------------- Módulo 03
+
+
+@requiere_data_points
+def test_contar_calidad_coordenadas():
+    respuesta = POR_NOMBRE["contar_calidad_coordenadas"].invoke(
+        {"provincia": "Guayas", "calidad": "naranja"})
+    assert "En Guayas hay" in respuesta and "calidad baja" in respuesta
+    assert "simulados" in respuesta
+    tabla = POR_NOMBRE["contar_calidad_coordenadas"].invoke({"provincia": "09"})
+    assert "verde" in tabla and "rojo" in tabla
+
+
+def test_estandarizar_direccion_sin_ia(monkeypatch):
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "")
+    respuesta = POR_NOMBRE["estandarizar_direccion"].invoke(
+        {"direccion": "av. amazonas n36-152 y nnuu s/n", "usar_ia": True})
+    assert "AV AMAZONAS N36 152 Y NNUU" in respuesta and "N36 152" in respuesta
+    assert "falta la clave" in respuesta
+
+
+@requiere_data_points
+def test_geocodificar_direccion():
+    encontrada = POR_NOMBRE["geocodificar_direccion"].invoke(
+        {"direccion": "10 de Agosto y Cuero y Caicedo", "canton": "Quito"})
+    assert "latitud" in encontrada and "EPSG:4326" in encontrada
+    nada = POR_NOMBRE["geocodificar_direccion"].invoke(
+        {"direccion": "la casa de mi abuelita", "canton": "1701"})
+    assert "Sin resultado" in nada
+
+
+@pytest.mark.parametrize(
+    ("nombre", "argumentos", "esperado"),
+    [
+        ("contar_calidad_coordenadas", {"provincia": "Atlantis"}, "No encontré la provincia"),
+        ("contar_calidad_coordenadas", {"provincia": "Loja", "calidad": "azul"}, "verde"),
+        ("estandarizar_direccion", {"direccion": "x"}, "no es válido"),
+        ("geocodificar_direccion", {"direccion": "Amazonas y Colón", "canton": "Narnia"},
+         "cantón"),
+    ],
+)
+def test_entradas_invalidas_modulo_03(nombre, argumentos, esperado):
+    if nombre != "estandarizar_direccion" and not HAY_DATA_POINTS:
+        pytest.skip("necesita Data Points")
+    assert esperado in POR_NOMBRE[nombre].invoke(argumentos)
+
+
+@requiere_data_points
+def test_herramientas_03_no_escriben_en_datos(tmp_path, monkeypatch):
+    from geoia import tratamiento as gt
+
+    monkeypatch.setattr(gt, "_RUTA_CACHE", tmp_path / "cajeros.gpkg")
+    gt._cajeros.cache_clear()
+    try:
+        POR_NOMBRE["contar_calidad_coordenadas"].invoke({"provincia": "Azuay"})
+        assert list(tmp_path.iterdir()) == []
+    finally:
+        gt._cajeros.cache_clear()

@@ -1,0 +1,31 @@
+intento,direccion,resultado,motivo,direccion_encontrada,latitud,longitud,distancia_al_real_m,consultado_el
+cruce,"Avenida Moraspungo y Avenida Pedro Vicente Maldonado, Quito, Ecuador",sin resultado,Nominatim no la encontró,,,,,2026-11-30
+cruce,"Carlos Freile y Carlos Freire, Quito, Ecuador",sin resultado,Nominatim no la encontró,,,,,2026-11-30
+cruce,"Avenida Condor Ñan y Avenida Rumichaca Ñan, Quito, Ecuador",sin resultado,Nominatim no la encontró,,,,,2026-11-30
+cruce,"Avenida Teniente Hugo Ortiz y Redondel de El Calzado, Quito, Ecuador",sin resultado,Nominatim no la encontró,,,,,2026-11-30
+cruce,"Francisco Matiz y Linea Ferrea, Quito, Ecuador",sin resultado,Nominatim no la encontró,,,,,2026-11-30
+cruce,"9 de Octubre y Avenida General Eloy Alfaro, Quito, Ecuador",sin resultado,Nominatim no la encontró,,,,,2026-11-30
+cruce,"De los Helechos y José Amesaba, Quito, Ecuador",sin resultado,Nominatim no la encontró,,,,,2026-11-30
+cruce,"Avenida Ladrón de Guevara y Parque Latinoamérica, Quito, Ecuador",sin resultado,Nominatim no la encontró,,,,,2026-11-30
+cruce,"Juan Pablo Barrezueta y Moises Luna Andrade, Quito, Ecuador",sin resultado,Nominatim no la encontró,,,,,2026-11-30
+cruce,"Avenida Río Amazonas y Isaac Albéniz, Quito, Ecuador",sin resultado,Nominatim no la encontró,,,,,2026-11-30
+cruce,"Avenida 6 de Diciembre y Samuel Fritz, Quito, Ecuador",sin resultado,Nominatim no la encontró,,,,,2026-11-30
+cruce,"Avenida Gualberto Pérez y Juan Cueva, Quito, Ecuador",sin resultado,Nominatim no la encontró,,,,,2026-11-30
+cruce,"Carlos Freile y Luis Francisco Lopez, Quito, Ecuador",sin resultado,Nominatim no la encontró,,,,,2026-11-30
+cruce,"Avenida Patria y Avenida Río Amazonas, Quito, Ecuador",sin resultado,Nominatim no la encontró,,,,,2026-11-30
+cruce,"Avenida de la Prensa y Avenida del Maestro, Quito, Ecuador",sin resultado,Nominatim no la encontró,,,,,2026-11-30
+solo la calle,"Avenida Moraspungo, Quito, Ecuador",encontrado,,"Avenida Moraspungo, Villaflora, La Magdalena, Quito, Pichincha, 170609, Ecuador",-0.2544769,-78.5222799,15.0,2026-11-30
+solo la calle,"Carlos Freile, Quito, Ecuador",encontrado,,"Carlos Freile, Chillogallo, Quito, Pichincha, 171810, Ecuador",-0.2786353,-78.5554856,1930.0,2026-11-30
+solo la calle,"Avenida Condor Ñan, Quito, Ecuador",encontrado,,"Avenida Condor Ñan, Quitumbe, Quito, Pichincha, 170702, Ecuador",-0.2963297,-78.5537837,123.0,2026-11-30
+solo la calle,"Avenida Teniente Hugo Ortiz, Quito, Ecuador",encontrado,,"Avenida Teniente Hugo Ortiz, Solanda, Turubamba, Solanda, Quito, Pichincha, 170605, Ecuador",-0.2748542,-78.5402478,2481.0,2026-11-30
+solo la calle,"Francisco Matiz, Quito, Ecuador",encontrado,,"Francisco Matiz, Jardín del Valle, San José de Monjas, Puengasí, Quito, Pichincha, 170419, Ecuador",-0.2308134,-78.4901977,464.0,2026-11-30
+solo la calle,"9 de Octubre, Quito, Ecuador",encontrado,,"9 de Octubre, La Colón, Mariscal Sucre, Quito, Pichincha, 170524, Ecuador",-0.1976631,-78.4935534,410.0,2026-11-30
+solo la calle,"De los Helechos, Quito, Ecuador",encontrado,,"De los Helechos, Collaloma 9 de Junio, Santa Lucia Alta, Fátima 1, Kennedy, Puertas del Sol, Quito, Pichincha, 170303, Ecuador",-0.1250416,-78.4759697,572.0,2026-11-30
+solo la calle,"Avenida Ladrón de Guevara, Quito, Ecuador",encontrado,,"Avenida Ladrón de Guevara, La Vicentina, Guápulo, Itchimbia, Quito, Pichincha, 123456, Ecuador",-0.2128541,-78.4860197,264.0,2026-11-30
+solo la calle,"Juan Pablo Barrezueta, Quito, Ecuador",encontrado,,"Juan Pablo Barrezueta, Ponceano, Carcelén, Quito, Pichincha, 170302, Ecuador",-0.0967761,-78.4712157,1450.0,2026-11-30
+solo la calle,"Avenida Río Amazonas, Quito, Ecuador",encontrado,,"Avenida Río Amazonas, Las Acacias, Policia Nacional, Jipijapa, Quito, Pichincha, 170307, Ecuador",-0.161415,-78.4829422,1026.0,2026-11-30
+solo la calle,"Avenida 6 de Diciembre, Quito, Ecuador",encontrado,,"Avenida 6 de Diciembre, La Carolina, Iñaquito, Quito, Pichincha, 170517, Ecuador",-0.1969994,-78.4835274,5049.0,2026-11-30
+solo la calle,"Avenida Gualberto Pérez, Quito, Ecuador",encontrado,,"Avenida Gualberto Pérez, El Camal, Chimbacalle, Quito, Pichincha, 170603, Ecuador",-0.2469245,-78.5183026,473.0,2026-11-30
+solo la calle,"Carlos Freile, Quito, Ecuador",encontrado,,"Carlos Freile, Chillogallo, Quito, Pichincha, 171810, Ecuador",-0.2786353,-78.5554856,386.0,2026-11-30
+solo la calle,"Avenida Patria, Quito, Ecuador",encontrado,,"Avenida Patria, Mariscal Sucre, Quito, Pichincha, 170526, Ecuador",-0.2068997,-78.4988086,216.0,2026-11-30
+solo la calle,"Avenida de la Prensa, Quito, Ecuador",encontrado,,"Avenida de la Prensa, El Carmen, Kennedy, Quito, Pichincha, 170512, Ecuador",-0.1512358,-78.4898253,3144.0,2026-11-30

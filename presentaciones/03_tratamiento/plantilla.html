@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tratamiento de datos</title>
+<style>
+  :root {
+    --fondo: #ffffff;
+    --texto: #222222;
+    --suave: #5f6b76;
+    --acento: #2c5d8a;
+    --acento-claro: #e8f0f8;
+    --gancho: #fff6e0;
+    --borde: #d9dee3;
+    --notas: #fbfbf4;
+    --codigo: #f4f6f8;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--fondo); color: var(--texto);
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
+  header.cabecera { position: fixed; top: 0; left: 0; right: 0; z-index: 5; display: flex;
+    justify-content: space-between; gap: 12px; padding: 8px 20px; font-size: 13px;
+    color: var(--suave); border-bottom: 1px solid var(--borde); background: var(--fondo); }
+  header.cabecera b { color: var(--acento); }
+  main { position: absolute; top: 40px; bottom: 48px; left: 0; right: 0; overflow: hidden; }
+  section.diapo { display: none; height: 100%; overflow-y: auto; padding: 28px 6vw 24px; }
+  section.diapo.activa { display: block; }
+  h1 { font-size: clamp(28px, 4.5vw, 52px); color: var(--acento); margin: 0.2em 0; }
+  h2 { font-size: clamp(22px, 3.2vw, 36px); color: var(--acento); margin: 0 0 0.5em;
+    border-bottom: 3px solid var(--acento-claro); padding-bottom: 6px; }
+  h3 { font-size: clamp(17px, 2.2vw, 24px); margin: 0.6em 0 0.3em; }
+  p, li { font-size: clamp(16px, 2vw, 22px); line-height: 1.45; }
+  .num { color: var(--suave); font-weight: normal; margin-right: 8px; }
+  table { border-collapse: collapse; width: 100%; margin: 10px 0; font-size: clamp(14px, 1.7vw, 19px); }
+  th, td { border: 1px solid var(--borde); padding: 6px 10px; text-align: left; vertical-align: top; }
+  th { background: var(--acento-claro); }
+  blockquote.gancho { background: var(--gancho); border-left: 6px solid #e0a800; margin: 14px 0;
+    padding: 10px 16px; font-size: clamp(16px, 2vw, 22px); font-style: italic; }
+  .portada { display: flex; flex-direction: column; justify-content: center; min-height: 100%; }
+  .portada p { color: var(--suave); }
+  figure { margin: 10px 0; text-align: center; }
+  figure img { max-width: 100%; max-height: 58vh; border: 1px solid var(--borde); }
+  figcaption { font-size: 13px; color: var(--suave); margin-top: 4px; }
+  .dos { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
+  pre { background: var(--codigo); border: 1px solid var(--borde); padding: 12px; overflow-x: auto;
+    font-size: clamp(12px, 1.5vw, 16px); line-height: 1.4; }
+  code { font-family: Consolas, "Courier New", monospace; }
+  .simulado { display: inline-block; background: #fde2e1; color: #8a1c17; font-size: 12px;
+    padding: 1px 8px; border-radius: 10px; font-weight: bold; }
+  aside.notas { display: none; margin-top: 18px; background: var(--notas); border: 1px dashed #b9b37a;
+    padding: 10px 16px; font-size: 15px; }
+  aside.notas li, aside.notas p { font-size: 15px; }
+  aside.notas::before { content: "Notas del expositor"; display: block; font-weight: bold;
+    color: #6b6520; margin-bottom: 6px; }
+  body.ver-notas aside.notas { display: block; }
+  footer.pie { position: fixed; bottom: 0; left: 0; right: 0; height: 48px; display: flex;
+    align-items: center; justify-content: space-between; padding: 0 20px;
+    border-top: 1px solid var(--borde); background: var(--fondo); font-size: 13px; color: var(--suave); }
+  footer.pie button { font-size: 15px; padding: 6px 14px; border: 1px solid var(--borde);
+    background: var(--acento-claro); border-radius: 6px; cursor: pointer; }
+  @media (max-width: 700px) {
+    .dos { grid-template-columns: 1fr; }
+    section.diapo { padding: 18px 16px; }
+    header.cabecera span.ocultable { display: none; }
+  }
+</style>
+</head>
+<body>
+<header class="cabecera">
+  <span><b>GeoIA con Python</b> · Módulo 03</span>
+  <span class="ocultable">Sociedad Ecuatoriana de Estadística · Ricardo Robayo Martínez</span>
+</header>
+
+<main>
+
+<!-- ===================== Portada ===================== -->
+<section class="diapo portada">
+  <p>GeoIA con Python · Módulo 03</p>
+  <h1>Tratamiento de datos</h1>
+  <p>Ricardo Robayo Martínez · Sociedad Ecuatoriana de Estadística</p>
+  <p>Antes de analizar, revisar: diagnóstico, direcciones, geocodificación y el semáforo de calidad</p>
+  <p style="font-size:14px">Flechas ← → para avanzar · tecla <b>N</b> para las notas del expositor</p>
+  <aside class="notas"><ul>
+    <li>Base: scripts 3.1, 3.2 y 3.3 del curso en R (y la validación de los scripts 2.1 y 2.2), reescritos para Python con sus correcciones.</li>
+    <li>Datos: <code>Cajeros_2020.xlsx</code> (25 028 registros, enero a abril de 2020) e incidentes del módulo 02, ambos modificados por el autor (<b>simulados</b>).</li>
+  </ul></aside>
+</section>
+
+<section class="diapo">
+  <h2>La ropa del fin de semana</h2>
+  <blockquote class="gancho">"Los datos reales llegan como la ropa del fin de semana: arrugados, mezclados y con una media sin pareja."</blockquote>
+  <p>Al terminar este módulo, cada punto del mapa dirá <b>de dónde salió y cuánto se le puede creer</b>.</p>
+  <table>
+    <tr><th>Sección</th><th>Pregunta</th></tr>
+    <tr><td>16 · Diagnóstico</td><td>¿Qué tan sucia viene la base?</td></tr>
+    <tr><td>17 · Direcciones con reglas</td><td>¿Son la misma esquina?</td></tr>
+    <tr><td>18 · Direcciones con IA</td><td>¿Y lo que las reglas no entienden?</td></tr>
+    <tr><td>19 · Geocodificación y semáforo</td><td>¿Dónde queda, y cuánto le creemos?</td></tr>
+    <tr><td>Puente con el 02</td><td>¿Cómo se repararon los incidentes?</td></tr>
+  </table>
+</section>
+
+<!-- ===================== 16 ===================== -->
+<section class="diapo">
+  <h2><span class="num">16</span>Cinco preguntas antes de mapear</h2>
+  <table>
+    <tr><th>Pregunta</th><th>Nombre técnico</th><th>En los cajeros</th></tr>
+    <tr><td>¿Falta información?</td><td><b>Completitud</b></td><td>92 con "NO DEFINIDO"</td></tr>
+    <tr><td>¿Tiene un formato posible?</td><td><b>Validez</b></td><td>Comas, espacios invisibles, punto decimal perdido</td></tr>
+    <tr><td>¿Hay repetidos?</td><td><b>Unicidad</b></td><td>El mismo cajero cada mes; nombres repetidos</td></tr>
+    <tr><td>¿Se contradice?</td><td><b>Consistencia</b></td><td>Ciudades en la provincia equivocada</td></tr>
+    <tr><td>¿Coincide con la realidad?</td><td><b>Exactitud</b></td><td>Cajeros en el mar</td></tr>
+  </table>
+  <blockquote class="gancho">"Un cajero en medio del Pacífico no es un error de datos: es un banco muy optimista."</blockquote>
+  <aside class="notas"><ul>
+    <li>Son las dimensiones clásicas del marco <b>DAMA</b>: conviene nombrarlas así porque las van a reencontrar en cualquier empresa.</li>
+    <li><code>gt.diagnosticar_calidad</code> solo cuenta; no modifica la base.</li>
+  </ul></aside>
+</section>
+
+<section class="diapo">
+  <h2><span class="num">16</span>El diagnóstico de los cajeros <span class="simulado">simulado</span></h2>
+  <figure><img src="figuras/dimensiones.jpg" alt="Porcentaje de registros afectados por dimensión"><figcaption>Registros afectados en cada dimensión de calidad</figcaption></figure>
+  <aside class="notas"><ul>
+    <li><b>Unicidad:</b> el script en R identificaba al cajero por institución + nombre, y ese par se repite 1 534 veces en un mismo mes. La clave buena es institución + número de cajero (0 repetidos).</li>
+    <li>Los duplicados entre meses <b>no se borran</b>: sirven para heredar coordenadas.</li>
+  </ul></aside>
+</section>
+
+<section class="diapo">
+  <h2><span class="num">16</span>Corregir con una tabla, no a mano</h2>
+  <div class="dos">
+    <div>
+      <h3>Lo que hacía el script 3.2</h3>
+      <pre><code>Provincia == "SANTO DOMINGO…" &amp;
+  Ciudad == "LA CONCORDIA" ~ "EMESRALDAS"</code></pre>
+      <p>Siete correcciones escritas a mano… y la última con un error tipográfico nuevo.</p>
+    </div>
+    <div>
+      <h3>En Python</h3>
+      <p>La ciudad se busca en la <b>tabla oficial de cantones y parroquias del INEC</b>, dentro de su provincia. Si es un cantón de otra provincia, se corrige <b>por código DPA</b> y se avisa.</p>
+      <p>La Concordia → Esmeraldas (<code>08</code>).</p>
+    </div>
+  </div>
+  <aside class="notas"><ul>
+    <li>Nombres de institución: tabla visible <code>gt.REEMPLAZOS_INSTITUCION</code> (el <code>fct_recode</code> del script) más quitar tildes; se informa cuántos registros cambió cada reemplazo.</li>
+    <li>Fechas: el script filtraba meses convirtiendo la fecha a texto; en Python, <code>pd.to_datetime</code> y comparación de fechas.</li>
+    <li>Solo un <b>cantón</b> homónimo justifica cambiar la provincia: hay muchas parroquias "San José" o "Baños".</li>
+  </ul></aside>
+</section>
+
+<section class="diapo">
+  <h2><span class="num">16</span>✏️ Manos a la obra: el diagnóstico de su provincia</h2>
+  <p>¿Qué tan limpia viene la base en su provincia? ¿Cómo se ven los registros con problemas?</p>
+  <table><tr><th>Cambie</th><th>Pruebe con</th></tr><tr><td><code>PROVINCIA</code></td><td>"Manabí", "Guayas", "Azuay", "17"</td></tr><tr><td><code>DIMENSION</code></td><td>"completitud", "validez", "unicidad", "consistencia"</td></tr></table>
+  <aside class="notas"><ul><li>En Manabí hay 6 sin coordenadas y 8 con formato inválido: buena provincia para empezar.</li></ul></aside>
+</section>
+
+<!-- ===================== 17 ===================== -->
+<section class="diapo">
+  <h2><span class="num">17</span>Estandarizar direcciones en cuatro pasos</h2>
+  <p>"Av. Amazonas y Naciones Unidas", "AMAZONAS N36 Y NNUU", "amazonas s/n, frente al CC": para una computadora son tres lugares.</p>
+  <ol>
+    <li><b>Limpiar el formato:</b> mayúsculas, sin tildes (¡conservando la Ñ!), sin "S/N" ni signos.</li>
+    <li><b>Quitar palabras vacías:</b> "de", "la", "sector", "frente"… sin borrar números de casa.</li>
+    <li><b>Partir en palabras.</b></li>
+    <li><b>Comparar:</b> ¿cuántas palabras comparten?</li>
+  </ol>
+  <pre><code>gt.limpiar_direccion("Av. Rumiñahui s/n, sector El Inca")   # 'AV RUMIÑAHUI SECTOR EL INCA'
+gt.palabras_direccion("Av. Amazonas N36-152 y NNUU")       # ['AMAZONAS', 'N36', '152', 'NNUU']</code></pre>
+  <blockquote class="gancho">"En Quito nadie da direcciones: da referencias. <i>Donde era el Supermaxi viejo, dos cuadras arriba, la casa del portón verde.</i>"</blockquote>
+  <aside class="notas"><ul>
+    <li>Palabras vacías: lista del curso (<code>datos/publicos/StopWords</code>) más una propia; se sacan las que tienen dígitos.</li>
+    <li>El script 3.2 convertía "RUMIÑAHUI" en "RUMINAHUI"; en R, <code>dir_clean</code> dejó "BOLÍVAR" como "BOLVAR".</li>
+  </ul></aside>
+</section>
+
+<section class="diapo">
+  <h2><span class="num">17</span>¿Cuánto se parecen? La similitud del coseno</h2>
+  <figure><img src="figuras/similitud.jpg" alt="Dos direcciones como vectores de conteo"><figcaption>Cada dirección es un vector de conteos de palabras útiles</figcaption></figure>
+  <table>
+    <tr><th>Similitud</th><td>≥ 0,50</td><td>0,40–0,49</td><td>0,30–0,39</td><td>0,20–0,29</td><td>&lt; 0,20</td></tr>
+    <tr><th>Decisión</th><td>Aprueba</td><td>Semi aprueba</td><td>Revisar</td><td>Existen problemas</td><td>Problemas</td></tr>
+  </table>
+  <p>Solo se compara <b>dentro del mismo subcircuito</b>: la Av. Amazonas de Quito no es la de Lago Agrio.</p>
+  <aside class="notas"><ul>
+    <li><b>Correcciones al script 3.3:</b> doble <code>chartr</code> (las tildes nunca se quitaban); valores fijos de prueba en los bucles (<code>i = 122</code>…); <code>2:nrow(...)-1</code> se lee <code>(2:n) - 1</code>; <code>which(valor &lt; 0.30, valor &gt;= 0.20)</code> no combina las condiciones.</li>
+    <li>scikit-learn: <code>CountVectorizer</code> + <code>cosine_similarity</code>. <code>rapidfuzz</code> se descartó (librería nueva).</li>
+  </ul></aside>
+</section>
+
+<section class="diapo">
+  <h2><span class="num">17</span>✏️ Manos a la obra: ¿son la misma esquina?</h2>
+  <p>Escriba dos formas de la misma esquina y mire la similitud. Luego vea los pares casi iguales de un subcircuito.</p>
+  <table><tr><th>Cambie</th><th>Pruebe con</th></tr><tr><td><code>DIRECCION_1</code>, <code>DIRECCION_2</code></td><td>"Av. 10 de Agosto y Cuero y Caicedo" · "10 DE AGOSTO N24-55 Y CUERO Y CAICEDO"</td></tr><tr><td><code>SUBCIRCUITO</code></td><td>"MARISCAL", "IÑAQUITO", "CAROLINA"</td></tr></table>
+  <aside class="notas"><ul><li>Similitud 1 entre dos cajeros distintos: misma dirección (un centro comercial). En el módulo 07 eso es un grupo real.</li></ul></aside>
+</section>
+
+<!-- ===================== 18 ===================== -->
+<section class="diapo">
+  <h2><span class="num">18</span>Direcciones con IA (opcional)</h2>
+  <p>Lo que ninguna regla arregla: "esq.", "intersección con", "la casa del portón verde". Se le pide al modelo la dirección <b>en partes</b>:</p>
+  <table>
+    <tr><th>Calle principal</th><th>Número</th><th>Intersección</th><th>Referencia</th><th>Cantón</th></tr>
+    <tr><td>Av. Amazonas</td><td>N36-152</td><td>Naciones Unidas</td><td>Frente al CC</td><td>Quito</td></tr>
+  </table>
+  <ul>
+    <li><b>Primero reglas, después IA</b>: más barato, más rápido, más fácil de revisar.</li>
+    <li><b>No inventar:</b> cada palabra de la respuesta tiene que estar en el texto. Si no, queda <i>para revisión</i>.</li>
+    <li><b>Medir, no creer:</b> 30 direcciones simuladas con la respuesta conocida. Las reglas aciertan ≈ 77 % de los campos.</li>
+  </ul>
+  <blockquote class="gancho">"La IA es como ese pana que sabe llegar a todos lados en Quito: increíble, pero de vez en cuando te jura que la calle existe… y no existe."</blockquote>
+  <aside class="notas"><ul>
+    <li>Claude (regla 17), con <code>MODELO_ESPECIALISTA</code> en <code>.env</code>. Sin clave, el cuaderno salta la sección y avisa.</li>
+    <li>La muestra parte de cruces reales de calles de OpenStreetMap: se sabe la respuesta correcta y el punto real.</li>
+  </ul></aside>
+</section>
+
+<section class="diapo">
+  <h2><span class="num">18</span>✏️ Manos a la obra: reglas contra IA</h2>
+  <p>Escriba una dirección como la diría alguien en la calle. ¿Qué separa bien cada método?</p>
+  <table><tr><th>Cambie</th><th>Pruebe con</th></tr><tr><td><code>DIRECCION</code></td><td>"Av. Shyris esq. Naciones Unidas, frente al estadio, Quito" · "donde era el Supermaxi viejo, dos cuadras arriba"</td></tr></table>
+  <aside class="notas"><ul><li>Sin clave, solo aparecen las reglas: vale como ejercicio de ver dónde fallan.</li></ul></aside>
+</section>
+
+<!-- ===================== 19 ===================== -->
+<section class="diapo">
+  <h2><span class="num">19</span>Geocodificar: de dirección a punto</h2>
+  <table>
+    <tr><th>Opción</th><th>Ventaja</th><th>Problema</th></tr>
+    <tr><td><b>Google</b> (script 3.1)</td><td>Preciso</td><td>Pago, clave, términos que limitan guardar resultados</td></tr>
+    <tr><td><b>Nominatim</b> (OpenStreetMap)</td><td>Gratis</td><td>Máximo 1 consulta por segundo</td></tr>
+    <tr><td><b>Catálogo local</b></td><td>Sin internet, siempre igual</td><td>Solo conoce lo que ya tenemos</td></tr>
+  </table>
+  <p>El curso usa el <b>catálogo</b> (8 149 direcciones de cajeros verdes): similitud ≥ 0,50 en el mismo cantón, o <b>"sin resultado"</b>. Nunca el centro del cantón.</p>
+  <aside class="notas"><ul>
+    <li>La clave de Google estaba escrita en el script 3.1: se borró del repositorio y se revocó. Cualquier clave va en <code>.env</code>.</li>
+    <li>"La casa de mi tía" da 0,35 en Quito porque "TÍA" es un supermercado: por eso hay umbral.</li>
+  </ul></aside>
+</section>
+
+<section class="diapo">
+  <h2><span class="num">19</span>Nominatim: siempre responde algo</h2>
+  <div class="dos">
+    <figure><img src="figuras/nominatim.jpg" alt="Nominatim frente al cruce real"><figcaption>15 cruces simulados de Quito urbano</figcaption></figure>
+    <div>
+      <ul>
+        <li>"Calle X <b>y</b> calle Y": <b>0 de 15</b> encontrados.</li>
+        <li>Solo la calle: 15 de 15… pero en <b>un punto cualquiera</b> de la calle: de 15 m a 5 km del cruce.</li>
+      </ul>
+      <p><b>Moraleja:</b> hay que medir qué tan lejos queda.</p>
+    </div>
+  </div>
+  <aside class="notas"><ul>
+    <li>El autor consultó una sola vez (<code>scripts/demo_nominatim.py</code>), una consulta por segundo, con un nombre de cliente genérico. En clase se usan los resultados guardados.</li>
+  </ul></aside>
+</section>
+
+<section class="diapo">
+  <h2><span class="num">19</span>✏️ Manos a la obra: geocodifique su dirección</h2>
+  <table><tr><th>Cambie</th><th>Pruebe con</th></tr><tr><td><code>DIRECCION</code></td><td>"Av. 9 de Octubre y Malecón" · "Av. Amazonas y Naciones Unidas"</td></tr><tr><td><code>CANTON</code></td><td>"Guayaquil", "Quito", "Cuenca", "0101"</td></tr></table>
+  <blockquote class="gancho">Pruebe una dirección inventada: ¿qué responde?</blockquote>
+</section>
+
+<section class="diapo">
+  <h2><span class="num">19</span>El semáforo de calidad</h2>
+  <ol>
+    <li>¿Dentro de Ecuador continental? (lat −5,016 a 1,682 · lon −81,084 a −75,187)</li>
+    <li>¿En su provincia declarada? → <b style="color:#1a9850">alta</b></li>
+    <li>¿El mismo cajero tiene un punto bueno en otro mes? → mediana: <b style="color:#b38f00">media (herencia)</b></li>
+    <li>¿A ≤ 100, 150 o 200 m del borde (en EPSG:32717)? → <b style="color:#b38f00">media (distancia)</b></li>
+    <li>¿Se arregla con el signo o el punto decimal? → <b style="color:#f46d43">baja</b> · dos versiones posibles → <b style="color:#7b3294">ambigua</b></li>
+    <li>Nada funcionó → <b style="color:#d73027">sin corregir</b></li>
+  </ol>
+  <blockquote class="gancho">"Las coordenadas son como los chismes: hay que preguntar de dónde salieron antes de creerlas."</blockquote>
+  <aside class="notas"><ul>
+    <li>Sin bucles por provincia: todos los puntos contra el polígono de su provincia, de una vez.</li>
+    <li>En R, <code>sf</code> medía en metros con geometría esférica; <code>shapely</code> mide en el plano: hay que pasar a 32717.</li>
+    <li>Mediana, no promedio: no se mueve con un punto raro.</li>
+    <li>Galápagos queda fuera del rango a propósito: la regla de longitud "−7X / −8X" no le sirve.</li>
+  </ul></aside>
+</section>
+
+<section class="diapo">
+  <h2><span class="num">19</span>Todas las versiones a la vez</h2>
+  <figure><img src="figuras/versiones_latitud.jpg" alt="Diez versiones de una latitud"><figcaption>El script 3.2 probaba diez versiones en diez bloques repetidos; aquí, de una vez</figcaption></figure>
+  <aside class="notas"><ul>
+    <li><b>Corrección más pequeña:</b> primero cambiar un signo, después mover el punto. Solo hay ambigüedad entre versiones del mismo nivel.</li>
+    <li>Es lo que el script verificaba con su aviso "PELIGRO: existen cruces".</li>
+  </ul></aside>
+</section>
+
+<section class="diapo">
+  <h2><span class="num">19</span>Cada punto con su color <span class="simulado">simulado</span></h2>
+  <div class="dos">
+    <figure><img src="figuras/semaforo_nacional.jpg" alt="Mapa del semáforo de calidad"><figcaption>Cajeros de abril de 2020</figcaption></figure>
+    <div>
+      <table>
+        <tr><th>Semáforo</th><th>Registros</th></tr>
+        <tr><td>🟢 Verde</td><td>97,0 %</td></tr>
+        <tr><td>🟡 Amarillo</td><td>0,6 %</td></tr>
+        <tr><td>🟠 Naranja</td><td>0,6 %</td></tr>
+        <tr><td>🟣 Revisión</td><td>0,1 %</td></tr>
+        <tr><td>🔴 Rojo</td><td>1,7 %</td></tr>
+      </table>
+      <p><b>Imputar al centroide</b> crea grupos falsos en el centro de cada provincia: si se imputa, se marca <i>imputada</i> (gris) y nunca entra a un análisis de puntos.</p>
+    </div>
+  </div>
+  <aside class="notas"><ul>
+    <li>Subcircuito: una sola unión espacial <code>predicate="within"</code> (el script 3.3 recorría subcircuito por subcircuito): 99,9 % de los confiables lo tienen.</li>
+  </ul></aside>
+</section>
+
+<section class="diapo">
+  <h2><span class="num">19</span>¿Da lo mismo que R?</h2>
+  <figure><img src="figuras/python_vs_r.jpg" alt="Matriz Python frente a R"><figcaption>Calidad del script 3.2 (enero y febrero) frente al semáforo de Python</figcaption></figure>
+  <aside class="notas"><ul>
+    <li>R corregía la longitud <b>antes</b> de validar: esos 30 puntos quedaban "alta"; Python los marca "baja", porque sí se corrigieron.</li>
+    <li>Python hereda con 4 meses (R tenía 2): recupera puntos que en R quedaron "No.corregida".</li>
+    <li>Python separa los ambiguos, que R resolvía en silencio.</li>
+  </ul></aside>
+</section>
+
+<section class="diapo">
+  <h2><span class="num">19</span>✏️ Manos a la obra: el semáforo de su provincia</h2>
+  <table><tr><th>Cambie</th><th>Pruebe con</th></tr><tr><td><code>PROVINCIA</code></td><td>"Pichincha", "Guayas", "Santo Domingo de los Tsáchilas"</td></tr><tr><td><code>INSTITUCION</code></td><td>None, "PRODUBANCO", "BANCO DEL PACIFICO"</td></tr><tr><td><code>MES</code></td><td>"2020-01-01" a "2020-04-01"</td></tr></table>
+  <blockquote class="gancho">Haga clic en un punto naranja o rojo: ¿qué le pasó?</blockquote>
+</section>
+
+<!-- ===================== Puente ===================== -->
+<section class="diapo">
+  <h2>Puente con el módulo 02: la caja negra, abierta</h2>
+  <p>Los incidentes llegaron con la coordenada sin punto decimal (<code>-2.19e12</code>). La caja negra probó dividir entre 1, 10, 100… y se quedó con la <b>primera</b> latitud que cae en la provincia declarada.</p>
+  <ul>
+    <li><code>gt.explicar_reparacion()</code> reproduce, fila por fila, el <b>99,65 %</b> del módulo 02.</li>
+    <li><b>421 incidentes</b> tenían más de una versión en su provincia: el semáforo los mandaría a revisión.</li>
+    <li>Incidentes sin subcircuito: "S/D" en la base o un nombre que no cruza; no es un problema de coordenadas.</li>
+    <li>Pertenencia frente a ubicación: el registro dice una parroquia; el punto cae en otra.</li>
+  </ul>
+  <aside class="notas"><ul>
+    <li>Ejercicio: elegir una parroquia de Quito (<code>PARROQUIA</code>: "IÑAQUITO", "CHILLOGALLO") y ver los divisores usados y si los puntos caen dentro.</li>
+  </ul></aside>
+</section>
+
+<!-- ===================== Taller ===================== -->
+<section class="diapo">
+  <h2>🧩 Taller final: ¿cuánto le creemos a los cajeros de Guayas?</h2>
+  <p>Cajeros de Guayas <span class="simulado">simulado</span> · todo el módulo junto</p>
+  <ol>
+    <li>¿Cuántos registros tienen una coordenada con formato inválido?</li>
+    <li>¿Cuántos cajeros quedan en verde en abril?</li>
+    <li>¿Qué porcentaje queda en amarillo o naranja?</li>
+    <li>¿Qué institución tiene más registros en rojo?</li>
+    <li>¿Cuántos cajeros (abril) tienen un par "aprueba" en su subcircuito?</li>
+    <li>Un mapa del semáforo y una recomendación en una frase.</li>
+  </ol>
+  <p><code>gt.revisar("taller_1", respuesta_1)</code> → ✔ o ✘, sin revelar el valor.</p>
+  <aside class="notas"><ul>
+    <li>Referencia: 40 · 1 524 · 1,34 % · Banco del Pacífico · 1 093.</li>
+    <li>Soluciones en <code>notebooks/03_tratamiento_soluciones.ipynb</code>.</li>
+    <li>La base fue modificada por el autor: se evalúa el método, no a ninguna institución.</li>
+  </ul></aside>
+</section>
+
+<section class="diapo">
+  <h2><span class="num">20</span>Del material en R a Python</h2>
+  <table>
+    <tr><th>Script</th><th>Se toma</th><th>Se corrige o descarta</th></tr>
+    <tr><td>3.1</td><td>Limpieza de direcciones; geocodificación</td><td>La clave de Google en el código; la dependencia de Google</td></tr>
+    <tr><td>3.2</td><td>Diagnóstico, unificación, corrección de coordenadas, herencia, distancia al borde, semáforo</td><td>Diez bloques repetidos; promedio → mediana; centroide sin marca; "EMESRALDAS"; fechas como texto; Ñ perdida</td></tr>
+    <tr><td>3.3</td><td>Subcircuito; palabras vacías; similitud dentro del subcircuito; escala</td><td>Valores fijos en los bucles; doble <code>chartr</code>; <code>2:n-1</code>; <code>which</code> mal combinado</td></tr>
+  </table>
+  <p>Próximo módulo: estos datos limpios pasan a un <b>tablero</b>. En el 07, los puntos verdes y amarillos se usan para buscar grupos reales.</p>
+</section>
+</main>
+
+<footer class="pie">
+  <button id="anterior" aria-label="Diapositiva anterior">←</button>
+  <span id="contador">1 / 1</span>
+  <span>N: notas</span>
+  <button id="siguiente" aria-label="Diapositiva siguiente">→</button>
+</footer>
+
+<script>
+  (function () {
+    var diapos = Array.prototype.slice.call(document.querySelectorAll("section.diapo"));
+    var actual = 0;
+    var inicial = parseInt((location.hash || "").replace("#", ""), 10);
+    if (!isNaN(inicial) && inicial >= 1 && inicial <= diapos.length) { actual = inicial - 1; }
+    function mostrar(i) {
+      actual = Math.max(0, Math.min(diapos.length - 1, i));
+      diapos.forEach(function (d, j) { d.classList.toggle("activa", j === actual); });
+      document.getElementById("contador").textContent = (actual + 1) + " / " + diapos.length;
+      history.replaceState(null, "", "#" + (actual + 1));
+    }
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowRight" || e.key === "PageDown" || e.key === " ") { mostrar(actual + 1); e.preventDefault(); }
+      if (e.key === "ArrowLeft" || e.key === "PageUp") { mostrar(actual - 1); e.preventDefault(); }
+      if (e.key === "n" || e.key === "N") { document.body.classList.toggle("ver-notas"); }
+      if (e.key === "Home") { mostrar(0); }
+      if (e.key === "End") { mostrar(diapos.length - 1); }
+    });
+    document.getElementById("anterior").addEventListener("click", function () { mostrar(actual - 1); });
+    document.getElementById("siguiente").addEventListener("click", function () { mostrar(actual + 1); });
+    mostrar(actual);
+  })();
+</script>
+</body>
+</html>

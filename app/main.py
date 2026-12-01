@@ -24,6 +24,7 @@ SECCIONES = {
     ],
     "Datos": [
         st.Page(PAGINAS / "01_introduccion.py", title="01 · Introducción", icon="📍"),
+        st.Page(PAGINAS / "03_tratamiento.py", title="03 · Tratamiento", icon="🧹"),
     ],
     "Tablero": [],
     "Asistente": [],
