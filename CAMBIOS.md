@@ -188,6 +188,9 @@ Formato: **fecha · módulo · qué cambió · por qué** (constitución, regla 
   módulo 02 se reproduce fila por fila (99,65 % reparadas).
 - **Seguridad**: la clave de Google escrita en el script 3.1 se borró del archivo y del
   historial de git, y el autor la revocó (30 nov). Cualquier clave va en `.env`.
+- **IA (probada con clave)**: con `claude-sonnet-5-5`, la IA acierta el 100 % de los campos de la
+  muestra (las reglas, 76,7 %) en 53 s, sin inventar nada. Se quitó `temperature=0` porque los
+  modelos Claude 5 solo aceptan el valor por defecto.
 - **Entorno**: el `.venv` se recreó con uv (Python 3.14.7) porque el control de aplicaciones de
   Windows bloqueó el ejecutable anterior.
 - **Ejercicios**: un "Manos a la obra" en §16, §17, §18, §19 (geocodificación y semáforo) y en

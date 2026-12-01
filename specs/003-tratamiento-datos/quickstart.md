@@ -70,6 +70,7 @@ Medidos el 2026-11-30 con los datos del curso (Windows 11, Python 3.14.7):
 | Catálogo de geocodificación | 8 149 direcciones (cajeros de calidad alta) |
 | Nominatim (15 cruces simulados) | cruce: 0 de 15 · solo la calle: 15 de 15, mediana ≈ 470 m del cruce real |
 | Reglas en la muestra de §18 | 76,7 % de los campos (número y cantón 100 %, intersección 46,7 %) |
+| IA en la muestra de §18 (claude-sonnet-5-5) | 100 % de los campos, 30 de 30 aceptadas (ninguna inventada), 53 s; cuaderno con IA ≈ 86 s |
 | Taller (Guayas) | 40 · 1 524 · 1,34 % · BANCO DEL PACIFICO · 1 093 |
 | Tiempos | validar 25 028 cajeros ≈ 2,5 s (7 s la primera vez con subcircuitos); cuaderno ≈ 27 s; tablero < 5 s por cambio |
 | Presentación | 22 diapositivas, 0,31 MB |

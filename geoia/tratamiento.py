@@ -1536,8 +1536,9 @@ def _modelo_ia():
         referencia: str = Field(default="", description="frente a, junto a, donde era…")
         canton: str = Field(default="", description="cantón, si está escrito")
 
-    modelo = ChatAnthropic(model=os.environ["MODELO_ESPECIALISTA"], temperature=0, timeout=30,
-                           max_retries=1)
+    # Sin "temperature": los modelos Claude 5 solo aceptan el valor por defecto. La
+    # estabilidad la da la salida estructurada y la validación de abajo.
+    modelo = ChatAnthropic(model=os.environ["MODELO_ESPECIALISTA"], timeout=30, max_retries=1)
     return modelo.with_structured_output(DireccionPorCampos)
 
 
