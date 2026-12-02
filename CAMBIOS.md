@@ -234,3 +234,21 @@ Formato: **fecha · módulo · qué cambió · por qué** (constitución, regla 
   script (02 a 04) y cuáles se editan a mano (01). `scripts/comparar_cuaderno.py NN` muestra,
   celda por celda, lo que un cuaderno editado a mano tiene distinto de su script, para no perder
   ediciones.
+
+## 2026-12-01 · Constitución · Enmienda a v4.2.0
+
+- **Qué cambió** (decisiones del autor):
+  - **regla 25**: las presentaciones pueden cargar reveal.js y fuentes desde internet (CDN) y
+    usar la hoja de estilos común `presentaciones/comun/estilos.css`. Ya no se exige un solo HTML
+    que funcione sin conexión; las imágenes locales se siguen incrustando al construir;
+  - **regla 25.1**: además de las imágenes propias y las de dominio público, se permiten imágenes
+    con derechos de terceros (por ejemplo, Jon Snow de *Game of Thrones*, de HBO) como cita con
+    fines educativos: pequeñas, solo en las presentaciones y con fuente y titular visibles.
+- **Por qué**: el pulido de las presentaciones adopta el estilo de las charlas en reveal.js, y el
+  autor quiere usar la imagen de Jon Snow para el gancho de John Snow.
+- **Riesgo aceptado por el autor**: al publicar en GitHub y GitHub Pages, el titular puede
+  reclamar; en ese caso la imagen se retira.
+- **Efecto**: `referencias/r/1_Introduccion/fuentes_imagenes.md` ya no excluye las imágenes de
+  *Game of Thrones* y registra `jon-snow.avif` (falta anotar su fuente). Sin conexión, las
+  presentaciones se ven sin estilo.
+

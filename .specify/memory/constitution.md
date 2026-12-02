@@ -157,14 +157,23 @@ cálculos nuevos; nadie queda bloqueado por no tener una clave de API.
     vez que aparece en el módulo.
 24. Cada cuaderno sigue el orden: definiciones breves, intuición, código de las funciones,
     resultado y cómo consultarlo desde el agente.
-25. Cada presentación es una página web autocontenida (un solo HTML, sin servidor) con el mismo
-    estilo de las charlas de la SEE, y cubre los conceptos del módulo antes del código.
+25. Cada presentación es una página web (un `index.html` por módulo, sin servidor propio) con el
+    mismo estilo de las charlas de la SEE, y cubre los conceptos del módulo antes del código.
+    Puede cargar librerías de presentación (reveal.js) y fuentes desde internet (CDN) y usar la
+    hoja de estilos común `presentaciones/comun/estilos.css`; por eso necesita conexión para verse
+    con su estilo. Las imágenes locales se incrustan en el `index.html` al construirlo.
 
-    25.1 Se permiten imágenes propias del autor (fotografías y figuras de su tesis de pregrado) e
-    imágenes históricas de dominio público (por ejemplo, de Wikimedia Commons). Se guardan en la
-    carpeta de referencia de su módulo (`referencias/r/<módulo>/`) y se citan con su fuente y su
-    licencia en cada lugar donde se usen. Están prohibidas las imágenes con derechos de terceros.
-    Las figuras que muestran datos reales de delitos se rehacen con datos simulados.
+    25.1 Se permiten tres tipos de imágenes, guardadas en la carpeta de referencia de su módulo
+    (`referencias/r/<módulo>/`) y registradas en su `fuentes_imagenes.md`:
+    - propias del autor (fotografías y figuras de su tesis de pregrado);
+    - históricas de dominio público (por ejemplo, de Wikimedia Commons);
+    - con derechos de terceros (por ejemplo, una fotografía de una serie o película), solo como
+      **cita con fines educativos**: imagen pequeña, solo en las presentaciones y con la fuente y
+      el titular de los derechos visibles en la misma lámina. El autor asume el riesgo de un
+      reclamo al publicar en GitHub y GitHub Pages, y la retira si se lo piden.
+
+    Todas se citan con su fuente y su licencia en cada lugar donde se usen. Las figuras que
+    muestran datos reales de delitos se rehacen con datos simulados.
 26. Cada función pública tiene docstring en español: qué hace, parámetros, qué devuelve y un
     ejemplo.
 27. Los mensajes de error dicen qué pasó y cómo corregirlo.
@@ -275,5 +284,10 @@ cuadernos y versiones ya entregadas.
     Google Drive;
   - regla 14: rdata y openpyxl;
   - regla 37: enlace a Drive en `datos/LEEME.md`.
+- **2026-12-01 · v4.2.0**:
+  - regla 25: las presentaciones pueden cargar reveal.js y fuentes desde internet y usar la hoja
+    de estilos común; ya no se exige que funcionen sin conexión;
+  - regla 25.1: se permiten imágenes con derechos de terceros como cita con fines educativos,
+    solo en las presentaciones y con fuente y titular visibles.
 
-**Versión**: 4.1.0 | **Ratificada**: 2026-11-03 | **Última enmienda**: 2026-11-29
+**Versión**: 4.2.0 | **Ratificada**: 2026-11-03 | **Última enmienda**: 2026-12-01
