@@ -47,6 +47,21 @@ dos cuadernos y los prueba.
   `python presentaciones/construir.py 03_tratamiento`.
 - Registre el cambio en `CAMBIOS.md` (fecha · módulo · qué · por qué).
 
+## Qué va en el cuaderno y qué va en la presentación
+
+| Presentación (`presentaciones/NN_*`) | Cuaderno (`notebooks/NN_*.ipynb`) |
+| --- | --- |
+| Lo que se explica en voz alta: definiciones, ganchos, ejemplos, historia | El código y sus resultados |
+| Notas del expositor (tecla S): fuentes, correcciones al material en R | Solo la definición mínima para entender una celda, en una línea |
+| Explicación **general** de los "Manos a la obra" | Los "Manos a la obra" con **todo el detalle** (paso a paso, qué debería ver, qué hacer si falla) |
+| Glosario y bibliografía | — |
+
+- **Nada se repite**: si algo está en una de las dos piezas, no va en la otra.
+- **Cada lámina** dice a qué sección del cuaderno corresponde (chip *📓 Cuaderno §N*). Los
+  separadores *"Ahora, al cuaderno"* marcan cuándo cambiar, y al final está el *Mapa de la clase*.
+- Al renumerar las secciones del cuaderno, actualice los chips y el mapa de la clase.
+- Las presentaciones usan el estilo común `presentaciones/comun/estilos.css`.
+
 ## Lo que NO se cambia al pulir cuadernos
 
 - Las funciones de `geoia/`, las páginas de `app/` y las pruebas de `tests/`. Si al pulir aparece

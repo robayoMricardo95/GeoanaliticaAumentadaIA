@@ -235,6 +235,110 @@ Formato: **fecha · módulo · qué cambió · por qué** (constitución, regla 
   celda por celda, lo que un cuaderno editado a mano tiene distinto de su script, para no perder
   ediciones.
 
+## 2026-12-01 · Pulido de cuadernos · Módulo 01
+
+- **Qué cambió**:
+  - **Reparto presentación / cuaderno (decisión del autor)**: la presentación lleva lo que se
+    explica en voz alta (definiciones, ganchos, ejemplos e historia) y el cuaderno lleva el código y
+    la práctica. No se repite nada entre los dos. Cada lámina dice a qué sección del cuaderno
+    corresponde (📓 Cuaderno §N); los separadores "Ahora, al cuaderno" marcan cuándo cambiar, y al
+    final hay un "Mapa de la clase".
+  - **Cuaderno `01_introduccion.ipynb`** (editado directamente; no tiene script):
+    - se reorganizó en §0 a §7, solo práctica: entorno, un dato espacial en una tabla, puntos,
+      líneas y polígonos, guardar y leer, mapa web, sistemas de coordenadas, capas del INEC y
+      comprobación con `geoia`;
+    - salieron al material de la presentación: §1.1 a §1.5, la historia de John Snow, la cronología,
+      objetos y fenómenos, el adelanto del módulo 02, el cierre, el glosario, la bibliografía y todos
+      los desplegables "Para saber más";
+    - **seis "Manos a la obra"** con instrucciones detalladas y datos reales (un lugar del
+      participante, su ruta y su barrio, su lugar en tres formatos, un marcador de folium, la
+      distancia entre dos cantones del INEC y su provincia). Reemplazan al ejercicio final del
+      triángulo. Por decisión del autor no hay taller con revisión automática;
+    - correcciones: el chat del agente llega en el **módulo 05** (decía 04); "siete tipos de
+      geometría" (decía ocho); la nota "(Antes: …)" ya no aparece en el texto del participante;
+      se unieron las dos secciones seguidas de "¿Cómo se lo pedirás al agente?"; salidas más
+      claras (coordenadas UTM redondeadas, sin la advertencia en inglés de geopandas); se explican
+      el este negativo de Galápagos y los nombres del INEC en mayúsculas.
+  - **Presentación `presentaciones/01_introduccion`**: se rehízo con el estilo de las charlas del
+    autor: reveal.js 5.1, letra Inter, tarjetas y notas del expositor con la tecla S. Tiene 32
+    láminas, chips de sección del cuaderno, tres separadores y
+    el mapa de la clase. Las notas del
+    expositor reúnen lo que antes estaba en los desplegables del cuaderno. Se agregaron al glosario
+    semilla, UTM, código DPA, tabla de frecuencias y geometría inválida.
+  - **Estilo común `presentaciones/comun/estilos.css`**, para los módulos 01 a 04.
+    `presentaciones/construir.py` ahora también incrusta las hojas de estilo locales, así que cada
+    `index.html` sigue siendo un solo archivo.
+- **Ejercicios para casa (decisión del autor)**: el módulo dura 2,5 horas con descanso. Con los seis
+  "Manos a la obra" en clase no alcanzaba (≈ 3 h), así que pasan a ser **opcionales, para casa**. En
+  clase quedan la presentación y la demostración del cuaderno (≈ 115–140 min). La presentación queda
+  en **31 láminas**: la lámina de práctica se fusionó con el mapa de la clase, que ahora indica el
+  ejercicio para casa de cada sección, y los separadores ya no listan ejercicios. En el cuaderno, los
+  ejercicios dicen "(en casa)".
+- **Lámina "La clase de hoy" (lámina 3, pedida por el autor)**: resume la clase en cuatro tarjetas
+  que aparecen una a una (datos que saben dónde están; puntos, líneas y polígonos; sistemas de
+  coordenadas; Ecuador en datos). Cada tarjeta dice qué es, qué veremos y la sección del cuaderno,
+  como en la recapitulación de la charla del autor. Sirve para conectar con el grupo desde el inicio.
+  Cada bloque de láminas toma el color de su tarjeta (petróleo, índigo, ámbar y verde). La
+  presentación vuelve a 32 láminas, y los separadores y el mapa de la clase se renumeraron.
+- **Segunda revisión del autor (presentación)**:
+  - lámina 7: el "motor compartido" (GDAL, PROJ, GEOS) explicado en tres tarjetas, con la librería
+    de Python que lleva a cada uno; las cuatro razones para usar Python quedaron más cortas;
+  - lámina 8: los términos se leen como una cadena conectada (la técnica → con qué se hace →
+    técnicas especiales → para qué); antes eran tarjetas sueltas;
+  - John Snow: la lámina del chiste ya no dice "con chiste" y muestra lado a lado al Snow de la
+    serie (una silueta dibujada para el curso) y el retrato real. **No se usan fotos de la serie ni
+    del actor** porque tienen derechos de terceros (regla 25.1). La lámina siguiente lleva el mapa
+    del cólera junto a la historia, y se eliminó la lámina que tenía el mapa solo;
+  - objetos discretos: se agregan los cajeros como ejemplo y se aclara que los delitos son eventos
+    discretos; lo que se trata como continuo es su riesgo (mapa de calor, módulo 02);
+  - formatos: por qué el shapefile quedó atrás y qué lo reemplaza;
+  - mapa web: se explica el dato curioso de las cuatro conversiones del paquete `sp` de R;
+  - en pantalla ya no aparece el rótulo "Gancho" (el público no debe leerlo); los datos reales
+    llevan el rótulo "Dato curioso";
+  - proyecciones: una lámina nueva sobre qué cuida cada familia (formas, áreas, distancias) y sobre
+    la resolución A/80/L.104 de la Asamblea General de la ONU (4 de septiembre de 2026), que
+    **recomienda, sin obligar,** proyecciones de áreas iguales como Equal Earth. Otra lámina
+    explica para qué se usa cada sistema (4326, 32717, 3857 y Equal Earth);
+  - franjas UTM: se rehízo con una figura nueva del Ecuador del INEC con las franjas encima
+    (`presentaciones/figuras_01.py`, `franjas_utm.jpg`);
+  - se dice "latitud y longitud" en lugar de "grados", también en la regla del curso: *"se guarda
+    en latitud y longitud, se mide en metros"*;
+  - las láminas con definiciones muestran su fuente, y la bibliografía suma Snyder (1987), Šavrič
+    et al. (2019), la ONU (2026), la OGC y Esri (1998).
+- **Segunda revisión del autor (cuaderno)**: en el §0, una tabla explica para qué sirve y cómo se
+  usa cada librería antes de importarla (menos numpy y pandas), y se cambió "grados" por "latitud
+  y longitud". Fueron cambios puntuales que conservan las ediciones del autor.
+- **Tercera revisión del autor**:
+  - lámina 10 (Snow): el mapa completo se reemplazó por un **recorte anotado** del mismo mapa (dominio
+    público): la bomba de Broad Street en rojo, con las muertes amontonadas alrededor, y las otras
+    bombas en azul, casi sin muertes. Lo genera `presentaciones/figuras_01.py` (`snow_anotado.jpg`).
+    Se agrandó la letra de los pasos y se agregó el recuadro "¿Cómo ayudó?";
+  - lámina 12: discreto = "¿hay o no hay?" y continuo = "¿cuánto hay?" en cada punto del mapa. Se
+    explica que un delito es discreto aunque sea aleatorio: "aleatorio" responde a otra pregunta (el
+    patrón de puntos, módulo 02);
+  - cuaderno: nueva **§5.5 "Ver las proyecciones"**. Compara círculos del mismo tamaño real en
+    latitud y longitud, Mercator y Equal Earth: en Mercator, un círculo a 75° se ve 15,5 veces más
+    grande; en Equal Earth, igual. Se agregó el Manos a la obra (en casa) "Compare proyecciones"
+    (Robinson, Mollweide y otras). No usa datos del mundo descargados: solo los círculos, la
+    retícula y el Ecuador del INEC. La lámina 21 remite a §5.5.
+- **Imagen de la serie (constitución v4.2.0, regla 25.1)**: en la lámina 9, la silueta dibujada se
+  cambió por la imagen de Jon Snow que aportó el autor (`referencias/r/1_Introduccion/jon-snow.avif`).
+  Se usa como cita con fines educativos: pequeña, solo en la presentación y con "© Home Box Office
+  (HBO)" visible en la lámina. `construir.py` ahora también incrusta imágenes AVIF. Falta anotar la
+  página de origen en `fuentes_imagenes.md` (TODO del autor).
+- **Por qué**: público poco técnico. La repetición entre presentación y cuaderno alargaba la clase,
+  y al autor no le gustaba cómo se veía la presentación anterior.
+- **Desvío de la regla 25 (decisión del autor)**: reveal.js y la letra Inter se cargan desde
+  internet (CDN), porque las presentaciones se publican en GitHub Pages. El estilo y las imágenes
+  siguen incrustados en el HTML.
+- **Sin cambios en** `geoia/`, `app/` ni `tests/`. `pytest --nbmake` del cuaderno 01 y
+  `tests/test_codigos_epsg.py` pasan.
+- **Pendiente para el chat de construcción de módulos** (funciones de `geoia`):
+  - `nombre_visible` pone mal las mayúsculas dentro de un paréntesis: *"Julio E. Moreno
+    (catanahuan Grande)"*;
+  - `chequear_capa` y `reparar_geometria` no ajustan el plural: "Hay 1 geometrías vacías", "se
+    repite 1 veces", "2 parte(s)".
+
 ## 2026-12-01 · Constitución · Enmienda a v4.2.0
 
 - **Qué cambió** (decisiones del autor):
@@ -252,3 +356,34 @@ Formato: **fecha · módulo · qué cambió · por qué** (constitución, regla 
   *Game of Thrones* y registra `jon-snow.avif` (falta anotar su fuente). Sin conexión, las
   presentaciones se ven sin estilo.
 
+
+## 2026-12-01 · Pulido de cuadernos · Módulo 02
+
+- **Qué cambió**: se aplicaron las mismas reglas del módulo 01 (ver la entrada anterior).
+  - **Cuaderno** (`scripts/construir_cuaderno_02.py`, que genera los dos cuadernos):
+    - quedó en §0 a §7, solo práctica: entorno, capas de la clase, la tabla detrás del mapa,
+      relaciones/conteos/tasas, geoprocesos, mapas, taller y comprobación;
+    - en el §0, una tabla explica para qué sirve cada librería nueva (`geoia.operaciones`,
+      `mapclassify`, `folium.plugins`, `openpyxl` y `rdata`);
+    - salieron a la presentación: los tres tipos de datos (con sus figuras), el mini-ejercicio de
+      clasificar, la tabla "del material en R", el glosario, la bibliografía y todos los "Para saber
+      más";
+    - los cinco "Manos a la obra" son **para casa**, con paso a paso, qué debería ver y qué hacer si
+      falla;
+    - el **taller** se mantiene con `go.revisar` (pendiente en el cuaderno, ✔ en soluciones), pero
+      pasa a ser **para casa**: en 2,5 horas no cabe en clase;
+    - se dice "latitud y longitud" en lugar de "grados", y el agente se anuncia para el módulo 05.
+  - **Presentación** (`presentaciones/02_operaciones`): se rehízo con el estilo común. Tiene 25
+    láminas:
+    - "La clase de hoy" en cuatro bloques (tres tipos de datos; la tabla detrás del mapa; preguntar
+      al mapa; mapas que cuentan);
+    - chips 📓 por lámina, tres separadores "Ahora, al cuaderno" y el mapa de la clase (con los
+      ejercicios y el taller para casa);
+    - un quiz "¿Qué tipo es?" con respuestas que aparecen al clic;
+    - dibujos de las cinco relaciones espaciales y de los cuatro geoprocesos;
+    - un ejemplo numérico de por qué no se promedian tasas;
+    - fuentes en las láminas con definiciones; el rótulo "Gancho" ya no aparece en pantalla.
+- **Por qué**: mismas razones que en el módulo 01: público poco técnico, nada repetido y una clase
+  de 2,5 horas.
+- **Sin cambios en** `geoia/`, `app/` ni `tests/`. `comparar_cuaderno.py 02` da ✔ para los dos
+  cuadernos, y `pytest --nbmake` de los dos cuadernos pasa.
