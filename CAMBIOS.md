@@ -592,3 +592,47 @@ Formato: **fecha · módulo · qué cambió · por qué** (constitución, regla 
   bases del curso ni en la bitácora del agente; no se dibujan sobre mapas que no sean de Google;
   se muestran con la atribución "Google". Las pruebas no consultan Google.
 
+## 2026-12-05 · Módulo 05 · Creación
+
+- **Qué cambió**: se crea el módulo 05, "Agentes de IA para geoanalítica".
+- **Por qué**: es el quinto módulo del pensum. Parte del insumo `docs-MdRuta/modulos-04-05.md`
+  (sección "Módulo 5") y de las reglas 17 a 22.1 de la constitución.
+- **Piezas**:
+  - `geoia/agentes/`:
+    - `modelo.py`: Claude desde `.env` y el modelo de ensayo sin red;
+    - `almacen.py`: herramientas envueltas, con el resultado completo guardado por pregunta;
+    - `instrucciones.py`;
+    - `especialistas.py`: agente único, especialista "datos y mapas" y registro;
+    - `coordinador.py`;
+    - `chat.py`: `preguntar`, con avance, límite de pasos y errores claros;
+    - `memoria.py`: conversaciones y bitácora en SQLite;
+    - `evaluacion.py`;
+  - `app/pages/05_asistente.py`: la página del módulo 04 se vuelve el chat. Muestra
+    conversaciones anteriores, mapas, herramientas usadas e historial;
+  - `notebooks/05_agentes.ipynb` y su cuaderno de soluciones, generados con
+    `scripts/construir_cuaderno_05.py`. Corren sin clave con el modelo de ensayo;
+  - `presentaciones/05_agentes/`, con el estilo común en reveal.js;
+  - `app/GUIA_LANGSMITH.md`, una guía opcional.
+- **Librería nueva** (regla 14): `langgraph-checkpoint-sqlite` 3.1.3. Guarda la memoria de las
+  conversaciones en `datos/generados/agente.sqlite`, que no se sube, para que sobreviva al cerrar
+  el tablero (decisión del autor).
+- **Hallazgos técnicos**:
+  - un mapa no se puede guardar en la memoria de la conversación. Por eso se agregó un almacén
+    por pregunta: la conversación guarda solo una referencia y el tablero dibuja el mapa desde
+    el almacén. Así también llegan los mapas del especialista;
+  - el modelo de ensayo de LangChain no acepta herramientas, así que se agregó `ModeloEnsayo`;
+  - Windows bloqueó `ormsgpack`, una dependencia de LangGraph. Se arregla reinstalándola, y
+    `geoia.verificar` lo detecta.
+- **Cambios a módulos anteriores** (regla 28; no se renombra ni se quita nada):
+  - módulo 03: `gt.geocodificar_google` y `gt.hay_clave_google` (Google opcional, regla 8.2);
+  - `geoia/tools.py`: `geocodificar_direccion` usa Google como respaldo solo si el catálogo
+    local no encuentra la dirección y hay clave. Su nombre y sus parámetros no cambian;
+  - módulo 04: la página Asistente pasa de aviso a chat;
+  - `geoia/verificar.py`: nueva comprobación de los agentes (ahora son cinco pruebas mínimas);
+  - `tests/conftest.py`: las pruebas y los cuadernos anulan las claves de Claude y de Google
+    para no gastar ni consultar servicios. Las pruebas con Claude real solo corren con
+    `GEOIA_CON_CLAVE=1`.
+- **Herramientas del agente**: siguen siendo 11, porque el pensum no pide herramientas de
+  análisis nuevas. Se reúnen en el especialista "datos y mapas"; los módulos 07 y 09 agregan
+  los suyos.
+

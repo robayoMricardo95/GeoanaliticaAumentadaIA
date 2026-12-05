@@ -1,5 +1,6 @@
 """Configuración común de las pruebas del curso."""
 
+import os
 import warnings
 
 import matplotlib
@@ -20,6 +21,28 @@ requiere_data_points = pytest.mark.skipif(
     reason="Descargue Data Points desde el enlace de datos/LEEME.md y póngala en "
     "datos/publicos/Data Points/",
 )
+
+
+#: Las pruebas no gastan ni consultan servicios externos: por defecto se anulan las claves de
+#: Claude y Google (también para los cuadernos, que heredan el entorno). Para correr además las
+#: pruebas con Claude real: $env:GEOIA_CON_CLAVE = "1" antes de pytest.
+CON_CLAVE = os.environ.get("GEOIA_CON_CLAVE") == "1"
+
+
+def pytest_configure(config):
+    config.addinivalue_line("markers", "requiere_clave: necesita la clave de Claude en .env")
+    os.environ["GOOGLE_MAPS_API_KEY"] = ""
+    if not CON_CLAVE:
+        os.environ["ANTHROPIC_API_KEY"] = ""
+
+
+def requiere_clave(prueba):
+    """Marca una prueba que usa Claude real; se omite salvo con GEOIA_CON_CLAVE=1 y clave."""
+    from geoia.agentes import hay_clave
+
+    motivo = "Prueba con Claude real: use GEOIA_CON_CLAVE=1 y complete .env"
+    return pytest.mark.requiere_clave(
+        pytest.mark.skipif(not (CON_CLAVE and hay_clave()), reason=motivo)(prueba))
 
 
 @pytest.fixture(scope="session")

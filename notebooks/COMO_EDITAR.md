@@ -9,6 +9,7 @@ al script, la próxima vez que alguien lo ejecute el cambio **se pierde sin avis
 | `02_operaciones.ipynb` y `_soluciones` | `scripts/construir_cuaderno_02.py` | En el script |
 | `03_tratamiento.ipynb` y `_soluciones` | `scripts/construir_cuaderno_03.py` | En el script |
 | `04_tableros.ipynb` y `_soluciones` | `scripts/construir_cuaderno_04.py` | En el script |
+| `05_agentes.ipynb` y `_soluciones` | `scripts/construir_cuaderno_05.py` | En el script |
 
 El script produce **dos** cuadernos: el del participante y el de soluciones (con el argumento
 `soluciones`). Por eso conviene editar el script: los dos quedan iguales y los ejercicios del

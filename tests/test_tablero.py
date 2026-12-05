@@ -168,14 +168,48 @@ def test_pagina_mapa_cadena_clic_y_vistas(tmp_path):
     assert nueva.selectbox(key="canton").value == "Quito"      # SC-008
 
 
-def test_pagina_asistente_con_y_sin_clave(monkeypatch):
-    texto = (RAIZ / "app" / "pages" / "05_asistente.py").read_text(encoding="utf-8")
-    assert "langchain" not in texto and "anthropic" not in texto.lower().replace(
-        "anthropic_api_key", "")
+def test_pagina_asistente_sin_clave(monkeypatch):
     monkeypatch.setenv("ANTHROPIC_API_KEY", "")
     app = AppTest.from_file(PAGINA_ASISTENTE, default_timeout=60).run()
-    assert not app.exception and any("módulo 05" in i.value for i in app.info)
+    assert not app.exception
+    assert any("clave" in i.value for i in app.info)
     assert any(".env" in w.value for w in app.warning)
-    monkeypatch.setenv("ANTHROPIC_API_KEY", "clave-de-prueba")
-    app = AppTest.from_file(PAGINA_ASISTENTE, default_timeout=60).run()
-    assert not app.exception and app.success
+
+
+GUION_CHAT = {
+    "coordinador": [("herramienta", "datos_y_mapas", {"pregunta": "provincias del Ecuador"}),
+                    ("responder", "El Ecuador tiene 24 provincias.")],
+    "especialista": [("herramienta", "listar_provincias", {}),
+                     ("responder", "Son 24 provincias.")],
+}
+
+
+def test_chat_con_modelo_de_ensayo_y_memoria(tmp_path):
+    base = str(tmp_path / "agente.sqlite")
+    app = AppTest.from_file(PAGINA_ASISTENTE, default_timeout=120)
+    app.session_state["modelo_ensayo"] = GUION_CHAT
+    app.session_state["ruta_memoria"] = base
+    app.run()
+    assert not app.exception
+    app.chat_input(key="pregunta").set_value("¿Cuántas provincias tiene el Ecuador?").run()
+    assert not app.exception
+    textos = [m.markdown[0].value for m in app.chat_message if m.markdown]
+    assert "El Ecuador tiene 24 provincias." in textos
+    assert any(e.label == "Herramientas usadas" for e in app.expander)
+    assert "listar_provincias" in app.dataframe[-1].value["herramientas"].iloc[0]  # historial
+    # sesión nueva: la conversación sigue en la lista (SC-004)
+    nueva = AppTest.from_file(PAGINA_ASISTENTE, default_timeout=120)
+    nueva.session_state["modelo_ensayo"] = GUION_CHAT
+    nueva.session_state["ruta_memoria"] = base
+    nueva.run()
+    lista = nueva.selectbox(key="conversacion_elegida")
+    assert len(lista.options) == 2
+    lista.set_value(lista.options[1]).run()
+    textos = [m.markdown[0].value for m in nueva.chat_message if m.markdown]
+    assert "¿Cuántas provincias tiene el Ecuador?" in textos
+
+
+def test_pagina_asistente_pasa_la_lista_de_chequeo():
+    from geoia import tablero as gb
+
+    assert gb.revisar_pagina(PAGINA_ASISTENTE).attrs["aprobada"]

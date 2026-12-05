@@ -403,13 +403,24 @@ class _ParametrosGeocodificar(BaseModel):
 @_de_solo_lectura
 def geocodificar_direccion(direccion: str, canton: str) -> str:
     """Ubica una dirección en el mapa buscándola en el catálogo local de direcciones con punto
-    confiable (cajeros de calidad alta) del mismo cantón. Si no se parece lo suficiente, dice
-    "sin resultado"; nunca inventa un punto."""
+    confiable (cajeros de calidad alta) del mismo cantón. Si no se parece lo suficiente y hay
+    clave de Google Maps, la busca en Google y lo dice; si no, dice "sin resultado". Nunca
+    inventa un punto."""
     try:
         resultado = gt.geocodificar(direccion, canton).iloc[0]
     except ErrorGeoIA as error:
         return str(error)
     if resultado["resultado"] != "encontrado":
+        if gt.hay_clave_google():   # respaldo opcional (regla 8.2): no se guarda ni se dibuja
+            try:
+                google = gt.geocodificar_google(f"{direccion}, {canton}, Ecuador").iloc[0]
+            except ErrorGeoIA as error:
+                return f"Sin resultado en el catálogo local y Google falló: {error}"
+            if google["resultado"] == "encontrado":
+                return (f"No está en el catálogo local. Según Google (fuente: Google): "
+                        f"«{google['direccion_encontrada']}», latitud {google['latitud']:.6f}, "
+                        f"longitud {google['longitud']:.6f}. Por los términos de Google, este punto "
+                        "no se guarda ni se dibuja en los mapas del curso.")
         return f"Sin resultado para «{direccion}»: {resultado['motivo']}. No se inventa un punto."
     punto = resultado.geometry
     return (f"«{direccion}» se parece a «{resultado['direccion_encontrada']}» (similitud "

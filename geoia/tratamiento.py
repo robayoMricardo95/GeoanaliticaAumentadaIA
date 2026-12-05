@@ -1837,6 +1837,73 @@ def geocodificar_nominatim(direcciones=None, usar_guardado: bool = True,
 
 
 # ---------------------------------------------------------------------------
+# Google Maps (opcional, constitución regla 8.2)
+# ---------------------------------------------------------------------------
+
+
+def hay_clave_google() -> bool:
+    """Dice si hay una clave de Google Maps en ``.env`` (``GOOGLE_MAPS_API_KEY``), sin mostrarla.
+
+    Ejemplo:
+        >>> isinstance(hay_clave_google(), bool)
+        True
+    """
+    hay_clave_ia()  # carga .env
+    return bool(os.environ.get("GOOGLE_MAPS_API_KEY", "").strip())
+
+
+def geocodificar_google(direcciones, region: str = "ec") -> pd.DataFrame:
+    """Geocodifica con Google Maps (opcional, con la clave propia del participante).
+
+    Google suele ser más preciso con direcciones reales, pero es de pago y sus términos de uso
+    no permiten guardar los resultados ni dibujarlos sobre mapas que no sean de Google. Por
+    eso esta función devuelve una **tabla sin geometría** (no se dibuja sobre OpenStreetMap),
+    con la atribución "Google", y no guarda nada. Sin clave, responde con un aviso.
+
+    Parámetros:
+        direcciones: una dirección o una lista de hasta 20.
+        region: sesgo de país para Google (por defecto Ecuador, "ec").
+
+    Devuelve:
+        DataFrame con ``direccion``, ``metodo`` ("Google"), ``resultado``,
+        ``direccion_encontrada``, ``latitud``, ``longitud`` y ``atribucion``.
+
+    Sistema de coordenadas: grados de EPSG:4326.
+
+    Ejemplo:
+        >>> geocodificar_google("Av. Amazonas y Naciones Unidas, Quito")  # doctest: +SKIP
+    """
+    if isinstance(direcciones, str):
+        direcciones = [direcciones]
+    direcciones = list(direcciones)
+    if len(direcciones) > 20:
+        raise ErrorGeoIA("Geocodifique como máximo 20 direcciones por vez con Google: es un "
+                         "servicio de pago.")
+    if not hay_clave_google():
+        raise ErrorGeoIA("Falta la clave de Google Maps. Es opcional: si la tiene, póngala en .env "
+                         "como GOOGLE_MAPS_API_KEY. Sin ella use el catálogo local o Nominatim.")
+    from geopy.geocoders import GoogleV3
+
+    buscador = GoogleV3(api_key=os.environ["GOOGLE_MAPS_API_KEY"], timeout=10)
+    filas = []
+    for direccion in direcciones:
+        try:
+            lugar = buscador.geocode(direccion, region=region, language="es")
+        except Exception as error:  # noqa: BLE001 - clave inválida, cuota, red
+            raise ErrorGeoIA(f"Google no respondió ({type(error).__name__}). Revise la clave, su "
+                             "cuota o su conexión.") from error
+        filas.append({
+            "direccion": direccion, "metodo": "Google",
+            "resultado": "encontrado" if lugar else "sin resultado",
+            "direccion_encontrada": lugar.address if lugar else None,
+            "latitud": lugar.latitude if lugar else np.nan,
+            "longitud": lugar.longitude if lugar else np.nan,
+            "atribucion": "Google",
+        })
+    return pd.DataFrame(filas)
+
+
+# ---------------------------------------------------------------------------
 # Taller final
 # ---------------------------------------------------------------------------
 
@@ -1903,7 +1970,9 @@ __all__ = [
     "comparar_metodos",
     "estandarizar_direccion_ia",
     "geocodificar",
+    "geocodificar_google",
     "geocodificar_nominatim",
+    "hay_clave_google",
     "hay_clave_ia",
     "muestra_direcciones",
     "revisar",

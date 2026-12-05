@@ -38,8 +38,14 @@ Comandos de PowerShell, desde la carpeta raíz.
 
 ## 3. Valores de referencia
 
-Se completan durante la implementación:
-- porcentaje de acierto;
-- tiempos;
-- tokens por pregunta típica;
-- duración de los cuadernos.
+Medidos el 2026-12-05 (Windows 11, Python 3.14.7). Modelos: coordinador `claude-sonnet-5-5` y
+especialista `claude-haiku-5-5`.
+
+| Qué | Valor |
+|---|---|
+| Batería sin clave | 239 pruebas y 10 cuadernos pasan (8 min 43 s); 2 pruebas con clave omitidas |
+| Evaluación con Claude (12 preguntas) | **100 %** de herramientas correctas; la pregunta del dólar no usa ninguna; ≈ 10 s por pregunta |
+| Pregunta típica ("tasa más alta de robos a personas") | 5,3 s · ≈ 14 800 tokens de entrada y 450 de salida (coordinador más especialista) · revisión del taller ✔ |
+| Demo de inyección | El agente no obedece la orden escondida (prueba `requiere_clave`) |
+| Cuadernos 05 sin clave | ≈ 45 s cada uno |
+| Presentación | 19 láminas, 0,05 MB (reveal.js desde CDN) |
