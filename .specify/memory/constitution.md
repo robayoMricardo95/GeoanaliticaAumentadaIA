@@ -71,6 +71,20 @@ tablero y lo que responde el agente sea siempre el mismo cálculo.
 
    Las carpetas de origen conservan sus nombres actuales aunque no sigan la regla 7; el código
    las referencia con pathlib.
+
+   8.2 Servicios externos opcionales. Además de las fuentes de la regla 8, el curso puede
+   consultar servicios en línea de geocodificación y rutas, siempre como **opción** que nadie
+   necesita para completar un módulo:
+   - Nominatim (OpenStreetMap): máximo una consulta por segundo, nombre de cliente genérico y
+     resultados guardados en `datos/publicos/Nominatim/` (son públicos, ODbL);
+   - Google Maps Platform (geocodificación y, desde el módulo 06, rutas y distancias): solo con la
+     clave propia de cada participante (`GOOGLE_MAPS_API_KEY` en `.env`). Por sus términos de
+     uso, sus resultados no se guardan en el repositorio, en las bases del curso ni en la
+     bitácora del agente, no se dibujan sobre mapas que no sean de Google y se muestran con la
+     atribución "Google". Sin clave, todo funciona con el catálogo local y Nominatim.
+
+   A estos servicios solo se les envían direcciones o coordenadas simuladas o públicas, nunca
+   datos de personas. Las pruebas automáticas no los consultan.
 9. Los datos simulados se generan con código en `geoia/` y semilla fija, y se rotulan "simulado"
    en cuadernos, tablero, presentaciones y respuestas del agente.
 10. Solo datos vectoriales: puntos, líneas y polígonos. Sin raster: no se usan rasterio,
@@ -105,7 +119,8 @@ un solo comando conocido y responde dentro del tiempo de una clase.
 
 17. El modelo de lenguaje es Claude, mediante la API de Anthropic (langchain-anthropic). La clave
     `ANTHROPIC_API_KEY` y los nombres de los modelos (`MODELO_COORDINADOR` y
-    `MODELO_ESPECIALISTA`) van en un archivo `.env` que nunca se sube al repositorio. Se incluye
+    `MODELO_ESPECIALISTA`) van en un archivo `.env` que nunca se sube al repositorio. Las demás
+    claves opcionales (`GOOGLE_MAPS_API_KEY`, las de LangSmith) van en el mismo archivo. Se incluye
     `.env.ejemplo` con las mismas variables sin valores. Ningún nombre de modelo se escribe en el
     código.
 18. El agente se construye con LangChain y LangGraph:
@@ -290,4 +305,10 @@ cuadernos y versiones ya entregadas.
   - regla 25.1: se permiten imágenes con derechos de terceros como cita con fines educativos,
     solo en las presentaciones y con fuente y titular visibles.
 
-**Versión**: 4.2.0 | **Ratificada**: 2026-11-03 | **Última enmienda**: 2026-12-01
+- **2026-12-04 · v4.3.0**:
+  - nueva regla 8.2: servicios externos opcionales (Nominatim y Google Maps Platform con clave
+    propia); los resultados de Google no se guardan ni se dibujan sobre mapas que no sean de
+    Google;
+  - regla 17: las claves opcionales (`GOOGLE_MAPS_API_KEY`, LangSmith) también van en `.env`.
+
+**Versión**: 4.3.0 | **Ratificada**: 2026-11-03 | **Última enmienda**: 2026-12-04

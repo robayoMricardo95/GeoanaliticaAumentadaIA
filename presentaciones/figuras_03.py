@@ -20,7 +20,6 @@ import geopandas as gpd  # noqa: E402
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
-from matplotlib.colors import LogNorm  # noqa: E402
 from sklearn.feature_extraction.text import CountVectorizer  # noqa: E402
 
 from geoia import introduccion as gi  # noqa: E402
@@ -36,16 +35,25 @@ def _ejes_limpios(ax):
 
 
 def dimensiones() -> plt.Figure:
-    """Porcentaje de registros afectados en cada dimensión DAMA."""
+    """Cuánto cumple cada dimensión de calidad y cuántos registros tienen problemas."""
     tabla = gt.diagnosticar_calidad(gt.cargar_cajeros(validados=False)).iloc[::-1]
-    fig, ax = plt.subplots(figsize=(9, 4.2))
-    barras = ax.barh(tabla["dimension"], tabla["porcentaje"], color="#2c5d8a")
-    for barra, (registros, porcentaje) in zip(barras, zip(tabla["registros"], tabla["porcentaje"])):
-        ax.text(barra.get_width() + 0.08, barra.get_y() + barra.get_height() / 2,
-                f"{porcentaje:.2f} % ({registros:,})".replace(",", " "), va="center", fontsize=11)
-    ax.set_xlabel("% de los 25 028 registros")
-    ax.set_xlim(0, tabla["porcentaje"].max() * 1.35)
-    ax.set_title("Cajeros 2020 (simulado): las cinco preguntas de calidad", loc="left")
+    total = 25_028
+    cumple = 100 - tabla["porcentaje"]
+    fig, ax = plt.subplots(figsize=(10, 4.6))
+    ax.barh(tabla["dimension"], cumple, color="#1a9850", label="cumple")
+    ax.barh(tabla["dimension"], tabla["porcentaje"], left=cumple, color="#d73027", label="con problema")
+    for y, (dimension, malos, porcentaje) in enumerate(zip(tabla["dimension"], tabla["registros"],
+                                                           tabla["porcentaje"])):
+        ax.text(1.5, y, f"{100 - porcentaje:.1f} % cumple", va="center", color="white",
+                fontsize=13, fontweight="bold")
+        ax.text(101.5, y, f"{malos:,} con problema ({porcentaje:.2f} %)".replace(",", " "),
+                va="center", fontsize=12, color="#b4443c")
+    ax.set_xlim(0, 135)
+    ax.set_xticks([0, 25, 50, 75, 100])
+    ax.set_xlabel(f"% de los {total:,} registros".replace(",", " "), fontsize=11)
+    ax.tick_params(axis="y", labelsize=13)
+    ax.set_title("Cajeros 2020 (simulado): casi todo cumple; el rojo es lo que hay que arreglar",
+                 loc="left", fontsize=13)
     _ejes_limpios(ax)
     plt.close(fig)
     return fig
@@ -76,56 +84,29 @@ def semaforo_nacional() -> plt.Figure:
     return fig
 
 
-def python_vs_r() -> plt.Figure:
-    """Matriz de confusión entre la calidad de R y el semáforo de Python."""
-    comparacion = gt.comparar_con_r()
-    matriz = comparacion["matriz"]
-    fig, ax = plt.subplots(figsize=(10, 4.8))
-    ax.imshow(matriz.to_numpy() + 0.5, cmap="Blues", norm=LogNorm())
-    ax.set_xticks(range(matriz.shape[1]), matriz.columns, rotation=30, ha="right")
-    ax.set_yticks(range(matriz.shape[0]), matriz.index)
-    for i in range(matriz.shape[0]):
-        for j in range(matriz.shape[1]):
-            valor = matriz.iat[i, j]
-            if valor:
-                ax.text(j, i, f"{valor:,}".replace(",", " "), ha="center", va="center",
-                        color="white" if valor > 1000 else "#222222", fontsize=10)
-    ax.set_xlabel("Semáforo en Python")
-    ax.set_ylabel("Calidad en R (script 3.2)")
-    ax.set_title(f"Python frente a R: {comparacion['coincidencia']:.1%} de coincidencia en "
-                 f"{comparacion['filas_cruzadas']:,} registros".replace(",", " "), loc="left")
-    plt.close(fig)
-    return fig
+
 
 
 def versiones_latitud() -> plt.Figure:
-    """Las 10 versiones de una latitud sin punto decimal y cuál cae en su provincia."""
+    """Dónde caería la latitud «-219000» según dónde se ponga el punto decimal."""
     original, longitud, provincia = "-219000", -79.9, "09"
-    versiones = gt.corregir_latitud([original]).iloc[0]
+    versiones = gt.corregir_latitud([original]).iloc[0].dropna()
     provincias = gi.cargar_limites("provincias", simplificado=True)
     provincias = provincias[provincias["codigo_provincia"] != "20"]
-    fig, ax = plt.subplots(figsize=(7.5, 8))
-    provincias.plot(ax=ax, color="#f4f4f4", edgecolor="#9aa3ab", linewidth=0.4)
-    provincias[provincias["codigo_provincia"] == provincia].plot(ax=ax, color="#e8f0f8",
-                                                                 edgecolor="#2c5d8a")
     dentro = gt._dentro_de([provincia] * len(versiones), [longitud] * len(versiones),
                            versiones.to_numpy())
-    lineas = []
-    for (nombre, valor), ok in zip(versiones.items(), dentro):
-        if np.isnan(valor):
-            lineas.append(f"   {nombre:>8}  fuera del país")
-            continue
-        ax.scatter(longitud, valor, s=110 if ok else 45, zorder=3,
-                   c=gt.COLORES_SEMAFORO["verde" if ok else "rojo"], edgecolor="white")
-        lineas.append(f"{'✔' if ok else '✘'}  {nombre:>8}  {valor:9.5f}")
-        if ok:
-            ax.annotate(f"{valor:.3f}: cae en Guayas", (longitud, valor), xytext=(10, 0),
-                        textcoords="offset points", fontsize=10, va="center", fontweight="bold")
-    ax.text(1.02, 0.5, "Versiones de la latitud\n\n" + "\n".join(lineas), transform=ax.transAxes,
-            fontsize=9.5, family="monospace", va="center",
-            bbox={"boxstyle": "round", "facecolor": "white", "edgecolor": "#d9dee3"})
-    ax.set_title(f"Latitud escrita «{original}» (Guayas): se prueban todas las versiones a la vez",
-                 fontsize=11)
+    fig, ax = plt.subplots(figsize=(8, 8))
+    provincias.plot(ax=ax, color="#f4f4f4", edgecolor="#9aa3ab", linewidth=0.5)
+    provincias[provincias["codigo_provincia"] == provincia].plot(ax=ax, color="#dbe8f5",
+                                                                 edgecolor="#2c5d8a", linewidth=1.5)
+    for valor, ok in zip(versiones.to_numpy(), dentro):
+        ax.scatter(longitud, valor, s=260 if ok else 110, zorder=3, edgecolor="white", linewidth=1.5,
+                   c=gt.COLORES_SEMAFORO["verde" if ok else "rojo"])
+    ax.annotate("−2,19: cae en Guayas ✔", (longitud, -2.19), xytext=(14, -4), textcoords="offset points",
+                fontsize=15, fontweight="bold", color="#1a7a43")
+    ax.annotate("0,219 · 0,0219 · −0,219 …\nquedan fuera de Guayas ✘", (longitud, 0.0), xytext=(14, 0),
+                textcoords="offset points", fontsize=13, color="#b4443c", va="center")
+    ax.set_ylim(-5.1, 1.6)
     ax.set_axis_off()
     plt.close(fig)
     return fig
@@ -154,26 +135,30 @@ def similitud() -> plt.Figure:
 
 
 def nominatim() -> plt.Figure:
-    """Dónde puso Nominatim cada calle frente al cruce real."""
+    """Dónde puso Nominatim cada calle frente al cruce real (con zoom a los puntos)."""
     muestra = gt.muestra_direcciones(30).head(15)
     resultado = gt.geocodificar_nominatim()
     calles = resultado[resultado["intento"] == "solo la calle"].reset_index(drop=True)
     parroquia = gi.cargar_limites("parroquias", simplificado=True)
     parroquia = parroquia[parroquia["codigo_parroquia"] == "170150"]
-    fig, ax = plt.subplots(figsize=(6.5, 8.5))
-    parroquia.plot(ax=ax, color="#f4f4f4", edgecolor="#9aa3ab")
     reales = muestra.geometry
+    fig, ax = plt.subplots(figsize=(9, 9))
+    parroquia.plot(ax=ax, color="#f4f4f4", edgecolor="#9aa3ab")
     for real, (_, fila) in zip(reales, calles.iterrows()):
         if pd.notna(fila["latitud"]):
-            ax.plot([real.x, fila["longitud"]], [real.y, fila["latitud"]], color=GRIS, lw=0.8)
-    ax.scatter(reales.x, reales.y, s=60, c=gt.COLORES_SEMAFORO["verde"], label="cruce real",
-               zorder=3, edgecolor="white")
-    ax.scatter(calles["longitud"], calles["latitud"], s=40, c=gt.COLORES_SEMAFORO["rojo"],
-               label="Nominatim (solo la calle)", zorder=3, edgecolor="white")
+            ax.plot([real.x, fila["longitud"]], [real.y, fila["latitud"]], color=GRIS, lw=1.6)
+    ax.scatter(reales.x, reales.y, s=170, c=gt.COLORES_SEMAFORO["verde"], label="la esquina real",
+               zorder=3, edgecolor="white", linewidth=1.5)
+    ax.scatter(calles["longitud"], calles["latitud"], s=120, c=gt.COLORES_SEMAFORO["rojo"],
+               label="lo que respondió Nominatim", zorder=3, edgecolor="white", linewidth=1.5)
+    xs = list(reales.x) + list(calles["longitud"].dropna())
+    ys = list(reales.y) + list(calles["latitud"].dropna())
+    margen = 0.012
+    ax.set_xlim(min(xs) - margen, max(xs) + margen)
+    ax.set_ylim(min(ys) - margen, max(ys) + margen)
     mediana = calles["distancia_al_real_m"].median()
-    ax.set_title(f"Nominatim no entiende «calle X y calle Y»\nCon solo la calle: mediana "
-                 f"{mediana:.0f} m del cruce real", fontsize=11)
-    ax.legend(loc="lower left")
+    ax.set_title(f"Cada línea: cuánto se equivocó · mediana {mediana:.0f} m", fontsize=15)
+    ax.legend(loc="upper left", fontsize=13)
     ax.set_axis_off()
     plt.close(fig)
     return fig
@@ -184,7 +169,6 @@ def main() -> None:
     figuras = {
         "dimensiones": dimensiones,
         "semaforo_nacional": semaforo_nacional,
-        "python_vs_r": python_vs_r,
         "versiones_latitud": versiones_latitud,
         "similitud": similitud,
         "nominatim": nominatim,

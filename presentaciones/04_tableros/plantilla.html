@@ -1,318 +1,518 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tableros en Streamlit</title>
-<style>
-  :root {
-    --fondo: #ffffff;
-    --texto: #222222;
-    --suave: #5f6b76;
-    --acento: #2c5d8a;
-    --acento-claro: #e8f0f8;
-    --gancho: #fff6e0;
-    --borde: #d9dee3;
-    --notas: #fbfbf4;
-    --codigo: #f4f6f8;
-  }
-  * { box-sizing: border-box; }
-  html, body { margin: 0; height: 100%; background: var(--fondo); color: var(--texto);
-    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
-  header.cabecera { position: fixed; top: 0; left: 0; right: 0; z-index: 5; display: flex;
-    justify-content: space-between; gap: 12px; padding: 8px 20px; font-size: 13px;
-    color: var(--suave); border-bottom: 1px solid var(--borde); background: var(--fondo); }
-  header.cabecera b { color: var(--acento); }
-  main { position: absolute; top: 40px; bottom: 48px; left: 0; right: 0; overflow: hidden; }
-  section.diapo { display: none; height: 100%; overflow-y: auto; padding: 28px 6vw 24px; }
-  section.diapo.activa { display: block; }
-  h1 { font-size: clamp(28px, 4.5vw, 52px); color: var(--acento); margin: 0.2em 0; }
-  h2 { font-size: clamp(22px, 3.2vw, 36px); color: var(--acento); margin: 0 0 0.5em;
-    border-bottom: 3px solid var(--acento-claro); padding-bottom: 6px; }
-  h3 { font-size: clamp(17px, 2.2vw, 24px); margin: 0.6em 0 0.3em; }
-  p, li { font-size: clamp(16px, 2vw, 22px); line-height: 1.45; }
-  .num { color: var(--suave); font-weight: normal; margin-right: 8px; }
-  table { border-collapse: collapse; width: 100%; margin: 10px 0; font-size: clamp(14px, 1.7vw, 19px); }
-  th, td { border: 1px solid var(--borde); padding: 6px 10px; text-align: left; vertical-align: top; }
-  th { background: var(--acento-claro); }
-  blockquote.gancho { background: var(--gancho); border-left: 6px solid #e0a800; margin: 14px 0;
-    padding: 10px 16px; font-size: clamp(16px, 2vw, 22px); font-style: italic; }
-  .portada { display: flex; flex-direction: column; justify-content: center; min-height: 100%; }
-  .portada p { color: var(--suave); }
-  figure { margin: 10px 0; text-align: center; }
-  figure img { max-width: 100%; max-height: 58vh; border: 1px solid var(--borde); }
-  figcaption { font-size: 13px; color: var(--suave); margin-top: 4px; }
-  .dos { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
-  pre { background: var(--codigo); border: 1px solid var(--borde); padding: 12px; overflow-x: auto;
-    font-size: clamp(12px, 1.5vw, 16px); line-height: 1.4; }
-  code { font-family: Consolas, "Courier New", monospace; }
-  .simulado { display: inline-block; background: #fde2e1; color: #8a1c17; font-size: 12px;
-    padding: 1px 8px; border-radius: 10px; font-weight: bold; }
-  aside.notas { display: none; margin-top: 18px; background: var(--notas); border: 1px dashed #b9b37a;
-    padding: 10px 16px; font-size: 15px; }
-  aside.notas li, aside.notas p { font-size: 15px; }
-  aside.notas::before { content: "Notas del expositor"; display: block; font-weight: bold;
-    color: #6b6520; margin-bottom: 6px; }
-  body.ver-notas aside.notas { display: block; }
-  footer.pie { position: fixed; bottom: 0; left: 0; right: 0; height: 48px; display: flex;
-    align-items: center; justify-content: space-between; padding: 0 20px;
-    border-top: 1px solid var(--borde); background: var(--fondo); font-size: 13px; color: var(--suave); }
-  footer.pie button { font-size: 15px; padding: 6px 14px; border: 1px solid var(--borde);
-    background: var(--acento-claro); border-radius: 6px; cursor: pointer; }
-  @media (max-width: 700px) {
-    .dos { grid-template-columns: 1fr; }
-    section.diapo { padding: 18px 16px; }
-    header.cabecera span.ocultable { display: none; }
-  }
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Módulo 04 · Tableros en Streamlit</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/theme/white.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
+  <link rel="stylesheet" href="../comun/estilos.css">
 </head>
 <body>
-<header class="cabecera">
-  <span><b>GeoIA con Python</b> · Módulo 04</span>
-  <span class="ocultable">Sociedad Ecuatoriana de Estadística · Ricardo Robayo Martínez</span>
-</header>
+<div class="reveal"><div class="slides">
 
-<main>
-
-<!-- ===================== Portada ===================== -->
-<section class="diapo portada">
-  <p>GeoIA con Python · Módulo 04</p>
+<!-- ================================================================== 1 · PORTADA -->
+<section class="portada centrada" data-background-gradient="linear-gradient(135deg, #0f1e33 0%, #1c3557 100%)">
+  <p class="quien">GeoIA con Python · Módulo 04</p>
   <h1>Tableros en Streamlit</h1>
-  <p>Ricardo Robayo Martínez · Sociedad Ecuatoriana de Estadística</p>
-  <p>¿Cómo le muestro mis análisis al jefe sin mandarle un notebook?</p>
-  <p style="font-size:14px">Flechas ← → para avanzar · tecla <b>N</b> para las notas del expositor</p>
-  <aside class="notas"><ul>
-    <li>Base: insumo "Módulos 4 y 5", sección 4. No hay material en R (Shiny) para este módulo.</li>
-    <li>Datos: los de los módulos 02 y 03 (incidentes simulados, población INEC 2017, cajeros modificados por el autor).</li>
-  </ul></aside>
+  <p class="sub">Lo construido, al alcance de quien no programa</p>
+  <p class="autor">Ricardo Robayo Martínez</p>
+  <p class="quien">Sociedad Ecuatoriana de Estadística · 2026</p>
+  <div class="objetivo">
+    <b>Objetivo:</b> aprender lo <b>mínimo de Streamlit</b> para armar, paso a paso, un <b>tablero</b> con filtros,
+    indicadores y un mapa que responde al clic; hacer que <b>recuerde</b> con una base de datos pequeña; y después
+    <b>perfeccionarlo con IA</b>, revisando lo que entrega. Cuaderno: <code>04_tableros.ipynb</code>.
+  </div>
+  <p class="teclas">← → para avanzar · S abre las notas del expositor · cada lámina dice a qué sección del cuaderno ir</p>
+  <aside class="notes">
+    Base: insumo "Módulos 4 y 5", sección 4. No hay material en R (Shiny) para este módulo. Datos: los de los
+    módulos 02 y 03 (incidentes simulados, población INEC 2017, cajeros modificados por el autor). Este módulo no
+    agrega herramientas al agente (siguen siendo 11): deja lista la página del Asistente para el módulo 05.
+  </aside>
 </section>
 
-<!-- ===================== 4.1 ===================== -->
-<section class="diapo">
-  <h2><span class="num">4.1</span>Las cuatro piezas de un tablero</h2>
-  <table>
-    <tr><th>Pieza</th><th>Qué es</th><th>En Streamlit</th></tr>
-    <tr><td><b>Páginas</b></td><td>Pestañas del menú lateral</td><td><code>st.Page</code> y <code>st.navigation</code></td></tr>
-    <tr><td><b>Filtros</b></td><td>Lo que el usuario elige</td><td><code>st.sidebar.selectbox</code>, <code>slider</code></td></tr>
-    <tr><td><b>Indicadores</b></td><td>Los números grandes de arriba</td><td><code>st.metric</code></td></tr>
-    <tr><td><b>Secciones</b></td><td>Cómo se acomoda la página</td><td><code>st.columns</code>, <code>st.tabs</code></td></tr>
-  </table>
-  <h3>El menú del curso</h3>
-  <table>
-    <tr><th>Datos</th><th>Tablero</th><th>Asistente</th><th>Análisis</th></tr>
-    <tr><td>01 Introducción · 03 Tratamiento</td><td>Resumen · Mapa</td><td>Chat (módulo 05)</td><td>02 Operaciones</td></tr>
-  </table>
-  <aside class="notas"><ul>
-    <li>Un solo archivo de entrada, <code>app/main.py</code>. La carpeta <code>pages/</code> automática es la forma antigua.</li>
-    <li>La app solo llama funciones de <code>geoia</code>: así el agente del módulo 05 usa las mismas.</li>
-  </ul></aside>
-</section>
-
-<section class="diapo">
-  <h2><span class="num">4.1</span>La regla de oro</h2>
-  <p><b>Cada vez que el usuario mueve un filtro, el archivo se vuelve a ejecutar de arriba abajo.</b></p>
-  <figure><img src="figuras/tiempos_cache.jpg" alt="Tiempos con y sin caché"><figcaption>Leer las parroquias del INEC en cada ejecución, con y sin <code>@st.cache_data</code></figcaption></figure>
-  <blockquote class="gancho">"Streamlit es como el mesero que, cada vez que cambias el pedido, vuelve a cocinar todo el almuerzo. Por eso hay que enseñarle a guardar lo que ya está listo."</blockquote>
-  <aside class="notas"><ul>
-    <li><code>@st.cache_data</code> para leer capas y datos una sola vez: el error número uno de quien empieza.</li>
-    <li><code>st.session_state</code> recuerda entre ejecuciones (filtros, historial del chat)… pero se borra al cerrar el navegador.</li>
-  </ul></aside>
-</section>
-
-<section class="diapo">
-  <h2><span class="num">4.1</span>Filtros en cadena y la página Resumen</h2>
-  <p><b>Provincia → cantón → parroquia</b>: las opciones de cada filtro dependen del anterior, y al cambiar uno se borran los de abajo. Siempre por <b>código DPA como texto</b>.</p>
-  <pre><code>gb.opciones_cantones("Pichincha")     # 8 cantones, todos empiezan con "17"
-gb.indicadores("Guayas")              # incidentes, tasa y puesto, delito, cajeros en verde</code></pre>
-  <table>
-    <tr><th>Indicador (Guayas)</th><th>Valor</th><th>Origen</th></tr>
-    <tr><td>Incidentes</td><td>35 648</td><td>simulado</td></tr>
-    <tr><td>Tasa por 100 000</td><td>847,2 (puesto 6 de 23)</td><td>simulado · INEC 2017</td></tr>
-    <tr><td>Delito más frecuente</td><td>Robo a personas</td><td>simulado</td></tr>
-    <tr><td>Cajeros en verde</td><td>97,5 %</td><td>modificado por el autor</td></tr>
-  </table>
-  <aside class="notas"><ul><li>La tasa es solo por provincia: la población del INEC 2017 es provincial.</li></ul></aside>
-</section>
-
-<section class="diapo">
-  <h2><span class="num">4.1</span>✏️ Manos a la obra</h2>
-  <table>
-    <tr><th>Ejercicio</th><th>Cambie</th><th>Pruebe con</th></tr>
-    <tr><td>¿Cuánto ahorra la caché?</td><td><code>CAPA</code></td><td>"provincias", "cantones", "parroquias"</td></tr>
-    <tr><td>La cadena de su provincia</td><td><code>PROVINCIA</code></td><td>"Manabí", "Loja", "Napo"</td></tr>
-  </table>
-  <aside class="notas"><ul><li>Con provincias (25 polígonos) la caché casi no se nota; con parroquias (más de mil), sí.</li></ul></aside>
-</section>
-
-<!-- ===================== 4.2 ===================== -->
-<section class="diapo">
-  <h2><span class="num">4.2</span>Mapas conectados a los filtros</h2>
-  <div class="dos">
-    <figure><img src="figuras/clic_parroquia.jpg" alt="Clic en una parroquia"><figcaption>Incidentes por parroquia del cantón Quito (simulado)</figcaption></figure>
+<!-- ================================================================== 2 · APERTURA -->
+<section>
+  <div class="cabecera"><span class="chip">Apertura</span><span class="donde">La pregunta del módulo</span></div>
+  <h2>De lo que enviamos hoy a lo que vamos a entregar</h2>
+  <div class="dos" style="grid-template-columns: 1fr auto 1.35fr; align-items:center">
     <div>
-      <ul>
-        <li><b>Del filtro al mapa:</b> el filtro recorta la capa y se dibuja lo que queda.</li>
-        <li><b>Del mapa al tablero:</b> el clic devuelve qué parroquia se tocó y eso se usa como filtro.</li>
-      </ul>
-      <pre><code>st_folium(mapa, returned_objects=["last_active_drawing"])</code></pre>
-      <p>Solo se pide el clic: mover o acercar el mapa no vuelve a ejecutar la página.</p>
+      <div class="caja mal"><h3>Lo que enviamos hoy</h3>
+        <p>📊 Un <b>Excel</b> con las cifras y 🖼️ <b>imágenes</b> del mapa pegadas en un informe.</p>
+        <p>Si el jefe pregunta "¿y en Guayaquil?", hay que rehacer el cálculo y volver a enviar todo.</p></div>
+      <div class="caja" style="margin-top:0.4em"><h3>¿Y Power BI?</h3>
+        <p>Muestra filtros y gráficos, pero <b>no ejecuta</b> nuestros análisis espaciales en Python ni puede tener un <b>agente</b> que responda preguntas.</p></div>
+    </div>
+    <div class="flecha" style="font-size:1.4em">→</div>
+    <div>
+    <svg class="maqueta" viewBox="0 0 460 300" role="img" aria-label="Maqueta del tablero con filtros, indicadores, un mapa y un chat con el asistente">
+      <rect width="460" height="300" rx="12" fill="#fff" stroke="#dfe4ec" stroke-width="2"/>
+      <rect x="0" y="0" width="110" height="300" rx="12" fill="#f0f3f8"/>
+      <g font-family="Inter" font-size="12" font-weight="700" fill="#5d6b7e"><text x="14" y="30">Provincia</text><text x="14" y="85">Cantón</text><text x="14" y="140">Delito</text></g>
+      <g fill="#fff" stroke="#c9d3df"><rect x="14" y="38" width="82" height="24" rx="6"/><rect x="14" y="93" width="82" height="24" rx="6"/><rect x="14" y="148" width="82" height="24" rx="6"/></g>
+      <g font-family="Inter" font-size="11" fill="#1e2a3b"><text x="22" y="55">Guayas ▾</text><text x="22" y="110">Guayaquil ▾</text><text x="22" y="165">Todos ▾</text></g>
+      <g><rect x="125" y="14" width="100" height="50" rx="8" fill="#eef2f7"/><rect x="237" y="14" width="100" height="50" rx="8" fill="#eef2f7"/><rect x="349" y="14" width="100" height="50" rx="8" fill="#eef2f7"/></g>
+      <g font-family="Inter" font-weight="800" fill="#2f5d8a" font-size="18"><text x="135" y="52">35 648</text><text x="247" y="52">847,2</text><text x="359" y="52">97,5 %</text></g>
+      <g font-family="Inter" font-size="9" fill="#5d6b7e"><text x="135" y="28">incidentes</text><text x="247" y="28">tasa x 100 000</text><text x="359" y="28">cajeros verdes</text></g>
+      <rect x="125" y="74" width="324" height="130" rx="8" fill="#e8f0f8"/>
+      <g stroke="#fff" stroke-width="2"><polygon points="160,95 250,84 270,140 180,160" fill="#a8cdb9"/><polygon points="250,84 360,88 372,150 270,140" fill="#3d7d5e"/><polygon points="180,160 270,140 290,198 170,198" fill="#5f9e7c"/><polygon points="270,140 372,150 420,198 290,198" fill="#d6e8dd"/></g>
+      <rect x="125" y="212" width="324" height="78" rx="8" fill="#f7f0e5" stroke="#b9802f"/>
+      <g font-family="Inter" font-size="11"><text x="137" y="232" font-weight="700" fill="#b9802f">Asistente (módulo 05)</text>
+        <text x="137" y="252" fill="#1e2a3b">🧑 ¿Qué cantón de Guayas tiene más robos?</text>
+        <text x="137" y="274" fill="#1e2a3b">🤖 Guayaquil. Se lo marco en el mapa…</text></g>
+    </svg>
+    <p class="intro" style="text-align:center;margin:0.2em 0 0"><b>Hoy:</b> el tablero · <b>Módulo 05:</b> el agente dentro del tablero</p>
     </div>
   </div>
-  <blockquote class="gancho">"Un mapa que no responde a los filtros es un póster. Bonito, pero de adorno."</blockquote>
-  <aside class="notas"><ul>
-    <li>Se reutilizan <code>mapa_coropletico</code> y <code>mapa_de_calor</code> del módulo 2, con geometrías simplificadas.</li>
-    <li>Se dibuja en EPSG:4326; distancias y áreas en 32717, dentro de <code>geoia</code>, nunca en la app.</li>
-    <li>Alternativa: <code>st.pydeck_chart</code> tiene selección nativa; el curso usa folium para no cambiar de herramienta.</li>
-  </ul></aside>
+  <p class="frase">El jefe elige o pregunta, y el tablero responde con nuestros propios análisis.</p>
+  <aside class="notes">Lo habitual: un Excel y capturas del mapa en un informe; cada pregunta nueva obliga a rehacer y reenviar. Power BI resuelve los filtros, pero no corre nuestras funciones de Python (geoia) ni un agente. Lo que construimos: un tablero en Streamlit que usa las funciones de los módulos 01 a 03 (hoy) y que en el módulo 05 recibe un agente que responde preguntas con esas mismas funciones. El ejemplo del chat es ilustrativo.</aside>
 </section>
 
-<section class="diapo">
-  <h2><span class="num">4.2</span>✏️ Manos a la obra</h2>
-  <table>
-    <tr><th>Ejercicio</th><th>Cambie</th><th>Pruebe con</th></tr>
-    <tr><td>El mapa de su cantón</td><td><code>PROVINCIA</code>, <code>CANTON</code>, <code>NIVEL</code></td><td>"Guayas", "0901", "calor"</td></tr>
-    <tr><td>Simule un clic</td><td><code>PARROQUIA</code></td><td>"CONOCOTO", "TUMBACO"</td></tr>
+<!-- ================================================================== 3 · LA CLASE DE HOY -->
+<section>
+  <div class="cabecera"><span class="chip">La clase de hoy</span><span class="donde">Cuatro pasos, del archivo de Python al tablero revisado</span></div>
+  <h2>Del análisis al tablero que usa el jefe</h2>
+  <div class="ruta">
+    <div class="etapa e1 fragment">
+      <div class="tope"><span class="num">1</span>
+        <svg viewBox="0 0 60 60"><path d="M30 8 a22 22 0 1 1 -21 15" fill="none" stroke="#2b7a8b" stroke-width="5" stroke-linecap="round"/><polygon points="4,18 16,16 12,28" fill="#2b7a8b"/></svg></div>
+      <h4>Lo mínimo de Streamlit</h4>
+      <div class="bloque"><span class="rotulo">¿Qué es?</span>Qué función dibuja cada parte, y por qué cada clic vuelve a ejecutar todo.</div>
+      <div class="bloque"><span class="rotulo">Veremos</span>El bosquejo de una página, las tres memorias y la caché.</div>
+      <div class="pie-etapa">📓 Cuaderno §0–§1</div>
+    </div>
+    <div class="etapa e3 fragment">
+      <div class="tope"><span class="num">2</span>
+        <svg viewBox="0 0 70 60"><rect x="4" y="10" width="20" height="10" rx="3" fill="#5a5fa8"/><rect x="4" y="26" width="20" height="10" rx="3" fill="#5a5fa8"/><path d="M28 30 H38" stroke="#5a5fa8" stroke-width="3"/><rect x="40" y="10" width="26" height="40" rx="4" fill="#eeeff8" stroke="#5a5fa8" stroke-width="2"/></svg></div>
+      <h4>Su primer tablero</h4>
+      <div class="bloque"><span class="rotulo">¿Qué es?</span>Seis archivos <code>.py</code>, cada uno con una pieza más.</div>
+      <div class="bloque"><span class="rotulo">Veremos</span>Filtros en cadena, indicadores y un mapa que responde al clic.</div>
+      <div class="pie-etapa">📓 Cuaderno §2–§3</div>
+    </div>
+    <div class="etapa e4 fragment">
+      <div class="tope"><span class="num">3</span>
+        <svg viewBox="0 0 60 60"><ellipse cx="30" cy="14" rx="20" ry="7" fill="#f7f0e5" stroke="#b9802f" stroke-width="3"/><path d="M10 14 V46 a20 7 0 0 0 40 0 V14" fill="#f7f0e5" stroke="#b9802f" stroke-width="3"/><path d="M10 30 a20 7 0 0 0 40 0" fill="none" stroke="#b9802f" stroke-width="3"/></svg></div>
+      <h4>Memoria que sobrevive</h4>
+      <div class="bloque"><span class="rotulo">¿Qué es?</span>Una base de datos pequeña que recuerda de un día para otro.</div>
+      <div class="bloque"><span class="rotulo">Veremos</span>Guardar "vistas" del tablero con SQLite, sin riesgos.</div>
+      <div class="pie-etapa">📓 Cuaderno §4</div>
+    </div>
+    <div class="etapa e2 fragment">
+      <div class="tope"><span class="num">4</span>
+        <svg viewBox="0 0 60 60"><rect x="10" y="6" width="40" height="48" rx="5" fill="#ebf3ee" stroke="#3d7d5e" stroke-width="3"/><path d="M18 22 l5 5 l9 -10 M18 38 l5 5 l9 -10" fill="none" stroke="#3d7d5e" stroke-width="3"/></svg></div>
+      <h4>Perfeccionar con IA</h4>
+      <div class="bloque"><span class="rotulo">¿Qué es?</span>Pedirle mejoras a Claude Code y <b>revisarlas con una lista</b>.</div>
+      <div class="bloque"><span class="rotulo">Veremos</span>Los seis puntos de la lista, una demo en vivo y cómo compartir el tablero.</div>
+      <div class="pie-etapa">📓 Cuaderno §5–§8</div>
+    </div>
+  </div>
+  <p class="frase fragment">Primero lo armamos a mano, de a poco; después la IA lo perfecciona y nosotros revisamos.</p>
+  <aside class="notes">Contar la clase en un minuto, una tarjeta por clic. Cada bloque de láminas tiene el color de su tarjeta.</aside>
+</section>
+
+<!-- ================================================================== 4 · QUÉ ES Y DE DÓNDE SALE -->
+<section>
+  <div class="cabecera"><span class="chip e1">1 · Lo mínimo de Streamlit</span><span class="donde">El proyecto del curso</span><span class="cuaderno">📓 Cuaderno §0</span></div>
+  <h2>Un tablero: todo lo del curso, en una página</h2>
+  <p class="regla"><b>Tablero:</b> una página web con filtros, indicadores y mapas que se usa <b>sin programar</b>. <b>Streamlit</b> lo arma a partir de un archivo de Python. <b>Para qué:</b> que cualquiera consulte los análisis del curso con unos clics, y que en el módulo 05 un agente responda desde ahí.</p>
+  <h3>Cómo nos preparó cada módulo</h3>
+  <div class="cadena" style="grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr">
+    <div class="eslabon"><span class="paso-cadena">Módulo 01</span>
+      <div class="def e1"><h4>Las capas</h4><p class="pregunta">Leer y chequear provincias, cantones y parroquias del INEC.</p><div class="ejemplo">En el tablero: <b>los filtros</b> y el mapa base</div></div></div>
+    <div class="flecha">→</div>
+    <div class="eslabon"><span class="paso-cadena">Módulo 02</span>
+      <div class="def e1"><h4>Los números</h4><p class="pregunta">Contar incidentes por zona, tasas y mapas de calor.</p><div class="ejemplo">En el tablero: <b>los indicadores</b> y los colores del mapa</div></div></div>
+    <div class="flecha">→</div>
+    <div class="eslabon"><span class="paso-cadena">Módulo 03</span>
+      <div class="def e1"><h4>La confianza</h4><p class="pregunta">Limpiar los datos y el semáforo de calidad.</p><div class="ejemplo">En el tablero: <b>los cajeros en verde</b> y datos en que se puede creer</div></div></div>
+    <div class="flecha">→</div>
+    <div class="eslabon"><span class="paso-cadena">Módulo 04 · hoy</span>
+      <div class="def e2"><h4>La vitrina</h4><p class="pregunta">Juntarlo todo en páginas con filtros y mapas.</p><div class="ejemplo">Usa <b>solo las funciones de <code>geoia</code></b> de los módulos anteriores</div></div></div>
+  </div>
+  <p class="frase">El tablero no calcula nada nuevo: muestra lo que ya construimos.</p>
+  <aside class="notes">
+    La regla del proyecto: el tablero y el agente usan solo las funciones de geoia (constitución, regla 5). Así el
+    gerente ve en el tablero exactamente la misma cifra que responderá el agente en el módulo 05. Menú del curso en
+    app/main.py: Datos (01 y 03), Tablero (Resumen y Mapa), Asistente (módulo 05) y Análisis (02).
+  </aside>
+</section>
+
+<!-- ================================================================== 5 · BOSQUEJO -->
+<section>
+  <div class="cabecera"><span class="chip e1">1 · Lo mínimo de Streamlit</span><span class="donde">Qué función dibuja cada parte</span><span class="cuaderno">📓 Cuaderno §2</span></div>
+  <h2>El bosquejo de una página, pieza por pieza</h2>
+  <div class="dos" style="grid-template-columns: 1.15fr 1fr; align-items:center">
+    <svg class="bosquejo" viewBox="0 0 560 380" role="img" aria-label="Bosquejo de una página de Streamlit con la función de cada parte">
+      <rect width="560" height="380" rx="12" fill="#fff" stroke="#dfe4ec" stroke-width="2"/>
+      <rect x="0" y="0" width="150" height="380" rx="12" fill="#f0f3f8"/>
+      <g font-family="Inter" font-size="13" font-weight="700" fill="#5d6b7e"><text x="16" y="46">Provincia</text><text x="16" y="116">Cantón</text></g>
+      <g fill="#fff" stroke="#c9d3df"><rect x="16" y="54" width="118" height="28" rx="6"/><rect x="16" y="124" width="118" height="28" rx="6"/></g>
+      <g font-family="Inter" font-size="12" fill="#1e2a3b"><text x="26" y="73">Guayas ▾</text><text x="26" y="143">Guayaquil ▾</text></g>
+      <text x="170" y="44" font-family="Inter" font-size="22" font-weight="800" fill="#1e2a3b">Mi primer tablero</text>
+      <g><rect x="170" y="62" width="118" height="56" rx="8" fill="#eef2f7"/><rect x="298" y="62" width="118" height="56" rx="8" fill="#eef2f7"/><rect x="426" y="62" width="118" height="56" rx="8" fill="#eef2f7"/></g>
+      <g font-family="Inter" font-weight="800" fill="#2f5d8a" font-size="18"><text x="180" y="104">35 648</text><text x="308" y="104">Guayaquil</text><text x="436" y="104">Robo</text></g>
+      <g font-family="Inter" font-size="10" fill="#5d6b7e"><text x="180" y="78">Incidentes</text><text x="308" y="78">Zona</text><text x="436" y="78">Delito más frecuente</text></g>
+      <g font-family="Inter" font-size="13" font-weight="700"><rect x="170" y="132" width="70" height="26" rx="6" fill="#2f5d8a"/><text x="186" y="150" fill="#fff">Mapa</text><text x="256" y="150" fill="#5d6b7e">Delitos</text></g>
+      <rect x="170" y="164" width="374" height="200" rx="8" fill="#e8f0f8"/>
+      <g stroke="#fff" stroke-width="2"><polygon points="200,200 300,186 320,260 220,290" fill="#a8cdb9"/><polygon points="300,186 430,192 445,280 320,260" fill="#3d7d5e"/><polygon points="220,290 320,260 345,350 205,352" fill="#5f9e7c"/><polygon points="320,260 445,280 500,345 345,350" fill="#d6e8dd"/></g>
+      <path d="M380 236 l14 -8 l-2 16 z" fill="#c0392b"/>
+      <g font-family="Inter" font-size="14" font-weight="800" fill="#fff">
+        <circle cx="140" cy="20" r="13" fill="#b9802f"/><text x="135" y="25">2</text>
+        <circle cx="548" cy="36" r="13" fill="#b9802f"/><text x="543" y="41">1</text>
+        <circle cx="548" cy="90" r="13" fill="#b9802f"/><text x="543" y="95">3</text>
+        <circle cx="140" cy="104" r="13" fill="#b9802f"/><text x="135" y="109">5</text>
+        <circle cx="548" cy="145" r="13" fill="#b9802f"/><text x="543" y="150">6</text>
+        <circle cx="530" cy="190" r="13" fill="#b9802f"/><text x="525" y="195">6</text>
+      </g>
+    </svg>
+    <table class="funciones">
+      <tr><th>#</th><th>Función</th><th>Para qué sirve</th></tr>
+      <tr><td>1</td><td><code>st.title</code> · <code>st.write</code></td><td>El título y el texto</td></tr>
+      <tr><td>2</td><td><code>st.sidebar.selectbox</code></td><td>Un filtro en la barra lateral; devuelve lo elegido</td></tr>
+      <tr><td>3</td><td><code>st.metric</code> + <code>st.columns</code></td><td>Números grandes, uno al lado del otro</td></tr>
+      <tr><td>4</td><td><code>@st.cache_data</code></td><td>No se ve: guarda lo que tarda, para ir rápido</td></tr>
+      <tr><td>5</td><td>Filtro en cadena</td><td>Las opciones del cantón dependen de la provincia</td></tr>
+      <tr><td>6</td><td><code>st.tabs</code> · <code>st_folium</code> · <code>st.dataframe</code></td><td>Pestañas, el mapa con clic y una tabla</td></tr>
+    </table>
+  </div>
+  <p class="frase">Cada número es un paso del cuaderno: el tablero se arma de a una pieza.</p>
+  <p class="fuente">Fuente: documentación de Streamlit (docs.streamlit.io); streamlit-folium.</p>
+  <aside class="notes">
+    Mostrar el bosquejo antes de escribir código: así cada paso del cuaderno (paso_1.py a paso_6.py) tiene un lugar
+    en la página. Otras funciones útiles que no usamos hoy: st.multiselect (varias opciones), st.slider (un rango),
+    st.button (un botón), st.download_button (descargar un archivo). Con estas pocas funciones se arma el 90 % de
+    un tablero; lo demás se le pide a la IA.
+  </aside>
+</section>
+
+<!-- ================================================================== 6 · TRES MEMORIAS -->
+<section>
+  <div class="cabecera"><span class="chip e1">1 · Lo mínimo de Streamlit</span><span class="donde">Lo que el tablero recuerda</span><span class="cuaderno">📓 Cuaderno §1 y §4</span></div>
+  <h2>Tres memorias, tres trabajos distintos</h2>
+  <div class="tres">
+    <div class="def e1"><h4>Caché</h4><p class="pregunta"><code>@st.cache_data</code></p>
+      <p><b>Guarda:</b> lo ya calculado o leído (las capas, los datos).</p>
+      <p><b>Para:</b> todos los usuarios.</p>
+      <div class="ejemplo"><b>Dura:</b> mientras el tablero esté encendido</div></div>
+    <div class="def e3"><h4>Estado de la sesión</h4><p class="pregunta"><code>st.session_state</code></p>
+      <p><b>Guarda:</b> lo que eligió este usuario (filtros, la parroquia tocada).</p>
+      <p><b>Para:</b> un solo usuario.</p>
+      <div class="ejemplo"><b>Dura:</b> hasta cerrar el navegador</div></div>
+    <div class="def e4"><h4>Base de datos</h4><p class="pregunta">SQLite</p>
+      <p><b>Guarda:</b> lo que se quiere recordar (vistas guardadas).</p>
+      <p><b>Para:</b> quien la abra, otro día.</p>
+      <div class="ejemplo"><b>Dura:</b> siempre, en un archivo</div></div>
+  </div>
+  <p class="frase">Caché para ir rápido, estado para no olvidar lo elegido, base de datos para mañana.</p>
+  <aside class="notes">Confusión típica: creer que la caché o el estado de la sesión guardan "para siempre". La siguiente lámina explica por qué la caché es indispensable. En el módulo 05 la base de datos guarda además el historial de las conversaciones del agente.</aside>
+</section>
+
+<!-- ================================================================== 7 · REGLA DE ORO Y CACHÉ -->
+<section>
+  <div class="cabecera"><span class="chip e1">1 · Lo mínimo de Streamlit</span><span class="donde">Por qué la caché es indispensable</span><span class="cuaderno">📓 Cuaderno §1.2</span></div>
+  <h2>Cada clic vuelve a ejecutar la página entera</h2>
+  <div class="dos" style="grid-template-columns: 1fr 1.1fr; align-items:center">
+    <div>
+      <div class="caja mal"><h3>El problema: la regla de oro</h3><p>Cada vez que el usuario toca un filtro, Streamlit ejecuta el archivo <b>de arriba abajo</b>. Si al inicio se leen las 1 040 parroquias (≈ 0,7 s), se vuelven a leer en <b>cada clic</b>: diez clics, siete segundos de espera; y con diez usuarios, diez veces más trabajo.</p></div>
+      <div class="caja bien" style="margin-top:0.4em"><h3>La solución: la caché</h3><p><b>Caché:</b> guardar el resultado de algo que tarda para no repetirlo. Con <code>@st.cache_data</code>, la primera vez se lee; las siguientes, sale de la memoria en ≈ 0,05 s.</p></div>
+    </div>
+    <figure><img src="figuras/tiempos_cache.jpg" alt="Tiempos con y sin caché" style="max-height:330px"><figcaption>Leer las parroquias del INEC en cada ejecución, sin y con caché</figcaption></figure>
+  </div>
+  <p class="gancho">"Streamlit es como el mesero que, cada vez que cambias el pedido, vuelve a cocinar todo el almuerzo. Por eso hay que enseñarle a guardar lo que ya está listo."</p>
+  <aside class="notes">Olvidar la caché es el error número uno de quien empieza: el tablero "funciona", pero se arrastra. En el cuaderno, el paso 4 simula una consulta lenta de 2 s: la primera vez tarda 2 s, la segunda 0 s.</aside>
+</section>
+
+<!-- ================================================================== 8 · AL CUADERNO §0–§1 -->
+<section class="separador" data-background-gradient="linear-gradient(135deg, #0f1e33 0%, #1c3557 100%)">
+  <p class="numero">Ahora, al cuaderno</p>
+  <h1>📓 Cuaderno §0 y §1 · La regla de oro</h1>
+  <p class="que">Medimos la regla de oro con una página de ejemplo, sin abrir el navegador.</p>
+  <div class="ruta-nb">
+    <div><b>§0</b>Las librerías nuevas y la función que comprueba cada página</div>
+    <div><b>§1</b>El menú del curso, los tiempos con y sin caché, y el estado de la sesión</div>
+  </div>
+  <span class="vuelta">Volvemos a la presentación en la lámina 9 · Su primer tablero</span>
+</section>
+
+<!-- ================================================================== 9 · PRIMER TABLERO -->
+<section>
+  <div class="cabecera"><span class="chip e3">2 · Su primer tablero</span><span class="donde">De a una pieza</span><span class="cuaderno">📓 Cuaderno §2</span></div>
+  <h2>Su primer tablero, en seis archivos</h2>
+  <p class="intro">Un tablero <b>es un solo archivo</b>. Lo escribimos seis veces solo para aprender: cada archivo es el mismo tablero con <b>una</b> pieza más, así se ve qué hace cada función. El tablero final es <code>paso_6.py</code>.</p>
+  <div class="pasos-tablero">
+    <div class="pt"><b>paso_1.py</b><span>Título y texto</span><code>st.title</code></div>
+    <div class="pt"><b>paso_2.py</b><span>+ un filtro</span><code>st.sidebar.selectbox</code></div>
+    <div class="pt"><b>paso_3.py</b><span>+ indicadores</span><code>st.metric</code></div>
+    <div class="pt"><b>paso_4.py</b><span>+ memoria para lo lento</span><code>@st.cache_data</code></div>
+    <div class="pt"><b>paso_5.py</b><span>+ filtro en cadena y columnas</span><code>st.columns</code></div>
+    <div class="pt fin"><b>paso_6.py</b><span>+ mapa con clic, pestañas y tabla</span><code>st_folium</code> · <code>st.tabs</code></div>
+  </div>
+  <div class="dos" style="margin-top:0.5em">
+    <div class="caja bien"><h3>Al final: algo que ya funciona</h3><p>Filtros, indicadores, un mapa que responde al clic y una tabla. Y pasa los <b>seis puntos</b> de la lista de chequeo.</p></div>
+    <div class="caja"><h3>Después: perfeccionarlo con IA</h3><p>Guardar vistas, mapa de calor, avisos claros… se le piden a Claude Code y se revisan (bloque 4).</p></div>
+  </div>
+  <aside class="notes">Los archivos se escriben desde el cuaderno con %%writefile en datos/generados/mi_tablero/ (no se sube al repositorio). La función mostrar_pagina los ejecuta con AppTest y cuenta qué dibujaron. Abrir uno en vivo con streamlit run para que vean que es una página de verdad.</aside>
+</section>
+
+<!-- ================================================================== 10 · FILTROS -->
+<section>
+  <div class="cabecera"><span class="chip e3">2 · Su primer tablero</span><span class="donde">Filtros en cadena e indicadores</span><span class="cuaderno">📓 Cuaderno §2, pasos 2, 3 y 5</span></div>
+  <h2>Provincia → cantón → parroquia</h2>
+  <p class="regla"><b>Filtros en cadena:</b> las opciones de cada filtro dependen del anterior. Si cambio la provincia, los de abajo se vacían y se vuelven a llenar.</p>
+  <div class="cadena" style="grid-template-columns: 1fr auto 1fr auto 1fr">
+    <div class="def e3" style="text-align:center"><h4>Provincia</h4><div class="ejemplo">Guayas <code>09</code></div></div>
+    <div class="flecha">→</div>
+    <div class="def e3" style="text-align:center"><h4>Cantón</h4><div class="ejemplo">solo los que empiezan con <code>09</code></div></div>
+    <div class="flecha">→</div>
+    <div class="def e3" style="text-align:center"><h4>Parroquia</h4><div class="ejemplo">solo las del cantón elegido</div></div>
+  </div>
+  <table style="margin-top:0.5em">
+    <tr><th>Indicador (Guayas)</th><th>Valor</th><th>De dónde sale</th></tr>
+    <tr><td>Incidentes</td><td class="num">35 648</td><td>módulo 02 · simulado</td></tr>
+    <tr><td>Tasa por 100 000</td><td class="num">847,2 (puesto 6 de 23)</td><td>módulo 02 · simulado · INEC 2017</td></tr>
+    <tr><td>Delito más frecuente</td><td>Robo a personas</td><td>módulo 02 · simulado</td></tr>
+    <tr><td>Cajeros en verde</td><td class="num">97,5 %</td><td>módulo 03 · modificado por el autor</td></tr>
   </table>
-  <blockquote class="gancho">¿Qué cuenta el mapa de calor que no cuenta el coroplético?</blockquote>
-  <aside class="notas"><ul><li>Los barrios urbanos (Chillogallo, Iñaquito) están dentro de la parroquia "Quito" del INEC: buena pregunta para la clase.</li></ul></aside>
+  <aside class="notes">Siempre por código DPA leído como texto, igual que en el módulo 02. La tasa es solo por provincia: la población del INEC 2017 es provincial. El tablero no calcula nada: pide todo a geoia (gb.opciones_cantones, gb.indicadores).</aside>
 </section>
 
-<!-- ===================== SQLite ===================== -->
-<section class="diapo">
-  <h2>Memoria que sobrevive: una base de datos pequeña</h2>
-  <p>El estado de la sesión se borra al cerrar el navegador. Para recordar de un día para otro: <b>SQLite</b>, un solo archivo, incluido con Python.</p>
-  <pre><code>conexion.execute("CREATE TABLE IF NOT EXISTS vistas (nombre TEXT PRIMARY KEY, ...)")
-conexion.execute("INSERT INTO vistas VALUES (?, ?, ?)", ("Robos en Guayaquil", "09", "0901"))
-conexion.execute("SELECT * FROM vistas WHERE nombre = ?", ("Robos en Guayaquil",))</code></pre>
-  <p>En la página <b>Mapa</b>: "Guardar esta vista" y "Mis vistas".</p>
-  <ul>
-    <li>Siempre con <code>?</code>: nunca se arma la consulta pegando texto (inyección SQL).</li>
-    <li>Solo filtros: nunca datos de personas ni claves. El archivo no se sube al repositorio.</li>
-  </ul>
-  <aside class="notas"><ul>
-    <li>Aquí solo la idea. En el <b>módulo 05</b> la base de datos guarda el historial de las conversaciones del agente y datos históricos.</li>
-    <li>Ejercicio: <code>NOMBRE_VISTA</code> y <code>PROVINCIA</code> → guardar, listar y cargar.</li>
-  </ul></aside>
+<!-- ================================================================== 11 · MAPA CONECTADO -->
+<section>
+  <div class="cabecera"><span class="chip e3">2 · Su primer tablero</span><span class="donde">El mapa también filtra</span><span class="cuaderno">📓 Cuaderno §2 paso 6 y §3</span></div>
+  <h2>Mapas conectados a los filtros</h2>
+  <div class="dos" style="grid-template-columns: 1fr 1.05fr; align-items:center">
+    <figure><img src="figuras/clic_parroquia.jpg" alt="Clic en una parroquia" style="max-height:470px;border:none"></figure>
+    <div>
+      <div class="caja"><h3>Del filtro al mapa</h3><p>El filtro recorta la capa y se dibuja lo que queda: el mapa se acerca al cantón elegido.</p></div>
+      <div class="caja" style="margin-top:0.4em"><h3>Del mapa al tablero: el clic de vuelta</h3><p>Al tocar una parroquia, el mapa devuelve cuál fue, y los indicadores muestran solo esa parroquia.</p></div>
+      <div class="caja bien" style="margin-top:0.4em"><h3>Solo lo necesario</h3><p>Se le pide al mapa <b>solo el clic</b>: moverlo o acercarlo no vuelve a ejecutar la página.</p></div>
+    </div>
+  </div>
+  <p class="gancho">"Un mapa que no responde a los filtros es un póster. Bonito, pero de adorno."</p>
+  <aside class="notes">
+    st_folium(mapa, returned_objects=["last_active_drawing"]) pide solo el clic. Se reutilizan los mapas del módulo 2,
+    con geometrías simplificadas. Se dibuja en EPSG:4326; distancias y áreas en 32717, dentro de geoia, nunca en la
+    app. Alternativa: st.pydeck_chart tiene selección nativa; el curso usa folium para no cambiar de herramienta.
+  </aside>
 </section>
 
-<!-- ===================== 4.3 ===================== -->
-<section class="diapo">
-  <h2><span class="num">4.3</span>Crear el tablero con IA… y revisarlo</h2>
-  <ol>
-    <li><b>Especificar:</b> qué páginas, filtros, mapa y funciones de <code>geoia</code>.</li>
-    <li><b>Generar:</b> Claude Code escribe la página.</li>
-    <li><b>Revisar:</b> con una lista de chequeo, no a ojo.</li>
-    <li><b>Ajustar:</b> cambios concretos ("el filtro de cantón debe depender de la provincia").</li>
-  </ol>
-  <blockquote class="gancho">"La IA es un practicante muy rápido: hace en cinco minutos lo que tú en una tarde, pero alguien tiene que revisarle el trabajo antes de que llegue al gerente."</blockquote>
-  <aside class="notas"><ul>
-    <li>Conexión con Spec Kit: constitución → especificación → plan → tareas → código. Es el mismo ciclo con el que se construyó el curso.</li>
-    <li>Demo en vivo: pedir una página nueva, revisarla con la lista y encontrar al menos un error real.</li>
-  </ul></aside>
+<!-- ================================================================== 12 · AL CUADERNO §2–§3 -->
+<section class="separador" data-background-gradient="linear-gradient(135deg, #0f1e33 0%, #1c3557 100%)">
+  <p class="numero">Ahora, al cuaderno</p>
+  <h1>📓 Cuaderno §2 y §3 · Su primer tablero</h1>
+  <p class="que">Escribimos los seis archivos, los comprobamos y abrimos uno en el navegador.</p>
+  <div class="ruta-nb">
+    <div><b>§2</b><code>paso_1.py</code> a <code>paso_6.py</code>: del título al mapa con clic</div>
+    <div><b>§3</b>El tablero oficial del curso: la página Resumen y el clic de vuelta en la página Mapa</div>
+  </div>
+  <span class="vuelta">Volvemos a la presentación en la lámina 13 · Memoria que sobrevive</span>
 </section>
 
-<section class="diapo">
-  <h2><span class="num">4.3</span>La lista de chequeo, automática</h2>
-  <p><code>gb.mostrar_revision("app/ejemplos/pagina_mala.py")</code></p>
-  <table>
-    <tr><th>#</th><th>Pregunta</th><th>Página mala</th><th>Página Mapa</th></tr>
-    <tr><td>1</td><td>¿Lee los datos con <code>@st.cache_data</code>?</td><td>✘</td><td>✔</td></tr>
-    <tr><td>2</td><td>¿Usa las funciones de <code>geoia</code>?</td><td>✘</td><td>✔</td></tr>
-    <tr><td>3</td><td>¿Códigos DPA como texto?</td><td>✘</td><td>✔</td></tr>
-    <tr><td>4</td><td>¿Metros (32717) solo dentro de <code>geoia</code>?</td><td>✘</td><td>✔</td></tr>
-    <tr><td>5</td><td>¿Sin claves en el código?</td><td>✘ (<code>sk-a…</code>)</td><td>✔</td></tr>
-    <tr><td>6</td><td>¿Se ejecuta y los filtros en cadena funcionan?</td><td>✔</td><td>✔</td></tr>
+<!-- ================================================================== 13 · SQLITE -->
+<section>
+  <div class="cabecera"><span class="chip e4">3 · Memoria que sobrevive</span><span class="donde">Una base de datos pequeña</span><span class="cuaderno">📓 Cuaderno §4</span></div>
+  <h2>SQLite: recordar de un día para otro</h2>
+  <p class="regla"><b>Base de datos:</b> un lugar ordenado donde los datos quedan guardados aunque se cierre todo. <b>SQLite</b> es una base de un solo archivo que ya viene con Python.</p>
+  <div class="historia">
+    <div class="momento"><span class="dia">Lunes</span><p>Ana elige <b>Guayas → Guayaquil → Robo a personas → mapa de calor</b> y pulsa <i>"Guardar esta vista"</i> con el nombre <b>Robos en Guayaquil</b>.</p></div>
+    <div class="flecha">→</div>
+    <div class="momento"><span class="dia">El archivo guarda una fila</span>
+      <table class="tabla-vistas"><tr><th>nombre</th><th>provincia</th><th>canton</th><th>tipo_delito</th><th>nivel</th></tr>
+        <tr><td>Robos en Guayaquil</td><td>09</td><td>0901</td><td>ROBO A PERSONAS</td><td>calor</td></tr></table></div>
+    <div class="flecha">→</div>
+    <div class="momento"><span class="dia">Martes</span><p>Ana abre el tablero, va a <i>"Mis vistas"</i> y elige <b>Robos en Guayaquil</b>: los cuatro filtros vuelven <b>solos</b>.</p></div>
+  </div>
+  <div class="dos" style="margin-top:0.5em">
+    <div class="caja mal"><h3>Siempre con <code>?</code></h3><p>Nunca se arma la consulta pegando texto: un nombre como <code>'; DROP TABLE vistas; --</code> borraría la tabla. Se llama <b>inyección SQL</b>.</p></div>
+    <div class="caja bien"><h3>Qué se guarda</h3><p>Solo <b>filtros</b>. Nunca datos de personas ni claves. El archivo no se sube al repositorio.</p></div>
+  </div>
+  <p class="fuente">Fuente: documentación de <code>sqlite3</code>, biblioteca estándar de Python.</p>
+  <aside class="notes">
+    En el cuaderno se hace primero a mano en cuatro pasos (abrir, crear la tabla, guardar con ?, leer) y después con
+    las funciones de geoia (gb.guardar_vista, gb.listar_vistas, gb.cargar_vista). Si el archivo se daña, geoia lo
+    renombra a .danado, crea uno nuevo y avisa. Las herramientas del agente no escriben en esta base (regla 21.1). En
+    el módulo 05 la base guarda el historial de las conversaciones del agente.
+  </aside>
+</section>
+
+<!-- ================================================================== 14 · PERFECCIONAR CON IA -->
+<section>
+  <div class="cabecera"><span class="chip e2">4 · Perfeccionar con IA</span><span class="donde">Pedir bien y revisar bien</span><span class="cuaderno">📓 Cuaderno §5</span></div>
+  <h2>Del tablero de clase al tablero oficial, con IA</h2>
+  <p class="regla"><b>Claude Code:</b> un asistente de IA que escribe código a partir de una descripción. Ya sabemos lo mínimo de Streamlit: ahora podemos <b>pedirle bien</b> las mejoras y <b>revisar bien</b> lo que entrega.</p>
+  <div class="cadena" style="grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr">
+    <div class="eslabon"><span class="paso-cadena">1 · Especificar</span><div class="def e2"><p class="pregunta">"Agrega a mi paso_6 un botón para guardar la vista con <code>gb.guardar_vista</code>"</p></div></div>
+    <div class="flecha">→</div>
+    <div class="eslabon"><span class="paso-cadena">2 · Generar</span><div class="def e2"><p class="pregunta">Claude Code escribe el cambio en el archivo</p></div></div>
+    <div class="flecha">→</div>
+    <div class="eslabon"><span class="paso-cadena">3 · Revisar</span><div class="def e2"><p class="pregunta">Con la lista de chequeo, no a ojo</p></div></div>
+    <div class="flecha">→</div>
+    <div class="eslabon"><span class="paso-cadena">4 · Ajustar</span><div class="def e2"><p class="pregunta">"El cantón debe depender de la provincia"</p></div></div>
+  </div>
+  <p class="gancho">"La IA es un practicante muy rápido: hace en cinco minutos lo que tú en una tarde, pero alguien tiene que revisarle el trabajo antes de que llegue al gerente."</p>
+  <p class="intro" style="margin-top:0.4em">🎬 <b>Demo en vivo:</b> le pedimos a Claude Code una página nueva ("Cajeros por institución"), la revisamos con la lista y buscamos al menos un error real.</p>
+  <aside class="notes">
+    Conexión con Spec Kit: constitución → especificación → plan → tareas → código; es el mismo ciclo con el que se
+    construyó el curso. Para la demo, usar app/ejemplos/especificacion_taller.md. Errores típicos: leer
+    Cajeros_2020.xlsx directamente (punto 2), olvidar @st.cache_data (punto 1) y un filtro de institución que no
+    depende de la provincia (punto 6).
+  </aside>
+</section>
+
+<!-- ================================================================== 15 · LISTA DE CHEQUEO -->
+<section>
+  <div class="cabecera"><span class="chip e2">4 · Perfeccionar con IA</span><span class="donde">Un ejemplo real de revisión</span><span class="cuaderno">📓 Cuaderno §5.2</span></div>
+  <h2>La IA entregó esta página. ¿La mostraría al gerente?</h2>
+  <div class="dos" style="grid-template-columns: 1fr 1.25fr; align-items:start">
+    <div class="caja con-codigo"><h3>La página (fragmento)</h3>
+      <pre><code>API_KEY = "sk-ant-EJEMPLOFALSO123"    # 5
+provincias = gpd.read_file(            # 1 y 2
+    CARPETA_INEC / "nxprovincias.shp")
+provincias["codigo"] = (               # 3
+    provincias["DPA_PROVIN"].astype(int))
+zona = pichincha.to_crs(32717)         # 4
+    .buffer(500)</code></pre>
+      <p>Funciona y se ve bien… pero la lista encuentra <b>cinco errores</b>.</p></div>
+    <table class="revision">
+      <tr><th>#</th><th>Lo que encontró la lista</th><th>Cómo se corrige</th></tr>
+      <tr><td class="no">1 ✘</td><td>Lee el mapa en cada clic, sin caché</td><td>Leerlo con una función guardada (<code>@st.cache_data</code>)</td></tr>
+      <tr><td class="no">2 ✘</td><td>Lee el archivo por su cuenta</td><td>Usar <code>gi.cargar_limites("provincias")</code></td></tr>
+      <tr><td class="no">3 ✘</td><td>Convierte el código en número: Azuay <code>01</code> → <code>1</code></td><td>Dejarlo como texto y comparar con <code>"17"</code></td></tr>
+      <tr><td class="no">4 ✘</td><td>Mide 500 m dentro de la página</td><td>Usar <code>go.zona_de_influencia(...)</code></td></tr>
+      <tr><td class="no">5 ✘</td><td>Trae una clave escrita en el código</td><td>Llevarla a <code>.env</code> y <b>revocarla</b></td></tr>
+      <tr><td class="ok">6 ✔</td><td>Se ejecuta y los filtros funcionan</td><td>—</td></tr>
+    </table>
+  </div>
+  <p class="frase">"Se ve bien" no es lo mismo que "está bien": por eso se revisa con la lista.</p>
+  <aside class="notes">
+    Es app/ejemplos/pagina_mala.py; la "clave" es falsa. La revisión automática (gb.mostrar_revision) revisa los puntos
+    1 a 5 leyendo el código y el 6 ejecutando la página con AppTest. La página oficial Mapa pasa los seis, y el
+    tablero que los participantes arman en el paso 6 también. La revisión nunca muestra una clave completa; una clave
+    real encontrada se revoca, no solo se borra (pasó en el script 3.1 del curso anterior).
+  </aside>
+</section>
+
+<!-- ================================================================== 16 · ABRIR Y COMPARTIR -->
+<section>
+  <div class="cabecera"><span class="chip e2">4 · Perfeccionar con IA</span><span class="donde">Que el jefe lo vea</span><span class="cuaderno">📓 Cuaderno §8</span></div>
+  <h2>Abrir y compartir el tablero: tres caminos</h2>
+  <p class="intro">En la terminal, desde la carpeta del curso: <code>streamlit run app/main.py</code>. Después, ¿quién lo puede ver?</p>
+  <div class="tres">
+    <div class="def e1"><div class="num">1</div><h4>En su computadora</h4><p class="pregunta">Dirección <b>Local URL</b>: <code>localhost:8501</code></p>
+      <p>✔ Gratis e inmediato<br>✘ Solo usted lo ve</p><div class="ejemplo">Para construir y probar</div></div>
+    <div class="def e3"><div class="num">2</div><h4>En la red de la oficina</h4><p class="pregunta">Dirección <b>Network URL</b>: <code>192.168.…:8501</code></p>
+      <p>✔ Gratis: el jefe lo abre desde su computadora en la misma red<br>✘ Solo mientras su computadora esté encendida</p><div class="ejemplo">Para mostrarlo hoy mismo</div></div>
+    <div class="def e4"><div class="num">3</div><h4>En la nube (opcional)</h4><p class="pregunta">Un servidor lo mantiene encendido</p>
+      <p>✔ Disponible siempre, desde cualquier lugar<br>✘ Community Cloud es gratis pero público; con usuarios y datos privados es de pago</p><div class="ejemplo">Las claves van en los <b>secretos</b> del servicio</div></div>
+  </div>
+  <p class="frase">El tablero completo funciona sin clave; la página del Asistente se activa en el módulo 05.</p>
+  <aside class="notes">Streamlit imprime la Local URL y la Network URL al arrancar. La nube no es parte del curso: el expositor la muestra (guía en app/PUBLICAR_EN_LA_NUBE.md). Pasar la lista de chequeo antes de publicar. Sin Data Points, las páginas muestran el aviso de descarga.</aside>
+</section>
+
+<!-- ================================================================== 17 · AL CUADERNO §4–§8 -->
+<section class="separador" data-background-gradient="linear-gradient(135deg, #0f1e33 0%, #1c3557 100%)">
+  <p class="numero">Ahora, al cuaderno</p>
+  <h1>📓 Cuaderno §4 a §8 · Memoria, revisión y el tablero real</h1>
+  <p class="que">Guardamos vistas, revisamos páginas con la lista y abrimos el tablero de verdad.</p>
+  <div class="ruta-nb">
+    <div><b>§4</b>SQLite a mano en cuatro pasos y las vistas del tablero</div>
+    <div><b>§5</b>La lista de chequeo: la página mala, la página Mapa y <b>su propio paso_6.py</b></div>
+    <div><b>§6</b>La página del Asistente, lista para el módulo 05</div>
+    <div><b>§8</b><code>streamlit run app/main.py</code>: el tablero en el navegador</div>
+  </div>
+  <span class="vuelta">Volvemos a la presentación en la lámina 18 · Cierre</span>
+</section>
+
+<!-- ================================================================== 18 · CIERRE -->
+<section class="portada cierre" data-background-gradient="linear-gradient(135deg, #0f1e33 0%, #1c3557 100%)">
+  <h1>El jefe ya no recibe un Excel y una imagen</h1>
+  <div class="valor-grid">
+    <div class="valor-card"><h4>1 · Lo mínimo</h4><p>Seis funciones de Streamlit arman <b>casi todo</b> un tablero.</p></div>
+    <div class="valor-card"><h4>2 · Regla de oro</h4><p>Cada clic vuelve a ejecutar todo: <b>la caché</b> guarda lo que tarda.</p></div>
+    <div class="valor-card"><h4>3 · Tres memorias</h4><p>Caché para ir rápido, <b>estado</b> para lo elegido, <b>base de datos</b> para mañana.</p></div>
+    <div class="valor-card"><h4>4 · Solo <code>geoia</code></h4><p>El tablero <b>no calcula</b>: muestra lo de los módulos 01 a 03.</p></div>
+    <div class="valor-card"><h4>5 · IA revisada</h4><p>Pedir bien a la IA y <b>revisar con la lista</b> antes de mostrar.</p></div>
+    <div class="valor-card"><h4>6 · Próxima clase</h4><p>La página del Asistente se vuelve un <b>chat</b> con un agente de IA.</p></div>
+  </div>
+  <p class="frase-cierre">"El gerente ya no te pide <i>mándame el mapa de…</i>. Le pregunta al tablero."</p>
+  <aside class="notes">Este módulo no agrega herramientas al agente (siguen siendo 11): lo pide el pensum. En el módulo 05 la página Asistente se vuelve el chat, y la base de datos guarda el historial de las conversaciones.</aside>
+</section>
+
+<!-- ================================================================== 19 · MAPA DE LA CLASE -->
+<section>
+  <div class="cabecera"><span class="chip">Cierre</span><span class="donde">Cómo usar juntas la presentación y el cuaderno</span></div>
+  <h2>Mapa de la clase</h2>
+  <table class="mapa-clase">
+    <tr><th>Láminas</th><th>Tema</th><th>En clase: cuaderno</th><th>✏️ En casa: Manos a la obra</th></tr>
+    <tr class="solo"><td>2–3</td><td>Apertura y la clase de hoy</td><td>— solo presentación</td><td></td></tr>
+    <tr><td>4–7</td><td>El proyecto, el bosquejo, las tres memorias y la caché</td><td class="nb">§0 y §1</td><td>§1 · ¿Cuánto ahorra la caché?</td></tr>
+    <tr><td>9–10</td><td>Su primer tablero en seis archivos; filtros e indicadores</td><td class="nb">§2</td><td>§2 · Su propio tablero</td></tr>
+    <tr><td>11</td><td>Mapas conectados y el clic de vuelta</td><td class="nb">§2 y §3</td><td>§3 · El mapa de su cantón · Simule un clic</td></tr>
+    <tr><td>13</td><td>SQLite: memoria que sobrevive</td><td class="nb">§4</td><td>§4 · Guarde y recupere su vista</td></tr>
+    <tr><td>14–15</td><td>Perfeccionar con IA (demo en vivo) y la lista de chequeo</td><td class="nb">§5 y §6</td><td>§5 · Revise otra página</td></tr>
+    <tr><td>16</td><td>Abrir y compartir el tablero</td><td class="nb">§8</td><td></td></tr>
+    <tr><td>—</td><td>🧩 Taller: pídale una página a Claude Code y revísela</td><td>—</td><td>§7 · Taller con revisión automática</td></tr>
+    <tr class="solo"><td>18</td><td>Cierre</td><td>— solo presentación</td><td></td></tr>
   </table>
-  <aside class="notas"><ul>
-    <li>Puntos 1–5: leyendo el código. Punto 6: ejecuta la página con AppTest y cambia la provincia.</li>
-    <li>La revisión nunca muestra una clave completa. Una clave real encontrada se <b>revoca</b>, no solo se borra (pasó en el script 3.1).</li>
-    <li>Ejercicio: <code>PAGINA</code> → revisar otra página del tablero.</li>
-  </ul></aside>
+  <p class="intro" style="margin-top:0.4em"><b>✏️ Para practicar en casa</b> (opcional): cada ejercicio trae el paso a paso. En el <b>taller</b>,
+    la revisión dice ✔, ✘ o "pendiente" para cada uno de los seis puntos.</p>
+  <p class="frase">La presentación explica el porqué; el cuaderno, el cómo.</p>
+  <aside class="notes">Láminas 8, 12 y 17 son los separadores "Ahora, al cuaderno". Taller: la página "Cajeros por institución" (app/pages/04_taller_cajeros.py); referencia en app/ejemplos/cajeros_por_institucion.py (pasa los 6 puntos); soluciones en notebooks/04_tableros_soluciones.ipynb. La pregunta abierta (qué ajuste se le pidió a la IA) se comenta al inicio de la próxima clase.</aside>
 </section>
 
-<!-- ===================== 4.4 ===================== -->
-<section class="diapo">
-  <h2><span class="num">4.4</span>La página del Asistente</h2>
-  <p>Este módulo no crea herramientas del agente: deja lista la página <b>Asistente</b>, que en el módulo 05 se vuelve un chat.</p>
-  <ul>
-    <li>Sin clave: explica cómo activarla (<code>.env</code>).</li>
-    <li>Con o sin clave: todavía no consulta ningún modelo.</li>
-    <li>El tablero completo funciona sin clave.</li>
-  </ul>
-</section>
-
-<!-- ===================== Nube ===================== -->
-<section class="diapo">
-  <h2>¿Y en la nube? (opcional)</h2>
-  <p>Se puede: el expositor lo muestra. <b>No es parte del curso.</b></p>
-  <table>
-    <tr><th>Opción</th><th>Costo</th><th>Ojo</th></tr>
-    <tr><td>Streamlit Community Cloud</td><td>Gratis</td><td>Repositorio y app públicos; sin las bases del curso</td></tr>
-    <tr><td>Servidor o nube privada</td><td>De pago</td><td>Para usuarios, contraseñas y datos privados</td></tr>
+<!-- ================================================================== 20 · GLOSARIO -->
+<section>
+  <div class="cabecera"><span class="chip">Glosario</span><span class="donde">Módulo 04</span></div>
+  <h2>Glosario</h2>
+  <table class="compacta">
+    <tr><th>Término</th><th>Definición sencilla</th></tr>
+    <tr><td>Tablero</td><td>Página web con filtros, indicadores y mapas que se usa sin programar</td></tr>
+    <tr><td>Streamlit</td><td>Librería que convierte un archivo de Python en una página web</td></tr>
+    <tr><td>Regla de oro</td><td>Con cada cambio, la página se vuelve a ejecutar de arriba abajo</td></tr>
+    <tr><td>Caché (<code>st.cache_data</code>)</td><td>Guardar el resultado de algo que tarda para no repetirlo</td></tr>
+    <tr><td>Estado de la sesión</td><td>Lo que el tablero recuerda de un usuario mientras el navegador está abierto</td></tr>
+    <tr><td>Filtros en cadena</td><td>Filtros cuyas opciones dependen del anterior</td></tr>
+    <tr><td>Clic de vuelta</td><td>Tocar el mapa para filtrar el resto del tablero</td></tr>
+    <tr><td>Base de datos · SQLite</td><td>Lugar donde los datos quedan guardados · base de un solo archivo incluida con Python</td></tr>
+    <tr><td>Inyección SQL</td><td>Ataque que mete órdenes en una consulta armada pegando texto</td></tr>
+    <tr><td>AppTest</td><td>Herramienta que ejecuta una página y simula clics sin navegador</td></tr>
+    <tr><td>Claude Code</td><td>Asistente de IA que escribe código a partir de una descripción</td></tr>
+    <tr><td>Lista de chequeo</td><td>Los seis puntos para revisar una página generada con IA</td></tr>
+    <tr><td>Local URL · Network URL</td><td>La dirección del tablero en su computadora · en su red</td></tr>
   </table>
-  <ul>
-    <li>Las claves van en los <b>secretos</b> del servicio, nunca en el repositorio.</li>
-    <li>Sin Data Points, las páginas muestran el aviso de descarga.</li>
-  </ul>
-  <aside class="notas"><ul><li>Guía: <code>app/PUBLICAR_EN_LA_NUBE.md</code>. Pasar la lista de chequeo antes de publicar.</li></ul></aside>
 </section>
 
-<!-- ===================== Taller ===================== -->
-<section class="diapo">
-  <h2>🧩 Taller final: pídaselo a Claude Code y revíselo</h2>
-  <ol>
-    <li>Abra Claude Code en la carpeta del curso.</li>
-    <li>Péguele la especificación de ejemplo: la página <b>«Cajeros por institución»</b> (<code>app/pages/04_taller_cajeros.py</code>).</li>
-    <li>Revísela: <code>gb.mostrar_revision("app/pages/04_taller_cajeros.py")</code> → ✔, ✘ o pendiente.</li>
-    <li>Pida ajustes concretos hasta que pase los 6 puntos.</li>
-    <li>Abra el tablero: aparece sola en la sección <b>Tablero</b>.</li>
-  </ol>
-  <p>Pregunta abierta: ¿qué ajuste tuvo que pedirle a la IA, y por qué?</p>
-  <aside class="notas"><ul>
-    <li>Referencia: <code>app/ejemplos/cajeros_por_institucion.py</code> (pasa los 6 puntos); soluciones en <code>notebooks/04_tableros_soluciones.ipynb</code>.</li>
-    <li>Errores típicos: leer el Excel directamente (punto 2), olvidar la caché (punto 1), filtro de institución que no depende de la provincia (punto 6).</li>
-  </ul></aside>
+<!-- ================================================================== 21 · BIBLIOGRAFÍA -->
+<section>
+  <div class="cabecera"><span class="chip">Bibliografía</span><span class="donde">Para seguir aprendiendo</span></div>
+  <h2>Bibliografía</h2>
+  <div class="dos">
+    <div class="caja"><h3>Documentación</h3><ul style="font-size:0.9em">
+      <li>Streamlit: páginas y navegación, caché, estado de la sesión y AppTest · docs.streamlit.io</li>
+      <li>streamlit-folium: documentación de <code>st_folium</code>.</li>
+      <li>Python: módulo <code>sqlite3</code> de la biblioteca estándar.</li>
+    </ul></div>
+    <div class="caja"><h3>Para ir más lejos</h3><ul style="font-size:0.9em">
+      <li>Anthropic: documentación de Claude Code.</li>
+      <li>GitHub Spec Kit: el ciclo constitución → especificación → plan → tareas.</li>
+      <li>OWASP: inyección SQL, qué es y cómo evitarla.</li>
+    </ul></div>
+  </div>
+  <p class="nota">Datos: incidentes simulados; población INEC 2017; cajeros modificados por el autor; capas del INEC y SEMPLADES.</p>
 </section>
 
-<section class="diapo">
-  <h2>Cómo abrir el tablero</h2>
-  <pre><code>streamlit run app/main.py</code></pre>
-  <p>Menú: <b>Datos</b>, <b>Tablero</b>, <b>Asistente</b> y <b>Análisis</b>.</p>
-  <p>Próximo módulo: la página <b>Asistente</b> se vuelve un chat. El gerente pregunta en español y un agente responde con las mismas funciones de <code>geoia</code>.</p>
-  <blockquote class="gancho">"El gerente ya no te pide 'mándame el mapa de…'. Le pregunta al tablero."</blockquote>
-</section>
-</main>
+</div></div>
 
-<footer class="pie">
-  <button id="anterior" aria-label="Diapositiva anterior">←</button>
-  <span id="contador">1 / 1</span>
-  <span>N: notas</span>
-  <button id="siguiente" aria-label="Diapositiva siguiente">→</button>
-</footer>
-
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/notes/notes.js"></script>
 <script>
-  (function () {
-    var diapos = Array.prototype.slice.call(document.querySelectorAll("section.diapo"));
-    var actual = 0;
-    var inicial = parseInt((location.hash || "").replace("#", ""), 10);
-    if (!isNaN(inicial) && inicial >= 1 && inicial <= diapos.length) { actual = inicial - 1; }
-    function mostrar(i) {
-      actual = Math.max(0, Math.min(diapos.length - 1, i));
-      diapos.forEach(function (d, j) { d.classList.toggle("activa", j === actual); });
-      document.getElementById("contador").textContent = (actual + 1) + " / " + diapos.length;
-      history.replaceState(null, "", "#" + (actual + 1));
-    }
-    document.addEventListener("keydown", function (e) {
-      if (e.key === "ArrowRight" || e.key === "PageDown" || e.key === " ") { mostrar(actual + 1); e.preventDefault(); }
-      if (e.key === "ArrowLeft" || e.key === "PageUp") { mostrar(actual - 1); e.preventDefault(); }
-      if (e.key === "n" || e.key === "N") { document.body.classList.toggle("ver-notas"); }
-      if (e.key === "Home") { mostrar(0); }
-      if (e.key === "End") { mostrar(diapos.length - 1); }
-    });
-    document.getElementById("anterior").addEventListener("click", function () { mostrar(actual - 1); });
-    document.getElementById("siguiente").addEventListener("click", function () { mostrar(actual + 1); });
-    mostrar(actual);
-  })();
+  Reveal.initialize({
+    hash: true, slideNumber: "c/t",
+    width: 1280, height: 760, margin: 0.025,
+    transition: "fade",
+    plugins: [RevealNotes],   // S = notas del expositor
+  });
 </script>
 </body>
 </html>

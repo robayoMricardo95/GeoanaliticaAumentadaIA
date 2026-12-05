@@ -19,7 +19,7 @@ def test_revisar_librerias_cubre_requirements():
 
 def test_pruebas_minimas_pasan():
     pruebas = verificar.pruebas_minimas()
-    assert len(pruebas) == 4
+    assert len(pruebas) == 5
     assert all(p["ok"] for p in pruebas[:3]), pruebas
     assert pruebas[3]["ok"] is HAY_DATA_POINTS
     if not HAY_DATA_POINTS:

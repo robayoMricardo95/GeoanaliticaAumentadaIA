@@ -387,3 +387,208 @@ Formato: **fecha · módulo · qué cambió · por qué** (constitución, regla 
   de 2,5 horas.
 - **Sin cambios en** `geoia/`, `app/` ni `tests/`. `comparar_cuaderno.py 02` da ✔ para los dos
   cuadernos, y `pytest --nbmake` de los dos cuadernos pasa.
+- **Revisión del autor a la presentación 02 (2 dic)**:
+  - lámina 2: un dibujo nuevo de la "lasaña". Muestra las tres capas por separado (puntos, líneas,
+    polígonos) y, al juntarlas, un mapa de incidentes por parroquia;
+  - lámina 3: la tarjeta 1 de "La clase de hoy" se reescribió para que se entienda;
+  - lámina 4: cada tipo de dato dice de qué idea del módulo 01 viene (continuo → geoestadístico;
+    discreto en zonas → de áreas; discreto en eventos → patrón de puntos);
+  - lámina 10: en la tarjeta de incidentes, la frase sobre la base modificada se cambió por la
+    etiqueta *simulado* (regla 9);
+  - láminas 14 y 16: definición de **relación espacial** (pregunta sí o no, no crea nada) y de
+    **geoproceso** (fabrica una geometría nueva), para diferenciarlas;
+  - lámina 20: cuándo usar cada corte de color y su cuidado principal.
+- **Entorno (2 dic)**: el Control inteligente de aplicaciones de Windows bloqueó
+  `pandas/_libs/arrays.cp314-win_amd64.pyd` de **pandas 3.1.2**. Reinstalar no bastó, porque el
+  bloqueo depende del contenido del archivo. Se instaló **pandas 3.1.1**, que no está bloqueada.
+  `requirements.txt` no fija pandas (llega con geopandas), así que no cambia ningún requisito
+  declarado. Con 3.1.1 pasan los cuadernos 01 y 02 (nbmake) y las 212 pruebas de `tests/`. El
+  `.venv` es compartido con el chat de construcción de módulos.
+- **Figura de subcircuitos (lámina 15)**: tenía dos errores:
+  - filtraba por nombre ("contiene QUITO") e incluía el cantón Puerto Quito;
+  - dejaba huecos, porque `go.contar_por_zona` no devuelve las zonas con 0 incidentes.
+
+  Ahora se filtra por **código de distrito** (17D01–17D09) sobre la capa completa (258
+  subcircuitos). Los 5 subcircuitos rurales sin incidentes declarados van en gris, y se anota que
+  6 004 incidentes de Quito no declaran subcircuito (S/D). Por ubicación, esos 6 004 caen todos
+  dentro de algún subcircuito.
+- **Lámina 20 (tres cortes, 3 dic)**: la figura única `tres_cortes.jpg` se reemplazó por tres
+  figuras, una por corte (`corte_cuantiles.jpg`, `corte_intervalos.jpg`, `corte_naturales.jpg`).
+  Cada una tiene el mapa, los intervalos en números enteros y una recta con la tasa de cada
+  provincia y los puntos de corte en rojo. En la lámina van lado a lado y, debajo de cada mapa,
+  su tarjeta "qué es / úselo para / cuidado". La presentación sigue con 25 láminas.
+- **Lámina 15**: el mapa de subcircuitos se agrandó.
+- **Márgenes**: el margen de reveal.js bajó de 0,05 a 0,025 en la presentación 02, para aprovechar
+  mejor la pantalla.
+- **Pendiente para el chat de construcción de módulos**: `go.contar_por_zona` omite las zonas con
+  0 incidentes, lo que deja huecos en cualquier mapa que la use (tablero y agente). Debería
+  devolverlas con 0.
+- **Lámina 20 (revisión del autor, 3 dic)**: cada tarjeta explica **cómo se calcula** el corte con
+  los números del mapa: cuantiles = 5 grupos de 4 o 5 provincias; intervalos iguales =
+  (1 246 − 346) ÷ 5 = 180; cortes naturales = método de Jenks (1967). Se quitó el ejemplo de
+  porcentajes, que no correspondía al mapa. Jenks (1967) entra en la bibliografía.
+
+## 2026-12-03 · Pulido de cuadernos · Módulo 03
+
+- **Qué cambió**: se aplicaron las mismas reglas de los módulos 01 y 02.
+  - **Cuaderno** (`scripts/construir_cuaderno_03.py`, que genera los dos cuadernos):
+    - quedó en §0 a §8, solo práctica: entorno, diagnóstico, direcciones con reglas, direcciones con
+      IA, geocodificar, semáforo, puente con el módulo 02, taller y comprobación;
+    - en el §0, una tabla explica cada librería nueva (`geoia.tratamiento`, `re`, `unicodedata`,
+      scikit-learn, shapely vectorizado, `langchain-anthropic` y `time`);
+    - salieron a la presentación: las tablas conceptuales (las cinco dimensiones, la escala de
+      similitud, las opciones para geocodificar, los pasos y colores del semáforo), las
+      explicaciones de las diferencias con R, la tabla "del material en R", el cierre, el glosario,
+      la bibliografía y todos los "Para saber más";
+    - los seis "Manos a la obra" son **para casa**, con paso a paso; el **taller** se mantiene con
+      `gt.revisar` (pendiente / ✔), también para casa;
+    - **nuevo en §6.2**: los 6 003 incidentes de Quito sin subcircuito ("S/D") se recuperan por
+      ubicación con una unión espacial; todos caen dentro de un subcircuito, filtrado por código de
+      distrito (17D01–17D09), no por nombre.
+  - **Presentación** (`presentaciones/03_tratamiento`): se rehízo con el estilo común. Tiene 24
+    láminas:
+    - apertura "Así llega un registro… y así lo dejamos";
+    - "La clase de hoy" en cuatro bloques (diagnosticar; estandarizar direcciones; geocodificar y el
+      semáforo; abrir la caja negra);
+    - definiciones visibles al inicio de cada concepto (calidad de datos, estandarizar, similitud del
+      coseno, geocodificar, semáforo de calidad);
+    - el semáforo en seis tarjetas de color;
+    - chips 📓, cuatro separadores, mapa de la clase, fuentes y margen de 0,025.
+- **Por qué**: mismas razones que en los módulos 01 y 02.
+- **Sin cambios en** `geoia/`, `app/` ni `tests/`. `comparar_cuaderno.py 03` da ✔ para los dos
+  cuadernos y `pytest --nbmake` de los dos pasa.
+- **Revisión del autor a la presentación 03 (4 dic)**:
+  - lámina 5: el gráfico del diagnóstico ahora muestra cuánto **cumple** cada dimensión (verde) y
+    cuántos registros tienen problema (rojo, con número y %). Antes, "completitud 0,37 %" se leía
+    como si solo cumpliera el 0,37 %;
+  - lámina 10: tres ejemplos reales de la muestra (lo que entienden las reglas frente a lo que
+    devolvió Claude en la prueba con clave) y en qué casos sirve: clientes, entregas, seguros y
+    programas sociales;
+  - lámina 12: las tres herramientas de geocodificación con para qué sirve, beneficio, límites y
+    costo. Google entra como opción **de pago**, con 10 000 consultas gratis al mes y luego unos
+    USD 5 por cada 1 000 (fuentes de terceros, a verificar antes de clase);
+  - lámina 13: el mapa de Nominatim con zoom a los puntos, más grande;
+  - lámina 14: el semáforo como una **escalera gradual**: cada peldaño aparece con un clic, y el
+    punto se detiene en el primer "sí";
+  - lámina 15: tabla de las versiones de la latitud `-219000` (cuál cae en Guayas) y un mapa más
+    claro;
+  - lámina 16: la tabla del semáforo lleva el número de registros además del %;
+  - lámina 17 (Python frente a R): **se quitó**, a pedido del autor; también su figura y la §5.8
+    del cuaderno;
+  - lámina 18 (caja negra): definición de caja negra y un incidente real de Guayas dividido paso a
+    paso hasta caer en su provincia.
+  - La presentación pasa a 23 láminas.
+- **Cuaderno 03**: nueva **§4.3 Google (opcional)**. Si existe `GOOGLE_MAPS_API_KEY` en `.env`,
+  geocodifica las mismas 15 esquinas con Google (geopy, `GoogleV3`) y compara su distancia con
+  Nominatim; si no, se salta con un aviso. Los resultados solo se muestran, no se guardan.
+- **Pendiente para el chat de construcción de módulos**: agregar `GOOGLE_MAPS_API_KEY=` a
+  `.env.ejemplo`.
+- **Ajuste del autor (4 dic)**:
+  - lámina 10: los tres ejemplos muestran **todos los campos** (calle, número, intersección y
+    referencia) en las dos columnas. Antes, en "carlos freile E71-97…", la columna de Claude solo
+    mostraba lo que cambiaba y parecía que la IA había borrado la calle y el número;
+  - cuaderno 03, el Manos a la obra de §4 pasa a ser "su dirección con tres herramientas": la misma
+    dirección escrita por el participante se busca en el catálogo local, en **Nominatim en vivo** (si
+    no entiende la esquina, reintenta con la calle, a una consulta por segundo) y en **Google** (si
+    hay clave). Muestra la distancia entre los puntos y un mapa. Con el ejemplo por defecto,
+    Nominatim ubica la "Av. 9 de Octubre" en El Triunfo, a 55 km del catálogo: queda como ejemplo de
+    por qué hay que medir.
+- **Google probado con clave real (4 dic)**: la clave quedó en `.env`, que no se sube al
+  repositorio, y `.env.ejemplo` ya trae `GOOGLE_MAPS_API_KEY=` vacía. Con las 15 esquinas de la
+  §4.3, Google encontró **15 de 15, a una mediana de 7 m** (máximo 825 m), frente a 473 m de
+  Nominatim. En el ejercicio de §4, Google y el catálogo local quedan a 29 m entre sí; Nominatim, a
+  55 km. Los dos cuadernos 03 pasan nbmake con la clave (unas 32 consultas por corrida, dentro del
+  cupo gratis de 10 000 al mes). Las láminas 12 y 13 muestran el resultado medido.
+
+## 2026-12-04 · Pulido de cuadernos · Módulo 04
+
+- **Qué cambió**: se aplicaron las mismas reglas de los módulos 01 a 03.
+  - **Cuaderno** (`scripts/construir_cuaderno_04.py`, que genera los dos cuadernos):
+    - quedó en §0 a §8, solo práctica: entorno, regla de oro y caché, filtros e indicadores, mapas
+      y clic de vuelta, SQLite, crear con IA y revisar, Asistente, taller y cómo abrir el tablero;
+    - en el §0, una tabla explica cada librería (Streamlit, AppTest, streamlit-folium, sqlite3,
+      tempfile y `geoia.tablero`);
+    - salieron a la presentación: las tablas de piezas y de pasos, los ganchos, la nube, el cierre,
+      el glosario, la bibliografía y todos los "Para saber más";
+    - los seis "Manos a la obra" son **para casa**, con paso a paso. El **taller** (pedirle una
+      página a Claude Code y revisarla) también es para casa, con su revisión pendiente / ✔; en
+      clase lo reemplaza una **demo en vivo** del expositor;
+    - se silencian los avisos técnicos de Streamlit ("missing ScriptRunContext") que aparecían al
+      usar AppTest fuera del navegador (`streamlit.config.set_option("logger.level", "error")`).
+  - **Presentación** (`presentaciones/04_tableros`): se rehízo con el estilo común. Tiene 19
+    láminas:
+    - apertura con una maqueta del tablero frente al código que hoy se le manda al jefe;
+    - "La clase de hoy" en cuatro bloques (cómo funciona Streamlit; filtros, indicadores y mapas;
+      memoria que sobrevive; crear con IA y revisar);
+    - una lámina nueva, "Tres memorias, tres trabajos": caché, estado de la sesión y base de datos;
+    - definiciones visibles (tablero, regla de oro, filtros en cadena, base de datos, Claude Code);
+    - la lista de chequeo con una columna "por qué importa";
+    - chips 📓, tres separadores, mapa de la clase y fuentes.
+- **Por qué**: mismas razones que en los módulos anteriores.
+- **Sin cambios en** `geoia/`, `app/` ni `tests/`. `comparar_cuaderno.py 04` da ✔ para los dos
+  cuadernos y `pytest --nbmake` de los dos pasa.
+
+### Segunda revisión del módulo 04
+
+- **Qué cambió**:
+  - **Cuaderno**: el §2 ahora arma **su primer tablero paso a paso**, en seis archivos
+    (`paso_1.py` a `paso_6.py`), cada uno con una pieza más: título; filtro en la barra lateral;
+    indicadores; caché; filtro en cadena y columnas; mapa con clic, pestañas y tabla.
+    - Los archivos se escriben con `%%writefile` en `datos/generados/mi_tablero/` (no se sube al
+      repositorio). Una función nueva, `mostrar_pagina`, los ejecuta con AppTest y muestra qué
+      dibujaron (títulos, filtros, indicadores, pestañas) y cómo abrirlos con `streamlit run`.
+    - En el paso 4 la lectura lenta se simula con una espera de 2 s dentro de la función guardada:
+      la primera ejecución tarda 2 s y la segunda 0 s, y así se ve para qué sirve la caché.
+    - El `paso_6.py` pasa los seis puntos de la lista de chequeo (§5).
+    - El ejercicio para casa del §2 ("su propio tablero") parte de ese archivo.
+  - **Presentación**: pasó de 19 a 21 láminas.
+    - La lámina 4 dice qué es un tablero y para qué sirve, y muestra en cadena cómo cada módulo lo
+      preparó: 01 da los filtros y el mapa base, 02 los indicadores, 03 los cajeros en verde y
+      datos confiables, y 04 los junta.
+    - Lámina nueva: **el bosquejo de una página**, con la función de Streamlit que dibuja cada
+      parte (`st.title`, `st.sidebar.selectbox`, `st.metric`/`st.columns`, `@st.cache_data`,
+      `st.tabs`, `st_folium`, `st.dataframe`).
+    - "Tres memorias" va antes de la caché. La lámina de la caché explica qué es y por qué volver
+      a ejecutar todo en cada clic es un problema.
+    - Lámina nueva: "Su primer tablero, en seis archivos", que lleva al §2.
+    - SQLite tiene un ejemplo concreto: Ana guarda la vista "Robos en Guayaquil", se ve la fila
+      que queda en la tabla, y al día siguiente sus filtros vuelven solos.
+    - La lista de chequeo se explica con la página mala real: un fragmento de su código, los
+      cinco errores que encuentra la revisión y cómo se corrige cada uno.
+    - La lámina de la nube pasó a llamarse "Abrir y compartir: tres caminos": en su computadora
+      (Local URL), en la red de la oficina (Network URL) y en la nube.
+    - Se actualizaron los chips, los separadores y el mapa de la clase.
+- **Por qué**: el objetivo de la lámina 4 y la de la caché no quedaban claros, y las láminas de
+  la lista de chequeo y de la nube no decían nada concreto. Además, hacía falta aprender lo mínimo
+  de Streamlit armando un tablero de a poco, antes de perfeccionarlo con IA.
+- **Verificado**:
+  - `comparar_cuaderno.py 04` da ✔ y `pytest --nbmake` pasa en los dos cuadernos.
+  - El taller dice "pendiente" en el cuaderno sin resolver y aprobado en el de soluciones.
+- **Ajuste posterior**:
+  - La lámina 2 ya no compara con "mandar un notebook", que no es realista. Ahora compara lo que
+    se envía hoy (un Excel y capturas del mapa) con lo que vamos a entregar: el tablero de hoy y,
+    en el módulo 05, el agente dentro del tablero.
+  - En la lámina 2, Power BI aparece como alternativa: tiene filtros, pero no corre los análisis
+    de Python ni un agente. El ejemplo del chat (Guayaquil es el cantón de Guayas con más robos)
+    se comprobó con los datos simulados.
+  - Las láminas 9 y el §2 del cuaderno aclaran que un tablero es **un solo archivo**: los seis
+    archivos son el mismo tablero con una pieza más, solo para aprender, y el final es
+    `paso_6.py`.
+  - Cambiaron los títulos de las láminas 3 ("Del análisis al tablero que usa el jefe") y del
+    cierre ("El jefe ya no recibe un Excel y una imagen").
+
+## 2026-12-04 · Constitución · Enmienda a v4.3.0
+
+- **Qué cambió**: nueva regla 8.2, servicios externos opcionales.
+  - Nominatim, con sus condiciones del módulo 03.
+  - Google Maps Platform, para geocodificar y, desde el módulo 06, para rutas, solo con la clave
+    propia de cada participante (`GOOGLE_MAPS_API_KEY` en `.env`).
+  - La regla 17 aclara que esa clave y las de LangSmith también van en `.env`.
+- **Por qué**: decisión del autor de incluir la API de Google como respaldo de la
+  geocodificación (módulo 03 y herramienta del agente) y para rutas (módulo 06). Revierte en
+  parte el descarte de Google del módulo 03, que se mantiene como método por defecto: el
+  catálogo local y Nominatim siguen funcionando sin clave.
+- **Condiciones (términos de Google)**: los resultados no se guardan en el repositorio, en las
+  bases del curso ni en la bitácora del agente; no se dibujan sobre mapas que no sean de Google;
+  se muestran con la atribución "Google". Las pruebas no consultan Google.
+

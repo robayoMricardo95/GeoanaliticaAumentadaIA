@@ -78,15 +78,15 @@ def revisar_librerias() -> list[dict]:
 
 
 def pruebas_minimas() -> list[dict]:
-    """Hace cuatro pruebas rápidas: leer el INEC, transformar coordenadas, crear un mapa web y
-    revisar que esté la carpeta Data Points (se descarga de Drive).
+    """Hace cinco pruebas rápidas: leer el INEC, transformar coordenadas, crear un mapa web,
+    revisar que esté la carpeta Data Points (se descarga de Drive) y cargar los agentes.
 
     Devuelve:
         Lista de diccionarios con ``prueba``, ``ok`` y ``detalle``.
 
     Ejemplo:
         >>> len(pruebas_minimas())
-        4
+        5
     """
     resultados = []
 
@@ -133,10 +133,24 @@ def pruebas_minimas() -> list[dict]:
             )
         return "Data Points en su lugar"
 
+    def agentes() -> str:
+        try:
+            import langgraph.checkpoint.sqlite  # noqa: F401
+            from langchain.agents import create_agent  # noqa: F401
+        except ImportError as error:
+            if "Control de aplicaciones" in str(error) or "DLL" in str(error):
+                raise RuntimeError(
+                    "Windows bloqueó una librería de los agentes. Reinstálela con: "
+                    "uv pip install --python .venv\Scripts\python.exe --reinstall ormsgpack"
+                ) from error
+            raise
+        return "LangChain, LangGraph y la memoria SQLite cargan bien"
+
     probar("Leer las capas del INEC", leer_inec)
     probar("Transformar coordenadas a metros", transformar)
     probar("Crear un mapa web", mapa_web)
     probar("Bases del curso (Data Points)", data_points)
+    probar("Agentes de IA (LangGraph)", agentes)
     return resultados
 
 
