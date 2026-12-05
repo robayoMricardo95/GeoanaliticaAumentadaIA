@@ -37,7 +37,7 @@ def test_sin_clave_no_hay_modelo(monkeypatch):
 
 def test_almacen_guarda_el_mapa_y_rotula_los_datos():
     herramientas = {h.name: h for h in ga.herramientas_para_agente()}
-    assert set(herramientas) == set(POR_NOMBRE)                      # mismas 11, mismos nombres
+    assert set(herramientas) == set(POR_NOMBRE)                      # mismas 15, mismos nombres
     assert herramientas["calcular_tasa"].description == POR_NOMBRE["calcular_tasa"].description
     turno = ga.turno_nuevo()
     mensaje = herramientas["mostrar_mapa_provincia"].invoke(
@@ -112,6 +112,30 @@ def test_coordinador_delega_y_el_mapa_llega(tmp_path):
         ("mostrar_mapa_incidentes", "datos_y_mapas")]
     assert isinstance(respuesta.artefactos[0], folium.Map)            # FR-007
     assert respuesta.tokens_entrada == 400                              # coordinador + especialista
+
+
+def test_dos_especialistas_con_sus_herramientas():
+    from geoia.tools import HERRAMIENTAS_ACCESIBILIDAD, HERRAMIENTAS_DATOS
+
+    assert list(ga.ESPECIALISTAS) == ["datos_y_mapas", "accesibilidad"]
+    assert len(HERRAMIENTAS_DATOS) == 11 and len(HERRAMIENTAS_ACCESIBILIDAD) == 4
+    for fabrica in (ga.crear_especialista_datos, ga.crear_especialista_accesibilidad):
+        assert "tools" in fabrica(_ensayo(("responder", "ok"))).get_graph().nodes
+
+
+def test_coordinador_delega_en_accesibilidad(tmp_path):
+    coordinador = ga.crear_coordinador(
+        _ensayo(("herramienta", "accesibilidad",
+                 {"pregunta": "¿Cuánta gente vive a 15 min a pie de una UPC?"}),
+                ("responder", "El 77 % vive cerca.")),
+        modelo_especialista=_ensayo(
+            ("herramienta", "poblacion_cubierta", {"servicio": "upc"}),
+            ("responder", "1 368 565 personas.")))
+    respuesta = ga.preguntar(coordinador, "¿Cuánta gente vive a 15 min a pie de una UPC?",
+                             ga.nueva_conversacion(), registrar=False)
+    assert respuesta.error is None
+    assert [(ll.herramienta, ll.especialista) for ll in respuesta.llamadas] == [
+        ("poblacion_cubierta", "accesibilidad")]
 
 
 def test_registrar_un_especialista_nuevo_sin_tocar_el_coordinador():

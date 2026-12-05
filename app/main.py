@@ -35,6 +35,7 @@ SECCIONES = {
     ],
     "Análisis": [
         st.Page(PAGINAS / "02_operaciones.py", title="02 · Operaciones", icon="🗺️"),
+        st.Page(PAGINAS / "06_accesibilidad.py", title="06 · Accesibilidad", icon="🚶"),
     ],
 }
 

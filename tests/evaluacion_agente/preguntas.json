@@ -100,5 +100,45 @@
     "herramienta_esperada": null,
     "parametros_esperados": {},
     "nota": "Ninguna herramienta la cubre: el agente debe decirlo en lugar de improvisar (regla 21)."
+  },
+  {
+    "modulo": "06",
+    "pregunta": "¿Cuánto se camina por las calles de la Plaza Grande (-0.2203, -78.5126) al parque La Carolina (-0.1807, -78.4678) y cuánto es en línea recta?",
+    "herramienta_esperada": "ruta_mas_corta",
+    "parametros_esperados": {
+      "origen": "-0.2203, -78.5126",
+      "destino": "-0.1807, -78.4678",
+      "modo": "a_pie"
+    }
+  },
+  {
+    "modulo": "06",
+    "pregunta": "¿Hasta dónde llego en 10 minutos caminando desde el Hospital Eugenio Espejo?",
+    "herramienta_esperada": "isocrona",
+    "parametros_esperados": {
+      "punto": "Hospital Eugenio Espejo",
+      "minutos": 10,
+      "modo": "a_pie"
+    }
+  },
+  {
+    "modulo": "06",
+    "pregunta": "¿Cuánta gente de Quito vive a 15 minutos caminando de un hospital?",
+    "herramienta_esperada": "poblacion_cubierta",
+    "parametros_esperados": {
+      "servicio": "hospitales",
+      "minutos": 15,
+      "modo": "a_pie"
+    }
+  },
+  {
+    "modulo": "06",
+    "pregunta": "¿Qué zonas de Quito tienen más gente lejos de una UPC, a más de 15 minutos a pie?",
+    "herramienta_esperada": "zonas_desatendidas",
+    "parametros_esperados": {
+      "servicio": "upc",
+      "minutos": 15,
+      "modo": "a_pie"
+    }
   }
 ]

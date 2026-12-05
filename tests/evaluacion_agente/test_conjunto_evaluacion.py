@@ -36,7 +36,7 @@ def test_hay_una_pregunta_sin_herramienta():
     ids=lambda p: p["herramienta_esperada"],
 )
 def test_herramienta_esperada_responde(caso):
-    if caso["modulo"] != "01" and not HAY_DATA_POINTS:
+    if caso["modulo"] in ("02", "03") and not HAY_DATA_POINTS:
         pytest.skip("Descargue Data Points desde el enlace de datos/LEEME.md")
     if caso["herramienta_esperada"] == "zona_de_influencia" and not HAY_OSM:
         pytest.skip("Faltan las capas de datos/publicos/OSM")

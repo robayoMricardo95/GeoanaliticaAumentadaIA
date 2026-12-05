@@ -636,3 +636,49 @@ Formato: **fecha · módulo · qué cambió · por qué** (constitución, regla 
   análisis nuevas. Se reúnen en el especialista "datos y mapas"; los módulos 07 y 09 agregan
   los suyos.
 
+
+## 2026-12-05 · Módulo 06 · Creación
+
+- **Qué cambió**: se crea el módulo 06 "Accesibilidad y cobertura": las calles como red, rutas
+  más cortas y más rápidas, isócronas y población cubierta por UPC, hospitales y colegios.
+- **Por qué**: pensum del curso. La pregunta de negocio es cuánta gente vive a X minutos de un
+  servicio, y dónde está la que no.
+- **Piezas**:
+  - `geoia/accesibilidad.py` (`ga6`): `cargar_red`, `resumen_red`, `ubicar`, `ruta_mas_corta`,
+    `comparar_con_google`, `isocrona`, `comparar_metodos_isocrona`,
+    `cargar_poblacion_sectores`, `cobertura`, `zonas_desatendidas`, `mapa_cobertura` y el
+    taller (`revisar`, `revisar_propuesta`);
+  - `app/pages/06_accesibilidad.py`, en la sección Análisis;
+  - `notebooks/06_accesibilidad.ipynb` y su cuaderno de soluciones, generados con
+    `scripts/construir_cuaderno_06.py`. Incluyen la sección "Sus propios insumos";
+  - `presentaciones/06_accesibilidad/`, con el estilo común;
+  - `tests/test_accesibilidad.py` (23 pruebas, sin internet ni clave).
+- **Insumos reutilizables** (pedido del autor): cada descarga quedó como un script con ayuda
+  en español, opciones para otra zona y un `fuente.md` junto a los datos:
+  - `scripts/descargar_redes.py`: redes de OpenStreetMap a pie, en auto o en bicicleta, para
+    cualquier parroquia o cantón (`--parroquia`, `--canton`, `--modos`);
+  - `scripts/preparar_censo.py`: población del Censo 2022 por sector censal, con polígonos,
+    para cualquier código DPA (`--codigo 170150`, `0901`, `17`…);
+  - `datos/FUENTES.md`: catálogo de todas las fuentes del curso, con sus páginas de origen,
+    licencias y cómo regenerarlas. Se enlaza desde `datos/LEEME.md`.
+- **Datos nuevos** (se versionan):
+  - `datos/publicos/OSM/red_a_pie/` (12,3 MB) y `red_auto/` (5,1 MB), en GeoParquet;
+  - `datos/publicos/INEC_Censo2022/sectores_170150.gpkg` (1,8 MB): 4 758 sectores y
+    1 775 989 habitantes. Solo totales por sector, ningún dato de personas (regla 8).
+- **Librería nueva** (regla 14): `pyarrow` 26.0.1, para leer y escribir GeoParquet. Las redes en
+  `.graphml` pesaban 83 y 34 MB; en GeoParquet, 12 y 5 MB, y se leen en unos 2 s.
+- **Decisiones técnicas**:
+  - la población del censo se arma sumando `TOTPER` de la tabla Vivienda por sector: da lo
+    mismo que contar personas en la tabla Población (4,4 GB) y tarda segundos;
+  - la cobertura usa una rejilla de puntos cada 50 m en lugar de unir polígonos: 77,1 % frente
+    a 77,2 %, pero en unos 4 s en vez de más de un minuto. Queda en la memoria del proceso y
+    no escribe archivos (regla 21.1);
+  - Google Routes es opcional (regla 8.2): solo una tabla, sin guardar ni dibujar.
+- **Cambios a módulos anteriores** (regla 28; no se renombra ni se quita nada):
+  - `geoia/tools.py`: 4 herramientas nuevas (`ruta_mas_corta`, `isocrona`,
+    `poblacion_cubierta`, `zonas_desatendidas`). Se agregan las listas `HERRAMIENTAS_DATOS`
+    (las 11 de siempre) y `HERRAMIENTAS_ACCESIBILIDAD`; `HERRAMIENTAS` ahora tiene 15;
+  - `geoia/agentes`: especialista "accesibilidad" en `ESPECIALISTAS`. "Datos y mapas" sigue con
+    sus 11 herramientas; el agente único usa las 15;
+  - `tests/evaluacion_agente/preguntas.json`: 4 preguntas nuevas, una por herramienta;
+  - `app/main.py`: la página 06 en Análisis; `presentaciones/index.html`: enlace al módulo 06.

@@ -135,7 +135,7 @@ def test_las_herramientas_no_tocan_las_vistas():
 
     texto = inspect.getsource(tools)
     assert "import tablero" not in texto and "guardar_vista" not in texto   # FR-029
-    assert len(tools.HERRAMIENTAS) == 11                                    # sin herramientas nuevas
+    assert len(tools.HERRAMIENTAS_DATOS) == 11                              # el módulo 04 no agregó herramientas
 
 
 # ---------------------------------------------------------------- revisión de páginas

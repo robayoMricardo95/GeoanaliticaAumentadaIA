@@ -21,8 +21,10 @@ def test_herramientas_registradas():
                            "tabla_frecuencias"]
     assert nombres[4:8] == ["contar_por_zona", "calcular_tasa", "zona_de_influencia",
                             "mostrar_mapa_incidentes"]
-    assert nombres[8:] == ["contar_calidad_coordenadas", "estandarizar_direccion",
-                           "geocodificar_direccion"]
+    assert nombres[8:11] == ["contar_calidad_coordenadas", "estandarizar_direccion",
+                             "geocodificar_direccion"]
+    assert nombres[11:] == ["ruta_mas_corta", "isocrona", "poblacion_cubierta",
+                            "zonas_desatendidas"]                       # módulo 06
     for herramienta in HERRAMIENTAS:
         assert herramienta.description.strip()
         assert herramienta.args_schema is not None

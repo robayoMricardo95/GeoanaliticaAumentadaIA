@@ -14,6 +14,7 @@ ENTRADA = str(RAIZ / "app" / "main.py")
 PAGINA_01 = str(RAIZ / "app" / "pages" / "01_introduccion.py")
 PAGINA_02 = str(RAIZ / "app" / "pages" / "02_operaciones.py")
 PAGINA_03 = str(RAIZ / "app" / "pages" / "03_tratamiento.py")
+PAGINA_06 = str(RAIZ / "app" / "pages" / "06_accesibilidad.py")
 
 
 def test_entrada_unica_arranca_en_la_portada():
@@ -89,7 +90,7 @@ def test_pagina_modulo_03_semaforo_y_direccion():
 
 
 def test_agente_ve_todas_las_herramientas():
-    assert len(HERRAMIENTAS) == 11
+    assert len(HERRAMIENTAS) == 15                     # 11 de datos + 4 de accesibilidad (módulo 06)
 
 
 # ---------------------------------------------------------------- Módulo 04
@@ -104,7 +105,7 @@ def test_menu_tiene_las_cuatro_secciones():
     for seccion in ('"Datos"', '"Tablero"', '"Asistente"', '"Análisis"'):
         assert seccion in texto
     for pagina in ("04_resumen.py", "04_mapa.py", "05_asistente.py", "01_introduccion.py",
-                   "02_operaciones.py", "03_tratamiento.py"):
+                   "02_operaciones.py", "03_tratamiento.py", "06_accesibilidad.py"):
         assert pagina in texto
     portada = (RAIZ / "app" / "pages" / "inicio.py").read_text(encoding="utf-8")
     assert "desde el\nmódulo 05" in portada and "05_asistente.py" in portada
@@ -213,3 +214,41 @@ def test_pagina_asistente_pasa_la_lista_de_chequeo():
     from geoia import tablero as gb
 
     assert gb.revisar_pagina(PAGINA_ASISTENTE).attrs["aprobada"]
+
+
+# ---------------------------------------------------------------- Módulo 06
+
+
+def test_pagina_accesibilidad_cambia_con_los_minutos():
+    app = AppTest.from_file(PAGINA_06, default_timeout=240).run()
+    assert not app.exception
+    antes = app.metric[2].value
+    app.select_slider[0].set_value(5).run()
+    assert not app.exception
+    assert app.metric[2].value != antes                              # cambia el porcentaje
+    app.radio(key="modo").set_value("En auto (sin tráfico)").run()
+    assert not app.exception
+
+
+def test_pagina_accesibilidad_ruta_y_errores():
+    app = AppTest.from_file(PAGINA_06, default_timeout=240).run()
+    assert any("m" in m.value for m in app.metric[3:])                # métricas de la ruta
+    app.text_input(key="origen").set_value("-2.19, -79.88").run()
+    assert not app.exception
+    assert any("fuera de Quito urbano" in e.value for e in app.error)
+
+
+def test_pagina_accesibilidad_sin_datos(monkeypatch, tmp_path):
+    from geoia import accesibilidad as ga6
+
+    monkeypatch.setattr(ga6, "CARPETA_REDES", tmp_path)
+    app = AppTest.from_file(PAGINA_06, default_timeout=120).run()
+    assert not app.exception
+    assert any("descargar_redes.py" in w.value for w in app.warning)
+
+
+def test_pagina_accesibilidad_pasa_la_lista_de_chequeo():
+    from geoia import tablero as gb
+
+    revision = gb.revisar_pagina(PAGINA_06)
+    assert revision.attrs["aprobada"], revision.to_string()

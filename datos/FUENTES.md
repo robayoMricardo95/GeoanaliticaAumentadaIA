@@ -1,0 +1,88 @@
+# Fuentes de datos del curso: de dónde sale cada insumo y cómo volver a generarlo
+
+Este catálogo es su **caja de herramientas**. Para cada fuente dice:
+- qué es y de qué página sale;
+- con qué script se vuelve a generar y qué produce;
+- su licencia;
+- cómo usarla para **otra ciudad o zona** del Ecuador.
+
+Todos los scripts tienen ayuda: `python scripts/<script>.py --help`.
+
+> Los datos que ya vienen en el repositorio están listos para clase: **no hace falta
+> descargar nada**. Los scripts sirven para actualizarlos o para llevarlos a su propio trabajo.
+
+## 1. Límites oficiales del INEC
+
+| | |
+|---|---|
+| **Qué** | Provincias, cantones y parroquias (INEC 2012) y subcircuitos de policía (SEMPLADES) |
+| **Dónde está** | `datos/publicos/Shape File/` |
+| **Origen** | [Geoportal del INEC](https://www.ecuadorencifras.gob.ec/documentos/web-inec/Geografia_Estadistica/Micrositio_geoportal/index.html) |
+| **Cómo se usa** | `gi.cargar_limites("parroquias")` · `go.cargar_subcircuitos()` |
+| **Clave** | Los códigos DPA son **texto**: provincia 2 dígitos, cantón 4 y parroquia 6 |
+
+## 2. Población del Censo 2022 por sector censal (INEC) · módulo 06
+
+| | |
+|---|---|
+| **Qué** | Población total de cada sector censal (unas 400 personas por sector), con su polígono |
+| **Dónde está** | `datos/publicos/INEC_Censo2022/sectores_170150.gpkg` (Quito urbano: 4 758 sectores, 1 776 364 habitantes) |
+| **Página de origen** | [Data – Censo Ecuador](https://www.censoecuador.gob.ec/data-censo-ecuador/): bases 2001, 2010 y 2022 por cantón, manzana y sector, en CSV, SPSS y REDATAM |
+| **Archivos que usa el script** | [Base 2022 por sector, CSV](https://www.ecuadorencifras.gob.ec/documentos/web-inec/bd-censo/sector/BDD_CPV2022_SECT_CSV.zip) (595 MB; tablas Población, Vivienda, Hogar, Mortalidad y Emigración) y la [capa 7 «Sector censal»](https://idgn.ecuadorencifras.gob.ec/server/rest/services/Cartografia_Censal_WMS_2022/MapServer/7) del [servicio de cartografía censal 2022](https://idgn.ecuadorencifras.gob.ec/server/rest/services/Cartografia_Censal_WMS_2022/MapServer) |
+| **Para entender las variables** | [Guía de la base CPV 2022](https://www.ecuadorencifras.gob.ec/documentos/web-inec/bd-censo/5.GUIA_BASE_CPV_2022_v6.pdf) · [Metodología](https://www.censoecuador.gob.ec/wp-content/uploads/2024/12/METODOLOGIA_CPV_2022.pdf) · [Cartografía censal](https://www.censoecuador.gob.ec/wp-content/uploads/2023/09/Metodologia-actualización_cartografica_septiembre.pdf) |
+| **Volver a generar** | `python scripts/preparar_censo.py` (≈ 2 min de descarga y 10 s de cálculo) |
+| **Otra zona** | `--codigo 0901` (Guayaquil), `--codigo 010150` (Cuenca urbano), `--codigo 17` (toda Pichincha) |
+| **Cómo se usa** | `ga6.cargar_poblacion_sectores()` |
+| **Otras variables** | Las tablas Hogar y Vivienda traen más información (NBI, materiales, servicios): se suman por sector igual que `TOTPER`. Solo se guardan totales por sector, nunca datos de personas |
+| **Alternativas del INEC** | Misma base en [SPSS](https://www.ecuadorencifras.gob.ec/documentos/web-inec/bd-censo/sector/BDD_CPV2022_SECTOR_SAV.zip) o [REDATAM](https://www.ecuadorencifras.gob.ec/documentos/web-inec/bd-censo/sector/2022_CPV_SECTOR_REDATAM.zip); nivel de [manzana](https://www.ecuadorencifras.gob.ec/documentos/web-inec/bd-censo/manzana/BDD_CPV2022_MANLOC_CSV.zip); consulta en línea en [REDATAM](https://redatam.inec.gob.ec/) |
+
+## 3. OpenStreetMap
+
+| | |
+|---|---|
+| **Qué** | Lugares (colegios, hospitales, UPC), vías para dibujar (módulo 02) y **redes de calles** para rutas e isócronas (módulo 06) |
+| **Dónde está** | `datos/publicos/OSM/` (`*.gpkg`, `red_a_pie/` y `red_auto/`) |
+| **Origen y licencia** | © colaboradores de OpenStreetMap, [ODbL](https://www.openstreetmap.org/copyright), mediante [osmnx](https://osmnx.readthedocs.io/en/stable/user-reference.html) |
+| **Volver a generar** | Lugares y vías: `python scripts/descargar_osm.py` (≈ 7 min) · Redes: `python scripts/descargar_redes.py` (≈ 4 min) |
+| **Otra zona** | `python scripts/descargar_redes.py --parroquia 090150` o `--canton 0101`; también `--modos bicicleta` |
+| **Cómo se usa** | `go.cargar_osm("upc")` · `ga6.cargar_red("a_pie")` |
+
+## 4. Nominatim (geocodificación de OpenStreetMap) · módulo 03
+
+| | |
+|---|---|
+| **Qué** | Resultados guardados de la demo de geocodificación |
+| **Dónde está** | `datos/publicos/Nominatim/demo_nominatim.csv` |
+| **Reglas del servicio** | Máximo una consulta por segundo, nombre de cliente propio y nada de cargas masivas |
+| **Volver a generar** | `python scripts/demo_nominatim.py` |
+| **Cómo se usa** | `gt.geocodificar_nominatim(...)` |
+
+## 5. Bases del curso anterior (Data Points) · módulos 02 y 03
+
+| | |
+|---|---|
+| **Qué** | Incidentes (simulados), cajeros (modificados por el autor), población 2017 e indicadores del INEC, encuesta sociodemográfica |
+| **Dónde está** | `datos/publicos/Data Points/`: se descarga de Google Drive (ver `datos/LEEME.md`) |
+| **Cómo se usa** | `go.cargar_incidentes()` · `gt.cargar_cajeros()` |
+
+## 6. Palabras vacías · módulo 03
+
+| | |
+|---|---|
+| **Qué** | Lista de palabras que no ayudan a ubicar una dirección |
+| **Dónde está** | `datos/publicos/StopWords/CustomStopWords.xlsx` |
+| **Origen** | [stopwords-iso](https://github.com/stopwords-iso/stopwords-es) y [countwordsfree](https://countwordsfree.com/stopwords/spanish) |
+
+## 7. Servicios opcionales con clave propia (regla 8.2)
+
+| Servicio | Para qué | Clave en `.env` | Condiciones |
+|---|---|---|---|
+| Claude (Anthropic) | El agente (módulo 05) | `ANTHROPIC_API_KEY`, `MODELO_COORDINADOR`, `MODELO_ESPECIALISTA` | De pago por uso |
+| Google Maps: geocodificación | Respaldo del catálogo (módulo 03) | `GOOGLE_MAPS_API_KEY` | No se guarda ni se dibuja sobre OpenStreetMap |
+| Google Maps: Routes API | Ruta con tráfico (módulo 06) · [documentación](https://developers.google.com/maps/documentation/routes/compute_route_directions) · [costos](https://developers.google.com/maps/documentation/routes/usage-and-billing) · [términos](https://cloud.google.com/maps-platform/terms) | `GOOGLE_MAPS_API_KEY` | Igual que arriba |
+| LangSmith | Trazas del agente | `LANGSMITH_*` (ver `app/GUIA_LANGSMITH.md`) | Opcional |
+
+## Qué se genera solo (no se sube)
+
+`datos/generados/`: cachés de trabajo (incidentes reparados, cajeros validados,
+memoria del agente). Se pueden borrar: `geoia` los vuelve a crear.

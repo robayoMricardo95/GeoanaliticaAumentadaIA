@@ -1,12 +1,17 @@
 # Datos del curso GeoIA con Python
 
+> **¿De dónde sale cada dato y cómo volver a generarlo (o llevarlo a otra ciudad)?** Vea
+> [FUENTES.md](FUENTES.md).
+
 ## Qué viene en el repositorio
 
 | Carpeta | Contenido |
 |---|---|
 | `publicos/Shape File/` | Límites del INEC (provincias, cantones, parroquias) y subcircuitos de policía |
 | `publicos/StopWords/` | Palabras vacías para estandarizar direcciones (módulo 03) |
-| `publicos/OSM/` | Vías y lugares de interés de OpenStreetMap, descargados una sola vez (módulo 02) |
+| `publicos/OSM/` | Vías, lugares de interés (módulo 02) y redes de calles a pie y en auto (módulo 06) de OpenStreetMap |
+| `publicos/INEC_Censo2022/` | Población del Censo 2022 por sector censal de Quito urbano (módulo 06) |
+| `publicos/Nominatim/` | Resultados guardados de la demo de geocodificación (módulo 03) |
 | `generados/` | Copias de trabajo que crea `geoia` (no se suben; se regeneran solas) |
 
 ## Qué se descarga aparte: `publicos/Data Points/`

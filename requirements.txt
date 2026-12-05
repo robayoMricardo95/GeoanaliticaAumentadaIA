@@ -20,6 +20,8 @@ streamlit-folium==0.27.4
 # --- Redes y estadistica espacial ---
 osmnx==2.1.1
 networkx==3.7
+# Guardar las redes viales en GeoParquet (módulo 06)
+pyarrow==26.0.1
 libpysal==4.15.1
 esda==2.10.0
 scikit-gstat==1.0.27

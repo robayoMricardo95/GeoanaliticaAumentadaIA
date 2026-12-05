@@ -2,13 +2,13 @@
 
 Nov 28, 2026 · @Ricardo Robayo
 
-Insumo detallado de la segunda mitad del curso GeoIA con Python (10 horas). Mismo formato que el documento de los módulos 1 a 3: **A · Para la charla** y **B · Para el expositor**.
+Insumo detallado de la segunda mitad del curso GeoIA con Python (4 clases de 2 horas y media, 10 horas en total). Mismo formato que el documento de los módulos 1 a 3: **A · Para la charla** y **B · Para el expositor**.
 
 ## Alcance
 
-Los módulos 6 a 10 son cinco clases de 2 horas (10 horas en total). Cada una responde una pregunta distinta sobre los mismos datos simulados de Ecuador que se construyeron en los módulos 1 a 3.
+Los módulos 6 a 10 se dan en cuatro clases de 2 horas y media (días 6 a 9 del curso, 10 horas en total). Cada una responde una pregunta distinta sobre los mismos datos simulados de Ecuador que se construyeron en los módulos 1 a 3.
 
-| Módulo | Pregunta que responde | Material en R que se usa | Qué se deja fuera para caber en 2 horas |
+| Módulo | Pregunta que responde | Material en R que se usa | Qué queda fuera del curso |
 | --- | --- | --- | --- |
 | 6 · Accesibilidad | ¿A quién le queda cerca el servicio y a quién no? | Ninguno (es nuevo) | Optimización de rutas (es investigación de operaciones) |
 | 7 · Estadística espacial | ¿Los delitos se agrupan de verdad o es casualidad? | Blogs "Análisis exploratorio" y "Autocorrelación espacial"; script de estadística espacial (vecinos, Moran) | Modelos de regresión espacial (rezago y error espacial) |
@@ -20,7 +20,83 @@ Los módulos 6 a 10 son cinco clases de 2 horas (10 horas en total). Cada una re
 
 **Reglas que pesan en estos módulos:** todo corre en una laptop sin GPU y cada función tarda menos de 2 minutos (regla 16); solo datos vectoriales (regla 10), así que las predicciones del kriging se hacen sobre una malla de puntos, no sobre una imagen; distancias y áreas en EPSG:32717 (regla 11).
 
+### Calendario: cuatro clases de 2 horas y media
+
+| Día del curso | Tema | Secciones de este documento |
+| --- | --- | --- |
+| **6** | Accesibilidad y cobertura | Módulo 6 completo |
+| **7** | Estadística espacial | Módulo 7 completo |
+| **8** | Geoestadística y entrada al machine learning | Módulo 8 completo; 9.1 y 9.2 |
+| **9** | Machine learning, deep learning y cierre | 9.3, 9.4 y Optuna; módulo 10 completo |
+
+En el código siguen siendo 10 módulos, cada uno con sus cinco piezas (regla 2); lo que cambia es cuántos se ven por día. Cada clase tiene un descanso de 10 minutos.
+
+#### Día 6 · Accesibilidad
+
+| Min | Bloque | Sección |
+| --- | --- | --- |
+| 10 | Repaso y pregunta del día: ¿a quién le queda cerca el servicio? | — |
+| 25 | La red de calles: nodos, aristas y tiempos de viaje | 6.1 |
+| 15 | Ruta más corta: línea recta frente a la distancia por la red | 6.2 |
+| 30 | Isócronas: el buffer frente a la isócrona real | 6.3 |
+| 10 | Descanso | — |
+| 40 | Población cubierta y zonas desatendidas | 6.4 |
+| 20 | Preguntas al agente y cierre | 6.5 |
+
+Es el primer día con `osmnx`; el margen sirve para resolver instalaciones o descargas que fallen.
+
+#### Día 7 · Estadística espacial
+
+| Min | Bloque | Sección |
+| --- | --- | --- |
+| 5 | Repaso | — |
+| 20 | Escala y autocorrelación | 7.1 |
+| 25 | Pesos espaciales: torre, reina, k vecinos y distancia | 7.2 |
+| 25 | I de Moran y su diagrama | 7.3 |
+| 10 | Descanso | — |
+| 20 | LISA: los cuatro grupos | 7.4 |
+| 10 | Getis-Ord: zonas calientes y frías | 7.4 |
+| 20 | HDBSCAN: agrupar puntos | 7.5 |
+| 15 | Agente y cierre | 7.6 |
+
+#### Día 8 · Geoestadística y entrada al machine learning
+
+| Min | Bloque | Sección |
+| --- | --- | --- |
+| 5 | Repaso | — |
+| 10 | Tendencia y estacionariedad | 8.1 |
+| 25 | Variograma | 8.2 |
+| 25 | Kriging y su mapa de incertidumbre | 8.3 |
+| 10 | Descanso | — |
+| 20 | Regresión kriging con random forest: el puente | 8.4 |
+| 25 | Convertir el espacio en variables: distancia, conteo y rezago espacial | 9.1 |
+| 20 | Random forest y XGBoost | 9.2 |
+| 10 | Agente | 8.5 |
+
+#### Día 9 · Machine learning, deep learning y cierre
+
+| Min | Bloque | Sección |
+| --- | --- | --- |
+| 5 | Repaso | — |
+| 25 | Validación cruzada espacial: la nota honesta | 9.3 |
+| 15 | SHAP: ¿por qué esta parroquia sale roja? | 9.4 |
+| 10 | Optuna: buscar los mejores ajustes | 9.2 |
+| 10 | Descanso | — |
+| 15 | Red neuronal simple contra XGBoost | 10.1 |
+| 30 | Red neuronal de grafos | 10.2 |
+| 30 | Demo final del producto | 10.3 y 10.4 |
+| 10 | Cierre del curso | 10.3 |
+
+**Por qué este reparto:** la estadística espacial tiene un día propio porque es lo que más valora el público de la Sociedad Ecuatoriana de Estadística, y porque Moran y el rezago espacial son la base del machine learning y de la red de grafos. La regresión kriging con random forest une la geoestadística con el machine learning dentro del mismo día 8, así que el salto al día 9 no se siente.
+
+**Riesgos del calendario:**
+
+- El día 8 tiene dos temas grandes. Si el kriging se alarga, el bloque de random forest y XGBoost (9.2) pasa al inicio del día 9 y se recorta Optuna.
+- En el día 9, la red de grafos depende de que `torch_geometric` instale en Windows con Python 3.14. Probarlo antes; si falla, se usa el plan B de la sección 10.2.
+
 ## Módulo 6 · Accesibilidad y cobertura
+
+**Día 6 del curso · módulo completo en 2 horas y media.**
 
 ### 6.1 La red vial: calles que se pueden recorrer
 
@@ -97,6 +173,8 @@ Juntamos todo: isócronas de 15 minutos alrededor de cada UPC (Unidad de Policí
 - Preguntas de ejemplo: "¿Cuánta gente vive a menos de 15 minutos caminando de una UPC en Iñaquito?", "¿Qué parroquia de Quito tiene más población sin cobertura?".
 
 ## Módulo 7 · Estadística espacial
+
+**Día 7 del curso · módulo completo en 2 horas y media.**
 
 ### 7.1 Antes de medir: escala y autocorrelación
 
@@ -206,6 +284,8 @@ Con los puntos (sin agregar por zonas) se pueden buscar **grupos densos**: lugar
 
 ## Módulo 8 · Geoestadística
 
+**Día 8 del curso · primera mitad de la clase.** La segunda mitad empieza el módulo 9.
+
 ### 8.1 Antes de interpolar: tendencia y estacionariedad
 
 #### A · Para la charla
@@ -287,7 +367,7 @@ Se suman y se obtiene una predicción mejor que cualquiera de las dos por separa
 - **El script ya lo hacía sin nombrarlo:** comparaba variogramas con `log(lead) ~ 1` (sin tendencia), `~ x + y` (tendencia en coordenadas) y `~ sqrt(dist)` (una variable externa). Cuando el variograma baja al agregar la variable, esa variable explica parte de la variación: es la idea de la regresión kriging.
 - **Corrección del script:** el comentario dice "\[using ordinary kriging\]" pero la fórmula `log(lead) ~ x + y` es **kriging universal** (kriging con tendencia en las coordenadas).
 - **Corrección del script:** el comentario "Modelo distancia # euclidiana" es inexacto: en *meuse*, `dist` es la **distancia al río**, una variable explicativa, no la distancia entre puntos.
-- **Conexión con el módulo 9:** la regresión puede ser un random forest; ahí se juntan geoestadística y machine learning.
+- **Conexión con el módulo 9:** en clase la regresión es un random forest. Es el puente hacia la segunda mitad del día 8, donde empieza el machine learning.
 
 ### 8.5 Desde el agente
 
@@ -295,6 +375,8 @@ Se suman y se obtiene una predicción mejor que cualquiera de las dos por separa
 - Pregunta de ejemplo: "¿Cuánta lluvia simulada se estima en la EPN y qué tan segura es la estimación?".
 
 ## Módulo 9 · Machine learning espacial
+
+**Repartido en dos días:** 9.1 y 9.2 en la segunda mitad del día 8; 9.3, 9.4 y Optuna al inicio del día 9.
 
 ### 9.1 Convertir el espacio en variables
 
@@ -331,7 +413,7 @@ Un modelo de machine learning no "ve" el mapa: solo ve columnas. Nuestro trabajo
 
 - **Librerías:** `sklearn.ensemble.RandomForestRegressor` y `xgboost.XGBRegressor`.
 - **Objetivo sugerido:** la tasa de delitos simulados por parroquia, o si una celda de la malla tendrá al menos un incidente el próximo mes (clasificación).
-- **Ajuste de hiperparámetros:** `optuna` busca la mejor combinación probando de forma inteligente, no al azar. Pocas pruebas en clase (20 a 30) para que corra en minutos.
+- **Ajuste de hiperparámetros:** `optuna` busca la mejor combinación probando de forma inteligente, no al azar. Se ve en el día 9, después de la validación espacial, con pocas pruebas (20 a 30) para que corra en minutos.
 
 ### 9.3 Validación cruzada espacial
 
@@ -368,6 +450,8 @@ La solución es separar por **zonas**: entrenamos con unos cantones y probamos e
 - Pregunta de ejemplo: "¿Qué parroquias tienen más riesgo simulado el próximo mes y qué lo explica?".
 
 ## Módulo 10 · Deep learning y cierre
+
+**Día 9 del curso · segunda mitad de la clase,** después de la validación espacial y SHAP.
 
 ### 10.1 Red neuronal: qué se ajusta y para qué
 

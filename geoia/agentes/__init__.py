@@ -7,7 +7,9 @@ Se construyen con LangChain (``create_agent``) sobre LangGraph y usan las herram
 from geoia.agentes.almacen import Llamada, Turno, herramientas_para_agente, turno_actual, turno_nuevo
 from geoia.agentes.chat import LIMITE_PASOS, Respuesta, preguntar
 from geoia.agentes.coordinador import crear_coordinador
-from geoia.agentes.especialistas import ESPECIALISTAS, crear_agente_unico, crear_especialista_datos
+from geoia.agentes.especialistas import (ESPECIALISTAS, crear_agente_unico,
+                                         crear_especialista_accesibilidad,
+                                         crear_especialista_datos)
 from geoia.agentes.evaluacion import evaluar_agente, numeros_de, revisar_respuesta
 from geoia.agentes.instrucciones import (
     INSTRUCCIONES_AGENTE,
@@ -29,7 +31,7 @@ __all__ = [
     "AVISO_SIN_CLAVE", "ESPECIALISTAS", "INSTRUCCIONES_AGENTE", "INSTRUCCIONES_COORDINADOR",
     "INSTRUCCIONES_ESPECIALISTA_DATOS", "LIMITE_PASOS", "Llamada", "ModeloEnsayo", "RUTA_MEMORIA",
     "Respuesta", "Turno", "abrir_memoria", "crear_agente_unico", "crear_coordinador",
-    "crear_especialista_datos", "crear_modelo", "evaluar_agente", "hay_clave", "hay_langsmith",
+    "crear_especialista_accesibilidad", "crear_especialista_datos", "crear_modelo", "evaluar_agente", "hay_clave", "hay_langsmith",
     "herramientas_para_agente", "leer_bitacora", "listar_conversaciones", "mensajes_de",
     "numeros_de", "nueva_conversacion", "preguntar", "registrar_consulta", "revisar_respuesta",
     "turno_actual", "turno_nuevo",

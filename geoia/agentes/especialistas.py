@@ -1,7 +1,8 @@
 """El agente único y los especialistas del equipo.
 
 Módulo 05: el agente único (para entender el ciclo) y el especialista "datos y mapas", con las
-11 herramientas de los módulos 01 a 03. Los módulos 07 y 09 agregan sus especialistas al
+11 herramientas de los módulos 01 a 03. Módulo 06: el especialista "accesibilidad", con 4
+herramientas de rutas, isócronas y cobertura. Los módulos 07 y 09 agregan sus especialistas al
 registro ``ESPECIALISTAS`` sin tocar el coordinador.
 """
 
@@ -10,12 +11,14 @@ from __future__ import annotations
 from langchain.agents import create_agent
 
 from geoia.agentes.almacen import herramientas_para_agente
-from geoia.agentes.instrucciones import INSTRUCCIONES_AGENTE, INSTRUCCIONES_ESPECIALISTA_DATOS
+from geoia.agentes.instrucciones import (INSTRUCCIONES_AGENTE,
+                                        INSTRUCCIONES_ESPECIALISTA_ACCESIBILIDAD,
+                                        INSTRUCCIONES_ESPECIALISTA_DATOS)
 from geoia.agentes.modelo import crear_modelo
 
 
 def crear_agente_unico(modelo=None, checkpointer=None):
-    """Crea un agente con las 11 herramientas del curso: el ciclo pensar → herramienta → responder.
+    """Crea un agente con todas las herramientas del curso (15): el ciclo pensar → herramienta → responder.
 
     Parámetros:
         modelo: un modelo de lenguaje (por defecto, Claude con ``MODELO_COORDINADOR``); en
@@ -47,9 +50,32 @@ def crear_especialista_datos(modelo=None):
     Ejemplo:
         >>> especialista = crear_especialista_datos()  # doctest: +SKIP
     """
+    from geoia.tools import HERRAMIENTAS_DATOS
+
     return create_agent(modelo if modelo is not None else crear_modelo("especialista"),
-                        herramientas_para_agente(especialista="datos_y_mapas"),
+                        herramientas_para_agente(HERRAMIENTAS_DATOS, especialista="datos_y_mapas"),
                         system_prompt=INSTRUCCIONES_ESPECIALISTA_DATOS, name="datos_y_mapas")
+
+
+def crear_especialista_accesibilidad(modelo=None):
+    """Crea el especialista "accesibilidad" con las 4 herramientas del módulo 06.
+
+    Parámetros:
+        modelo: por defecto, Claude con ``MODELO_ESPECIALISTA``.
+
+    Devuelve:
+        El agente especialista.
+
+    Ejemplo:
+        >>> especialista = crear_especialista_accesibilidad()  # doctest: +SKIP
+    """
+    from geoia.tools import HERRAMIENTAS_ACCESIBILIDAD
+
+    return create_agent(modelo if modelo is not None else crear_modelo("especialista"),
+                        herramientas_para_agente(HERRAMIENTAS_ACCESIBILIDAD,
+                                                 especialista="accesibilidad"),
+                        system_prompt=INSTRUCCIONES_ESPECIALISTA_ACCESIBILIDAD,
+                        name="accesibilidad")
 
 
 #: Registro de especialistas: nombre de la herramienta del coordinador → (descripción, fábrica).
@@ -63,6 +89,14 @@ ESPECIALISTAS = {
         "estandarización o geocodificación de direcciones. Pásale la pregunta completa.",
         crear_especialista_datos,
     ),
+    "accesibilidad": (
+        "Especialista en accesibilidad de Quito urbano: rutas por las calles (a pie o en auto, la "
+        "más corta o la más rápida), zonas alcanzables en X minutos (isócronas), cuánta población "
+        "vive cerca de UPC, hospitales o colegios (Censo 2022) y qué zonas quedan desatendidas. "
+        "Pásale la pregunta completa, con los puntos y los minutos.",
+        crear_especialista_accesibilidad,
+    ),
 }
 
-__all__ = ["ESPECIALISTAS", "crear_agente_unico", "crear_especialista_datos"]
+__all__ = ["ESPECIALISTAS", "crear_agente_unico", "crear_especialista_accesibilidad",
+           "crear_especialista_datos"]

@@ -29,6 +29,17 @@ INSTRUCCIONES_ESPECIALISTA_DATOS = (
     "mostrará." + _REGLAS_COMUNES
 )
 
+#: Instrucciones del especialista "accesibilidad" (módulo 06).
+INSTRUCCIONES_ESPECIALISTA_ACCESIBILIDAD = (
+    "Eres el especialista en accesibilidad del curso GeoIA con Python. Trabajas con las calles de "
+    "Quito urbano (OpenStreetMap) y la población del Censo 2022 del INEC por sector censal: rutas "
+    "más cortas o más rápidas, zonas alcanzables en X minutos (isócronas), población cubierta por "
+    "UPC, hospitales o colegios y zonas desatendidas. Respondes en pocas frases con las cifras "
+    "exactas de tus herramientas. Aclara siempre que en auto los tiempos son sin tráfico y que la "
+    "cobertura supone la población repartida de forma pareja en cada sector. Fuera de Quito "
+    "urbano no tienes calles: dilo." + _REGLAS_COMUNES
+)
+
 #: Instrucciones del coordinador.
 INSTRUCCIONES_COORDINADOR = (
     "Eres el coordinador de un equipo de analistas geoespaciales del curso GeoIA con Python. No "
@@ -38,4 +49,5 @@ INSTRUCCIONES_COORDINADOR = (
     "especialistas, consulta a los dos." + _REGLAS_COMUNES
 )
 
-__all__ = ["INSTRUCCIONES_AGENTE", "INSTRUCCIONES_COORDINADOR", "INSTRUCCIONES_ESPECIALISTA_DATOS"]
+__all__ = ["INSTRUCCIONES_AGENTE", "INSTRUCCIONES_COORDINADOR",
+           "INSTRUCCIONES_ESPECIALISTA_ACCESIBILIDAD", "INSTRUCCIONES_ESPECIALISTA_DATOS"]

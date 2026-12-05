@@ -13,7 +13,10 @@ Módulo 02 · operaciones espaciales: ``contar_por_zona``, ``calcular_tasa``,
 ``zona_de_influencia`` y ``mostrar_mapa_incidentes``.
 Módulo 03 · tratamiento de datos: ``contar_calidad_coordenadas``, ``estandarizar_direccion`` y
 ``geocodificar_direccion``.
-Todas se reúnen en la lista ``HERRAMIENTAS``.
+Módulo 06 · accesibilidad: ``ruta_mas_corta``, ``isocrona``, ``poblacion_cubierta`` y
+``zonas_desatendidas``.
+``HERRAMIENTAS_DATOS`` (11) y ``HERRAMIENTAS_ACCESIBILIDAD`` (4) son las de cada especialista;
+todas se reúnen en ``HERRAMIENTAS`` (15).
 """
 
 from __future__ import annotations
@@ -429,8 +432,132 @@ def geocodificar_direccion(direccion: str, canton: str) -> str:
             "de cajeros de calidad alta (simulados).")
 
 
-#: Herramientas registradas que cargarán los agentes de ``geoia/agentes``.
-HERRAMIENTAS = [
+# ---------------------------------------------------------------------------
+# Módulo 06 · Accesibilidad y cobertura (Quito urbano)
+# ---------------------------------------------------------------------------
+
+_DESCRIPCION_PUNTO = ("Coordenadas 'latitud, longitud' (por ejemplo '-0.2203, -78.5126'), el "
+                      "nombre de un hospital, UPC o colegio de OpenStreetMap, o una dirección de "
+                      "Quito urbano.")
+ModoViaje = Literal["a_pie", "auto"]
+
+
+def _miles(numero) -> str:
+    """1234567 -> '1 234 567' (separador de miles del curso)."""
+    return f"{numero:,.0f}".replace(",", " ")
+
+Servicio = Literal["upc", "hospitales", "colegios"]
+
+
+class _ParametrosRuta(BaseModel):
+    origen: str = Field(min_length=3, max_length=200, description=_DESCRIPCION_PUNTO)
+    destino: str = Field(min_length=3, max_length=200, description=_DESCRIPCION_PUNTO)
+    modo: ModoViaje = Field(default="a_pie", description="'a_pie' o 'auto'.")
+    criterio: Literal["distancia", "tiempo"] = Field(
+        default="distancia", description="'distancia' (la más corta) o 'tiempo' (la más rápida).")
+
+
+@tool("ruta_mas_corta", args_schema=_ParametrosRuta, response_format="content_and_artifact")
+@_de_solo_lectura
+def ruta_mas_corta(origen: str, destino: str, modo: str = "a_pie", criterio: str = "distancia"):
+    """Calcula la ruta por las calles de Quito urbano entre dos puntos (a pie o en auto, la más
+    corta o la más rápida) y la compara con la línea recta. Dibuja la ruta."""
+    from geoia import accesibilidad as ga6
+
+    try:
+        ruta = ga6.ruta_mas_corta(origen, destino, modo, criterio)
+    except ErrorGeoIA as error:
+        return str(error), None
+    fila = ruta.iloc[0]
+    mapa = ruta.explore(color="#c0392b", style_kwds={"weight": 5}, tiles="OpenStreetMap",
+                        tooltip=["metros_red", "minutos"])
+    texto = (f"Ruta {modo.replace('_', ' ')} ({'la más corta' if criterio == 'distancia' else 'la más rápida'}) "
+             f"de {fila['origen']} a {fila['destino']}: {_miles(fila['metros_red'])} m por las calles, "
+             f"≈ {fila['minutos']:.0f} min; en línea recta son {_miles(fila['metros_recta'])} m "
+             f"(la ruta es {fila['cociente']} veces más larga). Calles: OpenStreetMap"
+             + ("; en auto, sin tráfico (tiempos optimistas)." if modo == "auto" else "; a 4,5 km/h.")
+             + (f" {fila['aviso']}" if fila["aviso"] else ""))
+    return texto, mapa
+
+
+class _ParametrosIsocrona(BaseModel):
+    punto: str = Field(min_length=3, max_length=200, description=_DESCRIPCION_PUNTO)
+    minutos: int = Field(default=15, ge=1, le=60, description="Minutos de viaje (1 a 60).")
+    modo: ModoViaje = Field(default="a_pie", description="'a_pie' o 'auto'.")
+
+
+@tool("isocrona", args_schema=_ParametrosIsocrona, response_format="content_and_artifact")
+@_de_solo_lectura
+def isocrona(punto: str, minutos: int = 15, modo: str = "a_pie"):
+    """Dibuja la zona alcanzable en X minutos desde un punto de Quito urbano siguiendo las calles
+    (isócrona), con anillos de 5 en 5 minutos, y la compara con un círculo (buffer)."""
+    from geoia import accesibilidad as ga6
+
+    anillos = sorted({m for m in range(5, minutos, 5)} | {minutos})
+    try:
+        zonas = ga6.isocrona(punto, anillos, modo)
+    except ErrorGeoIA as error:
+        return str(error), None
+    mayor = zonas.iloc[0]
+    mapa = zonas.explore(column="minutos", cmap="viridis_r", tiles="OpenStreetMap",
+                         style_kwds={"fillOpacity": 0.3}, tooltip=["minutos", "area_km2"])
+    texto = (f"Desde {mayor['punto']}, en {minutos} min {modo.replace('_', ' ')} se alcanzan "
+             f"{mayor['area_km2']} km² siguiendo las calles; un círculo del mismo tiempo cubriría "
+             f"{mayor['area_buffer_km2']} km². Áreas medidas en EPSG:32717. Calles: OpenStreetMap"
+             + (", sin tráfico." if modo == "auto" else "."))
+    return texto, mapa
+
+
+class _ParametrosCobertura(BaseModel):
+    servicio: Servicio = Field(default="upc", description="'upc', 'hospitales' o 'colegios'.")
+    minutos: int = Field(default=15, ge=1, le=60, description="Minutos de viaje (1 a 60).")
+    modo: ModoViaje = Field(default="a_pie", description="'a_pie' o 'auto'.")
+
+
+@tool("poblacion_cubierta", args_schema=_ParametrosCobertura)
+@_de_solo_lectura
+def poblacion_cubierta(servicio: str = "upc", minutos: int = 15, modo: str = "a_pie") -> str:
+    """Cuenta cuántas personas de Quito urbano viven a X minutos (a pie o en auto) de una UPC,
+    un hospital o un colegio, y cuántas no. Población: Censo 2022 del INEC por sector censal."""
+    from geoia import accesibilidad as ga6
+
+    try:
+        r = ga6.cobertura(servicio, minutos, modo)
+    except ErrorGeoIA as error:
+        return str(error)
+    return (f"En Quito urbano, {_miles(r['poblacion_cubierta'])} de {_miles(r['poblacion_total'])} personas "
+            f"({r['porcentaje']} %) viven a {minutos} min {modo.replace('_', ' ')} o menos de alguno "
+            f"de los {r['puntos']} puntos de {servicio}; {_miles(r['poblacion_no_cubierta'])} quedan "
+            "fuera. Supuesto: la población está repartida de forma pareja dentro de cada sector. "
+            f"{r['origen']}")
+
+
+class _ParametrosDesatendidas(_ParametrosCobertura):
+    cantidad: int = Field(default=10, ge=1, le=30, description="Cuántas zonas listar (1 a 30).")
+
+
+@tool("zonas_desatendidas", args_schema=_ParametrosDesatendidas,
+      response_format="content_and_artifact")
+@_de_solo_lectura
+def zonas_desatendidas(servicio: str = "upc", minutos: int = 15, modo: str = "a_pie",
+                       cantidad: int = 10):
+    """Lista y dibuja las zonas censales de Quito urbano con más personas que viven a más de X
+    minutos de una UPC, un hospital o un colegio (Censo 2022 del INEC)."""
+    from geoia import accesibilidad as ga6
+
+    try:
+        tabla = ga6.zonas_desatendidas(servicio, minutos, modo, cantidad)
+        mapa = ga6.mapa_cobertura(servicio, minutos, modo, cantidad)
+    except ErrorGeoIA as error:
+        return str(error), None
+    columnas = ["codigo_zona", "poblacion", "poblacion_sin_cobertura", "porcentaje_cubierto"]
+    return (f"Zonas censales con más población a más de {minutos} min {modo.replace('_', ' ')} de "
+            f"{servicio}:\n\n{_a_markdown(tabla[columnas])}\n\nPoblación: INEC, Censo 2022. "
+            "Calles y servicios: OpenStreetMap."), mapa
+
+
+#: Herramientas del especialista "datos y mapas" (módulos 01 a 03).
+HERRAMIENTAS_DATOS = [
     listar_provincias,
     mostrar_mapa_provincia,
     describir_capa,
@@ -446,8 +573,14 @@ HERRAMIENTAS = [
     geocodificar_direccion,
 ]
 
+#: Herramientas del especialista "accesibilidad" (módulo 06).
+HERRAMIENTAS_ACCESIBILIDAD = [ruta_mas_corta, isocrona, poblacion_cubierta, zonas_desatendidas]
+
+#: Todas las herramientas registradas (el agente único las usa todas).
+HERRAMIENTAS = HERRAMIENTAS_DATOS + HERRAMIENTAS_ACCESIBILIDAD
+
 for _herramienta in HERRAMIENTAS:
     # Si el agente manda parámetros inválidos, responde con un mensaje en vez de fallar.
     _herramienta.handle_validation_error = _mensaje_validacion
 
-__all__ = ["HERRAMIENTAS"]
+__all__ = ["HERRAMIENTAS", "HERRAMIENTAS_ACCESIBILIDAD", "HERRAMIENTAS_DATOS"]
