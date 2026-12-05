@@ -19,7 +19,7 @@
 Por su peso, esta carpeta no está en el repositorio. Descárguela de Google Drive y póngala en
 `datos/publicos/Data Points/`, con ese mismo nombre:
 
-**Enlace:** TODO(ENLACE_DRIVE): el autor agrega aquí el enlace de la carpeta de Google Drive.
+**Enlace:** [carpeta Data Points en Google Drive](https://drive.google.com/drive/folders/12sQCvPpMNFaI-VunedWx3f-ISzczlud8?usp=sharing)
 
 | Archivo | Qué es | Origen |
 |---|---|---|

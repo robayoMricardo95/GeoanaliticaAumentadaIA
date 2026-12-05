@@ -62,7 +62,7 @@ Todos los scripts tienen ayuda: `python scripts/<script>.py --help`.
 | | |
 |---|---|
 | **Qué** | Incidentes (simulados), cajeros (modificados por el autor), población 2017 e indicadores del INEC, encuesta sociodemográfica |
-| **Dónde está** | `datos/publicos/Data Points/`: se descarga de Google Drive (ver `datos/LEEME.md`) |
+| **Dónde está** | `datos/publicos/Data Points/`: se descarga de la [carpeta de Google Drive](https://drive.google.com/drive/folders/12sQCvPpMNFaI-VunedWx3f-ISzczlud8?usp=sharing) (ver `datos/LEEME.md`) |
 | **Cómo se usa** | `go.cargar_incidentes()` · `gt.cargar_cajeros()` |
 
 ## 6. Palabras vacías · módulo 03
