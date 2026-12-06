@@ -682,3 +682,55 @@ Formato: **fecha · módulo · qué cambió · por qué** (constitución, regla 
     sus 11 herramientas; el agente único usa las 15;
   - `tests/evaluacion_agente/preguntas.json`: 4 preguntas nuevas, una por herramienta;
   - `app/main.py`: la página 06 en Análisis; `presentaciones/index.html`: enlace al módulo 06.
+
+## 2026-12-05 · Módulo 07 · Creación
+
+- **Qué cambió**: se crea el módulo 07 "Estadística espacial": escala y autocorrelación, matriz
+  de pesos, I de Moran, LISA, Getis-Ord y grupos de puntos con HDBSCAN.
+- **Por qué**: pensum del curso. La pregunta es si los delitos se agrupan de verdad o es
+  casualidad.
+- **Piezas**:
+  - `geoia/estadistica.py` (`ge`): `cargar_poblacion_parroquias`, `tasa_por_parroquia`,
+    `densidad_quito`, `malla_ejemplo`, `pesos_espaciales`, `comparar_criterios`,
+    `moran_global`, `diagrama_moran`, `lisa`, `getis_ord`, `mapa_local`, `incidentes_quito`,
+    `clusters_puntos`, `resumen_clusters`, `mapa_clusters` y el taller (`revisar`);
+  - `app/pages/07_estadistica.py`, en la sección Análisis;
+  - `notebooks/07_estadistica.ipynb` y su cuaderno de soluciones, generados con
+    `scripts/construir_cuaderno_07.py`. Incluyen las correcciones al script de R;
+  - `presentaciones/07_estadistica/`, con el estilo común;
+  - `tests/test_estadistica.py` (21 pruebas, sin internet ni clave).
+- **Insumo reutilizable**: `scripts/preparar_censo.py` gana `--nivel parroquia`, que suma la
+  población del Censo 2022 por parroquia para todo el país (o un prefijo con `--codigo`). Se
+  versiona `datos/publicos/INEC_Censo2022/poblacion_parroquias.csv` (1 042 parroquias,
+  16 938 986 habitantes) con su `fuente_parroquias.md`, y se registra en `datos/FUENTES.md`.
+  El uso por sector no cambia.
+- **Librerías**: ninguna nueva (libpysal, esda y scikit-learn ya estaban fijadas).
+- **Decisiones técnicas**:
+  - la reina usa 10 m de tolerancia: los límites del INEC de 2012 tienen rendijas que dejaban a
+    Cuenca urbana y Huaquillas sin vecinos. Con la tolerancia solo quedan las islas reales
+    (Jambelí y Puná), que se informan y se excluyen;
+  - los indicadores locales usan 9 999 permutaciones: con 999, la corrección por tasa de falsos
+    descubrimientos no deja ninguna zona (el p mínimo es 0,001), y tarda lo mismo;
+  - Moran se calcula sobre tasas por 100 000 habitantes (I = 0,176); con conteos sale 0,008;
+  - los resultados quedan en la memoria del proceso; nada se escribe en `datos/`.
+- **Datos reales (pedido del autor)**: el módulo prueba el método con las emergencias del
+  **ECU 911** de 2022, datos abiertos con licencia CC-BY:
+  - `scripts/descargar_ecu911.py` (reutilizable, `--anio`) baja los meses del portal de datos
+    abiertos a una carpeta temporal y guarda solo el conteo por parroquia, servicio y subtipo:
+    `datos/publicos/ECU911/emergencias_2022_parroquias.csv` (3 629 882 emergencias, 4,9 MB);
+  - `ge.cargar_emergencias_ecu911`, `ge.tasa_ecu911` (5 categorías) y
+    `ge.comparar_simulado_real`; sección §6 del cuaderno y láminas 13 a 15;
+  - hallazgo: la violencia intrafamiliar y contra la mujer reportada es la emergencia más
+    agrupada (I = 0,40), con su foco en Morona Santiago;
+  - **constitución v4.4.0**: las reglas 8 y 25.1 permiten datos abiertos oficiales agregados por
+    zona, sin datos de personas, rotulados "real".
+- **Correcciones al script `Estadistica espacial.R`**: torre y reina por fronteras compartidas
+  (no con k vecinos); distancias en metros (no en grados); prueba de una cola; tasas en lugar de
+  conteos; sin paquetes obsoletos.
+- **Cambios a módulos anteriores** (regla 28; no se renombra ni se quita nada):
+  - `geoia/tools.py`: 3 herramientas nuevas (`moran_global`, `zonas_calientes`,
+    `clusters_puntos`) y la lista `HERRAMIENTAS_ESTADISTICA`; `HERRAMIENTAS` ahora tiene 18;
+  - `geoia/agentes`: especialista "estadistica_espacial" en `ESPECIALISTAS`; los otros dos no
+    cambian;
+  - `tests/evaluacion_agente/preguntas.json`: 3 preguntas nuevas;
+  - `app/main.py`: la página 07 en Análisis; `presentaciones/index.html`: enlace al módulo 07.

@@ -2,8 +2,9 @@
 
 Módulo 05: el agente único (para entender el ciclo) y el especialista "datos y mapas", con las
 11 herramientas de los módulos 01 a 03. Módulo 06: el especialista "accesibilidad", con 4
-herramientas de rutas, isócronas y cobertura. Los módulos 07 y 09 agregan sus especialistas al
-registro ``ESPECIALISTAS`` sin tocar el coordinador.
+herramientas de rutas, isócronas y cobertura. Módulo 07: el especialista "estadística espacial",
+con 3 herramientas (Moran, zonas calientes y grupos de puntos). Los módulos siguientes agregan los
+suyos al registro ``ESPECIALISTAS`` sin tocar el coordinador.
 """
 
 from __future__ import annotations
@@ -13,12 +14,13 @@ from langchain.agents import create_agent
 from geoia.agentes.almacen import herramientas_para_agente
 from geoia.agentes.instrucciones import (INSTRUCCIONES_AGENTE,
                                         INSTRUCCIONES_ESPECIALISTA_ACCESIBILIDAD,
-                                        INSTRUCCIONES_ESPECIALISTA_DATOS)
+                                        INSTRUCCIONES_ESPECIALISTA_DATOS,
+                                        INSTRUCCIONES_ESPECIALISTA_ESTADISTICA)
 from geoia.agentes.modelo import crear_modelo
 
 
 def crear_agente_unico(modelo=None, checkpointer=None):
-    """Crea un agente con todas las herramientas del curso (15): el ciclo pensar → herramienta → responder.
+    """Crea un agente con todas las herramientas del curso (18): el ciclo pensar → herramienta → responder.
 
     Parámetros:
         modelo: un modelo de lenguaje (por defecto, Claude con ``MODELO_COORDINADOR``); en
@@ -78,6 +80,27 @@ def crear_especialista_accesibilidad(modelo=None):
                         name="accesibilidad")
 
 
+def crear_especialista_estadistica(modelo=None):
+    """Crea el especialista "estadística espacial" con las 3 herramientas del módulo 07.
+
+    Parámetros:
+        modelo: por defecto, Claude con ``MODELO_ESPECIALISTA``.
+
+    Devuelve:
+        El agente especialista.
+
+    Ejemplo:
+        >>> especialista = crear_especialista_estadistica()  # doctest: +SKIP
+    """
+    from geoia.tools import HERRAMIENTAS_ESTADISTICA
+
+    return create_agent(modelo if modelo is not None else crear_modelo("especialista"),
+                        herramientas_para_agente(HERRAMIENTAS_ESTADISTICA,
+                                                 especialista="estadistica_espacial"),
+                        system_prompt=INSTRUCCIONES_ESPECIALISTA_ESTADISTICA,
+                        name="estadistica_espacial")
+
+
 #: Registro de especialistas: nombre de la herramienta del coordinador → (descripción, fábrica).
 #: Los módulos 07 (estadística espacial) y 09 (predicción) agregan aquí los suyos.
 ESPECIALISTAS = {
@@ -96,7 +119,15 @@ ESPECIALISTAS = {
         "Pásale la pregunta completa, con los puntos y los minutos.",
         crear_especialista_accesibilidad,
     ),
+    "estadistica_espacial": (
+        "Especialista en estadística espacial: prueba si un patrón de incidentes es real o "
+        "casualidad. I de Moran de la tasa por parroquia de Ecuador continental (¿se agrupan los "
+        "delitos?), zonas calientes, frías y atípicas con LISA o Getis-Ord (¿dónde?), y grupos "
+        "densos de puntos en Quito urbano con HDBSCAN. Pásale la pregunta completa, con el tipo "
+        "de delito si lo hay.",
+        crear_especialista_estadistica,
+    ),
 }
 
 __all__ = ["ESPECIALISTAS", "crear_agente_unico", "crear_especialista_accesibilidad",
-           "crear_especialista_datos"]
+           "crear_especialista_datos", "crear_especialista_estadistica"]

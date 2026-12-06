@@ -26,19 +26,27 @@ Fuentes (INEC):
 - Cartografía censal 2022 (capa 7):
   https://idgn.ecuadorencifras.gob.ec/server/rest/services/Cartografia_Censal_WMS_2022/MapServer/7
 
+Con ``--nivel parroquia`` suma la población por **parroquia** (6 dígitos) para todo el país
+(o para el prefijo que se indique), sin polígonos: se unen después con los límites del INEC del
+curso. Lo usa el módulo 07.
+
 Uso (desde la carpeta del curso):
 
-    python scripts/preparar_censo.py                    # Quito urbano (170150)
-    python scripts/preparar_censo.py --codigo 0901      # Guayaquil
+    python scripts/preparar_censo.py                    # Quito urbano (170150), por sector
+    python scripts/preparar_censo.py --codigo 0901      # Guayaquil, por sector
     python scripts/preparar_censo.py --zip BDD_CPV2022_SECT_CSV.zip --codigo 0101
+    python scripts/preparar_censo.py --nivel parroquia  # todo el país, por parroquia
     python scripts/preparar_censo.py --help
 
 Lo que produce:
 
-    datos/publicos/INEC_Censo2022/sectores_<codigo>.gpkg
+    datos/publicos/INEC_Censo2022/sectores_<codigo>.gpkg      (--nivel sector)
     datos/publicos/INEC_Censo2022/fuente_<codigo>.md
+    datos/publicos/INEC_Censo2022/poblacion_parroquias[_<codigo>].csv   (--nivel parroquia)
+    datos/publicos/INEC_Censo2022/fuente_parroquias[_<codigo>].md
 
-Luego se lee con ``geoia.accesibilidad.cargar_poblacion_sectores(codigo)``.
+Luego se leen con ``geoia.accesibilidad.cargar_poblacion_sectores(codigo)`` y
+``geoia.estadistica.cargar_poblacion_parroquias()``.
 """
 
 from __future__ import annotations
@@ -102,6 +110,51 @@ def poblacion_por_sector(zip_base: Path, codigo: str) -> pd.Series:
     return pd.concat(partes).groupby("codigo_sector")["poblacion"].sum().astype(int)
 
 
+def poblacion_por_parroquia(zip_base: Path, codigo: str = "") -> pd.Series:
+    """Suma las personas de cada vivienda por parroquia (provincia + cantón + parroquia)."""
+    with zipfile.ZipFile(zip_base) as base, base.open(TABLA_VIVIENDA) as tabla:
+        partes = []
+        for bloque in pd.read_csv(tabla, sep=";", usecols=[*CODIGOS[:3], "TOTPER"], dtype=str,
+                                  chunksize=2_000_000):
+            parroquia = bloque["I01"] + bloque["I02"] + bloque["I03"]
+            elegidos = parroquia.str.startswith(codigo) if codigo else parroquia.notna()
+            partes.append(pd.DataFrame({
+                "codigo_parroquia": parroquia[elegidos],
+                "poblacion": pd.to_numeric(bloque.loc[elegidos, "TOTPER"],
+                                           errors="coerce").fillna(0)}))
+    poblacion = pd.concat(partes).groupby("codigo_parroquia")["poblacion"].sum().astype(int)
+    if poblacion.empty:
+        raise SystemExit(f"El código '{codigo}' no tiene parroquias en el censo. Revise el código DPA.")
+    return poblacion
+
+
+def guardar_parroquias(poblacion: pd.Series, salida: Path, codigo: str) -> Path:
+    """Guarda el CSV por parroquia y su fuente.md."""
+    sufijo = f"_{codigo}" if codigo else ""
+    destino = salida / f"poblacion_parroquias{sufijo}.csv"
+    tabla = poblacion.rename("poblacion").reset_index()
+    tabla["origen"] = "INEC, Censo 2022"
+    tabla.to_csv(destino, index=False, encoding="utf-8")
+    (salida / f"fuente_parroquias{sufijo}.md").write_text(
+        f"# Población del Censo 2022 por parroquia{' · código ' + codigo if codigo else ' · todo el país'}\n\n"
+        f"- **Preparado**: {date.today():%Y-%m-%d}, con `scripts/preparar_censo.py --nivel parroquia"
+        f"{' --codigo ' + codigo if codigo else ''}`.\n"
+        "- **Población**: suma de `TOTPER` (personas por vivienda) de la tabla Vivienda de la "
+        f"[base del Censo 2022 por sector]({URL_BASE}) del INEC, por provincia + cantón + "
+        "parroquia (`I01 + I02 + I03`, 6 dígitos, texto).\n"
+        "- **Página de origen**: [Data – Censo Ecuador](https://www.censoecuador.gob.ec/data-censo-ecuador/)"
+        " · [Guía de variables](https://www.ecuadorencifras.gob.ec/documentos/web-inec/bd-censo/"
+        "5.GUIA_BASE_CPV_2022_v6.pdf).\n"
+        f"- **Cifras**: {len(tabla):,} parroquias · {int(tabla['poblacion'].sum()):,} habitantes.\n"
+        "- **Polígonos**: no se incluyen; se unen por código con los límites del INEC del curso. "
+        "Las parroquias creadas después de 2012 no tienen polígono allí y se informan como "
+        "\"sin unir\".\n"
+        "- **Privacidad**: solo población total por parroquia; ningún dato de personas (regla 8).\n"
+        "- **Volver a generar u otra zona**: `python scripts/preparar_censo.py --help`.\n",
+        encoding="utf-8")
+    return destino
+
+
 def poligonos_de_sectores(codigo: str) -> gpd.GeoDataFrame:
     """Descarga los polígonos de los sectores cuyo código empieza con ``codigo`` (2 000 por vez)."""
     partes, desde = [], 0
@@ -125,19 +178,35 @@ def poligonos_de_sectores(codigo: str) -> gpd.GeoDataFrame:
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Prepara la población del Censo 2022 (INEC) por sector censal, con polígonos.")
-    parser.add_argument("--codigo", default="170150",
-                        help="comienzo del código DPA de la zona (por defecto 170150, Quito urbano)")
+        description="Prepara la población del Censo 2022 (INEC) por sector censal (con polígonos) "
+        "o por parroquia.")
+    parser.add_argument("--nivel", choices=["sector", "parroquia"], default="sector",
+                        help="'sector' (con polígonos, por defecto) o 'parroquia' (tabla para "
+                        "todo el país o el prefijo de --codigo)")
+    parser.add_argument("--codigo", default=None,
+                        help="comienzo del código DPA (por sector, por defecto 170150, Quito "
+                        "urbano; por parroquia, por defecto todo el país)")
     parser.add_argument("--zip", type=Path, help="base del censo por sector ya descargada "
                         "(BDD_CPV2022_SECT_CSV.zip); si no se da, se descarga a una carpeta temporal")
     parser.add_argument("--salida", type=Path, default=CARPETA,
                         help="carpeta de salida (por defecto datos/publicos/INEC_Censo2022)")
     argumentos = parser.parse_args()
-    codigo = argumentos.codigo.strip()
-    if not codigo.isdigit() or len(codigo) > 12:
+    por_defecto = "170150" if argumentos.nivel == "sector" else ""
+    codigo = (argumentos.codigo if argumentos.codigo is not None else por_defecto).strip()
+    if (codigo or argumentos.nivel == "sector") and (not codigo.isdigit() or len(codigo) > 12):
         raise SystemExit("El código debe ser solo dígitos (por ejemplo 170150, 0901 o 17).")
 
     inicio = time.perf_counter()
+    if argumentos.nivel == "parroquia":
+        with tempfile.TemporaryDirectory() as temporal:
+            zip_base = argumentos.zip or descargar_base(Path(temporal) / "base_sector.zip")
+            print("Sumando la población por parroquia…")
+            poblacion = poblacion_por_parroquia(zip_base, codigo)
+        argumentos.salida.mkdir(parents=True, exist_ok=True)
+        destino = guardar_parroquias(poblacion, argumentos.salida, codigo)
+        print(f"✔ {destino} · {len(poblacion):,} parroquias · {poblacion.sum():,} habitantes · "
+              f"{time.perf_counter() - inicio:.0f} s")
+        return
     with tempfile.TemporaryDirectory() as temporal:
         zip_base = argumentos.zip or descargar_base(Path(temporal) / "base_sector.zip")
         print("Sumando la población por sector…")

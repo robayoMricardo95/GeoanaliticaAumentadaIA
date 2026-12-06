@@ -15,6 +15,7 @@ PAGINA_01 = str(RAIZ / "app" / "pages" / "01_introduccion.py")
 PAGINA_02 = str(RAIZ / "app" / "pages" / "02_operaciones.py")
 PAGINA_03 = str(RAIZ / "app" / "pages" / "03_tratamiento.py")
 PAGINA_06 = str(RAIZ / "app" / "pages" / "06_accesibilidad.py")
+PAGINA_07 = str(RAIZ / "app" / "pages" / "07_estadistica.py")
 
 
 def test_entrada_unica_arranca_en_la_portada():
@@ -90,7 +91,7 @@ def test_pagina_modulo_03_semaforo_y_direccion():
 
 
 def test_agente_ve_todas_las_herramientas():
-    assert len(HERRAMIENTAS) == 15                     # 11 de datos + 4 de accesibilidad (módulo 06)
+    assert len(HERRAMIENTAS) == 18             # 11 de datos + 4 de accesibilidad + 3 de estadística
 
 
 # ---------------------------------------------------------------- Módulo 04
@@ -105,7 +106,7 @@ def test_menu_tiene_las_cuatro_secciones():
     for seccion in ('"Datos"', '"Tablero"', '"Asistente"', '"Análisis"'):
         assert seccion in texto
     for pagina in ("04_resumen.py", "04_mapa.py", "05_asistente.py", "01_introduccion.py",
-                   "02_operaciones.py", "03_tratamiento.py", "06_accesibilidad.py"):
+                   "02_operaciones.py", "03_tratamiento.py", "06_accesibilidad.py", "07_estadistica.py"):
         assert pagina in texto
     portada = (RAIZ / "app" / "pages" / "inicio.py").read_text(encoding="utf-8")
     assert "desde el\nmódulo 05" in portada and "05_asistente.py" in portada
@@ -251,4 +252,39 @@ def test_pagina_accesibilidad_pasa_la_lista_de_chequeo():
     from geoia import tablero as gb
 
     revision = gb.revisar_pagina(PAGINA_06)
+    assert revision.attrs["aprobada"], revision.to_string()
+
+
+# ---------------------------------------------------------------- Módulo 07
+
+
+def test_pagina_estadistica_cambia_con_el_criterio():
+    app = AppTest.from_file(PAGINA_07, default_timeout=300).run()
+    assert not app.exception
+    if not HAY_DATA_POINTS:
+        assert any("LEEME" in w.value for w in app.warning)
+        return
+    antes = app.metric[0].value
+    app.radio(key="criterio").set_value("5 vecinos más cercanos").run()
+    assert not app.exception
+    assert app.metric[0].value != antes                               # cambia el I de Moran
+    app.radio(key="metodo").set_value("Getis-Ord (calientes y frías)").run()
+    app.toggle(key="corregir").set_value(True).run()
+    assert not app.exception
+
+
+def test_pagina_estadistica_grupos_de_puntos():
+    app = AppTest.from_file(PAGINA_07, default_timeout=300).run()
+    if not HAY_DATA_POINTS:
+        return
+    antes = [m.value for m in app.metric if m.label == "Grupos"]
+    app.select_slider(key="tamano").set_value(50).run()
+    assert not app.exception
+    assert [m.value for m in app.metric if m.label == "Grupos"] != antes
+
+
+def test_pagina_estadistica_pasa_la_lista_de_chequeo():
+    from geoia import tablero as gb
+
+    revision = gb.revisar_pagina(PAGINA_07)
     assert revision.attrs["aprobada"], revision.to_string()

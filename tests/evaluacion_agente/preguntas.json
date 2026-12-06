@@ -140,5 +140,29 @@
       "minutos": 15,
       "modo": "a_pie"
     }
+  },
+  {
+    "modulo": "07",
+    "pregunta": "¿Los robos a personas se agrupan en parroquias vecinas o es casualidad?",
+    "herramienta_esperada": "moran_global",
+    "parametros_esperados": {
+      "tipo_delito": "ROBO A PERSONAS"
+    }
+  },
+  {
+    "modulo": "07",
+    "pregunta": "¿Dónde están las zonas calientes de incidentes en el Ecuador?",
+    "herramienta_esperada": "zonas_calientes",
+    "parametros_esperados": {
+      "metodo": "lisa"
+    }
+  },
+  {
+    "modulo": "07",
+    "pregunta": "Muéstrame los grupos de incidentes en Quito con al menos 50 casos",
+    "herramienta_esperada": "clusters_puntos",
+    "parametros_esperados": {
+      "tamano_minimo": 50
+    }
   }
 ]

@@ -50,6 +50,11 @@ tablero y lo que responde el agente sea siempre el mismo cálculo.
    - las bases del curso anterior modificadas por el autor con un factor de simulación (por
      ejemplo, `Delitos ECU.xlsx` y los conteos de `Base_Delitos.RData`), que se rotulan
      "simulado".
+   - **datos abiertos oficiales agregados**, publicados con licencia abierta por una entidad
+     pública del Ecuador y sin datos de personas: por ejemplo, la base de emergencias del ECU 911
+     (CC-BY) y las bases del Censo 2022 del INEC. Se guardan solo agregados por zona (parroquia,
+     cantón o sector), con un script reutilizable que los prepara y su `fuente.md`, y se rotulan
+     "real" con su fuente y su licencia.
 
    Las capas oficiales ya están descargadas y el código las lee desde la carpeta del proyecto;
    nunca las descarga. Los cruces entre capas oficiales se hacen por el código DPA (provincia,
@@ -188,7 +193,8 @@ cálculos nuevos; nadie queda bloqueado por no tener una clave de API.
       reclamo al publicar en GitHub y GitHub Pages, y la retira si se lo piden.
 
     Todas se citan con su fuente y su licencia en cada lugar donde se usen. Las figuras que
-    muestran datos reales de delitos se rehacen con datos simulados.
+    muestran datos reales de delitos se rehacen con datos simulados, salvo las que salen de datos
+    abiertos oficiales agregados (regla 8), que se rotulan "real" con su fuente.
 26. Cada función pública tiene docstring en español: qué hace, parámetros, qué devuelve y un
     ejemplo.
 27. Los mensajes de error dicen qué pasó y cómo corregirlo.
@@ -311,4 +317,11 @@ cuadernos y versiones ya entregadas.
     Google;
   - regla 17: las claves opcionales (`GOOGLE_MAPS_API_KEY`, LangSmith) también van en `.env`.
 
-**Versión**: 4.3.0 | **Ratificada**: 2026-11-03 | **Última enmienda**: 2026-12-04
+- **2026-12-05 · v4.4.0**:
+  - regla 8: se permiten datos abiertos oficiales agregados por zona (por ejemplo, ECU 911 y
+    Censo 2022 del INEC), sin datos de personas, preparados con un script reutilizable y
+    rotulados "real";
+  - regla 25.1: las figuras de datos reales de seguridad son posibles si salen de esos datos
+    abiertos oficiales agregados.
+
+**Versión**: 4.4.0 | **Ratificada**: 2026-11-03 | **Última enmienda**: 2026-12-05

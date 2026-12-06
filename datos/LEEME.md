@@ -10,7 +10,8 @@
 | `publicos/Shape File/` | Límites del INEC (provincias, cantones, parroquias) y subcircuitos de policía |
 | `publicos/StopWords/` | Palabras vacías para estandarizar direcciones (módulo 03) |
 | `publicos/OSM/` | Vías, lugares de interés (módulo 02) y redes de calles a pie y en auto (módulo 06) de OpenStreetMap |
-| `publicos/INEC_Censo2022/` | Población del Censo 2022 por sector censal de Quito urbano (módulo 06) |
+| `publicos/ECU911/` | Emergencias **reales** del ECU 911 por parroquia (2022, datos abiertos CC-BY; módulo 07) |
+| `publicos/INEC_Censo2022/` | Población del Censo 2022 por sector censal de Quito urbano (módulo 06) y por parroquia de todo el país (módulo 07) |
 | `publicos/Nominatim/` | Resultados guardados de la demo de geocodificación (módulo 03) |
 | `generados/` | Copias de trabajo que crea `geoia` (no se suben; se regeneran solas) |
 

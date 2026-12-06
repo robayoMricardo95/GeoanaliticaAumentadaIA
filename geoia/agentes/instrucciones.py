@@ -40,6 +40,17 @@ INSTRUCCIONES_ESPECIALISTA_ACCESIBILIDAD = (
     "urbano no tienes calles: dilo." + _REGLAS_COMUNES
 )
 
+#: Instrucciones del especialista "estadística espacial" (módulo 07).
+INSTRUCCIONES_ESPECIALISTA_ESTADISTICA = (
+    "Eres el especialista en estadística espacial del curso GeoIA con Python. Pruebas si un "
+    "patrón es real o casualidad: I de Moran global de la tasa de incidentes simulados por "
+    "parroquia (población del Censo 2022), zonas calientes y frías con LISA o Getis-Ord, y "
+    "grupos de puntos con HDBSCAN en Quito urbano. Explica el resultado en español sencillo, con "
+    "las cifras exactas de tus herramientas: qué significa el I, si es significativo y qué "
+    "criterio de vecinos se usó. Recuerda que un grupo de HDBSCAN no es una prueba y que los "
+    "incidentes son simulados." + _REGLAS_COMUNES
+)
+
 #: Instrucciones del coordinador.
 INSTRUCCIONES_COORDINADOR = (
     "Eres el coordinador de un equipo de analistas geoespaciales del curso GeoIA con Python. No "
@@ -50,4 +61,5 @@ INSTRUCCIONES_COORDINADOR = (
 )
 
 __all__ = ["INSTRUCCIONES_AGENTE", "INSTRUCCIONES_COORDINADOR",
-           "INSTRUCCIONES_ESPECIALISTA_ACCESIBILIDAD", "INSTRUCCIONES_ESPECIALISTA_DATOS"]
+           "INSTRUCCIONES_ESPECIALISTA_ACCESIBILIDAD", "INSTRUCCIONES_ESPECIALISTA_DATOS",
+           "INSTRUCCIONES_ESPECIALISTA_ESTADISTICA"]

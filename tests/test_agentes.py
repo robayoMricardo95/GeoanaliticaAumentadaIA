@@ -37,7 +37,7 @@ def test_sin_clave_no_hay_modelo(monkeypatch):
 
 def test_almacen_guarda_el_mapa_y_rotula_los_datos():
     herramientas = {h.name: h for h in ga.herramientas_para_agente()}
-    assert set(herramientas) == set(POR_NOMBRE)                      # mismas 15, mismos nombres
+    assert set(herramientas) == set(POR_NOMBRE)                      # mismas 18, mismos nombres
     assert herramientas["calcular_tasa"].description == POR_NOMBRE["calcular_tasa"].description
     turno = ga.turno_nuevo()
     mensaje = herramientas["mostrar_mapa_provincia"].invoke(
@@ -114,12 +114,15 @@ def test_coordinador_delega_y_el_mapa_llega(tmp_path):
     assert respuesta.tokens_entrada == 400                              # coordinador + especialista
 
 
-def test_dos_especialistas_con_sus_herramientas():
-    from geoia.tools import HERRAMIENTAS_ACCESIBILIDAD, HERRAMIENTAS_DATOS
+def test_especialistas_con_sus_herramientas():
+    from geoia.tools import (HERRAMIENTAS_ACCESIBILIDAD, HERRAMIENTAS_DATOS,
+                             HERRAMIENTAS_ESTADISTICA)
 
-    assert list(ga.ESPECIALISTAS) == ["datos_y_mapas", "accesibilidad"]
+    assert list(ga.ESPECIALISTAS) == ["datos_y_mapas", "accesibilidad", "estadistica_espacial"]
     assert len(HERRAMIENTAS_DATOS) == 11 and len(HERRAMIENTAS_ACCESIBILIDAD) == 4
-    for fabrica in (ga.crear_especialista_datos, ga.crear_especialista_accesibilidad):
+    assert len(HERRAMIENTAS_ESTADISTICA) == 3
+    for fabrica in (ga.crear_especialista_datos, ga.crear_especialista_accesibilidad,
+                    ga.crear_especialista_estadistica):
         assert "tools" in fabrica(_ensayo(("responder", "ok"))).get_graph().nodes
 
 
@@ -136,6 +139,22 @@ def test_coordinador_delega_en_accesibilidad(tmp_path):
     assert respuesta.error is None
     assert [(ll.herramienta, ll.especialista) for ll in respuesta.llamadas] == [
         ("poblacion_cubierta", "accesibilidad")]
+
+
+@requiere_data_points
+def test_coordinador_delega_en_estadistica_espacial():
+    pregunta = "¿Los robos a personas se agrupan en parroquias vecinas?"
+    coordinador = ga.crear_coordinador(
+        _ensayo(("herramienta", "estadistica_espacial", {"pregunta": pregunta}),
+                ("responder", "Sí, se agrupan.")),
+        modelo_especialista=_ensayo(
+            ("herramienta", "moran_global", {"tipo_delito": "ROBO A PERSONAS"}),
+            ("responder", "I de Moran = 0,259.")))
+    respuesta = ga.preguntar(coordinador, pregunta, ga.nueva_conversacion(), registrar=False)
+    assert respuesta.error is None
+    assert [(ll.herramienta, ll.especialista) for ll in respuesta.llamadas] == [
+        ("moran_global", "estadistica_espacial")]
+    assert "I de Moran" in respuesta.llamadas[0].resumen
 
 
 def test_registrar_un_especialista_nuevo_sin_tocar_el_coordinador():

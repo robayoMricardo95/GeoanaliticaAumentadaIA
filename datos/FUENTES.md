@@ -36,6 +36,31 @@ Todos los scripts tienen ayuda: `python scripts/<script>.py --help`.
 | **Otras variables** | Las tablas Hogar y Vivienda traen más información (NBI, materiales, servicios): se suman por sector igual que `TOTPER`. Solo se guardan totales por sector, nunca datos de personas |
 | **Alternativas del INEC** | Misma base en [SPSS](https://www.ecuadorencifras.gob.ec/documentos/web-inec/bd-censo/sector/BDD_CPV2022_SECTOR_SAV.zip) o [REDATAM](https://www.ecuadorencifras.gob.ec/documentos/web-inec/bd-censo/sector/2022_CPV_SECTOR_REDATAM.zip); nivel de [manzana](https://www.ecuadorencifras.gob.ec/documentos/web-inec/bd-censo/manzana/BDD_CPV2022_MANLOC_CSV.zip); consulta en línea en [REDATAM](https://redatam.inec.gob.ec/) |
 
+### 2.1 Población del Censo 2022 por parroquia (INEC) · módulo 07
+
+| | |
+|---|---|
+| **Qué** | Población total de cada parroquia del país (6 dígitos), sin polígonos |
+| **Dónde está** | `datos/publicos/INEC_Censo2022/poblacion_parroquias.csv` (1 042 parroquias, 16 938 986 habitantes) |
+| **Origen** | La misma base del Censo 2022 por sector de arriba, sumando `TOTPER` por provincia + cantón + parroquia |
+| **Volver a generar** | `python scripts/preparar_censo.py --nivel parroquia` (≈ 2 min de descarga y 5 s de cálculo) |
+| **Otra zona** | `--nivel parroquia --codigo 09` (solo Guayas) |
+| **Cómo se usa** | `ge.cargar_poblacion_parroquias()` · `ge.tasa_por_parroquia()` |
+| **Ojo** | Se une por código con los límites del INEC 2012 del curso: 11 parroquias creadas después (89 377 personas) no tienen polígono y se informan como "sin unir" |
+
+### 2.2 Emergencias del ECU 911 por parroquia (datos **reales**) · módulo 07
+
+| | |
+|---|---|
+| **Qué** | Emergencias coordinadas por el ECU 911 en 2022, contadas por parroquia, servicio (seguridad, tránsito, salud…) y subtipo (robo, violencia intrafamiliar…). Sin datos de personas ni coordenadas |
+| **Dónde está** | `datos/publicos/ECU911/emergencias_2022_parroquias.csv` (3 629 882 emergencias, ≈ 5 MB) |
+| **Página de origen** | [ECU911_Base de Emergencias](https://www.datosabiertos.gob.ec/dataset/base-de-emergencias), portal de datos abiertos del Ecuador. Archivos mensuales desde julio de 2021, con su diccionario de datos |
+| **Licencia** | Creative Commons Atribución (CC-BY): se puede usar citando "ECU 911" |
+| **Volver a generar** | `python scripts/descargar_ecu911.py` (≈ 420 MB temporales, ≈ 3 min); lista los meses con la [API del portal](https://www.datosabiertos.gob.ec/api/3/action/package_show?id=00c650e7-42a9-4f3c-9f29-45000091f8b3) |
+| **Otro año** | `--anio 2024` |
+| **Cómo se usa** | `ge.cargar_emergencias_ecu911()` · `ge.tasa_ecu911("robos")` |
+| **Ojo** | Son alertas **atendidas**, contadas donde se generó la alerta: no son delitos denunciados. Dependen de quién llama, de la cobertura y de dónde pasa la gente (el aeropuerto de Tababela, por ejemplo) |
+
 ## 3. OpenStreetMap
 
 | | |

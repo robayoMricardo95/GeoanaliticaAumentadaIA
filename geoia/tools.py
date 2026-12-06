@@ -15,8 +15,9 @@ Módulo 03 · tratamiento de datos: ``contar_calidad_coordenadas``, ``estandariz
 ``geocodificar_direccion``.
 Módulo 06 · accesibilidad: ``ruta_mas_corta``, ``isocrona``, ``poblacion_cubierta`` y
 ``zonas_desatendidas``.
-``HERRAMIENTAS_DATOS`` (11) y ``HERRAMIENTAS_ACCESIBILIDAD`` (4) son las de cada especialista;
-todas se reúnen en ``HERRAMIENTAS`` (15).
+Módulo 07 · estadística espacial: ``moran_global``, ``zonas_calientes`` y ``clusters_puntos``.
+``HERRAMIENTAS_DATOS`` (11), ``HERRAMIENTAS_ACCESIBILIDAD`` (4) y ``HERRAMIENTAS_ESTADISTICA`` (3)
+son las de cada especialista; todas se reúnen en ``HERRAMIENTAS`` (18).
 """
 
 from __future__ import annotations
@@ -556,6 +557,102 @@ def zonas_desatendidas(servicio: str = "upc", minutos: int = 15, modo: str = "a_
             "Calles y servicios: OpenStreetMap."), mapa
 
 
+# ---------------------------------------------------------------------------
+# Módulo 07 · Estadística espacial
+# ---------------------------------------------------------------------------
+
+CriterioVecinos = Literal["reina", "torre", "knn", "distancia"]
+
+
+class _ParametrosMoran(BaseModel):
+    tipo_delito: TipoDelito | None = Field(default=None, description="Tipo de delito (opcional; "
+                                           "sin él, todos los incidentes).")
+    criterio: CriterioVecinos = Field(
+        default="reina", description="Quién es vecino: 'reina' (comparten lado o esquina), "
+        "'torre' (solo lado), 'knn' (los 5 más cercanos) o 'distancia' (a menos de 10 km).")
+
+
+@tool("moran_global", args_schema=_ParametrosMoran)
+@_de_solo_lectura
+def moran_global(tipo_delito: str | None = None, criterio: str = "reina") -> str:
+    """Prueba si la tasa de incidentes simulados por parroquia (Ecuador continental, población
+    del Censo 2022) se agrupa en parroquias vecinas: I de Moran global con su p-valor y una
+    explicación sencilla. Sirve para "¿los robos se agrupan o es casualidad?"."""
+    from geoia import estadistica as ge
+
+    try:
+        r = ge.moran_global(tipo_delito=tipo_delito, criterio=criterio)
+    except ErrorGeoIA as error:
+        return str(error)
+    filtro = f" de {tipo_delito.lower()}" if tipo_delito else ""
+    return (f"Tasa{filtro} por 100 000 habitantes en {r['zonas']} parroquias (vecinos: "
+            f"{criterio}; {r['permutaciones']} permutaciones). {r['interpretacion']} Valor "
+            f"esperado si fuera azar: {ge._coma(r['esperado'])}. Islas excluidas: "
+            f"{', '.join(r['islas_excluidas']) or 'ninguna'}. Incidentes simulados; población "
+            "INEC, Censo 2022.")
+
+
+class _ParametrosCalientes(_ParametrosMoran):
+    metodo: Literal["lisa", "getis"] = Field(
+        default="lisa", description="'lisa' (zonas calientes, frías y atípicas) o 'getis' "
+        "(Getis-Ord: solo calientes y frías).")
+
+
+@tool("zonas_calientes", args_schema=_ParametrosCalientes, response_format="content_and_artifact")
+@_de_solo_lectura
+def zonas_calientes(tipo_delito: str | None = None, metodo: str = "lisa", criterio: str = "reina"):
+    """Dice y dibuja dónde están las parroquias calientes (tasa alta rodeada de altas), frías y
+    atípicas de incidentes simulados en Ecuador continental, con LISA o Getis-Ord."""
+    from geoia import estadistica as ge
+
+    try:
+        funcion = ge.lisa if metodo == "lisa" else ge.getis_ord
+        resultado = funcion(tipo_delito=tipo_delito, criterio=criterio)
+        mapa = ge.mapa_local(resultado)
+    except ErrorGeoIA as error:
+        return str(error), None
+    conteo = resultado.attrs["conteo"]
+    grupos = "; ".join(f"{g}: {n}" for g, n in conteo.items() if g != "No significativa")
+    caliente = "Alto-Alto" if metodo == "lisa" else "Caliente"
+    top = (resultado[resultado["grupo"] == caliente].sort_values("tasa", ascending=False)
+           .head(5))
+    ejemplos = ", ".join(f"{n} ({c})" for n, c in zip(top["nombre_visible"], top["canton"]))
+    filtro = f" de {tipo_delito.lower()}" if tipo_delito else ""
+    return (f"{'LISA' if metodo == 'lisa' else 'Getis-Ord Gi*'} de la tasa{filtro} por parroquia "
+            f"(p < 0,05, {resultado.attrs['permutaciones']} permutaciones): {grupos}. Con la "
+            "corrección por falsos descubrimientos quedan "
+            f"{resultado.attrs['significativas_fdr']} parroquias significativas. Ejemplos de zonas "
+            f"calientes: {ejemplos or 'ninguna'}. Incidentes simulados; población INEC 2022."), mapa
+
+
+class _ParametrosClusters(BaseModel):
+    tipo_delito: TipoDelito | None = Field(default=None, description="Tipo de delito (opcional).")
+    tamano_minimo: int = Field(default=100, ge=2, le=500,
+                               description="Cuántos incidentes hacen un grupo (2 a 500).")
+
+
+@tool("clusters_puntos", args_schema=_ParametrosClusters, response_format="content_and_artifact")
+@_de_solo_lectura
+def clusters_puntos(tipo_delito: str | None = None, tamano_minimo: int = 100):
+    """Busca y dibuja grupos densos de incidentes simulados en Quito urbano con HDBSCAN (deja
+    fuera el ruido). Recuerda que un grupo no es una prueba de que el patrón sea real."""
+    from geoia import estadistica as ge
+
+    try:
+        resultado = ge.clusters_puntos(tipo_delito, tamano_minimo)
+        mapa = ge.mapa_clusters(resultado)
+    except ErrorGeoIA as error:
+        return str(error), None
+    a = resultado.attrs
+    mayores = ge.resumen_clusters(resultado).head(3)["puntos"].tolist()
+    filtro = f" de {tipo_delito.lower()}" if tipo_delito else ""
+    return (f"HDBSCAN con tamaño mínimo {tamano_minimo}: {a['grupos']} grupos entre "
+            f"{a['puntos']} incidentes simulados{filtro} de Quito urbano; {a['ruido']} quedan "
+            f"como ruido. Los grupos más grandes tienen {', '.join(map(str, mayores)) or '—'} "
+            "puntos. Un grupo no es una prueba: para eso están Moran y LISA. Distancias en "
+            "EPSG:32717."), mapa
+
+
 #: Herramientas del especialista "datos y mapas" (módulos 01 a 03).
 HERRAMIENTAS_DATOS = [
     listar_provincias,
@@ -576,11 +673,15 @@ HERRAMIENTAS_DATOS = [
 #: Herramientas del especialista "accesibilidad" (módulo 06).
 HERRAMIENTAS_ACCESIBILIDAD = [ruta_mas_corta, isocrona, poblacion_cubierta, zonas_desatendidas]
 
+#: Herramientas del especialista "estadística espacial" (módulo 07).
+HERRAMIENTAS_ESTADISTICA = [moran_global, zonas_calientes, clusters_puntos]
+
 #: Todas las herramientas registradas (el agente único las usa todas).
-HERRAMIENTAS = HERRAMIENTAS_DATOS + HERRAMIENTAS_ACCESIBILIDAD
+HERRAMIENTAS = HERRAMIENTAS_DATOS + HERRAMIENTAS_ACCESIBILIDAD + HERRAMIENTAS_ESTADISTICA
 
 for _herramienta in HERRAMIENTAS:
     # Si el agente manda parámetros inválidos, responde con un mensaje en vez de fallar.
     _herramienta.handle_validation_error = _mensaje_validacion
 
-__all__ = ["HERRAMIENTAS", "HERRAMIENTAS_ACCESIBILIDAD", "HERRAMIENTAS_DATOS"]
+__all__ = ["HERRAMIENTAS", "HERRAMIENTAS_ACCESIBILIDAD", "HERRAMIENTAS_DATOS",
+           "HERRAMIENTAS_ESTADISTICA"]

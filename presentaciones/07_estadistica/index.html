@@ -1,0 +1,821 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Módulo 07 · Estadística espacial</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/theme/white.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
+  <style>
+/* GeoIA con Python · estilo común de las presentaciones (reveal.js 5.1, tema white).
+   Basado en el estilo de las charlas del autor ("Del agente al producto", IA Week 2026).
+   construir.py lo incrusta dentro de cada index.html. */
+
+:root {
+  --tinta: #1e2a3b;          /* texto principal */
+  --suave: #5d6b7e;          /* texto secundario */
+  --linea: #dfe4ec;
+  --fondo: #f7f8fb;
+  --caja: #ffffff;
+  --noche: #0f1e33;          /* portada, separadores y cierre */
+  --noche-2: #1c3557;
+  --acento: #2f5d8a;
+
+  --e1: #2b7a8b;             /* bloque 1 (petróleo) */
+  --e2: #3d7d5e;             /* bloque 2 (salvia)   */
+  --e3: #5a5fa8;             /* bloque 3 (índigo)   */
+  --e4: #b9802f;             /* bloque 4 (ámbar)    */
+  --bien: #2f7d55;
+  --mal: #b4443c;
+  --oro: #ffd166;
+}
+
+/* ------------------------------------------------------------- base */
+.reveal-viewport { background: var(--fondo); }
+.reveal { font-family: "Inter", system-ui, sans-serif; color: var(--tinta); font-size: 32px; }
+.reveal .slides section { text-align: left; }
+.reveal h1, .reveal h2, .reveal h3, .reveal h4 {
+  font-family: "Inter", system-ui, sans-serif; text-transform: none;
+  color: var(--tinta); letter-spacing: -0.02em; font-weight: 800;
+}
+.reveal h2 { font-size: 1.35em; margin-bottom: 0.4em; }
+.reveal h3 { font-size: 0.95em; color: var(--suave); font-weight: 600; margin: 0 0 0.3em; }
+.reveal p, .reveal li { line-height: 1.35; }
+.reveal li + li { margin-top: 0.3em; }
+.reveal strong, .reveal b { color: var(--acento); }
+.reveal code { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 0.85em; }
+.reveal a { color: var(--acento); }
+.reveal p.intro { font-size: 0.72em; margin: 0 0 0.4em; }
+.reveal ul.compacta, .reveal ol.compacta { font-size: 0.66em; margin-left: 1.1em; }
+.nota { font-size: 0.5em; color: var(--suave); margin-top: 0.6em; }
+.simulado {
+  display: inline-block; vertical-align: middle; margin-left: 10px; padding: 3px 12px;
+  border-radius: 999px; background: #fde2e1; color: #8a1c17; font-size: 0.4em; font-weight: 700;
+}
+
+/* ------------------------------------------------------------- cabecera de cada lámina */
+.cabecera { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; font-size: 0.5em; }
+.chip {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 5px 14px; border-radius: 999px; font-weight: 700; color: #fff; background: var(--tinta);
+}
+.chip.e1 { background: var(--e1); } .chip.e2 { background: var(--e2); }
+.chip.e3 { background: var(--e3); } .chip.e4 { background: var(--e4); }
+.donde { color: var(--suave); font-weight: 600; }
+/* A qué sección del cuaderno corresponde la lámina */
+.cabecera .cuaderno {
+  margin-left: auto; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap;
+  padding: 5px 14px; border-radius: 999px; font-weight: 700;
+  background: #fff; border: 2px solid var(--acento); color: var(--acento);
+}
+
+/* ------------------------------------------------------------- portada, separadores y cierre */
+.reveal .slides section.portada.centrada, .reveal .slides section.cierre { text-align: center; }
+.portada h1 { color: #fff; font-size: 2.3em; line-height: 1.05; margin: 0.2em 0 0.15em; }
+.portada .sub { color: #c9d6ea; font-size: 0.95em; }
+.portada .autor { color: #fff; font-size: 0.8em; font-weight: 700; margin: 0.6em 0 0; }
+.portada .quien { color: #93a7c4; font-size: 0.6em; margin-top: 0.3em; }
+.portada .teclas { color: #93a7c4; font-size: 0.42em; margin-top: 1.2em; }
+.objetivo {
+  margin: 1.1em auto 0; max-width: 1050px; padding: 18px 24px; border-radius: 14px; text-align: left;
+  background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.18);
+  color: #e6edf7; font-size: 0.66em; line-height: 1.45;
+}
+.objetivo b, .portada b { color: var(--oro); }
+
+.separador .numero { color: rgba(255,255,255,0.6); font-size: 0.9em; font-weight: 800; margin: 0; }
+.reveal .separador h1 { color: #fff; font-size: 1.7em; line-height: 1.1; margin: 0.15em 0 0.2em; }
+.separador .que { color: rgba(255,255,255,0.92); font-size: 0.72em; max-width: 1000px; }
+.separador .ruta-nb { margin-top: 0.6em; display: grid; gap: 9px; max-width: 1050px; }
+.separador .ruta-nb div {
+  display: flex; gap: 16px; align-items: baseline; padding: 9px 18px; border-radius: 12px;
+  background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16);
+  color: #e6edf7; font-size: 0.52em;
+}
+.separador .ruta-nb b { color: var(--oro); min-width: 74px; }
+.separador .ruta-nb div.mo { border-color: rgba(255,209,102,0.55); }
+.separador .vuelta {
+  display: inline-block; margin-top: 0.8em; padding: 8px 16px; border-radius: 10px;
+  background: rgba(255,255,255,0.15); color: #fff; font-size: 0.52em; font-weight: 600;
+}
+
+.cierre h1 { color: #fff; font-size: 1.7em; margin-bottom: 0.4em; }
+.valor-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; text-align: left; }
+.valor-card {
+  background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.16);
+  border-radius: 14px; padding: 14px 18px; border-top: 5px solid var(--oro);
+}
+.valor-card h4 { color: #fff; font-size: 0.6em; margin: 0 0 0.35em; }
+.valor-card p { color: #d5deeb; font-size: 0.48em; line-height: 1.4; margin: 0; }
+.valor-card b { color: var(--oro); }
+.cierre .frase-cierre { color: #e6edf7; font-size: 0.72em; max-width: 1050px; margin: 0.9em auto 0; }
+.cierre .frase-cierre b { color: var(--oro); }
+
+/* ------------------------------------------------------------- piezas */
+.dos { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
+.tres { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.cuatro { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.caja {
+  background: var(--caja); border: 1px solid var(--linea); border-radius: 14px;
+  padding: 14px 18px; font-size: 0.6em;
+}
+.caja h3 { font-size: 1.1em; color: var(--tinta); font-weight: 800; margin: 0 0 0.3em; }
+.caja p { margin: 0.35em 0; }
+.caja ul, .caja ol { margin: 0.2em 0 0 1.1em; }
+.caja.bien { border-left: 7px solid var(--bien); }
+.caja.mal { border-left: 7px solid var(--mal); }
+
+/* Tarjetas de definición: título, pregunta y ejemplo */
+.def {
+  background: var(--caja); border: 1px solid var(--linea); border-radius: 16px;
+  padding: 16px 20px; font-size: 0.56em; border-top: 8px solid var(--e1);
+}
+.def.e2 { border-top-color: var(--e2); } .def.e3 { border-top-color: var(--e3); } .def.e4 { border-top-color: var(--e4); }
+.def h4 { font-size: 1.3em; color: var(--tinta); margin: 0.1em 0 0.25em; letter-spacing: -0.01em; }
+.def .pregunta { color: var(--suave); font-weight: 600; margin: 0 0 0.45em; }
+.def .ejemplo { margin-top: 0.5em; padding: 7px 12px; border-radius: 10px; background: var(--fondo); }
+.def svg { display: block; height: 84px; margin: 0 auto 6px; }
+.def .num { font-size: 1.9em; font-weight: 800; color: var(--suave); line-height: 1; }
+
+/* Lo que se dice en voz alta */
+.gancho {
+  margin-top: 0.5em; padding: 12px 22px; border-radius: 14px; font-size: 0.62em;
+  background: #fff7e6; border-left: 7px solid #e0a800; font-style: italic;
+}
+/* Sin rótulo: el público no debe leer "gancho" ni "chiste". */
+.curioso {
+  margin-top: 0.5em; padding: 10px 20px; border-radius: 14px; font-size: 0.56em;
+  background: #fff7e6; border-left: 7px solid #e0a800;
+}
+.curioso p { margin: 0.25em 0; }
+.mini-cadena { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0.3em 0; color: var(--suave); }
+.mini-cadena span {
+  font-family: "JetBrains Mono", monospace; font-size: 0.9em; padding: 3px 10px; border-radius: 8px;
+  background: #fff; border: 1px solid #e8d3a0; color: var(--tinta);
+}
+.fuente { font-size: 0.38em; color: var(--suave); margin: 0.6em 0 0; }
+.fuente::before { content: "📚 "; }
+.regla {
+  margin-top: 0.5em; padding: 11px 20px; border-radius: 14px; font-size: 0.6em;
+  background: #eef0f8; border-left: 7px solid var(--e3);
+}
+.regla code { background: #fff; padding: 2px 8px; border-radius: 6px; }
+.frase {
+  font-size: 1em; font-weight: 800; line-height: 1.25; margin: 0.5em 0 0;
+  border-left: 7px solid var(--acento); padding-left: 0.55em;
+}
+
+/* Tablas */
+.reveal table { font-size: 0.52em; border-collapse: collapse; width: 100%; margin: 0.3em 0; background: var(--caja); }
+.reveal table th { background: #eef2f7; font-weight: 700; }
+.reveal table th, .reveal table td { border: 1px solid var(--linea); padding: 6px 12px; vertical-align: top; }
+.reveal td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.reveal table.mapa-clase td:first-child { font-weight: 700; color: var(--suave); white-space: nowrap; }
+.reveal table.mapa-clase td.nb { font-weight: 700; color: var(--acento); white-space: nowrap; }
+.reveal table.mapa-clase tr.solo td { color: var(--suave); }
+.reveal table.compacta { font-size: 0.44em; }
+.reveal table.compacta th, .reveal table.compacta td { padding: 4px 10px; }
+
+/* Figuras */
+.reveal figure { margin: 0; text-align: center; }
+.reveal figure img { max-width: 100%; max-height: 420px; margin: 0; border-radius: 10px; border: 1px solid var(--linea); }
+.reveal figcaption { font-size: 0.4em; color: var(--suave); margin-top: 4px; }
+
+/* Línea de tiempo */
+.linea-tiempo { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; margin-top: 0.3em; }
+.hito {
+  background: var(--caja); border: 1px solid var(--linea); border-radius: 14px; padding: 12px 14px;
+  font-size: 0.48em; border-top: 6px solid var(--acento);
+}
+.hito .anio { font-size: 1.6em; font-weight: 800; color: var(--acento); line-height: 1; }
+.hito p { margin: 0.4em 0 0; }
+.hito .porque { color: var(--suave); font-style: italic; }
+
+/* Flujo de pasos */
+.flujo { display: flex; align-items: stretch; gap: 10px; margin: 0.4em 0; }
+.paso {
+  flex: 1; background: var(--caja); border: 2px solid var(--acento); border-radius: 12px;
+  padding: 10px 14px; font-size: 0.52em; font-weight: 700;
+}
+.paso small { display: block; font-weight: 400; color: var(--suave); margin-top: 4px; }
+.flecha { align-self: center; color: var(--suave); font-size: 0.9em; }
+
+/* ------------------------------------------------------------- ruta: resumen de la clase en etapas */
+.ruta { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 0.3em; }
+.etapa {
+  background: var(--caja); border: 1px solid var(--linea); border-radius: 16px;
+  padding: 14px 16px; font-size: 0.5em; border-top: 8px solid var(--e1);
+  display: flex; flex-direction: column; gap: 8px;
+}
+.etapa.e2 { border-top-color: var(--e2); } .etapa.e3 { border-top-color: var(--e3); } .etapa.e4 { border-top-color: var(--e4); }
+.etapa .tope { display: flex; align-items: center; justify-content: space-between; }
+.etapa .num { font-size: 2.2em; font-weight: 800; color: var(--suave); line-height: 1; }
+.etapa svg { height: 58px; width: auto; }
+.etapa h4 { font-size: 1.3em; margin: 0; letter-spacing: -0.01em; line-height: 1.15; }
+.etapa .bloque { padding: 7px 10px; border-radius: 10px; background: var(--fondo); line-height: 1.35; }
+.etapa .rotulo {
+  display: block; font-size: 0.78em; font-weight: 800; text-transform: uppercase;
+  letter-spacing: 0.04em; color: var(--suave); margin-bottom: 2px;
+}
+.etapa .pie-etapa { margin-top: auto; font-weight: 700; color: var(--acento); font-size: 0.95em; }
+.etapa.e1 .rotulo { color: var(--e1); } .etapa.e2 .rotulo { color: var(--e2); }
+.etapa.e3 .rotulo { color: var(--e3); } .etapa.e4 .rotulo { color: var(--e4); }
+
+/* ------------------------------------------------------------- el motor compartido */
+.motores { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.motor {
+  display: flex; flex-direction: column; gap: 4px; padding: 10px 16px; border-radius: 14px;
+  background: #1e2a3b; color: #e6edf7; font-size: 0.52em;
+}
+.motor b { color: var(--oro); font-size: 1.5em; letter-spacing: 0.02em; }
+.motor .puerta { color: #93a7c4; font-size: 0.92em; }
+.motor code { color: #fff; }
+
+/* ------------------------------------------------------------- cadena de conceptos conectados */
+.cadena { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr; gap: 8px; align-items: center; }
+.eslabon { display: flex; flex-direction: column; gap: 8px; }
+.eslabon .def { font-size: 0.48em; padding: 10px 14px; }
+.eslabon .def h4 { font-size: 1.25em; }
+.paso-cadena {
+  font-size: 0.42em; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em;
+  color: var(--suave); text-align: center;
+}
+
+/* ------------------------------------------------------------- John Snow: el de la serie y el real */
+.dos-snow { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; max-width: 900px; margin: 0.4em auto 0; }
+.snow-carta {
+  background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.18); border-radius: 16px;
+  padding: 16px; color: #e6edf7; font-size: 0.55em;
+}
+.snow-carta img, .snow-carta svg { height: 270px; width: auto; margin: 0 auto 8px; display: block; border-radius: 10px; }
+.snow-carta p { margin: 0; }
+/* ------------------------------------------------------------- preguntas al público y relaciones */
+.quiz { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.quiz .caja { display: flex; flex-direction: column; justify-content: space-between; min-height: 120px; font-size: 0.6em; }
+.quiz .respuesta {
+  align-self: flex-start; margin-top: 8px; padding: 4px 14px; border-radius: 999px;
+  background: var(--e1); color: #fff; font-weight: 800;
+}
+.relaciones { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+.relaciones .def { font-size: 0.48em; padding: 10px 12px; text-align: center; }
+.relaciones .def svg { height: 60px; }
+.pasos-v { display: grid; gap: 8px; }
+.pasos-v .paso { font-size: 0.62em; }
+.pasos-v .paso small { font-size: 0.88em; }
+.snow-carta img.recorte { width: 100%; height: 270px; object-fit: cover; object-position: center top; }
+.snow-carta .derechos { font-size: 0.7em; color: #93a7c4; margin-top: 4px; }
+
+/* ------------------------------------------------------------- módulo 02: lasaña, puente con el 01 y cortes */
+.reveal svg.lasana { display: block; width: 100%; max-height: 430px; margin: 0 auto; }
+.def .viene {
+  font-size: 0.85em; color: var(--suave); background: var(--fondo); border-radius: 999px;
+  padding: 3px 10px; display: inline-block; margin-bottom: 6px;
+}
+.cortes .caja p { margin: 0.25em 0; }
+.cortes .usar { color: var(--bien); }
+.cortes .usar b { color: var(--bien); }
+.cortes .cuidado { color: var(--mal); }
+.cortes .cuidado b { color: var(--mal); }
+.geo .def { padding: 8px 14px; font-size: 0.5em; }
+.geo .def svg { height: 46px; margin-bottom: 2px; }
+.geo .def h4 { font-size: 1.15em; }
+
+/* ------------------------------------------------------------- lámina de los tres cortes (módulo 02) */
+.cortes3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.cortes3 .corte { display: flex; flex-direction: column; gap: 6px; }
+.cortes3 img { width: 100%; max-height: 380px; object-fit: contain; margin: 0; }
+.cortes3 .caja { font-size: 0.46em; padding: 8px 12px; }
+.cortes3 .caja p { margin: 0.15em 0; }
+.cortes3 .usar, .cortes3 .usar b { color: var(--bien); }
+.cortes3 .cuidado, .cortes3 .cuidado b { color: var(--mal); }
+.lamina-cortes h2 { margin-bottom: 0.2em; }
+.cortes3 .calculo b { color: var(--acento); }
+
+/* ------------------------------------------------------------- módulo 03: los seis filtros del semáforo */
+.semaforo-pasos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 0.3em; }
+.semaforo-pasos .sp {
+  background: var(--caja); border: 1px solid var(--linea); border-left: 8px solid #8a96a8;
+  border-radius: 12px; padding: 8px 14px; font-size: 0.5em; font-weight: 700; line-height: 1.3;
+}
+.semaforo-pasos .sp b { display: inline-block; min-width: 1.4em; color: var(--suave); font-size: 1.3em; }
+.semaforo-pasos .sp small { display: block; font-weight: 600; color: var(--suave); margin-top: 3px; }
+.semaforo-pasos .sp.verde { border-left-color: #1a9850; }
+.semaforo-pasos .sp.amarillo { border-left-color: #e0b400; }
+.semaforo-pasos .sp.naranja { border-left-color: #f46d43; }
+.semaforo-pasos .sp.rojo { border-left-color: #d73027; }
+.caja.registro { font-size: 0.62em; }
+.caja.registro table { font-size: 0.92em; margin: 0.2em 0 0; }
+.caja.registro td { padding: 5px 8px; }
+.caja.con-codigo pre { font-size: 0.95em; margin: 0.4em 0; }
+.semaforo-pasos .sp { font-size: 0.56em; }
+.semaforo-pasos .sp small { font-size: 0.9em; }
+
+/* ------------------------------------------------------------- módulo 03: revisión del 4 de diciembre */
+.reveal table.ejemplos-ia { font-size: 0.44em; }
+.reveal table.ejemplos-ia td { padding: 6px 10px; }
+.reveal table.ejemplos-ia td.mal { color: var(--mal); }
+.reveal table.ejemplos-ia td.bien { color: var(--bien); font-weight: 600; }
+.herramientas .def { font-size: 0.5em; }
+.herramientas .def p { margin: 0.3em 0; }
+.herramientas .bien { color: var(--bien); }
+.herramientas .mal { color: var(--mal); }
+.etiqueta { font-size: 0.6em; padding: 2px 10px; border-radius: 999px; vertical-align: middle; margin-left: 6px; }
+.etiqueta.pago { background: #fbe9e7; color: var(--mal); }
+.etiqueta.gratis { background: #e3f2e8; color: var(--bien); }
+.escalera { display: grid; gap: 8px; margin-top: 0.3em; }
+.peldano {
+  display: grid; grid-template-columns: 46px 1fr 1fr; align-items: center; gap: 12px;
+  background: var(--caja); border: 1px solid var(--linea); border-radius: 12px; padding: 8px 14px;
+  font-size: 0.55em;
+}
+.peldano .n { font-size: 1.6em; font-weight: 800; color: var(--suave); text-align: center; }
+.peldano .q { font-weight: 700; }
+.peldano .si { padding: 5px 12px; border-radius: 10px; border-left: 7px solid; background: var(--fondo); }
+.peldano .si.verde { border-color: #1a9850; } .peldano .si.amarillo { border-color: #e0b400; }
+.peldano .si.naranja { border-color: #f46d43; } .peldano .si.rojo { border-color: #d73027; }
+.reveal table.versiones { font-size: 0.5em; }
+.reveal table.versiones .no { color: var(--mal); }
+.reveal table.versiones .ok { color: var(--bien); font-weight: 800; }
+.reveal table.versiones tr.elegida td { background: #e3f2e8; }
+.divisiones { display: flex; flex-wrap: wrap; gap: 8px; font-size: 0.5em; }
+.divisiones span { padding: 5px 12px; border-radius: 10px; background: var(--caja); border: 1px solid var(--linea); font-family: "JetBrains Mono", monospace; }
+.divisiones span.no { color: var(--mal); }
+.divisiones span.ok { color: var(--bien); border: 2px solid var(--bien); background: #e3f2e8; }
+.reveal table.ejemplos-ia { font-size: 0.4em; }
+.reveal table.ejemplos-ia span.mal { color: var(--mal); font-weight: 600; }
+.reveal table.ejemplos-ia span.bien { color: var(--bien); font-weight: 700; }
+.cuatro.chicas .caja { font-size: 0.46em; padding: 8px 12px; }
+
+.reveal svg.maqueta { width: 100%; max-height: 330px; }
+.reveal table .no { color: var(--mal); font-weight: 700; }
+.reveal table .ok { color: var(--bien); font-weight: 700; }
+
+/* ------------------------------------------------------------- módulo 04: bosquejo, pasos, historia y revisión */
+.reveal svg.bosquejo { width: 100%; max-height: 430px; }
+.reveal table.funciones { font-size: 0.46em; }
+.reveal table.funciones td:first-child { font-weight: 800; color: #b9802f; text-align: center; }
+.pasos-tablero { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+.pasos-tablero .pt {
+  display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: 12px;
+  background: var(--caja); border: 1px solid var(--linea); border-top: 6px solid var(--e3); font-size: 0.46em;
+}
+.pasos-tablero .pt b { font-family: "JetBrains Mono", monospace; color: var(--e3); }
+.pasos-tablero .pt span { font-weight: 700; }
+.pasos-tablero .pt code { font-size: 0.9em; color: var(--suave); }
+.pasos-tablero .pt.fin { border-top-color: var(--bien); background: #f2f8f4; }
+.historia { display: grid; grid-template-columns: 1fr auto 1.5fr auto 1fr; gap: 10px; align-items: center; }
+.historia .momento { background: var(--caja); border: 1px solid var(--linea); border-radius: 14px; padding: 10px 14px; font-size: 0.5em; }
+.historia .momento p { margin: 0.2em 0; }
+.historia .dia { display: inline-block; font-weight: 800; color: #fff; background: var(--e4); border-radius: 999px; padding: 2px 12px; margin-bottom: 4px; }
+.reveal table.tabla-vistas { font-size: 0.85em; margin: 0.3em 0 0; }
+.reveal table.tabla-vistas td { font-family: "JetBrains Mono", monospace; }
+.reveal table.revision { font-size: 0.47em; }
+.reveal table.revision td:first-child { white-space: nowrap; }
+</style>
+</head>
+<body>
+<div class="reveal"><div class="slides">
+
+<!-- ================================================================== 1 · PORTADA -->
+<section class="portada centrada" data-background-gradient="linear-gradient(135deg, #0f1e33 0%, #1c3557 100%)">
+  <p class="quien">GeoIA con Python · Módulo 07</p>
+  <h1>Estadística espacial</h1>
+  <p class="sub">¿Los delitos se agrupan de verdad o es casualidad?</p>
+  <p class="autor">Ricardo Robayo Martínez</p>
+  <p class="quien">Sociedad Ecuatoriana de Estadística · 2026</p>
+  <div class="objetivo">
+    <b>Objetivo:</b> pasar de "el mapa muestra un patrón" a "el patrón es <b>significativo</b>": elegir la
+    <b>escala</b> y los <b>vecinos</b>, medir la autocorrelación con el <b>I de Moran</b>, ubicar las zonas
+    <b>calientes</b> con LISA y Getis-Ord, agrupar puntos con <b>HDBSCAN</b>, y probarlo todo con <b>datos reales</b>: las 3,6 millones de emergencias del
+    <b>ECU 911</b> en 2022. Cuaderno: <code>07_estadistica.ipynb</code>.
+  </div>
+  <p class="teclas">← → para avanzar · S abre las notas del expositor · cada lámina dice a qué sección del cuaderno ir</p>
+  <aside class="notes">
+    Datos: tasa de incidentes simulados por parroquia de Ecuador continental con la población del Censo 2022 del
+    INEC por parroquia (preparada con scripts/preparar_censo.py --nivel parroquia), y un dato real: la densidad de
+    población por sector censal de Quito urbano. Nuevo especialista del agente: "estadística espacial".
+  </aside>
+</section>
+
+<!-- ================================================================== 2 · APERTURA -->
+<section>
+  <div class="cabecera"><span class="chip">Apertura</span><span class="donde">La pregunta del módulo</span></div>
+  <h2>El detector de mentiras del mapa</h2>
+  <div class="dos" style="grid-template-columns: 1fr auto 1fr; align-items:center">
+    <div class="caja mal"><h3>Lo que dice el mapa</h3>
+      <p>"Mire: los robos se concentran en estas parroquias." El ojo siempre encuentra figuras, como caras en las
+      nubes. Con 1 000 parroquias, algunas saldrán juntas por pura suerte.</p></div>
+    <div class="flecha" style="font-size:1.4em">→</div>
+    <div class="caja bien"><h3>Lo que prueba la estadística</h3>
+      <p>"Las parroquias vecinas se parecen <b>más de lo que daría el azar</b> (p = 0,001), y estas son las zonas
+      calientes." Un número, una prueba y un mapa.</p></div>
+  </div>
+  <p class="gancho">"Moran es el detector de mentiras del mapa: el mapa dice que hay un patrón; Moran dice si es verdad o si tu cerebro está viendo caras en las nubes."</p>
+  <aside class="notes">Enlazar con el mapa de calor del módulo 02: ese mapa "sugiere". Hoy se prueba.</aside>
+</section>
+
+<!-- ================================================================== 3 · LA CLASE DE HOY -->
+<section>
+  <div class="cabecera"><span class="chip">La clase de hoy</span><span class="donde">De la escala a las zonas calientes</span></div>
+  <h2>Cuatro preguntas, en orden</h2>
+  <div class="ruta">
+    <div class="etapa e1 fragment">
+      <div class="tope"><span class="num">1</span>
+        <svg viewBox="0 0 60 60"><rect x="6" y="6" width="22" height="22" fill="#2b7a8b"/><rect x="32" y="6" width="22" height="22" fill="#a6cfd8"/><rect x="6" y="32" width="22" height="22" fill="#a6cfd8"/><rect x="32" y="32" width="22" height="22" fill="#2b7a8b"/></svg></div>
+      <h4>¿A qué escala?</h4>
+      <div class="bloque"><span class="rotulo">¿Qué es?</span>Autocorrelación: cuánto se parece un lugar a sus vecinos.</div>
+      <div class="bloque"><span class="rotulo">Veremos</span>Tres patrones y la densidad real de Quito.</div>
+      <div class="pie-etapa">📓 Cuaderno §0–§1</div>
+    </div>
+    <div class="etapa e3 fragment">
+      <div class="tope"><span class="num">2</span>
+        <svg viewBox="0 0 60 60"><rect x="22" y="22" width="16" height="16" fill="#5a5fa8"/><rect x="22" y="4" width="16" height="16" fill="#c9cbe6"/><rect x="22" y="40" width="16" height="16" fill="#c9cbe6"/><rect x="4" y="22" width="16" height="16" fill="#c9cbe6"/><rect x="40" y="22" width="16" height="16" fill="#c9cbe6"/></svg></div>
+      <h4>¿Quién es vecino?</h4>
+      <div class="bloque"><span class="rotulo">¿Qué es?</span>La matriz de pesos: una decisión que cambia el resultado.</div>
+      <div class="bloque"><span class="rotulo">Veremos</span>Torre, alfil, reina, k vecinos y distancia.</div>
+      <div class="pie-etapa">📓 Cuaderno §2</div>
+    </div>
+    <div class="etapa e4 fragment">
+      <div class="tope"><span class="num">3</span>
+        <svg viewBox="0 0 60 60"><path d="M8 52 L52 8" stroke="#b9802f" stroke-width="4"/><circle cx="16" cy="40" r="3" fill="#b9802f"/><circle cx="26" cy="34" r="3" fill="#b9802f"/><circle cx="34" cy="22" r="3" fill="#b9802f"/><circle cx="44" cy="18" r="3" fill="#b9802f"/><circle cx="20" cy="46" r="3" fill="#b9802f"/></svg></div>
+      <h4>¿Se agrupan?</h4>
+      <div class="bloque"><span class="rotulo">¿Qué es?</span>El I de Moran: un número y una prueba.</div>
+      <div class="bloque"><span class="rotulo">Veremos</span>Tasa frente a conteo y el diagrama de Moran.</div>
+      <div class="pie-etapa">📓 Cuaderno §3</div>
+    </div>
+    <div class="etapa e2 fragment">
+      <div class="tope"><span class="num">4</span>
+        <svg viewBox="0 0 60 60"><circle cx="20" cy="22" r="10" fill="#d7191c" opacity="0.8"/><circle cx="42" cy="40" r="10" fill="#2c7bb6" opacity="0.8"/><circle cx="44" cy="16" r="5" fill="#fdae61"/></svg></div>
+      <h4>¿Dónde?</h4>
+      <div class="bloque"><span class="rotulo">¿Qué es?</span>Indicadores locales y grupos de puntos.</div>
+      <div class="bloque"><span class="rotulo">Veremos</span>LISA, Getis-Ord, HDBSCAN y el <b>Ecuador real</b> con el ECU 911.</div>
+      <div class="pie-etapa">📓 Cuaderno §4–§9</div>
+    </div>
+  </div>
+  <p class="frase fragment">Moran dice <b>si</b> hay patrón; los indicadores locales dicen <b>dónde</b>.</p>
+  <aside class="notes">Contar la clase en un minuto. Calendario del día 7: escala 20 min, pesos 25, Moran 25, descanso 10, LISA 20, Getis-Ord 10, HDBSCAN 20, agente y cierre 15.</aside>
+</section>
+
+<!-- ================================================================== 4 · ESCALA Y AUTOCORRELACIÓN -->
+<section>
+  <div class="cabecera"><span class="chip e1">1 · Escala</span><span class="donde">Tobler hecho número</span><span class="cuaderno">📓 Cuaderno §1</span></div>
+  <h2>Autocorrelación: positiva, negativa o ninguna</h2>
+  <div class="tres">
+    <div class="caja bien"><h3>Positiva · I = 0,90</h3><p>Lo alto rodeado de alto. Un derrame que disminuye al alejarse; contagios en poblaciones vecinas.</p></div>
+    <div class="caja mal"><h3>Negativa · I = -1</h3><p>Lo alto rodeado de bajo, como un tablero de ajedrez. Árboles grandes separados por la competencia.</p></div>
+    <div class="caja"><h3>Ninguna · I ≈ 0</h3><p>Los valores no dependen de los vecinos. Lanzar arroz al piso.</p></div>
+  </div>
+  <div class="dos" style="margin-top:0.5em">
+    <div class="caja"><h3>La escala se elige y se dice</h3><p>Densidad de población de Quito (dato real, Censo 2022): <b>I = 0,50</b> por sector censal, <b>0,45</b> por zona censal. Mismo fenómeno, otro número.</p></div>
+    <div class="caja"><h3>Los árboles</h3><p>Con parcelas de 10 m la autocorrelación sale negativa; con parcelas de 1 m, positiva. La escala puede <b>cambiar el signo</b>. Es la unidad de área modificable del módulo 02.</p></div>
+  </div>
+  <p class="gancho">"La autocorrelación es como el precio de las casas: si su vecino vende caro, usted también quiere vender caro. Eso no es especulación inmobiliaria, es Tobler."</p>
+  <aside class="notes">Por qué importa: muchos métodos clásicos suponen observaciones independientes; con autocorrelación, las varianzas salen mal. Pero también se aprovecha: es la base de la interpolación del módulo 08. Las cifras de los tres patrones son de la malla de 10 × 10 del cuaderno.</aside>
+</section>
+
+<!-- ================================================================== 5 · VECINOS -->
+<section>
+  <div class="cabecera"><span class="chip e3">2 · Vecinos</span><span class="donde">La matriz de pesos</span><span class="cuaderno">📓 Cuaderno §2.1</span></div>
+  <h2>¿Quién es mi vecino?</h2>
+  <div class="dos" style="grid-template-columns: 1.3fr 1fr; align-items:center">
+    <table class="compacta">
+      <tr><th>Criterio</th><th>Regla</th><th>Como en el ajedrez</th><th>Centro · esquina (3 × 3)</th></tr>
+      <tr><td>Torre</td><td>Comparte un lado</td><td>Línea recta</td><td>4 · 2</td></tr>
+      <tr><td>Alfil</td><td>Solo una esquina</td><td>Diagonal</td><td>4 · 1</td></tr>
+      <tr><td>Reina</td><td>Lado o esquina</td><td>Las dos cosas</td><td>8 · 3</td></tr>
+      <tr><td>K vecinos</td><td>Los k centros más próximos</td><td>Exactamente k amigos</td><td>k · k</td></tr>
+      <tr><td>Distancia</td><td>Todos a menos de X metros</td><td>Los de mi radio</td><td>depende</td></tr>
+    </table>
+    <svg viewBox="0 0 180 180" role="img" aria-label="Malla de 3 por 3: la reina incluye lados y esquinas">
+      <g stroke="#fff" stroke-width="3">
+        <rect x="0" y="0" width="60" height="60" fill="#c9cbe6"/><rect x="60" y="0" width="60" height="60" fill="#5a5fa8"/><rect x="120" y="0" width="60" height="60" fill="#c9cbe6"/>
+        <rect x="0" y="60" width="60" height="60" fill="#5a5fa8"/><rect x="60" y="60" width="60" height="60" fill="#0f1e33"/><rect x="120" y="60" width="60" height="60" fill="#5a5fa8"/>
+        <rect x="0" y="120" width="60" height="60" fill="#c9cbe6"/><rect x="60" y="120" width="60" height="60" fill="#5a5fa8"/><rect x="120" y="120" width="60" height="60" fill="#c9cbe6"/>
+      </g>
+      <text x="90" y="96" fill="#fff" font-size="16" text-anchor="middle">yo</text>
+    </svg>
+  </div>
+  <p class="intro">Oscuro: torre. Claro: alfil. Los dos juntos: reina. Los pesos se <b>estandarizan por filas</b>: cada vecino pesa 1 / número de vecinos, para que una zona con 8 vecinos no pese el doble que una con 4.</p>
+  <p class="gancho">"Elegir vecinos es como armar la lista de invitados a un matrimonio: si invitas solo a los de la pared de al lado (torre), quedas mal con los de la esquina."</p>
+  <aside class="notes">En libpysal: Rook, Queen, KNN y DistanceBand. El alfil solo se muestra en la malla: en mapas reales casi no hay zonas que compartan solo una esquina.</aside>
+</section>
+
+<!-- ================================================================== 6 · VECINOS EN LAS PARROQUIAS -->
+<section>
+  <div class="cabecera"><span class="chip e3">2 · Vecinos</span><span class="donde">Cinco criterios, cinco historias</span><span class="cuaderno">📓 Cuaderno §2.2–§2.3</span></div>
+  <h2>Las parroquias de Ecuador continental</h2>
+  <table class="compacta">
+    <tr><th>Criterio</th><th>Vecinos (promedio)</th><th>Islas</th><th>Qué cuenta</th></tr>
+    <tr><td>Torre</td><td>5,6</td><td>4</td><td>Solo fronteras compartidas</td></tr>
+    <tr><td>Reina estricta</td><td>5,6</td><td>4</td><td>Cuenca urbana y Huaquillas quedan "solas"</td></tr>
+    <tr><td>Reina con 10 m de tolerancia</td><td>5,7</td><td><b>2</b></td><td>Solo las islas reales: Jambelí y Puná</td></tr>
+    <tr><td>5 vecinos más cercanos</td><td>5,0</td><td>0</td><td>Nunca hay islas</td></tr>
+    <tr><td>A menos de 10 km</td><td>2,4</td><td><b>381</b></td><td>Las parroquias grandes tienen el centro lejos</td></tr>
+  </table>
+  <div class="dos" style="margin-top:0.5em">
+    <div class="caja mal"><h3>El mapa tiene rendijas</h3><p>Los límites del INEC de 2012 tienen huecos invisibles entre polígonos. Por eso Cuenca urbana sale sin vecinos con la reina estricta.</p></div>
+    <div class="caja"><h3>¿Y las islas?</h3><p>Una zona sin vecinos no se puede comparar con ellos: se <b>informa</b> y se excluye de las pruebas. Galápagos queda fuera.</p></div>
+  </div>
+  <p class="fuente">Fuente: tasa de incidentes simulados por parroquia; población INEC, Censo 2022 (1 023 parroquias con población y polígono).</p>
+  <aside class="notes">Porcentaje de pesos no nulos: enlaces existentes sobre todas las combinaciones posibles; con 1 023 parroquias es 0,56 %. 11 parroquias creadas después de 2012 (89 377 personas) no tienen polígono: se informan como "sin unir".</aside>
+</section>
+
+<!-- ================================================================== 7 · AL CUADERNO §0–§2 -->
+<section class="separador" data-background-gradient="linear-gradient(135deg, #0f1e33 0%, #1c3557 100%)">
+  <p class="numero">Ahora, al cuaderno</p>
+  <h1>📓 Cuaderno §0 a §2 · Escala y vecinos</h1>
+  <p class="que">Tres patrones, la densidad real de Quito y cinco criterios de vecindad.</p>
+  <div class="ruta-nb">
+    <div><b>§0</b>Las librerías de hoy</div>
+    <div><b>§1</b>Agrupado, ajedrez y azar; densidad por sector y por zona</div>
+    <div><b>§2</b>Torre, alfil y reina en la malla; las islas de las parroquias</div>
+  </div>
+  <span class="vuelta">Volvemos a la presentación en la lámina 8 · El I de Moran</span>
+</section>
+
+<!-- ================================================================== 8 · MORAN -->
+<section>
+  <div class="cabecera"><span class="chip e4">3 · Moran</span><span class="donde">Un número y una prueba</span><span class="cuaderno">📓 Cuaderno §3</span></div>
+  <h2>El I de Moran: ¿los vecinos se parecen?</h2>
+  <div class="cadena" style="grid-template-columns: 1fr auto 1fr auto 1fr">
+    <div class="eslabon"><span class="paso-cadena">1 · Medir</span><div class="def e4"><p class="pregunta">I va de -1 (ajedrez) a +1 (agrupado); cerca de 0, sin patrón</p></div></div>
+    <div class="flecha">→</div>
+    <div class="eslabon"><span class="paso-cadena">2 · Barajar</span><div class="def e4"><p class="pregunta">Se reordenan los valores al azar 999 veces</p></div></div>
+    <div class="flecha">→</div>
+    <div class="eslabon"><span class="paso-cadena">3 · Comparar</span><div class="def e4"><p class="pregunta">¿Cuántas veces el azar dio un I tan alto? Ese es el p-valor</p></div></div>
+  </div>
+  <table class="compacta" style="margin-top:0.5em">
+    <tr><th>Tasa por 100 000 hab. por parroquia (reina)</th><th>I</th><th>p-valor</th></tr>
+    <tr><td>Todos los incidentes</td><td>0,176</td><td>0,001</td></tr>
+    <tr><td>Robos a personas</td><td>0,259</td><td>0,001</td></tr>
+    <tr><td>Conteo (no tasa) de todos los incidentes</td><td>0,008</td><td>no significativo</td></tr>
+  </table>
+  <div class="dos" style="margin-top:0.4em">
+    <div class="caja mal"><h3>Tasa, no conteo</h3><p>Con conteos, Moran detecta dónde vive la gente. El script de R usaba conteos.</p></div>
+    <div class="caja"><h3>Una cola</h3><p>Solo buscamos <b>agrupamiento</b>. El script lo comentaba como "dos colas": era una.</p></div>
+  </div>
+  <p class="fuente">Fuente: Moran, P. A. P. (1950). Notes on continuous stochastic phenomena. <i>Biometrika</i>, 37. Incidentes simulados; población INEC, Censo 2022.</p>
+  <aside class="notes">El diagrama de dispersión de Moran (cuaderno §3.3): en el eje horizontal el valor de cada zona, en el vertical el promedio de sus vecinos; la pendiente de la recta es I. Cuadrantes: Alto-Alto arriba a la derecha, Bajo-Bajo abajo a la izquierda.</aside>
+</section>
+
+<!-- ================================================================== 9 · LISA Y GETIS-ORD -->
+<section>
+  <div class="cabecera"><span class="chip e2">4 · ¿Dónde?</span><span class="donde">Indicadores locales</span><span class="cuaderno">📓 Cuaderno §4</span></div>
+  <h2>Zonas calientes: LISA y Getis-Ord</h2>
+  <div class="dos" style="grid-template-columns: 1.2fr 1fr">
+    <table class="compacta">
+      <tr><th>Grupo LISA</th><th>Significado</th><th>Parroquias</th></tr>
+      <tr><td><span style="color:#d7191c">■</span> Alto-Alto</td><td>Zona caliente</td><td>76</td></tr>
+      <tr><td><span style="color:#2c7bb6">■</span> Bajo-Bajo</td><td>Zona fría</td><td>70</td></tr>
+      <tr><td><span style="color:#fdae61">■</span> Alto-Bajo</td><td>Atípico: algo pasa ahí</td><td>11</td></tr>
+      <tr><td><span style="color:#abd9e9">■</span> Bajo-Alto</td><td>Atípico: isla tranquila</td><td>36</td></tr>
+      <tr><td><span style="color:#bbb">■</span> No significativa</td><td>—</td><td>828</td></tr>
+    </table>
+    <div>
+      <div class="caja"><h3>Getis-Ord Gi*</h3><p>Solo <b>calientes</b> (113) y <b>frías</b> (80); no marca atípicos. Coincide con LISA en lo caliente.</p></div>
+      <div class="caja"><h3>Cómo se lee</h3><p>LISA para ver atípicos; Getis-Ord para un mapa simple de calor y frío.</p></div>
+    </div>
+  </div>
+  <p class="gancho">"Un Alto-Bajo es esa casa con fiesta todos los viernes en un barrio donde todos duermen a las nueve."</p>
+  <p class="fuente">Fuentes: Anselin, L. (1995). Local indicators of spatial association — LISA. <i>Geographical Analysis</i>, 27(2) · Getis, A. y Ord, J. K. (1992). <i>Geographical Analysis</i>, 24(3).</p>
+  <aside class="notes">Tasa de todos los incidentes simulados, reina con 10 m de tolerancia, 9 999 permutaciones, p &lt; 0,05 sin corregir. Colores de GeoDa.</aside>
+</section>
+
+<!-- ================================================================== 10 · FALSOS DESCUBRIMIENTOS -->
+<section>
+  <div class="cabecera"><span class="chip e2">4 · ¿Dónde?</span><span class="donde">Mil pruebas a la vez</span><span class="cuaderno">📓 Cuaderno §4.2</span></div>
+  <h2>Cuidado: 1 021 pruebas, 50 sorpresas por azar</h2>
+  <div class="cadena" style="grid-template-columns: 1fr auto 1fr auto 1fr">
+    <div class="eslabon"><span class="paso-cadena">Sin corregir</span><div class="def e2"><h4>193</h4><p class="pregunta">parroquias con p &lt; 0,05</p></div></div>
+    <div class="flecha">→</div>
+    <div class="eslabon"><span class="paso-cadena">Por azar, al 5 %</span><div class="def e2"><h4>≈ 51</h4><p class="pregunta">saldrían "significativas" aunque no haya nada</p></div></div>
+    <div class="flecha">→</div>
+    <div class="eslabon"><span class="paso-cadena">Tasa de falsos descubrimientos</span><div class="def e2"><h4>10</h4><p class="pregunta">sobreviven a la corrección</p></div></div>
+  </div>
+  <div class="dos" style="margin-top:0.5em">
+    <div class="caja mal"><h3>Con 999 permutaciones: ninguna</h3><p>El p más chico posible es 1 / 1 000 = 0,001, y la corrección pide menos. No es que no haya patrón: faltan permutaciones.</p></div>
+    <div class="caja bien"><h3>Con 9 999: tarda lo mismo</h3><p>En esta laptop, unos 12 s. Por eso el curso usa 9 999 en los indicadores locales.</p></div>
+  </div>
+  <p class="fuente">Fuente: Benjamini, Y. y Hochberg, Y. (1995). Controlling the false discovery rate. <i>JRSS B</i>, 57(1).</p>
+  <aside class="notes">Mensaje para el gerente: el mapa sin corregir sirve para explorar; para decidir dónde poner recursos, mire las zonas que sobreviven a la corrección.</aside>
+</section>
+
+<!-- ================================================================== 11 · AL CUADERNO §3–§4 -->
+<section class="separador" data-background-gradient="linear-gradient(135deg, #0f1e33 0%, #1c3557 100%)">
+  <p class="numero">Ahora, al cuaderno</p>
+  <h1>📓 Cuaderno §3 y §4 · Moran, LISA y Getis-Ord</h1>
+  <p class="que">El número, la prueba, el diagrama y los mapas de zonas calientes.</p>
+  <div class="ruta-nb">
+    <div><b>§3</b>Moran de la tasa, tasa frente a conteo y el diagrama de dispersión</div>
+    <div><b>§4</b>LISA, la corrección por falsos descubrimientos y Getis-Ord</div>
+  </div>
+  <span class="vuelta">Volvemos a la presentación en la lámina 12 · HDBSCAN</span>
+</section>
+
+<!-- ================================================================== 12 · HDBSCAN -->
+<section>
+  <div class="cabecera"><span class="chip e2">4 · ¿Dónde?</span><span class="donde">Grupos de puntos</span><span class="cuaderno">📓 Cuaderno §5</span></div>
+  <h2>HDBSCAN: los grupitos de la fiesta</h2>
+  <div class="dos">
+    <div class="caja"><h3>Qué hace</h3>
+      <p>Con los puntos, sin agregar por zonas, encuentra <b>grupos densos</b> de cualquier forma, decide cuántos hay
+      y deja fuera el <b>ruido</b> (grupo -1). En metros: EPSG:32717.</p>
+      <table class="compacta">
+        <tr><th>Tamaño mínimo</th><th>Grupos</th><th>Ruido</th></tr>
+        <tr><td>50</td><td>86</td><td>60 %</td></tr>
+        <tr><td>100</td><td>38</td><td>67 %</td></tr>
+      </table>
+      <p style="font-size:0.8em">29 451 incidentes simulados de Quito urbano; 4 s por corrida.</p></div>
+    <div class="caja mal"><h3>Un grupo no es una prueba</h3>
+      <p>HDBSCAN <b>siempre</b> encuentra algo, incluso en puntos al azar. Para decir que el patrón es real están
+      Moran y LISA. Es el cierre del "chisme" del mapa de calor del módulo 02.</p>
+      <p>Se excluyen los puntos sin reparar o imputados: un montón de puntos en el mismo centroide sería un grupo falso.</p></div>
+  </div>
+  <p class="gancho">"HDBSCAN es el anfitrión que, al entrar a la fiesta, identifica los grupitos que conversan y a los que están solos junto a la mesa de la comida."</p>
+  <p class="fuente">Fuente: Campello, R., Moulavi, D. y Sander, J. (2013). Density-based clustering based on hierarchical density estimates. <i>PAKDD</i>.</p>
+  <aside class="notes">Parámetro clave: min_cluster_size (cuántos incidentes hacen un grupo). Probar 2 o 3 valores en vivo en la página del tablero.</aside>
+</section>
+
+<!-- ================================================================== 13 · EL ECUADOR REAL -->
+<section>
+  <div class="cabecera"><span class="chip e1">5 · El Ecuador real</span><span class="donde">De lo simulado a lo real</span><span class="cuaderno">📓 Cuaderno §6.1</span></div>
+  <h2>Ahora, con el país de verdad</h2>
+  <div class="dos" style="grid-template-columns: 1fr auto 1fr; align-items:center">
+    <div class="caja"><h3>Hasta aquí: simulados</h3><p>Los incidentes del curso sirven para aprender el método sin riesgo. Pero no dicen nada del Ecuador.</p></div>
+    <div class="flecha" style="font-size:1.4em">→</div>
+    <div class="caja bien"><h3>Ahora: datos abiertos del ECU 911</h3><p><b>3 629 882 emergencias</b> coordinadas en 2022, por parroquia, servicio y subtipo. Licencia CC-BY. Mismas parroquias, misma población del Censo 2022, mismas funciones.</p></div>
+  </div>
+  <div class="caja mal" style="margin-top:0.5em"><h3>Antes de mirar: ¿qué mide este dato?</h3>
+    <p>Alertas <b>atendidas</b> en la parroquia donde se generaron. <b>No</b> son delitos denunciados: dependen de quién llama, de la cobertura y de dónde <b>pasa</b> la gente, no solo de dónde vive.</p></div>
+  <p class="gancho">"Los datos simulados son el simulador de vuelo; los del ECU 911, el primer vuelo con pasajeros."</p>
+  <p class="fuente">Fuente: Servicio Integrado de Seguridad ECU 911, "ECU911_Base de Emergencias", datosabiertos.gob.ec (CC-BY). Se prepara con <code>scripts/descargar_ecu911.py</code>.</p>
+  <aside class="notes">La base pública trae fecha, provincia, cantón, código de parroquia (DPA del INEC), servicio y subtipo; no trae datos de personas ni coordenadas. El script baja los 12 meses (≈ 420 MB temporales, 2 a 3 min) y guarda solo el conteo por parroquia (≈ 5 MB). La prensa reportó 3 630 978 emergencias en 2022: cuadra al 0,03 %. Constitución v4.4.0: se permiten datos abiertos oficiales agregados, rotulados "real".</aside>
+</section>
+
+<!-- ================================================================== 14 · MORAN REAL -->
+<section>
+  <div class="cabecera"><span class="chip e1">5 · El Ecuador real</span><span class="donde">¿Se agrupan las emergencias reales?</span><span class="cuaderno">📓 Cuaderno §6.2–§6.4</span></div>
+  <h2>Todas se agrupan, pero la violencia mucho más</h2>
+  <table class="compacta">
+    <tr><th>Emergencias reales 2022, por 1 000 habitantes</th><th>I de Moran</th><th>Zonas calientes (LISA)</th></tr>
+    <tr><td><b>Violencia intrafamiliar y contra la mujer</b></td><td><b>0,40</b></td><td>Morona Santiago (33 parroquias), Guayas, Sucumbíos</td></tr>
+    <tr><td>Robos, asaltos y hurtos</td><td>0,28</td><td>Pichincha, El Oro, costa de Esmeraldas (Atacames, Tonsupa)</td></tr>
+    <tr><td>Seguridad ciudadana (todas)</td><td>0,25</td><td>Pichincha, El Oro, Tungurahua</td></tr>
+    <tr><td>Tránsito y movilidad</td><td>0,23</td><td>Las vías Quito–Baeza (Papallacta) y Alóag–Santo Domingo (Tandapi)</td></tr>
+    <tr><td>Gestión sanitaria</td><td>0,12</td><td>Amazonía: Morona Santiago, Pastaza, Sucumbíos</td></tr>
+  </table>
+  <div class="dos" style="margin-top:0.4em">
+    <div class="caja"><h3>Simulado frente a real</h3><p>Robo simulado del curso: I = 0,26. Robos reales del ECU 911: I = 0,28. El método da resultados del mismo orden; el mapa real dice <b>dónde</b>.</p></div>
+    <div class="caja bien"><h3>Todas con p = 0,001</h3><p>Ninguna de las 999 permutaciones al azar llega a esos valores. Con la corrección por falsos descubrimientos, la violencia conserva 29 parroquias.</p></div>
+  </div>
+  <p class="fuente">Fuente: ECU 911, Base de Emergencias 2022 (CC-BY); población INEC, Censo 2022. Reina con 10 m de tolerancia; 1 021 parroquias continentales.</p>
+  <aside class="notes">Leer la violencia con cuidado: es violencia REPORTADA al 911. Una zona caliente puede tener más violencia o más denuncias; una fría, menos violencia o menos llamadas. Aun así, que se agrupe tanto (0,40) dice que no está repartida al azar en el territorio.</aside>
+</section>
+
+<!-- ================================================================== 15 · LO QUE ENSEÑA LO REAL -->
+<section>
+  <div class="cabecera"><span class="chip e1">5 · El Ecuador real</span><span class="donde">Lo que el dato real enseña y el simulado no</span><span class="cuaderno">📓 Cuaderno §6.5</span></div>
+  <h2>Cuatro lecciones que solo da el dato real</h2>
+  <div class="dos">
+    <div class="caja mal"><h3>1 · El denominador engaña</h3><p><b>Tababela</b> sale caliente en seguridad y tránsito: ahí está el aeropuerto de Quito. Muchas alertas, poca gente que <b>vive</b> allí. La población residente no es la que <b>pasa</b>.</p></div>
+    <div class="caja"><h3>2 · Las vías se ven</h3><p>Las parroquias calientes de tránsito (Papallacta, Tandapi, Alóag) están sobre las carreteras más transitadas de la Sierra.</p></div>
+    <div class="caja"><h3>3 · Lo frío puede ser silencio</h3><p>Una zona fría puede tener menos emergencias <b>o</b> menos llamadas: menos cobertura, menos confianza. El sesgo se dice en voz alta.</p></div>
+    <div class="caja"><h3>4 · Parroquias chicas, tasas extremas</h3><p>Con pocos habitantes, un puñado de alertas dispara la tasa (Lloa, Calacalí). Mire siempre la población junto a la tasa.</p></div>
+  </div>
+  <p class="frase">El método es el mismo; el dato real obliga a pensar qué mide y a quién deja fuera.</p>
+  <aside class="notes">Pregunta para la sala: ¿qué denominador usaría para las emergencias de tránsito? (por ejemplo, kilómetros de vía o vehículos, no habitantes). Otro año: python scripts/descargar_ecu911.py --anio 2024.</aside>
+</section>
+
+<!-- ================================================================== 16 · AGENTE Y CORRECCIONES -->
+<section>
+  <div class="cabecera"><span class="chip e2">4 · ¿Dónde?</span><span class="donde">El agente, el tablero y el script de R</span><span class="cuaderno">📓 Cuaderno §7–§9</span></div>
+  <h2>El equipo suma un tercer especialista</h2>
+  <div class="dos">
+    <div>
+      <div class="caja"><h3>"Estadística espacial"</h3><p><code>moran_global</code> · <code>zonas_calientes</code> · <code>clusters_puntos</code>. No solo devuelve el número: lo explica. <i>"I de Moran = 0,259, significativo: los robos a personas tienden a agruparse en parroquias vecinas."</i></p></div>
+      <div class="caja"><h3>Página 07 del tablero</h3><p>Delito y criterio de vecinos; pestañas Moran, LISA y Getis-Ord, y HDBSCAN.</p></div>
+    </div>
+    <table class="compacta">
+      <tr><th>El script de R</th><th>En el curso</th></tr>
+      <tr><td>Torre y reina con k vecinos</td><td>Por fronteras compartidas</td></tr>
+      <tr><td>Distancia "en km" (0,0007)</td><td>Eran grados; ahora metros</td></tr>
+      <tr><td>"Dos colas"</td><td>Una cola</td></tr>
+      <tr><td>Conteos</td><td>Tasas por 100 000 hab.</td></tr>
+      <tr><td><code>sp</code>, <code>rgdal</code></td><td>Obsoletos; <code>libpysal</code> y <code>esda</code></td></tr>
+    </table>
+  </div>
+  <p class="frase">El coordinador no se reescribe: el especialista se agrega al registro.</p>
+  <aside class="notes">Tres especialistas: datos y mapas (11 herramientas), accesibilidad (4) y estadística espacial (3). El agente único sigue viendo las 18.</aside>
+</section>
+
+<!-- ================================================================== 17 · AL CUADERNO §5–§10 -->
+<section class="separador" data-background-gradient="linear-gradient(135deg, #0f1e33 0%, #1c3557 100%)">
+  <p class="numero">Ahora, al cuaderno</p>
+  <h1>📓 Cuaderno §5 a §10 · Puntos, el Ecuador real y taller</h1>
+  <p class="que">Agrupamos puntos, probamos el método con las emergencias reales del ECU 911 y cerramos con el taller.</p>
+  <div class="ruta-nb">
+    <div><b>§5</b>HDBSCAN en Quito urbano y el tamaño mínimo</div>
+    <div><b>§6</b>El Ecuador real: Moran, LISA y simulado frente a real</div>
+    <div><b>§7–§9</b>El especialista, la página del tablero y las correcciones al script de R</div>
+    <div><b>§10</b>🧩 Taller (en casa): ¿se agrupan los delitos de verdad?</div>
+  </div>
+  <span class="vuelta">Volvemos a la presentación en la lámina 18 · Cierre</span>
+</section>
+
+<!-- ================================================================== 18 · CIERRE -->
+<section class="portada cierre" data-background-gradient="linear-gradient(135deg, #0f1e33 0%, #1c3557 100%)">
+  <h1>El mapa sugiere; la estadística prueba</h1>
+  <div class="valor-grid">
+    <div class="valor-card"><h4>1 · Escala</h4><p>Se elige y se dice: puede <b>cambiar el signo</b>.</p></div>
+    <div class="valor-card"><h4>2 · Vecinos</h4><p>Una decisión que <b>cambia el resultado</b>; y el mapa tiene rendijas.</p></div>
+    <div class="valor-card"><h4>3 · Moran</h4><p>¿Se agrupan? Con <b>tasas</b>, no conteos.</p></div>
+    <div class="valor-card"><h4>4 · LISA y Getis-Ord</h4><p>¿Dónde? Con <b>corrección</b> por muchas pruebas.</p></div>
+    <div class="valor-card"><h4>5 · Datos reales</h4><p>El ECU 911 muestra el país: la violencia reportada es la <b>más agrupada</b>.</p></div>
+    <div class="valor-card"><h4>6 · HDBSCAN y límites</h4><p>Un grupo <b>no prueba</b> nada. Fuera de alcance: la regresión espacial.</p></div>
+  </div>
+  <p class="frase-cierre">"Antes de decir 'aquí hay un foco', pregúntele a Moran si no está viendo caras en las nubes."</p>
+  <aside class="notes">Próxima clase (módulo 08): geoestadística. La autocorrelación que hoy medimos es la que el kriging aprovecha para estimar donde no hay datos.</aside>
+</section>
+
+<!-- ================================================================== 19 · MAPA DE LA CLASE -->
+<section>
+  <div class="cabecera"><span class="chip">Cierre</span><span class="donde">Cómo usar juntas la presentación y el cuaderno</span></div>
+  <h2>Mapa de la clase</h2>
+  <table class="mapa-clase">
+    <tr><th>Láminas</th><th>Tema</th><th>En clase: cuaderno</th><th>✏️ En casa: Manos a la obra</th></tr>
+    <tr class="solo"><td>2–3</td><td>Apertura y la clase de hoy</td><td>— solo presentación</td><td></td></tr>
+    <tr><td>4–6</td><td>Escala y vecinos</td><td class="nb">§0 a §2</td><td>§1 · Cambie el patrón · §2 · Otro criterio, otros vecinos</td></tr>
+    <tr><td>8–10</td><td>Moran, LISA, Getis-Ord y falsos descubrimientos</td><td class="nb">§3 y §4</td><td>§3 · Moran de su delito · §4 · Las zonas calientes de su delito</td></tr>
+    <tr><td>12</td><td>HDBSCAN</td><td class="nb">§5</td><td>§5 · Cambie el tamaño mínimo</td></tr>
+    <tr><td>13–15</td><td><b>El Ecuador real: ECU 911</b></td><td class="nb">§6</td><td>§6 · Su propia categoría real</td></tr>
+    <tr><td>16</td><td>El agente, el tablero y el script de R</td><td class="nb">§7 a §9</td><td></td></tr>
+    <tr><td>—</td><td>🧩 Taller: ¿se agrupan los delitos de verdad?</td><td>—</td><td>§10 · Taller con revisión automática</td></tr>
+    <tr class="solo"><td>18</td><td>Cierre</td><td>— solo presentación</td><td></td></tr>
+  </table>
+  <p class="intro" style="margin-top:0.4em"><b>Sin internet:</b> la población por parroquia y por sector ya viene en <code>datos/publicos/</code>; la carpeta
+    <b>Data Points</b> se descarga una vez desde el enlace de <code>datos/LEEME.md</code>. En el <b>taller</b>, la revisión dice ✔, ✘ o "pendiente" sin revelar el valor.</p>
+  <p class="frase">La presentación explica el porqué; el cuaderno, el cómo.</p>
+  <aside class="notes">Láminas 7, 11 y 17 son los separadores "Ahora, al cuaderno". Soluciones del taller en notebooks/07_estadistica_soluciones.ipynb.</aside>
+</section>
+
+<!-- ================================================================== 20 · GLOSARIO -->
+<section>
+  <div class="cabecera"><span class="chip">Glosario</span><span class="donde">Módulo 07</span></div>
+  <h2>Glosario</h2>
+  <table class="compacta">
+    <tr><th>Término</th><th>Definición sencilla</th></tr>
+    <tr><td>Autocorrelación espacial</td><td>Cuánto se parece el valor de un lugar al de sus vecinos</td></tr>
+    <tr><td>Escala</td><td>El tamaño de las zonas con que se mira un fenómeno</td></tr>
+    <tr><td>Matriz de pesos</td><td>Tabla que dice quién es vecino de quién y cuánto pesa</td></tr>
+    <tr><td>Torre · alfil · reina</td><td>Vecinos por lado · solo por esquina · por lado o esquina</td></tr>
+    <tr><td>Isla</td><td>Zona sin vecinos con el criterio elegido</td></tr>
+    <tr><td>I de Moran</td><td>Número que resume si los vecinos se parecen (-1 a +1)</td></tr>
+    <tr><td>Permutación</td><td>Reordenar los valores al azar para ver qué daría la casualidad</td></tr>
+    <tr><td>p-valor</td><td>Qué tan raro sería un resultado así por puro azar</td></tr>
+    <tr><td>LISA · Getis-Ord</td><td>Indicadores locales: dónde están las zonas calientes y frías</td></tr>
+    <tr><td>Tasa de falsos descubrimientos</td><td>Corrección cuando se hacen muchas pruebas a la vez</td></tr>
+    <tr><td>HDBSCAN · ruido</td><td>Agrupa puntos por densidad · los puntos que no caen en ningún grupo</td></tr>
+    <tr><td>Datos abiertos</td><td>Datos públicos con licencia que permite usarlos citando la fuente (por ejemplo, CC-BY)</td></tr>
+  </table>
+</section>
+
+<!-- ================================================================== 21 · BIBLIOGRAFÍA -->
+<section>
+  <div class="cabecera"><span class="chip">Bibliografía</span><span class="donde">Para seguir aprendiendo</span></div>
+  <h2>Bibliografía y fuentes</h2>
+  <div class="dos">
+    <div class="caja"><h3>Métodos</h3><ul style="font-size:0.82em">
+      <li>Moran, P. A. P. (1950). Notes on continuous stochastic phenomena. <i>Biometrika</i>, 37.</li>
+      <li>Anselin, L. (1995). Local indicators of spatial association — LISA. <i>Geographical Analysis</i>, 27(2).</li>
+      <li>Getis, A. y Ord, J. K. (1992). The analysis of spatial association by use of distance statistics. <i>Geographical Analysis</i>, 24(3).</li>
+      <li>Benjamini, Y. y Hochberg, Y. (1995). Controlling the false discovery rate. <i>JRSS B</i>, 57(1).</li>
+      <li>Campello, R., Moulavi, D. y Sander, J. (2013). Density-based clustering based on hierarchical density estimates. <i>PAKDD</i>.</li>
+      <li>Rey, S., Arribas-Bel, D. y Wolf, L. (2023). <i>Geographic Data Science with Python</i>. CRC Press.</li>
+    </ul></div>
+    <div class="caja"><h3>Datos y material</h3><ul style="font-size:0.82em">
+      <li>INEC (2024). Censo de Población y Vivienda 2022, base por sector · censoecuador.gob.ec</li>
+      <li>ECU 911 (2023). Base de Emergencias 2022 · datosabiertos.gob.ec (CC-BY)</li>
+      <li>Límites del INEC 2012; incidentes del curso anterior, modificados por el autor (<b>simulados</b>).</li>
+      <li>Blogs del autor: "Análisis exploratorio" y "Autocorrelación espacial" (RPubs 875554 y 875556).</li>
+      <li>Documentación de libpysal, esda y scikit-learn (HDBSCAN).</li>
+      <li>Catálogo de fuentes con enlaces: <code>datos/FUENTES.md</code>.</li>
+    </ul></div>
+  </div>
+  <p class="nota">Solo se usan totales por parroquia y por sector censal (Censo 2022 y ECU 911): ningún dato de personas.</p>
+</section>
+
+</div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/notes/notes.js"></script>
+<script>
+  Reveal.initialize({
+    hash: true, slideNumber: "c/t",
+    width: 1280, height: 760, margin: 0.025,
+    transition: "fade",
+    plugins: [RevealNotes],   // S = notas del expositor
+  });
+</script>
+</body>
+</html>
