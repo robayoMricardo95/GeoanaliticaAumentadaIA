@@ -1,0 +1,172 @@
+{
+ "titulo": "Módulo 01 · Cierre",
+ "preguntas": [
+  {
+   "texto": "Quito está en (-78.49, -0.21). ¿Cuál de los dos números es la longitud?",
+   "opciones": [
+    "-78.49",
+    "-0.21",
+    "Los dos",
+    "Ninguno"
+   ],
+   "correcta": 0,
+   "segundos": 20,
+   "tema": "Orden de las coordenadas",
+   "explicacion": "En Python va (longitud, latitud). Al revés, Quito cae en la Antártida."
+  },
+  {
+   "texto": "En el polígono del parque La Carolina, ¿qué es la laguna?",
+   "opciones": [
+    "Otro parque",
+    "Un hueco: un anillo interior",
+    "Una línea",
+    "Un punto"
+   ],
+   "correcta": 1,
+   "segundos": 20,
+   "explicacion": "El hueco es parte del mismo polígono y no cuenta en el área."
+  },
+  {
+   "texto": "¿Cuál NO es uno de los 7 tipos de geometría?",
+   "opciones": [
+    "Multilínea",
+    "Colección",
+    "Círculo",
+    "Multipunto"
+   ],
+   "correcta": 2,
+   "segundos": 20,
+   "tema": "Tipos de geometría",
+   "explicacion": "Punto, multipunto, línea, multilínea, polígono, multipolígono y colección."
+  },
+  {
+   "texto": "¿Qué le agrega una línea a un multipunto?",
+   "opciones": [
+    "Área",
+    "El orden: un recorrido",
+    "Un hueco",
+    "Color"
+   ],
+   "correcta": 1,
+   "segundos": 20
+  },
+  {
+   "texto": "¿Qué es la envolvente convexa?",
+   "opciones": [
+    "El centro",
+    "El polígono más pequeño que encierra a todos",
+    "Una línea",
+    "Un hueco"
+   ],
+   "correcta": 1,
+   "segundos": 20,
+   "explicacion": "Como una liga estirada alrededor de clavos."
+  },
+  {
+   "texto": "Un polígono con forma de \"8\" es…",
+   "opciones": [
+    "Un multipolígono",
+    "Inválido: el borde se cruza",
+    "Una línea",
+    "Correcto"
+   ],
+   "correcta": 1,
+   "segundos": 20,
+   "explicacion": "No da error: da un área equivocada. Se repara antes de medir."
+  },
+  {
+   "texto": "Una cadena tiene dos zonas de entrega separadas, guardadas en un solo objeto. ¿Qué tipo es?",
+   "opciones": [
+    "Polígono",
+    "Multipolígono",
+    "Multipunto",
+    "Línea"
+   ],
+   "correcta": 1,
+   "segundos": 20,
+   "tema": "Multipolígono",
+   "explicacion": "Varias piezas en un solo objeto, como Ecuador: continente + Galápagos."
+  },
+  {
+   "texto": "¿Qué formato recomienda el curso para guardar capas?",
+   "opciones": [
+    "Shapefile",
+    "GeoPackage",
+    "Excel",
+    "PDF"
+   ],
+   "correcta": 1,
+   "segundos": 20
+  },
+  {
+   "texto": "Quiere la distancia en metros entre dos cafeterías guardadas en 4326. ¿Qué hace primero?",
+   "opciones": [
+    "Nada: ya está en metros",
+    "to_crs(32717)",
+    "set_crs(32717)",
+    "Multiplicar por 1000"
+   ],
+   "correcta": 1,
+   "segundos": 20,
+   "tema": "Medir en metros",
+   "explicacion": "Se guarda en 4326 y se transforma a 32717 (UTM 17 Sur) para medir."
+  },
+  {
+   "texto": "¿Qué es un GeoDataFrame?",
+   "opciones": [
+    "Un mapa web",
+    "Una tabla con una columna de geometría",
+    "Un formato de archivo",
+    "Un sistema de coordenadas"
+   ],
+   "correcta": 1,
+   "segundos": 20,
+   "explicacion": "Cada fila es un objeto (una cafetería) y cada columna un atributo; la columna geometry dice dónde está."
+  },
+  {
+   "texto": "¿Qué pasa al dibujar una capa sin sistema sobre otra en metros?",
+   "opciones": [
+    "Da error",
+    "Cae en otro lugar sin avisar",
+    "Se corrige sola",
+    "No se dibuja"
+   ],
+   "correcta": 1,
+   "segundos": 20
+  },
+  {
+   "texto": "Una zona mide 395 713 m². ¿Cuántos km² son?",
+   "opciones": [
+    "0,396",
+    "395,7",
+    "39,6",
+    "3 957"
+   ],
+   "correcta": 0,
+   "segundos": 30,
+   "explicacion": "1 km² = 1 000 m × 1 000 m = 1 000 000 m²."
+  },
+  {
+   "texto": "¿Por qué el código de provincia \"01\" se guarda como texto?",
+   "opciones": [
+    "Ocupa menos",
+    "Como número perdería el 0",
+    "Es más rápido",
+    "Lo exige Python"
+   ],
+   "correcta": 1,
+   "segundos": 20
+  },
+  {
+   "texto": "¿Quién usó un mapa en 1854 para hallar el origen del cólera?",
+   "opciones": [
+    "Louis Pasteur",
+    "John Snow",
+    "Robert Koch",
+    "Florence Nightingale"
+   ],
+   "correcta": 1,
+   "segundos": 20
+  }
+ ]
+}

@@ -831,3 +831,405 @@ Formato: **fecha · módulo · qué cambió · por qué** (constitución, regla 
   `tests/conftest.py`, que no se carga para los cuadernos). Las corridas de prueba llamaban a la
   API real con la clave de `.env`; al agotarse el saldo fallaron los cuadernos 03 y 05. Para
   probar con Claude real a propósito: `$env:GEOIA_CON_CLAVE = "1"`.
+
+## 2026-12-06 · Constitución · Enmienda a v4.6.0
+
+- **Qué cambió**: la regla 8 permite **datos abiertos oficiales de otros países sobre
+  establecimientos** (con licencia abierta, agregados por establecimiento, sin datos de personas,
+  con script reutilizable y `fuente.md`, rotulados "real"). La prohibición se precisa: datos
+  reales de personas, nunca; de empresas, solo en ese caso.
+- **Por qué**: el autor pidió un caso de negocio con ventas reales por tienda (módulo 09).
+
+## 2026-12-06 · Módulo 09 · Machine learning, deep learning y cierre
+
+- **Qué cambió**: se crea el último módulo del curso (9 módulos, uno por día): la competencia de
+  modelos con la validación espacial (la nota honesta), Optuna, SHAP, red neuronal, redes de
+  grafos, el caso de negocio de Iowa y la demo final.
+- **Datos reales**:
+  - tasa de emergencias del ECU 911 por parroquia (módulo 07) con variables nacionales: censo,
+    coordenadas, urbana, altura (malla del módulo 08), distancia a la cabecera y rezago calculado
+    dentro de cada pliegue. Las capas de OpenStreetMap cubren solo Quito y no se usan;
+  - ventas de licor de 2 243 tiendas de Iowa en 2025 (3 044 689 líneas, 520,7 millones de
+    dólares; CC BY 4.0), geocodificadas con Nominatim, y la población por condado del Censo de
+    EE. UU. Script reutilizable `scripts/descargar_iowa.py` (reanudable).
+- **Piezas**:
+  - `geoia/modelos.py` (`gm`): `tabla_parroquias`, `pliegues`, `competencia`, `afinar`,
+    `grafico_optuna`, `explicar`, `explicar_zona`, `grafico_explicacion`, `comparar_shap`,
+    `mapa_shap`, `curva_aprendizaje`, `red_de_grafos` (GraphSAGE, GCN y GraphSAGE a mano),
+    `riesgo_por_vecindad`, `mapa_prediccion`, las funciones de Iowa y el taller;
+  - `app/pages/09_modelos.py`, con cinco pestañas;
+  - `notebooks/09_modelos.ipynb` y su cuaderno de soluciones, generados con
+    `scripts/construir_cuaderno_09.py`;
+  - `presentaciones/09_modelos/` (22 láminas), con el cierre del curso;
+  - `tests/test_modelos.py`.
+- **Hallazgos**:
+  - con la nota espacial **todos** los modelos empeoran (4 a 7 puntos);
+  - gana la red de grafos **GraphSAGE** (35,9), por delante de la red neuronal, XGBoost, los
+    procesos gaussianos y random forest (36,1 a 36,7);
+  - la GCN del insumo diluye los datos propios de cada parroquia (42,6);
+  - Optuna mejora XGBoost de 36,3 a 35,3 y prefiere árboles poco profundos;
+  - SHAP: lo que más pesa es la tasa de las vecinas y la densidad.
+- **Librerías**: ninguna nueva (scikit-learn, xgboost, optuna, shap, torch y torch_geometric ya
+  estaban fijadas).
+- **Cambios a módulos anteriores** (regla 28; no se renombra ni se quita nada):
+  - `geoia/tools.py`: 3 herramientas nuevas (`competencia_modelos`, `explicar_prediccion`,
+    `riesgo_por_vecindad`); `HERRAMIENTAS` ahora tiene 25;
+  - `geoia/agentes`: especialista "modelos_predictivos"; los otros cuatro no cambian;
+  - `tests/evaluacion_agente/preguntas.json`: 3 preguntas nuevas; prueba de la demo encadenada;
+  - `app/main.py`: la página 09 en Análisis; `presentaciones/index.html`: enlace al módulo 09.
+
+## 2026-12-07 · Pulido de cuadernos · Nombre del curso y apertura del módulo 01
+
+- **Qué cambió**:
+  - **Lámina 2 del módulo 01** ("¿Dónde estás?"), rehecha con apariciones paulatinas:
+    - primero los tres ejemplos de la vida diaria, uno por uno (taxi, los 12 minutos, la tarjeta);
+    - después la definición de **geoanalítica**: analizar datos que dicen dónde pasa algo para
+      responder ¿dónde está?, ¿hay un patrón? y ¿qué pasaría si…?, y con eso tomar una decisión;
+    - después su evolución en cuatro pasos: mapa a mano (Snow, 1854), SIG con clics (1963), con
+      código (1996) y aumentada con IA (hoy);
+    - al final, por qué el curso se llama **Geoanalítica aumentada con IA**, con dos ejemplos del
+      curso: predecir la lluvia donde no hay estación (módulo 08) y preguntarle al tablero sin
+      escribir código (módulo 05).
+  - **Lámina 8 del módulo 01**:
+    - la tarjeta "Geoanalítica" repite la definición de la lámina 2 y lo dice;
+    - "GeoIA" pasó a llamarse **IA geoespacial**, también en el glosario;
+    - la frase final cierra con "geoanalítica aumentada con IA".
+  - **Nombre del curso**: "GeoIA con Python" pasó a ser "Geoanalítica aumentada con IA" en:
+    - las presentaciones 01 a 04, la portada general `presentaciones/index.html` y
+      `comun/estilos.css`;
+    - el cuaderno 01;
+    - los scripts de los cuadernos 02 a 04, y se regeneraron los seis cuadernos.
+- **Por qué**: el autor no quiere que "GeoIA" aparezca en ningún lado. La apertura debía definir
+  la geoanalítica y justificar el nombre del curso.
+- **Pendiente para el chat de construcción de módulos**:
+  - Cambiar el mismo encabezado ("GeoIA con Python" por "Geoanalítica aumentada con IA") en:
+    - `presentaciones/05_*` a `09_*`;
+    - `scripts/construir_cuaderno_05.py` a `09.py`, y regenerar esos cuadernos;
+    - `.specify/memory/constitution.md`, `datos/LEEME.md`, `docs-MdRuta/` y `specs/`.
+  - Cambiar el User-Agent `GeoIA-curso/1.0` de los `scripts/descargar_*.py` y de
+    `scripts/preparar_censo.py`.
+  - Renombrar el paquete de Python `geoia` a **`geoaumentada`** (decisión del autor). La clase
+    `ErrorGeoIA` pasa a ser `ErrorGeoaumentada`. El cambio alcanza a `geoia/`, `app/`, `tests/`,
+    `specs/`, `pyproject.toml`, `requirements.txt`, `INSTALACION.md` y los imports de todos los
+    cuadernos y scripts.
+  - Hacer ese cambio en ese chat y después regenerar los cuadernos 01 a 04 desde aquí.
+
+## 2026-12-07 · Pulido de cuadernos · Módulo 01: un mapa por dentro y los nueve módulos
+
+- **Qué cambió**:
+  - **Lámina 2**: el recuadro final pasó a ser una franja con los **nueve módulos del curso**, una
+    frase de gancho para cada uno. Los módulos que usan IA (05, 08 y 09) llevan la marca 🤖; así
+    se justifica el nombre "Geoanalítica aumentada con IA".
+  - **Lámina 4** (antes "¿Qué es un dato espacial?"): ahora explica las cuatro piezas de un dato
+    espacial sobre un **mapa real**, el subcircuito Iñaquito 3 de La Carolina (Quito). El mapa
+    tiene el polígono de SEMPLADES y, de OpenStreetMap, las avenidas, tres UPC y dos clínicas. Las
+    cuatro piezas, cada una con para qué sirve:
+    1. **geometría**: punto, línea o polígono;
+    2. **atributos**;
+    3. **latitud y longitud**: qué significa cada número y por qué los dos son negativos en
+       Quito;
+    4. **sistema de coordenadas** (EPSG:4326).
+    - Así, desde el primer ejercicio, el participante sabe qué escribe cuando pone `LATITUD`,
+      `LONGITUD` y `crs`.
+    - La figura nueva `figuras/mapa_piezas.jpg` sale de `mapa_piezas()` en
+      `presentaciones/figuras_01.py`.
+  - **Cuaderno 01, §1.1 nuevo**, "Un mapa por dentro: sus cuatro piezas": arma el mismo mapa con
+    código, pieza por pieza, antes del primer "Manos a la obra". Usa `go.cargar_subcircuitos` y
+    `go.cargar_osm` del módulo 02.
+  - El separador "Ahora, al cuaderno" de §0 y §1 menciona el §1.1.
+- **Verificado**: `pytest --nbmake` del cuaderno 01 pasa, y las láminas 2 y 4 se revisaron en
+  captura.
+- **Ajuste posterior (láminas 5 y 8 del módulo 01)**:
+  - **Lámina 5**: "Lo que usamos en el curso" lista ahora **todas** las fuentes del curso, tomadas
+    de `datos/FUENTES.md`. Están agrupadas en límites y población, calles y lugares, seguridad,
+    clima y relieve, y negocio. Cada una dice en qué módulos se usa y lleva su rótulo: real,
+    simulado, modificado por el autor, modelo o satélite.
+  - **Lámina 8**: las definiciones aparecen **una por una**, en este orden:
+    1. análisis espacial;
+    2. la flecha;
+    3. "Con qué se hace" junto con SIG;
+    4. geocomputación;
+    5. geoestadística;
+    6. IA geoespacial;
+    7. geoanalítica;
+    8. el gancho;
+    9. la frase final.
+    Cada rótulo de columna aparece junto con su primera definición.
+
+## 2026-12-07 · Pulido de cuadernos · Tipos de dato espacial (módulos 01 y 02) y malla de hexágonos
+
+- **Qué cambió**:
+  - **Módulo 01, presentación** (pasa de 32 a 31 láminas):
+    - Sale la lámina "Objetos discretos y fenómenos continuos", que estaba antes de explicar puntos
+      y polígonos.
+    - La lámina "Adelanto del módulo 02" se reemplaza por una lámina de cierre para repasar en casa:
+      **"¿Qué tipo de dato espacial tengo? Tres preguntas antes de elegir el método"**. Contiene:
+      - las tres preguntas en cadena:
+        - qué es el fenómeno (objeto discreto o campo continuo);
+        - dónde ocurre y cómo llegó (en el plano o sobre una red; como eventos, mediciones o
+          resumen por zona);
+        - con qué forma se midió;
+      - una tabla de plano o red frente a discreto o continuo, que marca qué se ve en el curso
+        (✔ con el número de módulo) y qué no (✘ sin datos);
+      - el ejemplo "el mismo fenómeno, otro método" y la aclaración de que el robo no es continuo,
+        pero su riesgo sí.
+    - Se renumeraron los separadores y el mapa de la clase. En el glosario cambió "Objeto
+      discreto / Campo continuo" y se agregó "Red".
+  - **Módulo 02, presentación** (pasa de 25 a 28 láminas), con tres láminas nuevas:
+    - "De un tipo a otro: hacia la zona es fácil, volver es difícil". Muestra las conversiones
+      hacia los datos de área y en otros sentidos: mapa de calor, hexágonos, kriging y mapeo
+      dasimétrico, cada una con ✔ o ✘.
+    - "Qué método va con cada tipo, y dónde lo vemos". Cada método tiene una definición de una
+      línea y la marca ✔ (con el módulo) o ✘.
+    - "El mismo dato, otras zonas, otro resultado". Muestra los mismos incidentes contados por
+      subcircuito, en hexágonos de 1 km y en hexágonos de 500 m. Explica el problema de la unidad
+      de área modificable (Openshaw, 1984) y la falacia ecológica (Robinson, 1950).
+    - La lámina 4 se enlaza con las tres preguntas del módulo 01. También se actualizaron "La clase
+      de hoy", los separadores, el mapa de la clase y el glosario (malla de hexágonos, problema de
+      la unidad de área modificable, falacia ecológica).
+  - **Cuaderno 02, §3.5 nuevo**, "El mismo dato, otras zonas: contar en hexágonos":
+    - una función de clase `malla_hexagonos` hecha con shapely, sin librerías nuevas;
+    - Quito urbano con 181 subcircuitos y 29 452 incidentes;
+    - una tabla de comparación: la zona con más incidentes tiene 1 103 si se cuenta por
+      subcircuito, 2 823 en hexágonos de 1 km y 1 427 en hexágonos de 500 m;
+    - los tres mapas;
+    - un "Manos a la obra" nuevo para casa: "¿cambia la zona más peligrosa?".
+  - **Figuras nuevas**: `hexagonos_quito()` en `presentaciones/figuras_02.py`.
+- **Inventario de métodos** (revisado en los cuadernos 01 a 09):
+  - **Se ven en el curso**:
+    - mapa de calor y coropléticos (02);
+    - hexágonos (02, nuevo);
+    - rutas e isócronas sobre la red de calles (06);
+    - I de Moran, LISA, Getis-Ord y HDBSCAN (07);
+    - variograma, kriging, bosques aleatorios, XGBoost y procesos gaussianos (08);
+    - red neuronal de grafos (09).
+  - **No se ven**:
+    - función K de Ripley;
+    - distancia inversa;
+    - regresión espacial (el módulo 07 la declara fuera de alcance);
+    - densidad de eventos sobre la red y redes de ríos (no hay datos);
+    - mapeo dasimétrico;
+    - promedio de un campo por zona.
+- **Por qué**: explicar los tipos de datos antes de saber qué es un punto o un polígono no tenía
+  sentido. Ahora el módulo 01 cierra con la definición completa para repasar en casa, y el módulo 02
+  abre con ella y la conecta con las operaciones y los métodos de todo el curso. La malla de
+  hexágonos se incluyó porque cuesta poco (unos 4 s y ninguna librería nueva) y hace visibles el
+  problema de la unidad de área modificable y la comparación justa entre zonas.
+- **Verificado**:
+  - `comparar_cuaderno.py 02` da ✔ y `pytest --nbmake` pasa en 01, 02 y 02 soluciones.
+  - El taller del 02 dice "pendiente" en el cuaderno sin resolver y ✔ en el de soluciones.
+  - Las láminas nuevas se revisaron en captura.
+- **Pendiente para el chat de construcción de módulos** (opcional): llevar la malla de hexágonos
+  a `geoia` (por ejemplo `go.contar_en_hexagonos(provincia, lado_m)`). Así el agente podría
+  responder "¿dónde se concentran los robos?" con celdas iguales; hoy solo existe la versión de
+  clase del cuaderno.
+
+## 2026-12-07 · Pulido de cuadernos · Módulo 01: de un punto a un polígono y "primero se ve, después se guarda"
+
+- **Qué cambió**:
+  - **Presentación 01, lámina 13**: se cambió a "Se construye pieza por pieza: cada paso agrega
+    algo".
+    - Muestra seis pasos que aparecen uno por uno con los mismos cuatro puntos: punto, multipunto,
+      línea, polígono, polígono con hueco y multipolígono. Cada paso trae su constructor de
+      shapely y lo que agrega.
+    - Tiene dos desvíos: puntos sin orden → envolvente convexa ("la liga alrededor de los clavos"),
+      y orden cruzado → "8" inválido.
+    - Se mantiene la regla de oro (longitud, latitud).
+    - Las referencias al cuaderno pasan a ser §2.1 y §2.2 (lámina 13), §2.3 (cafeterías, lámina
+      14) y §2.4 y §2.5 (tipos y validez, lámina 15). El separador del §2 se actualizó.
+  - **Cuaderno 01, §2 reescrito** con la regla "primero se ve, después se guarda": primero el código
+    desnudo de shapely y después la función del curso, con una tabla de lo que agrega.
+    - §2.1: revisa a mano el orden de las coordenadas con el rectángulo del Ecuador; después
+      `gi.revisar_orden_coordenadas`.
+    - §2.2 (nuevo): "De un punto a un polígono, paso a paso". Usa las cafeterías A–D y tiene una
+      celda por paso y una figura de los seis pasos. La línea se mide en grados y se aclara que en
+      el §5 se mide en metros.
+    - §2.3: cafeterías de clase. El mapa y la envolvente convexa se hacen a mano y después vienen
+      `gi.crear_cafeterias` y `gi.dibujar_cafeterias`. La celda del agente se mantiene.
+    - §2.4: shapely cierra solo; el "8" se arma con el orden A, C, B, D. Se usan `is_valid`,
+      `is_valid_reason` y `make_valid`. Siguen la versión de clase y las oficiales
+      `gi.crear_poligono`, `gi.describir_geometria` y `gi.reparar_geometria`. Una tabla muestra
+      las medidas en metros de los seis pasos y del "8": el "8" mide 139 377 m² en vez de
+      368 925 m². No da error, da un número equivocado.
+    - §2.5: los siete tipos, con la multilínea y la colección armadas a mano.
+      `gi.ejemplos_geometrias()` queda mencionada para practicar.
+    - Los imports agregan `GeometryCollection`, `MultiLineString` y `MultiPolygon`.
+- **Por qué**: las funciones del curso escondían justo lo que la sección enseña (cómo se arma cada
+  pieza). La lámina no mostraba la evolución de punto a polígono.
+- **Verificado**: `pytest --nbmake notebooks/01_introduccion.ipynb` pasa (el cuaderno 01 no tiene
+  versión de soluciones). Las salidas se guardaron ejecutadas. Las láminas 13 a 15 y el separador
+  se revisaron con capturas.
+- **Pendiente**: revisar los módulos 02 a 04 con la misma regla.
+
+## 2026-12-07 · Pulido de cuadernos · Módulo 01: cada paso se dibuja y el mapa por capas
+
+- **Qué cambió** (cuaderno 01, a pedido del autor):
+  - **§2.2**: cada uno de los seis pasos dibuja su objeto con `gpd.GeoSeries([...]).plot()`.
+    - En el texto se explica qué es una `GeoSeries`, que x es la longitud e y la latitud, y que
+      escribir solo el nombre de la geometría muestra un dibujo rápido.
+    - Los pasos 1 y 2 muestran que el dibujo es igual, pero son 4 objetos frente a 1.
+    - Salen las dos celdas exploratorias del autor (`grupo` y `LineString`): la segunda mostraba
+      la clase, no la línea. Su idea quedó dentro de cada paso.
+  - **§2.3**: la envolvente convexa queda en su propia celda. Sigue la explicación nueva "Un mapa
+    se arma por capas":
+    - el primer `.plot()` crea el lienzo `eje`;
+    - las capas siguientes llevan `ax=eje`;
+    - lo último que se dibuja queda encima;
+    - las letras y el título se escriben sobre el lienzo.
+  - El código del mapa lleva un comentario por capa. Lo acompañan una tabla "¿Qué quito para ver
+    una cosa u otra?" y una figura de cuatro paneles: solo la zona, solo los puntos, zona y
+    después puntos, y puntos y después zona (los tapa).
+- **Verificado**: `pytest --nbmake notebooks/01_introduccion.ipynb` pasa. Las salidas se
+  guardaron ejecutadas.
+
+## 2026-12-07 · Pulido de cuadernos · Módulo 01: largo en metros y área en metros cuadrados
+
+- **Qué cambió** (cuaderno 01, §2.4):
+  - En la tabla de funciones, `gi.describir_geometria` ahora dice "largo en metros (en un polígono,
+    su perímetro: el largo del borde) y área en metros cuadrados (m²)".
+  - La nota que sigue a la tabla de medidas explica que el largo se mide en una dirección (m) y el
+    área en dos (m²), con el ejemplo de 10 m × 10 m = 100 m². También explica que en un polígono
+    `longitud_m` es el perímetro (unos 2,6 km).
+- **Por qué**: el autor preguntó por qué el largo va en metros y no en metros cuadrados. La columna
+  `longitud_m` de un polígono podía confundirse con algo distinto del perímetro.
+- **Verificado**: `pytest --nbmake notebooks/01_introduccion.ipynb` pasa.
+
+## 2026-12-07 · Pulido de cuadernos · Módulo 01: cómo se componen los siete tipos por dentro
+
+- **Qué cambió** (cuaderno 01, §2.5, a pedido del autor): después de la tabla de los siete tipos va
+  una figura gradual hecha con `shapely.get_parts`.
+  - Cada fila es un tipo y las piezas internas se agregan de izquierda a derecha: la pieza nueva
+    en color fuerte y las anteriores en claro.
+  - Los puntos y las líneas se dibujan sobre los polígonos.
+  - Sigue una nota de lectura:
+    - los tipos simples tienen una sola pieza, y el hueco no es pieza aparte;
+    - los multi juntan piezas del mismo tipo;
+    - la colección mezcla tipos distintos.
+- **Verificado**: `pytest --nbmake notebooks/01_introduccion.ipynb` pasa. Las salidas se
+  guardaron ejecutadas.
+- **Ajuste (a pedido del autor, la figura gradual no le gustó)**: se reemplazó por una sola figura
+  sencilla, de una celda, con los siete tipos en 2 × 4 paneles.
+  - Cada panel muestra un uso real de una cadena de cafeterías: una cafetería, la cadena de 4
+    locales, la ruta del repartidor, dos rutas, la zona de entrega, dos zonas y todo junto.
+  - Cada pieza va en un color distinto y la zona queda de fondo en gris.
+  - `pytest --nbmake` pasa.
+
+## 2026-12-07 · Pulido de cuadernos · Módulo 01: qué pasa con una capa sin sistema de coordenadas
+
+- **Qué cambió** (cuaderno 01, §5.2, a pedido del autor). Primero se muestra a mano qué pasa con una
+  capa sin sistema de coordenadas, y después viene la función del curso:
+  - **Al transformarla**: `to_crs` da error ("Cannot transform naive geometries").
+  - **Al dibujarla**: no hay error. Sobre las provincias en metros, el punto de Quito sin sistema se
+    lee como metros y cae junto al (0, 0), a casi 10 000 km. La figura de dos paneles compara ese
+    resultado con el punto bien hecho (`set_crs(4326)` y después `to_crs(32717)`), que cae en Quito.
+  - Una nota explica que con las dos capas en grados el dibujo coincide "por suerte". Sigue una
+    tabla de lo que agrega `gi.verificar_superposicion`.
+  - La celda original con la función del curso se mantiene. La carga de provincias pasó a la celda
+    de la figura.
+- **Verificado**: `pytest --nbmake notebooks/01_introduccion.ipynb` pasa. Las salidas se
+  guardaron ejecutadas.
+
+## 2026-12-07 · Pulido de cuadernos · Módulo 01: leer los límites del INEC a mano
+
+- **Qué cambió** (cuaderno 01, §6.1, a pedido del autor). Antes de `gi.cargar_limites`, las
+  parroquias se leen a mano con `gpd.read_file(..., encoding="latin1")`, tal como vienen del INEC.
+  - La lectura muestra cuatro detalles:
+    - columnas cortadas a 10 letras;
+    - nombres en mayúsculas y sin tildes;
+    - capa en EPSG:32717;
+    - 4 geometrías inválidas.
+  - Después se arreglan a mano, un paso por línea: `rename`, columnas útiles, `make_valid` y
+    `to_crs(4326)`.
+  - Sigue una tabla de lo que agrega la función del curso: aviso de reparación, `nombre_visible`
+    con tildes, `origen`, lecturas guardadas en memoria y la opción `simplificado=True`.
+- **Verificado**: `pytest --nbmake notebooks/01_introduccion.ipynb` pasa. Las salidas se
+  guardaron ejecutadas.
+- **Pendiente para el otro chat (geoia)**: `_nombre_visible` pone en minúscula la palabra que va
+  después de un paréntesis. Por ejemplo, "JULIO E. MORENO (CATANAHUAN GRANDE)" sale como
+  "Julio E. Moreno (catanahuan Grande)". `str.capitalize()` no salta el "(".
+
+## 2026-12-07 · Pulido de cuadernos · Módulo 01: §6 con la versión sencilla antes de la función
+
+- **Qué cambió** (cuaderno 01, §6, a pedido del autor). Regla: siempre primero la versión sencilla,
+  después la pesada con comentarios, porque no todos los alumnos tienen un nivel alto de Python.
+  - **Dibujar el mapa del Ecuador**: primero `provincias.plot()` en una línea, después con estilo
+    (una opción por línea, comentada). Sigue una tabla de lo que agrega `gi.mapa_estatico`.
+  - **Filtrar**:
+    - una provincia con `tabla[condición]` (Guayas por nombre);
+    - dos provincias con `.isin(["09", "19"])` por código;
+    - los cantones de Guayas (`codigo_provincia == "09"`, 25 cantones);
+    - las parroquias del cantón Quito (`codigo_canton == "1701"`, 34 parroquias).
+    - Cada resultado se dibuja. Sigue una tabla de lo que agrega `gi.filtrar_provincias` (tildes,
+      mayúsculas, códigos, `nivel=`).
+  - **Chequear una capa (§6.2)**: las cuatro preguntas a mano, una por línea, con los cantones.
+    Siguen la tabla de `gi.chequear_capa` y su diccionario completo. La tabla de los tres niveles
+    se reescribió con un bucle simple comentado, en lugar de la comprensión de diccionarios.
+  - **Frecuencias (§6.3)**: primero `value_counts()` con las parroquias de Loja filtradas a mano
+    por código `"11"`. Después viene `tabla_frecuencias_clase` con un comentario por paso.
+- **Memoria**: la regla "primero se ve, después se guarda" se amplió con "versión sencilla primero,
+  pesada después con comentarios; cada objeto construido se dibuja".
+- **Verificado**: `pytest --nbmake notebooks/01_introduccion.ipynb` pasa. Las salidas se guardaron
+  ejecutadas y la comprobación final del §7 sigue en ✔.
+- **Ajuste**: en el §6.1, el punto 1 ahora dice que el límite de 10 letras es para los
+  **encabezados** de las columnas. El **contenido** puede llegar a 254 caracteres (ejemplo:
+  "GUASAGANDA (CAB. EN GUASAGANDA CENTRO)"). El punto 2 aclara que habla de los nombres de las
+  parroquias.
+
+## 2026-12-07 · Concurso del curso (nuevo, carpeta `concurso/`)
+
+- **Qué es**: una aplicación de Streamlit para hacer las preguntas de apertura y de cierre de cada
+  módulo, con temporizador automático, ranking e histórico. Reemplaza a Kahoot, que no suma juegos
+  ni guarda el histórico. Tiene tres páginas:
+  - **Participar**, en el celular: un apodo y 4 botones de colores.
+  - **Presentador**, en el proyector y con clave:
+    - sala de espera con los apodos;
+    - pregunta con cuenta regresiva y número de respuestas;
+    - revelación automática al terminar el tiempo (conteo por opción, la correcta resaltada,
+      explicación y top 5);
+    - "Avanzar solo" opcional;
+    - podio del juego y total de la edición.
+  - **Resultados**, con clave:
+    - ranking total de la edición, para el premio;
+    - resultados por juego;
+    - aciertos por pregunta (los temas por reforzar);
+    - "Antes y después" en los temas repetidos;
+    - encuestas;
+    - histórico en CSV.
+- **Puntaje**: hasta 1000 puntos por acierto, más mientras más rápido. Las encuestas no dan puntos.
+- **Datos**: SQLite local (`concurso/datos/`, fuera de Git). En la nube se usa una base Postgres
+  configurada en los secretos.
+- **Preguntas del módulo 01**, en `concurso/preguntas/`:
+  - apertura: 6 encuestas para conocer al grupo y 11 preguntas generales de todo el curso;
+  - cierre: 14 preguntas de lo visto, incluida la de los 7 tipos de geometría;
+  - 4 temas repetidos para medir el aprendizaje.
+- **Verificado**:
+  - se simuló una partida con 12 participantes en una base temporal;
+  - se capturaron con Chrome la sala, la pregunta (proyector y celular), la revelación (proyector
+    y celular), el podio y los resultados;
+  - las tres páginas y `app.py` corren sin excepciones en la herramienta de pruebas de Streamlit.
+- **Pendiente**: elegir la nube y la base Postgres para publicarla.
+- **Ajuste: nube de palabras** (a pedido del autor). Hay un tipo nuevo de pregunta, `"tipo": "nube"`:
+  - es abierta y no da puntos;
+  - en el celular aparece un campo de texto;
+  - en el proyector, una nube que crece en vivo: más grande mientras más personas escriben lo
+    mismo, y se muestra la forma más común ("INEC");
+  - en Resultados, en la pestaña de encuestas.
+  - La apertura del módulo 01 empieza con 4 nubes: una palabra asociada a "mapa", dónde trabaja,
+    a qué se dedica y para qué quiere usar datos espaciales.
+  - El nivel de Python, la experiencia con datos espaciales y el uso de IA quedan con opciones,
+    para poder contarlos.
+  - Verificado con capturas del proyector y del celular. También se comprobó que lo escrito no se
+    borra con la actualización automática de cada segundo.
+- **Ajuste: retroceder y no repetir preguntas** (a pedido del autor).
+  - El presentador tiene "◀ Anterior". Vuelve a la pregunta anterior y muestra su resultado, sin
+    reabrir el tiempo. Desde el podio vuelve a la última pregunta.
+  - El cierre ya no repite textos de la apertura. Los 4 temas del "antes y después" se preguntan
+    de otra forma, con un caso:
+    - qué número es la longitud de Quito;
+    - cuál NO es uno de los 7 tipos;
+    - dos zonas de entrega en un objeto;
+    - qué hacer primero para medir en metros.
+  - Dentro del cierre salieron las preguntas que se pisaban: "Quito invertido" (igual a la del
+    orden de las coordenadas) y "por qué no medir en grados" (igual a la de medir en metros).
+    Entraron "la laguna del parque es un hueco" y "qué es un GeoDataFrame".
+  - Una revisión automática de similitud entre todos los textos no encontró pares repetidos.

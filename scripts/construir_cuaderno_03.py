@@ -47,7 +47,7 @@ def pregunta_taller(numero, enunciado, pista, solucion):
 md("""
 # Módulo 03 · Tratamiento de datos
 
-**GeoIA con Python** · Sociedad Ecuatoriana de Estadística · Ricardo Robayo Martínez
+**Geoanalítica aumentada con IA** · Sociedad Ecuatoriana de Estadística · Ricardo Robayo Martínez
 
 Este es el **cuaderno de práctica** del módulo 03. Va de la mano con la presentación: cada lámina
 dice a qué sección venir (📓 **Cuaderno §N**). Las definiciones, los ejemplos y las fuentes están en

@@ -14,7 +14,7 @@
 
 <!-- ================================================================== 1 · PORTADA -->
 <section class="portada centrada" data-background-gradient="linear-gradient(135deg, #0f1e33 0%, #1c3557 100%)">
-  <p class="quien">GeoIA con Python · Módulo 01</p>
+  <p class="quien">Geoanalítica aumentada con IA · Módulo 01</p>
   <h1>Introducción a la geoanalítica</h1>
   <p class="sub">Datos que saben dónde están</p>
   <p class="autor">Ricardo Robayo Martínez</p>
@@ -35,19 +35,51 @@
 
 <!-- ================================================================== 2 · APERTURA -->
 <section>
-  <div class="cabecera"><span class="chip">Apertura</span><span class="donde">El gancho</span></div>
+  <div class="cabecera"><span class="chip">Apertura</span><span class="donde">Qué es la geoanalítica y por qué "aumentada con IA"</span></div>
   <h2>¿Dónde estás?</h2>
-  <p class="gancho">"Levanten la mano si hoy alguien les preguntó <i>¿dónde estás?</i>"</p>
-  <div class="tres" style="margin-top:0.6em">
-    <div class="def e1"><h4>🚕 El taxi</h4><p class="pregunta">La aplicación sabe dónde está usted y dónde está cada auto.</p></div>
-    <div class="def e2"><h4>🗺️ Los 12 minutos</h4><p class="pregunta">El mapa calcula cuánto tarda por las calles, no en línea recta.</p></div>
-    <div class="def e4"><h4>💳 La tarjeta</h4><p class="pregunta">El banco la bloquea porque "compró" en otro país.</p></div>
+  <div class="dos" style="grid-template-columns: 0.9fr 1.25fr; align-items:start">
+    <div class="ejemplos-apertura">
+      <p class="gancho" style="margin:0 0 0.3em">"Levanten la mano si hoy alguien les preguntó <i>¿dónde estás?</i>"</p>
+      <div class="def e1 fragment"><h4>🚕 El taxi</h4><p class="pregunta">La aplicación sabe dónde está usted y cuál auto está más cerca.</p></div>
+      <div class="def e3 fragment"><h4>🗺️ Los 12 minutos</h4><p class="pregunta">El mapa calcula cuánto tarda por las calles, no en línea recta.</p></div>
+      <div class="def e4 fragment"><h4>💳 La tarjeta</h4><p class="pregunta">El banco la bloquea porque "compró" en otro país.</p></div>
+    </div>
+    <div>
+      <div class="regla fragment" style="margin-top:0"><b>Geoanalítica:</b> analizar datos que dicen <b>dónde</b> pasa algo para responder
+        <b>¿dónde está?</b>, <b>¿hay un patrón?</b> y <b>¿qué pasaría si…?</b>, y con eso <b>tomar una decisión</b>.
+        <span class="suave">En los tres ejemplos, alguien decidió con un <i>dónde</i>: qué auto enviar, qué ruta tomar, si bloquear la tarjeta.</span></div>
+      <h3 class="fragment" style="margin:0.45em 0 0.2em">Cómo ha evolucionado</h3>
+      <div class="evolucion">
+        <div class="ev fragment"><span class="anio">1854</span><b>Mapa a mano</b><span>John Snow marca muertes por cólera en papel</span></div>
+        <div class="ev fragment"><span class="anio">1963</span><b>SIG, con clics</b><span>Cruzar capas en la computadora</span></div>
+        <div class="ev fragment"><span class="anio">1996</span><b>Con código</b><span>Una receta que se repite igual mañana</span></div>
+        <div class="ev hoy fragment"><span class="anio">Hoy</span><b>Aumentada con IA</b><span>Modelos que predicen y un agente que responde en español</span></div>
+      </div>
+    </div>
   </div>
-  <p class="frase">Detrás hay alguien analizando <b>dónde</b> pasan las cosas: eso es geoanalítica.</p>
+  <div class="modulos-curso fragment">
+    <p class="titulo-mc">Por eso el curso se llama <b>Geoanalítica aumentada con IA</b>: nueve días, de la capa al agente <span class="ia">🤖 = aumentado con IA</span></p>
+    <div class="mc-grid">
+      <div class="mc"><b>01</b><span>Datos que saben dónde están</span><i>Su barrio en puntos, líneas y polígonos</i></div>
+      <div class="mc"><b>02</b><span>Operaciones</span><i>¿Dónde hay más robos por cada 100 000?</i></div>
+      <div class="mc"><b>03</b><span>Tratamiento</span><i>Una dirección mal escrita cambia el mapa</i></div>
+      <div class="mc"><b>04</b><span>Tableros</span><i>El jefe filtra y el mapa responde</i></div>
+      <div class="mc ia"><b>05 🤖</b><span>Agentes de IA</span><i>Preguntar en español y recibir un mapa</i></div>
+      <div class="mc"><b>06</b><span>Accesibilidad</span><i>¿Quién vive a 15 minutos de un hospital?</i></div>
+      <div class="mc"><b>07</b><span>Estadística espacial</span><i>¿Los delitos se agrupan o es casualidad?</i></div>
+      <div class="mc ia"><b>08 🤖</b><span>Geoestadística y ML</span><i>La lluvia donde no hay estación</i></div>
+      <div class="mc ia"><b>09 🤖</b><span>ML, deep learning y cierre</span><i>¿Qué modelo gana con una nota honesta?</i></div>
+    </div>
+  </div>
+  <p class="fuente">Fuentes: Goodchild (2008); IEEE Milestone, Tomlinson (1963–1968); Openshaw y Abrahart (2000); Gartner (2017), <i>analítica aumentada</i>.</p>
   <aside class="notes">
-    Casi todos levantan la mano: úsalo para conectar con la vida diaria. Anticipa el final del curso: no solo
-    vamos a entender la geoanalítica, vamos a construir un producto (tablero + agente) que cualquiera pueda
-    consultar con una pregunta en español.
+    Orden de los clics: los tres ejemplos de la vida diaria, uno por uno; después la definición; después la
+    evolución en cuatro pasos; al final, el nombre del curso. La definición se retoma en la lámina 8: ahí se ve
+    de qué piezas se arma la geoanalítica (análisis espacial, SIG, geocomputación, geoestadística e IA). Las tres
+    preguntas (¿dónde está?, ¿hay un patrón?, ¿qué pasaría si…?) corresponden a lo descriptivo, lo exploratorio y
+    lo predictivo. "Analítica aumentada" es el término que Gartner popularizó en 2017 para el análisis de datos
+    apoyado en aprendizaje automático y lenguaje natural; aquí se aplica a datos con ubicación. Fechas: Snow,
+    Londres 1854; Tomlinson, primer SIG computarizado desde 1963; conferencia GeoComputation, Leeds 1996.
   </aside>
 </section>
 
@@ -97,28 +129,30 @@
   </aside>
 </section>
 
-<!-- ================================================================== 3 · 1.1 -->
+<!-- ================================================================== 4 · 1.1 UN MAPA POR DENTRO -->
 <section>
-  <div class="cabecera"><span class="chip e1">1 · Datos que saben dónde están</span><span class="donde">Qué lo hace espacial</span><span class="cuaderno">📓 Cuaderno §1</span></div>
-  <h2>¿Qué es un dato espacial?</h2>
-  <p class="intro">Una factura del supermercado tiene fecha, productos, montos… y la <b>dirección del local</b>.
-    Con ella, la factura se convierte en un punto en el mapa. Un <b>dato espacial</b> dice <b>qué</b> pasó y
-    <b>dónde</b> pasó. Tiene dos partes:</p>
-  <div class="dos">
-    <div class="def e1"><h4>Geometría</h4><p class="pregunta">¿Dónde está y qué forma tiene?</p>
-      <div class="ejemplo">Pedido a domicilio: <b>el punto exacto de la entrega</b></div></div>
-    <div class="def e2"><h4>Atributos</h4><p class="pregunta">¿Qué sabemos de él?</p>
-      <div class="ejemplo">Plato, hora, monto y <b>minutos de entrega</b></div></div>
+  <div class="cabecera"><span class="chip e1">1 · Datos que saben dónde están</span><span class="donde">Un mapa por dentro</span><span class="cuaderno">📓 Cuaderno §1</span></div>
+  <h2>¿Qué es un dato espacial? Un mapa real, pieza por pieza</h2>
+  <p class="regla">Un <b>dato espacial</b> dice <b>qué</b> pasó y <b>dónde</b> pasó. Este mapa de La Carolina (Quito) tiene las cuatro piezas que usaremos todo el curso.</p>
+  <div class="dos" style="grid-template-columns: 1.25fr 1fr; align-items:center">
+    <figure><img src="figuras/mapa_piezas.jpg" alt="Subcircuito Iñaquito 3 con vías, una UPC y clínicas, con sus cuatro piezas señaladas" style="max-height:470px;border:none"></figure>
+    <div class="piezas-mapa">
+      <div class="def e1"><h4>1 · Geometría</h4><p class="pregunta"><b>Dónde está y qué forma tiene</b>: un <b>punto</b> (la UPC), una <b>línea</b> (la avenida) o un <b>polígono</b> (el subcircuito).</p><div class="ejemplo">Sirve para dibujar y medir</div></div>
+      <div class="def e3"><h4>2 · Atributos</h4><p class="pregunta"><b>Lo que sabemos</b> de cada cosa: nombre, tipo, fuente… como las columnas de un Excel.</p><div class="ejemplo">Sirve para contar, filtrar y colorear</div></div>
+      <div class="def e4"><h4>3 · Latitud y longitud</h4><p class="pregunta"><b>Latitud</b>: cuánto al norte o al sur de la línea ecuatorial (Quito, −0,18: apenas al sur). <b>Longitud</b>: cuánto al este u oeste de Greenwich (−78,49: al oeste).</p><div class="ejemplo">Sirve para ubicar sin confusión · en Python va <b>primero la longitud</b></div></div>
+      <div class="def e2"><h4>4 · Sistema de coordenadas (SRC)</h4><p class="pregunta">La <b>regla</b> que dice cómo leer esos números. <code>EPSG:4326</code> = latitud y longitud.</p><div class="ejemplo">Sirve para superponer capas y, en metros, medir (§5)</div></div>
+    </div>
   </div>
-  <p class="gancho">"Si su encebollado llegó frío, el problema no fue la receta: fue la geografía."</p>
-  <p class="fuente">Fuentes: Goodchild (2008); Longley et al. (2005).</p>
+  <p class="fuente">Fuentes: Goodchild (2008); Longley et al. (2005). Datos: © colaboradores de OpenStreetMap; subcircuitos de SEMPLADES.</p>
   <aside class="notes">
-    Definición formal: una técnica es espacial si y solo si sus resultados cambian cuando se cambian de lugar
-    los objetos analizados [Goodchild, 2008]. El ingreso promedio de un grupo no es análisis espacial; el centro
-    de población del país sí lo es [Longley et al., 2005]. La ubicación puede venir como coordenadas, como
-    dirección o como un código de zona (el código de parroquia del INEC). Para negocio: casi toda base de
-    clientes ya es espacial porque tiene dirección; el valor está en geocodificar (pasar de la dirección escrita
-    a coordenadas), que se ve en el módulo 03. En el cuaderno §1 el pedido se vuelve una tabla: el GeoDataFrame.
+    Lámina para que, desde el primer ejercicio, sepan qué están escribiendo: cuando en el cuaderno ponen
+    LATITUD = -0.1830 y LONGITUD = -78.4840, están dando la pieza 3; el crs="EPSG:4326" es la pieza 4. Datos reales:
+    subcircuito policial Iñaquito 3 (SEMPLADES), vías principales, UPC y clínicas de OpenStreetMap. Latitud: de 0 en
+    la línea ecuatorial a ±90 en los polos; negativa al sur. Longitud: de 0 en Greenwich a ±180; negativa al oeste.
+    Por eso todo Ecuador continental tiene longitud negativa y Quito, latitud apenas negativa. Definición formal:
+    una técnica es espacial si sus resultados cambian cuando se cambian de lugar los objetos [Goodchild, 2008]. Gancho
+    opcional: "Si su encebollado llegó frío, el problema no fue la receta: fue la geografía." En el cuaderno §1 se
+    arma este mismo mapa con código, pieza por pieza.
   </aside>
 </section>
 
@@ -126,7 +160,7 @@
 <section>
   <div class="cabecera"><span class="chip e1">1 · Datos que saben dónde están</span><span class="donde">De dónde salen</span></div>
   <h2>¿Dónde se encuentran los datos espaciales?</h2>
-  <div class="dos">
+  <div class="dos" style="grid-template-columns: 0.7fr 1.3fr">
     <div class="caja"><h3>Casi todo deja huella en el mapa</h3><ul>
       <li>El celular en el bolsillo: el GPS sabe más de nuestras rutinas que nuestra familia.</li>
       <li>El pago con tarjeta en la tienda de la esquina.</li>
@@ -134,11 +168,30 @@
       <li>La denuncia en el ECU 911.</li>
       <li>El sensor que mide la lluvia en el Pichincha.</li>
     </ul></div>
-    <div class="caja bien"><h3>Lo que usamos en el curso: fuentes públicas</h3><ul>
-      <li><b>OpenStreetMap</b>: una Wikipedia de calles, parques y hospitales.</li>
-      <li><b>INEC</b>: límites de provincias, cantones y parroquias.</li>
-      <li><b>Bases del curso</b>: modificadas por el autor y rotuladas <i>simulado</i>.</li>
-    </ul></div>
+    <div class="caja bien fuentes-curso"><h3>Lo que usamos en el curso</h3>
+      <div class="fc-grid">
+        <div><b>🗺️ Límites y población</b>
+          <span>INEC: provincias, cantones y parroquias (2012) · 01–09</span>
+          <span>SEMPLADES: subcircuitos de policía · 02</span>
+          <span>INEC: Censo 2022 por sector y parroquia · 06–07</span>
+          <span>INEC: población por provincia 2017 · 02–04</span></div>
+        <div><b>🛣️ Calles y lugares</b>
+          <span>OpenStreetMap: vías, UPC, hospitales, colegios y redes de calles · 01–06</span>
+          <span>Nominatim (de OpenStreetMap): direcciones a coordenadas · 03</span>
+          <span>Google Maps, opcional con clave propia · 03 y 06</span></div>
+        <div><b>🚨 Seguridad</b>
+          <span>ECU 911: 3,6 millones de emergencias de 2022 <i class="r">real</i> · 07</span>
+          <span>Incidentes por subcircuito <i class="s">simulado</i> · 02–05</span>
+          <span>Cajeros automáticos <i class="s">modificado por el autor</i> · 03–04</span></div>
+        <div><b>🌧️ Clima y relieve</b>
+          <span>INAMHI: lluvia y temperatura por estación <i class="r">real</i> · 08</span>
+          <span>NASA POWER <i class="m">modelo</i> · CHIRPS <i class="m">satélite</i> · 08</span>
+          <span>Altura del terreno: SRTM de la NASA · 08</span>
+          <span>Meuse (Países Bajos): el clásico de la geoestadística · 08</span></div>
+        <div><b>🛒 Negocio</b>
+          <span>Ventas de licor por tienda, Iowa (EE. UU.) <i class="r">real</i> · 09</span>
+          <span>Población por condado: U.S. Census Bureau · 09</span></div>
+      </div></div>
   </div>
   <p class="gancho">"Ustedes generan datos espaciales hasta durmiendo: su celular reporta que pasaron ocho horas en el mismo punto. Eso, para un analista, es un <i>hogar</i>."</p>
   <aside class="notes">
@@ -209,30 +262,30 @@
   <div class="cadena">
     <div class="eslabon"><span class="paso-cadena">La técnica</span>
       <div class="def e1"><h4>Análisis espacial</h4><p class="pregunta">Analizar datos donde el <i>dónde</i> cambia la respuesta.</p></div></div>
-    <div class="flecha">→</div>
-    <div class="eslabon"><span class="paso-cadena">Con qué se hace</span>
-      <div class="def e3"><h4>SIG</h4><p class="pregunta">Software para guardar, cruzar y dibujar, <b>con clics</b>.</p></div>
-      <div class="def e3"><h4>Geocomputación</h4><p class="pregunta">Lo mismo <b>con código</b>, para que se pueda repetir.</p></div></div>
-    <div class="flecha">→</div>
-    <div class="eslabon"><span class="paso-cadena">Técnicas especiales</span>
-      <div class="def e4"><h4>Geoestadística</h4><p class="pregunta">Estimar valores <b>donde no se midió</b>.</p></div>
-      <div class="def e4"><h4>GeoIA</h4><p class="pregunta">Inteligencia artificial con datos con ubicación.</p></div></div>
-    <div class="flecha">→</div>
-    <div class="eslabon"><span class="paso-cadena">Para qué</span>
-      <div class="def e2"><h4>Geoanalítica</h4><p class="pregunta">Usar todo lo anterior para <b>tomar una decisión</b>.</p></div></div>
+    <div class="flecha fragment" data-fragment-index="0">→</div>
+    <div class="eslabon"><span class="paso-cadena fragment" data-fragment-index="1">Con qué se hace</span>
+      <div class="def e3 fragment" data-fragment-index="1"><h4>SIG</h4><p class="pregunta">Software para guardar, cruzar y dibujar, <b>con clics</b>.</p></div>
+      <div class="def e3 fragment" data-fragment-index="2"><h4>Geocomputación</h4><p class="pregunta">Lo mismo <b>con código</b>, para que se pueda repetir.</p></div></div>
+    <div class="flecha fragment" data-fragment-index="3">→</div>
+    <div class="eslabon"><span class="paso-cadena fragment" data-fragment-index="4">Técnicas especiales</span>
+      <div class="def e4 fragment" data-fragment-index="4"><h4>Geoestadística</h4><p class="pregunta">Estimar valores <b>donde no se midió</b>.</p></div>
+      <div class="def e4 fragment" data-fragment-index="5"><h4>IA geoespacial</h4><p class="pregunta">Modelos y agentes de IA con datos con ubicación.</p></div></div>
+    <div class="flecha fragment" data-fragment-index="6">→</div>
+    <div class="eslabon"><span class="paso-cadena fragment" data-fragment-index="7">Para qué</span>
+      <div class="def e2 fragment" data-fragment-index="7"><h4>Geoanalítica</h4><p class="pregunta">Usar todo lo anterior para responder <i>¿dónde?, ¿hay un patrón?, ¿qué pasaría si…?</i> y <b>tomar una decisión</b>.</p><div class="ejemplo">La definición de la lámina 2</div></div></div>
   </div>
-  <p class="gancho">"Es como en la cocina: el análisis espacial es la técnica, la geocomputación es la receta escrita para que salga igual todas las veces y la geoanalítica es el plato que se sirve al cliente."</p>
-  <p class="frase">En este curso: geocomputación y GeoIA, al servicio de la geoanalítica.</p>
+  <p class="gancho fragment" data-fragment-index="8">"Es como en la cocina: el análisis espacial es la técnica, la geocomputación es la receta escrita para que salga igual todas las veces y la geoanalítica es el plato que se sirve al cliente."</p>
+  <p class="frase fragment" data-fragment-index="9">En este curso: geocomputación e IA geoespacial al servicio de la geoanalítica. Eso es la <b>geoanalítica aumentada con IA</b>.</p>
   <p class="fuente">Fuentes: Goodchild (2008); de Smith, Goodchild y Longley (2018); IEEE Milestone, Tomlinson (1963–1968); Lovelace et al. (2025); Wackernagel (2013).</p>
   <aside class="notes">
     Leer la cadena de izquierda a derecha: hay una técnica (análisis espacial), se hace con clics (SIG) o con
-    código (geocomputación), a veces con técnicas especiales (geoestadística, GeoIA), y todo sirve para decidir
+    código (geocomputación), a veces con técnicas especiales (geoestadística, IA geoespacial), y todo sirve para decidir
     (geoanalítica). Análisis geoespacial es sinónimo de análisis espacial [de Smith, Goodchild y Longley, 2018].
     Geoanalítica: sin definición académica única; es el nombre "de negocio". SIG: Roger Tomlinson desarrolló
     desde 1963 el primer SIG computarizado (CGIS) y acuñó el término en 1968. Geocomputación: conferencia
     GeoComputation, Leeds 1996 [Openshaw y Abrahart, 2000]. Corrección del blog: la sección original era casi
     una traducción del capítulo 1 de Geocomputation with R; se cita y se reescribe. Geoestadística: Matheron;
-    nació en la minería [Wackernagel; Floch, INSEE]. GeoIA: término reciente.
+    nació en la minería [Wackernagel; Floch, INSEE]. IA geoespacial (en inglés, GeoAI): término reciente.
   </aside>
 </section>
 
@@ -324,38 +377,6 @@
   </aside>
 </section>
 
-<!-- ================================================================== 12 · 3 DISCRETOS Y CONTINUOS -->
-<section>
-  <div class="cabecera"><span class="chip e1">3 · Dos miradas</span><span class="donde">Cosas que se cuentan y cosas que fluyen</span></div>
-  <h2>Objetos discretos y fenómenos continuos</h2>
-  <div class="dos">
-    <div class="def e3"><h4>Discreto: existe en algunos lugares</h4><p class="pregunta">En cada punto del mapa se pregunta
-      <b>¿hay o no hay?</b> Tiene borde y se puede contar.</p>
-      <div class="ejemplo">Un <b>cajero</b>, una farmacia, una parroquia, el río Machángara</div></div>
-    <div class="def e4"><h4>Continuo: existe en todas partes</h4><p class="pregunta">En cada punto del mapa se pregunta
-      <b>¿cuánto hay?</b> Siempre hay un valor, que cambia poco a poco.</p>
-      <div class="ejemplo">La temperatura, la altura, la lluvia, el ruido</div></div>
-  </div>
-  <div class="dos" style="margin-top:0.5em">
-    <div class="caja"><h3>¿Y los delitos?</h3><p>Son <b>discretos</b>: en una esquina hubo un robo o no lo hubo; no existe
-      "cuánto robo" en cada punto como sí existe "cuánta temperatura". Lo que sí es continuo es el <b>riesgo</b>: cuántos
-      robos hay alrededor de cada lugar. Eso es el <b>mapa de calor</b> del módulo 02.</p></div>
-    <div class="caja"><h3>¿Y si son aleatorios?</h3><p>Aleatorio no es lo mismo que continuo. "Aleatorio" dice que
-      <b>nadie elige dónde</b> ocurren: es otra pregunta, la del <b>patrón de puntos</b>, que veremos en el módulo 02.</p></div>
-  </div>
-  <p class="gancho">"¿Dónde termina el frío de Quito y empieza el calor de Guayaquil? No hay una línea. En cambio, ¿dónde termina Pichincha? Ahí sí hay una línea, aunque la discutan los alcaldes."</p>
-  <aside class="notes">
-    Los discretos se representan con datos vectoriales (puntos, líneas y polígonos); lo que sabemos de cada uno es
-    un atributo. Los continuos en el curso se miden en puntos y se estiman donde no se midió (módulo 08). Los
-    cajeros son puntos: los usaremos en el módulo 03. Discreto/continuo responde "¿qué es el fenómeno?";
-    aleatorio responde "¿qué cambia por azar?" (tipos de datos espaciales, Cressie 1993, módulo 02): en los
-    delitos lo aleatorio es la ubicación. Corrección del blog: decía que los fenómenos continuos tienen "límites
-    naturales"; es al revés, no tienen límites definidos. "Mapas" e "imágenes satelitales" no son fenómenos: son
-    formas de representarlos. Vector (puntos, líneas, polígonos) frente a raster (cuadrícula de celdas). Decisión
-    del curso: solo vector.
-  </aside>
-</section>
-
 <!-- ================================================================== 14 · AL CUADERNO §0–§1 -->
 <section class="separador" data-background-gradient="linear-gradient(135deg, #0f1e33 0%, #1c3557 100%)">
   <p class="numero">Ahora, al cuaderno</p>
@@ -364,43 +385,55 @@
   <div class="ruta-nb">
     <div><b>§0</b>Cargar las librerías y ver el "motor compartido" en su computadora</div>
     <div><b>§1</b>El pedido a domicilio como GeoDataFrame: atributos + geometría</div>
+    <div><b>§1.1</b>El mapa de La Carolina, pieza por pieza: geometría, atributos, latitud y longitud, y SRC</div>
   </div>
-  <span class="vuelta">Volvemos a la presentación en la lámina 14 · Puntos, líneas y polígonos</span>
+  <span class="vuelta">Volvemos a la presentación en la lámina 13 · Puntos, líneas y polígonos</span>
 </section>
 
 <!-- ================================================================== 15 · 4 VECTORIAL -->
 <section>
-  <div class="cabecera"><span class="chip e3">4 · El modelo vectorial</span><span class="donde">Un juego de Lego con tres piezas</span><span class="cuaderno">📓 Cuaderno §2.1</span></div>
-  <h2>Puntos, líneas y polígonos</h2>
-  <div class="tres">
-    <div class="def e3">
-      <svg viewBox="0 0 120 90"><circle cx="60" cy="45" r="11" fill="#5a5fa8"/></svg>
-      <h4>Punto</h4><p class="pregunta">Una ubicación</p>
-      <div class="ejemplo">Una farmacia, un cajero, un accidente</div></div>
-    <div class="def e3">
-      <svg viewBox="0 0 120 90"><polyline points="10,70 40,30 75,55 110,20" fill="none" stroke="#5a5fa8" stroke-width="5" stroke-linejoin="round"/>
-        <g fill="#fff" stroke="#5a5fa8" stroke-width="3"><circle cx="10" cy="70" r="5"/><circle cx="40" cy="30" r="5"/><circle cx="75" cy="55" r="5"/><circle cx="110" cy="20" r="5"/></g></svg>
-      <h4>Línea</h4><p class="pregunta">Puntos unidos en orden; cada uno es un <b>vértice</b></p>
-      <div class="ejemplo">La ruta del Trole, el río Machángara</div></div>
-    <div class="def e3">
-      <svg viewBox="0 0 120 90"><polygon points="15,70 30,15 90,10 110,55 70,80" fill="#eeeff8" stroke="#5a5fa8" stroke-width="4" stroke-linejoin="round"/><circle cx="62" cy="45" r="12" fill="#f7f8fb" stroke="#5a5fa8" stroke-width="3"/></svg>
-      <h4>Polígono</h4><p class="pregunta">Una línea cerrada que encierra un área (puede tener huecos)</p>
-      <div class="ejemplo">El parque La Carolina con su laguna</div></div>
+  <div class="cabecera"><span class="chip e3">4 · El modelo vectorial</span><span class="donde">De un punto a un polígono</span><span class="cuaderno">📓 Cuaderno §2.1 y §2.2</span></div>
+  <h2>Se construye pieza por pieza: cada paso agrega algo</h2>
+  <div class="secuencia-g">
+    <div class="paso-g"><span class="n">1</span><svg viewBox="0 0 120 90"><circle cx="15" cy="72" r="8" fill="#5a5fa8"/></svg>
+      <h4>Punto</h4><code>Point(lon, lat)</code><p>Una <b>ubicación</b></p></div>
+    <div class="flecha-g fragment" data-fragment-index="1">→</div>
+    <div class="paso-g fragment" data-fragment-index="1"><span class="n">2</span><svg viewBox="0 0 120 90"><g fill="#5a5fa8"><circle cx="15" cy="72" r="7"/><circle cx="35" cy="20" r="7"/><circle cx="88" cy="14" r="7"/><circle cx="106" cy="58" r="7"/></g></svg>
+      <h4>Multipunto</h4><code>MultiPoint([A,B,C,D])</code><p>Varios lugares en <b>un solo objeto</b>: sin orden ni área</p></div>
+    <div class="flecha-g fragment" data-fragment-index="2">→</div>
+    <div class="paso-g fragment" data-fragment-index="2"><span class="n">3</span><svg viewBox="0 0 120 90"><polyline points="15,72 35,20 88,14 106,58" fill="none" stroke="#5a5fa8" stroke-width="5" stroke-linejoin="round"/><g fill="#fff" stroke="#5a5fa8" stroke-width="3"><circle cx="15" cy="72" r="5"/><circle cx="35" cy="20" r="5"/><circle cx="88" cy="14" r="5"/><circle cx="106" cy="58" r="5"/></g></svg>
+      <h4>Línea</h4><code>LineString([A,B,C,D])</code><p>El <b>orden</b>: un recorrido con largo. Cada punto es un <b>vértice</b></p></div>
+    <div class="flecha-g fragment" data-fragment-index="3">→</div>
+    <div class="paso-g fragment" data-fragment-index="3"><span class="n">4</span><svg viewBox="0 0 120 90"><polygon points="15,72 35,20 88,14 106,58" fill="#eeeff8" stroke="#5a5fa8" stroke-width="4" stroke-linejoin="round"/><g fill="#fff" stroke="#5a5fa8" stroke-width="3"><circle cx="15" cy="72" r="5"/><circle cx="35" cy="20" r="5"/><circle cx="88" cy="14" r="5"/><circle cx="106" cy="58" r="5"/></g></svg>
+      <h4>Polígono</h4><code>Polygon([A,B,C,D,A])</code><p><b>Cierra</b> el borde (termina donde empieza): ya tiene <b>área</b></p></div>
+    <div class="flecha-g fragment" data-fragment-index="4">→</div>
+    <div class="paso-g fragment" data-fragment-index="4"><span class="n">5</span><svg viewBox="0 0 120 90"><polygon points="15,72 35,20 88,14 106,58" fill="#eeeff8" stroke="#5a5fa8" stroke-width="4" stroke-linejoin="round"/><circle cx="62" cy="42" r="12" fill="#f7f8fb" stroke="#5a5fa8" stroke-width="3"/></svg>
+      <h4>Con hueco</h4><code>Polygon(borde, [hueco])</code><p>Un <b>hueco</b>: el parque La Carolina y su laguna</p></div>
+    <div class="flecha-g fragment" data-fragment-index="5">→</div>
+    <div class="paso-g fragment" data-fragment-index="5"><span class="n">6</span><svg viewBox="0 0 120 90"><polygon points="8,62 22,20 62,14 72,50" fill="#eeeff8" stroke="#5a5fa8" stroke-width="4" stroke-linejoin="round"/><polygon points="88,70 100,58 114,66 104,82" fill="#eeeff8" stroke="#5a5fa8" stroke-width="4" stroke-linejoin="round"/></svg>
+      <h4>Multipolígono</h4><code>MultiPolygon([p1, p2])</code><p><b>Varias piezas</b>: Ecuador = continente + Galápagos</p></div>
   </div>
-  <p class="intro" style="margin-top:0.5em">Cada pieza tiene su versión "en grupo": <b>multipunto</b>, <b>multilínea</b> y <b>multipolígono</b> (Ecuador = continente + Galápagos).</p>
+  <div class="desvios-g">
+    <div class="caja fragment" data-fragment-index="6"><svg viewBox="0 0 120 90"><polygon points="15,72 35,20 88,14 106,58" fill="none" stroke="#b9802f" stroke-width="3" stroke-dasharray="6 4"/><g fill="#5a5fa8"><circle cx="15" cy="72" r="6"/><circle cx="35" cy="20" r="6"/><circle cx="88" cy="14" r="6"/><circle cx="106" cy="58" r="6"/><circle cx="60" cy="45" r="6"/><circle cx="45" cy="55" r="6"/></g></svg>
+      <div><h3>Desvío 1 · Puntos sin orden → <b>envolvente convexa</b></h3><p>Si no sabemos el orden, el área sale de la envolvente: el polígono más pequeño que los encierra, <b>como una liga estirada alrededor de clavos</b>.</p></div></div>
+    <div class="caja mal fragment" data-fragment-index="7"><svg viewBox="0 0 120 90"><polygon points="15,72 88,14 35,20 106,58" fill="#fbe9e7" stroke="#b4443c" stroke-width="4" stroke-linejoin="round"/></svg>
+      <div><h3>Desvío 2 · Orden cruzado → <b>"8" inválido</b></h3><p>Con los mismos puntos en orden A, C, B, D el borde se cruza. Se detecta y se repara antes de medir (lámina 15).</p></div></div>
+  </div>
   <p class="regla"><b>Regla de oro:</b> en Python va <b>(longitud, latitud)</b>. Quito es <code>(-78.49, -0.21)</code>; al revés, cae en la Antártida.</p>
   <aside class="notes">
-    Gancho: "Galápagos es la razón por la que Ecuador no cabe en un solo polígono. Las islas siempre complican
-    todo… hasta los mapas." Corrección del blog: los puntos de una línea son vértices, no "nodos" (nodo se reserva
-    para los cruces en redes de calles). Un polígono tiene un anillo exterior y puede tener anillos interiores
-    (huecos). Corrección al guion: con las coordenadas invertidas, Quito cae en la Antártida, no en el océano
-    Índico.
+    La lámina avanza paso a paso: los mismos cuatro puntos (las cafeterías A, B, C y D del cuaderno) se vuelven
+    multipunto, línea y polígono; después el hueco y las varias piezas. Cada paso agrega una sola idea: ubicación,
+    agrupar, orden, cierre, hueco, piezas. Corrección del blog: los puntos de una línea son vértices, no "nodos"
+    (nodo se reserva para los cruces en redes de calles). El multipunto no tiene área: si no hay orden, el área sale
+    de la envolvente convexa (desvío 1). Si el orden se cruza, el polígono queda en "8" (desvío 2). También existe la
+    multilínea (varias líneas en un objeto, por ejemplo un río con sus brazos). Galápagos es la razón por la que
+    Ecuador no cabe en un solo polígono. Con las coordenadas invertidas, Quito cae en la Antártida.
   </aside>
 </section>
 
 <!-- ================================================================== 16 · CAFETERÍAS -->
 <section>
-  <div class="cabecera"><span class="chip e3">4 · El modelo vectorial</span><span class="donde">El ejemplo guía</span><span class="cuaderno">📓 Cuaderno §2.2</span></div>
+  <div class="cabecera"><span class="chip e3">4 · El modelo vectorial</span><span class="donde">El ejemplo guía</span><span class="cuaderno">📓 Cuaderno §2.3</span></div>
   <h2>Las 8 cafeterías de Quito <span class="simulado">simulado</span></h2>
   <div class="dos">
     <figure><img src="figuras/cafeterias_puntos.jpg" alt="Cafeterías como puntos" style="max-height:330px"><figcaption>Puntos: el tamaño es la ganancia (simulado)</figcaption></figure>
@@ -418,7 +451,7 @@
 
 <!-- ================================================================== 17 · TIPOS Y VALIDEZ -->
 <section>
-  <div class="cabecera"><span class="chip e3">4 · El modelo vectorial</span><span class="donde">Un estándar para todos</span><span class="cuaderno">📓 Cuaderno §2.3 y §2.4</span></div>
+  <div class="cabecera"><span class="chip e3">4 · El modelo vectorial</span><span class="donde">Un estándar para todos</span><span class="cuaderno">📓 Cuaderno §2.4 y §2.5</span></div>
   <h2>Siete tipos de geometría… y polígonos que fallan</h2>
   <div class="dos">
     <div class="caja"><h3>El estándar <i>Simple Features</i></h3>
@@ -513,11 +546,11 @@
   <h1>📓 Cuaderno §2, §3 y §4 · Las piezas en código</h1>
   <p class="que">Lo que acabamos de ver, ahora en código.</p>
   <div class="ruta-nb">
-    <div><b>§2</b>El orden de las coordenadas, las cafeterías, los tipos de geometría y los polígonos inválidos</div>
+    <div><b>§2</b>El orden de las coordenadas, de un punto a un polígono paso a paso, las cafeterías, los polígonos inválidos y los siete tipos</div>
     <div><b>§3</b>Guardar y leer en GeoPackage, shapefile y GeoJSON</div>
     <div><b>§4</b>La zona de la Politécnica y la trampa de folium</div>
   </div>
-  <span class="vuelta">Volvemos a la presentación en la lámina 20 · El sistema de coordenadas</span>
+  <span class="vuelta">Volvemos a la presentación en la lámina 19 · El sistema de coordenadas</span>
 </section>
 
 <!-- ================================================================== 20 · 6 CRS -->
@@ -679,25 +712,54 @@
     <div><b>§6</b>Leer las capas del INEC, chequearlas y contar parroquias por cantón</div>
     <div><b>§7</b>Comprobar que lo escrito en clase da lo mismo que <code>geoia</code></div>
   </div>
-  <span class="vuelta">Volvemos a la presentación en la lámina 27 · Adelanto del módulo 02</span>
+  <span class="vuelta">Volvemos a la presentación en la lámina 26 · ¿Qué tipo de dato espacial tengo?</span>
 </section>
 
-<!-- ================================================================== 27 · ADELANTO -->
+<!-- ================================================================== 26 · QUÉ TIPO DE DATO TENGO -->
 <section>
-  <div class="cabecera"><span class="chip">Adelanto del módulo 02</span><span class="donde">Lo que viene en la próxima clase</span></div>
-  <h2>Antes de analizar: ¿qué varía por azar?</h2>
-  <div class="tres">
-    <div class="def e1"><h4>Geoestadístico</h4><p class="pregunta">Mediciones en algunos puntos de algo que existe en todas partes.</p><div class="ejemplo">La lluvia en las estaciones</div></div>
-    <div class="def e2"><h4>De áreas (lattice)</h4><p class="pregunta">Un valor por cada zona.</p><div class="ejemplo">Robos por parroquia</div></div>
-    <div class="def e3"><h4>Patrón de puntos</h4><p class="pregunta">La ubicación de los eventos.</p><div class="ejemplo">Dónde ocurrió cada accidente</div></div>
+  <div class="cabecera"><span class="chip">Para repasar en casa</span><span class="donde">Con esto empieza el módulo 02</span></div>
+  <h2>¿Qué tipo de dato espacial tengo? Tres preguntas antes de elegir el método</h2>
+  <div class="cadena tres-preguntas" style="grid-template-columns: 1fr auto 1fr auto 1fr">
+    <div class="eslabon"><span class="paso-cadena">Pregunta 1</span>
+      <div class="def e1"><h4>¿Qué es el fenómeno?</h4><p class="pregunta"><b>Objeto discreto</b>: tiene borde, está o no está (un cajero, un robo).
+        <b>Campo continuo</b>: tiene un valor en todas partes; se mide en algunos puntos y se estima el resto (la lluvia).</p></div></div>
+    <div class="flecha fragment" data-fragment-index="0">→</div>
+    <div class="eslabon fragment" data-fragment-index="0"><span class="paso-cadena">Pregunta 2</span>
+      <div class="def e3"><h4>¿Dónde ocurre y cómo me llegó?</h4><p class="pregunta">En el <b>plano</b> o sobre una <b>red</b> (calles, ríos).
+        Como <b>eventos sueltos</b>, <b>mediciones</b> o un <b>resumen por zona</b>.</p></div></div>
+    <div class="flecha fragment" data-fragment-index="1">→</div>
+    <div class="eslabon fragment" data-fragment-index="1"><span class="paso-cadena">Pregunta 3</span>
+      <div class="def e4"><h4>¿Con qué forma se midió?</h4><p class="pregunta"><b>Puntos, líneas o polígonos</b>: lo que vimos hoy.</p></div></div>
   </div>
-  <p class="frase">Para comparar zonas: tasas por 100 000 habitantes, no conteos.</p>
-  <p class="gancho">"Es como el clima, la libreta de calificaciones y los mosquitos."</p>
-  <p class="fuente">Fuente: Cressie (1993), <i>Statistics for Spatial Data</i>.</p>
+  <div class="dos fragment" data-fragment-index="2" style="grid-template-columns: 1.35fr 1fr; align-items:start; margin-top:0.4em">
+    <table class="tipos-dato">
+      <tr><th></th><th>Objeto discreto</th><th>Campo continuo</th></tr>
+      <tr><th>En el plano</th>
+        <td><b>Delitos en la ciudad</b><br>→ <b>patrón de puntos</b> <span class="si">✔ 02 y 07</span></td>
+        <td><b>Lluvia medida en estaciones</b><br>→ <b>dato geoestadístico</b> <span class="si">✔ 08</span></td></tr>
+      <tr><th>Sobre una red</th>
+        <td><b>Accidentes en las vías</b><br>→ puntos sobre la red <span class="no">✘ sin datos en el curso</span></td>
+        <td><b>Caudal a lo largo de un río</b><br>→ campo sobre la red <span class="no">✘ sin datos en el curso</span></td></tr>
+      <tr><th>Resumido por zona</th>
+        <td colspan="2"><b>Cualquiera de los anteriores</b>, contado o promediado por parroquia → <b>datos de área</b> <span class="si">✔ 02 y 07</span></td></tr>
+    </table>
+    <div class="caja bien"><h3>El mismo fenómeno, otro método</h3>
+      <p>Robos con su coordenada → <b>patrón de puntos</b> → zonas calientes y grupos.</p>
+      <p>Tasa de robos por parroquia → <b>datos de área</b> → ¿las parroquias vecinas se parecen?</p>
+      <p class="suave">¿El robo es continuo? No: está o no está. Lo continuo es el <b>riesgo</b> de robo, y eso es el mapa de calor del módulo 02.</p></div>
+  </div>
+  <p class="frase fragment" data-fragment-index="3">La calle como red sí aparece en el módulo 06: rutas y lo que se alcanza en X minutos.</p>
+  <p class="fuente">Fuentes: Cressie (1993), <i>Statistics for Spatial Data</i>; Longley et al. (2005); Okabe y Sugihara (2012), <i>Spatial Analysis Along Networks</i>.</p>
   <aside class="notes">
-    Solo un adelanto (pensum): los tres tipos [Cressie, 1993] y las tasas se enseñan a fondo en el módulo 02, con
-    incidentes simulados unidos a las zonas. Un mapa de conteos casi siempre termina siendo un mapa de dónde vive
-    la gente.
+    Reemplaza a las antiguas láminas "Objetos discretos y fenómenos continuos" y "Adelanto del módulo 02": ahora que
+    saben qué son puntos, polígonos y sistemas de coordenadas, se les dice qué tipos de datos existen. Es para
+    repasar en casa; el módulo 02 empieza con esta misma idea. La red no es un tercer tipo de fenómeno: es el
+    espacio donde ocurre. En el curso no tenemos eventos sobre la red (accidentes ubicados en las vías) ni ríos;
+    sí tenemos la red de calles de OpenStreetMap para rutas e isócronas (módulo 06). Los tres tipos de Cressie
+    (1993) responden la pregunta 2: eventos sueltos = patrón de puntos; mediciones de un campo = geoestadístico;
+    resumen por zona = datos de área. Corrección del blog: decía que los fenómenos continuos tienen "límites
+    naturales"; es al revés, no tienen límites definidos. Decisión del curso: solo puntos, líneas y polígonos; un
+    campo continuo se representa con una malla de puntos (módulo 08).
   </aside>
 </section>
 
@@ -729,13 +791,13 @@
     <tr><th>Láminas</th><th>Tema</th><th>En clase: cuaderno</th><th>✏️ En casa: Manos a la obra</th></tr>
     <tr class="solo"><td>2–3</td><td>Apertura y la clase de hoy</td><td>— solo presentación</td><td></td></tr>
     <tr><td>4–8</td><td>Qué es un dato espacial, de dónde sale, para qué sirve, por qué Python y sus motores</td><td class="nb">§0 y §1</td><td>§1 · Su primer dato espacial</td></tr>
-    <tr class="solo"><td>9–12</td><td>John Snow, la cronología, objetos discretos y fenómenos continuos</td><td>— solo presentación</td><td></td></tr>
-    <tr><td>14–16</td><td>Puntos, líneas y polígonos; cafeterías; tipos y validez</td><td class="nb">§2</td><td>§2 · Su ruta y su barrio</td></tr>
-    <tr><td>17</td><td>Formatos: GeoPackage, shapefile, GeoJSON</td><td class="nb">§3</td><td>§3 · Su lugar en tres formatos</td></tr>
-    <tr><td>18</td><td>El mapa web y la trampa de folium</td><td class="nb">§4</td><td>§4 · Un marcador sin perderse</td></tr>
-    <tr><td>20–23</td><td>Sistemas de coordenadas, proyecciones, medir en metros, franjas UTM</td><td class="nb">§5</td><td>§5 · Dos cantones · Compare proyecciones</td></tr>
-    <tr><td>24–25</td><td>Capas del INEC, chequeo y frecuencias</td><td class="nb">§6 y §7</td><td>§6 · Conozca su provincia</td></tr>
-    <tr class="solo"><td>27–28</td><td>Adelanto del módulo 02 y cierre</td><td>— solo presentación</td><td></td></tr>
+    <tr class="solo"><td>9–11</td><td>John Snow y la cronología, de Snow a la IA</td><td>— solo presentación</td><td></td></tr>
+    <tr><td>13–15</td><td>Puntos, líneas y polígonos; cafeterías; tipos y validez</td><td class="nb">§2</td><td>§2 · Su ruta y su barrio</td></tr>
+    <tr><td>16</td><td>Formatos: GeoPackage, shapefile, GeoJSON</td><td class="nb">§3</td><td>§3 · Su lugar en tres formatos</td></tr>
+    <tr><td>17</td><td>El mapa web y la trampa de folium</td><td class="nb">§4</td><td>§4 · Un marcador sin perderse</td></tr>
+    <tr><td>19–22</td><td>Sistemas de coordenadas, proyecciones, medir en metros, franjas UTM</td><td class="nb">§5</td><td>§5 · Dos cantones · Compare proyecciones</td></tr>
+    <tr><td>23–24</td><td>Capas del INEC, chequeo y frecuencias</td><td class="nb">§6 y §7</td><td>§6 · Conozca su provincia</td></tr>
+    <tr class="solo"><td>26–27</td><td>¿Qué tipo de dato espacial tengo? (para repasar en casa) y cierre</td><td>— solo presentación</td><td></td></tr>
   </table>
   <p class="intro" style="margin-top:0.5em"><b>✏️ Para practicar en casa</b> (opcional): al final de cada sección del cuaderno hay un ejercicio con
     <b>sus</b> datos. La celda ya funciona: ejecútela, cambie solo lo que está en MAYÚSCULAS y vuelva a ejecutar. Cada
@@ -763,12 +825,13 @@
     <tr><td>SIG</td><td>Sistema de Información Geográfica: software para guardar, cruzar y dibujar datos con ubicación</td></tr>
     <tr><td>Geocomputación</td><td>Trabajar con datos geográficos usando código, de forma repetible</td></tr>
     <tr><td>Geoestadística</td><td>Estimar valores de fenómenos continuos donde no se midió</td></tr>
-    <tr><td>GeoIA</td><td>Inteligencia artificial aplicada a datos con ubicación</td></tr>
+    <tr><td>IA geoespacial</td><td>Inteligencia artificial aplicada a datos con ubicación</td></tr>
     <tr><td>Primera ley de Tobler</td><td>Todo está relacionado, pero lo cercano más que lo lejano</td></tr>
-    <tr><td>Objeto discreto / Fenómeno continuo</td><td>Algo con borde claro que se cuenta / algo que existe en todas partes y cambia poco a poco</td></tr>
+    <tr><td>Objeto discreto / Campo continuo</td><td>Algo con borde claro, que está o no está / algo que tiene un valor en todas partes y cambia poco a poco</td></tr>
     <tr><td>Vector / Raster</td><td>Puntos, líneas y polígonos / cuadrícula de celdas (no se usa en el curso)</td></tr>
     <tr><td>Diagrama de Voronoi</td><td>Zonas de "punto más cercano" (la idea de la línea de Snow)</td></tr>
-    <tr><td>Datos geoestadísticos · de áreas · patrón de puntos</td><td><i>Adelanto del módulo 02:</i> mediciones de algo continuo · un valor por zona · ubicaciones de eventos</td></tr>
+    <tr><td>Dato geoestadístico · de área · patrón de puntos</td><td>Mediciones de un campo continuo en algunos puntos · un valor por zona · dónde ocurrió cada evento</td></tr>
+    <tr><td>Red</td><td>Calles o ríos: el espacio por donde ocurre algo; no es un tipo de fenómeno</td></tr>
   </table>
 </section>
 

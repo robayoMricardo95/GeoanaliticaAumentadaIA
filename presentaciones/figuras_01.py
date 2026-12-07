@@ -80,12 +80,83 @@ def snow_anotado():
     return fig
 
 
+def mapa_piezas():
+    """Un mapa real por dentro: subcircuito Iñaquito 3 (La Carolina, Quito) con sus cuatro piezas.
+
+    1 geometrías (punto, línea, polígono) · 2 atributos · 3 latitud y longitud · 4 sistema de coordenadas.
+    """
+    from geoia import operaciones as go
+
+    sub = go.cargar_subcircuitos()
+    zona = sub[sub["codigo_subcircuito"] == "17D05C10S03"].to_crs(4326)
+    poligono = zona.geometry.iloc[0]
+    vias = go.cargar_osm("vias").to_crs(4326)
+    vias = vias[vias.tipo_via.isin(["primary", "secondary"]) & vias.intersects(poligono)].clip(zona)
+    upc = go.cargar_osm("upc").to_crs(4326)
+    upc = upc[upc.intersects(poligono)]
+    salud = go.cargar_osm("hospitales").to_crs(4326)
+    salud = salud[salud.intersects(poligono)]
+    carolina = upc[upc.nombre == "UPC La Carolina"].geometry.iloc[0]
+
+    fig, eje = plt.subplots(figsize=(9.4, 7.0))
+    zona.plot(ax=eje, color="#e7f1ec", edgecolor="#3d7d5e", linewidth=2.2, zorder=1)
+    vias.plot(ax=eje, color="#8a96a8", linewidth=1.6, zorder=2)
+    salud.plot(ax=eje, color="#c0392b", markersize=70, zorder=4, edgecolor="white")
+    upc.plot(ax=eje, color="#2f5d8a", markersize=70, zorder=4, edgecolor="white")
+
+    caja = {"boxstyle": "round,pad=0.4", "fc": "white", "ec": "#c9d3df"}
+    flecha = {"arrowstyle": "->", "color": "#5d6b7e", "lw": 1.2}
+    xmin, ymin, xmax, ymax = zona.total_bounds
+    ancho, alto = xmax - xmin, ymax - ymin
+
+    # 1 · geometrías: polígono, línea y puntos
+    eje.annotate("1 · Polígono: el subcircuito", (xmin + 0.25 * ancho, ymax - 0.12 * alto),
+                 (xmin - 0.02 * ancho, ymax + 0.09 * alto), fontsize=11, color="#3d7d5e",
+                 fontweight="bold", arrowprops=flecha, bbox=caja, zorder=5)
+    from shapely import Point
+    punto_via = vias.geometry.union_all().interpolate(                # punto de vía junto al centro
+        vias.geometry.union_all().project(Point(xmin + 0.62 * ancho, ymin + 0.62 * alto)))
+    eje.annotate("1 · Línea: una avenida", (punto_via.x, punto_via.y), (xmax + 0.05 * ancho, ymax + 0.02 * alto),
+                 fontsize=11, color="#5d6b7e", fontweight="bold", arrowprops=flecha, bbox=caja, zorder=5)
+    clinica = salud.geometry.iloc[-1]
+    eje.annotate("1 · Puntos: UPC (azul)\n      y clínicas (rojo)", (clinica.x, clinica.y),
+                 (xmax + 0.05 * ancho, ymin + 0.30 * alto), fontsize=11, color="#c0392b",
+                 fontweight="bold", arrowprops=flecha, bbox=caja, zorder=5)
+
+    # 2 · atributos y 3 · latitud y longitud de la UPC La Carolina
+    eje.annotate("2 · Atributos\nnombre: UPC La Carolina\ntipo:   policía\norigen: OpenStreetMap",
+                 (carolina.x, carolina.y), (xmin - 0.62 * ancho, ymin + 0.58 * alto), fontsize=10.5,
+                 family="monospace", color="#1e2a3b", arrowprops=flecha, bbox=caja, zorder=5)
+    eje.annotate(f"3 · Dónde está\nlatitud:  {carolina.y:.4f}\nlongitud: {carolina.x:.4f}",
+                 (carolina.x, carolina.y), (xmin - 0.62 * ancho, ymin + 0.18 * alto), fontsize=10.5,
+                 family="monospace", color="#1e2a3b", arrowprops=flecha, bbox=caja, zorder=5)
+
+    # 4 · sistema de coordenadas
+    eje.text(0.99, 0.01, "4 · SRC: EPSG:4326 (latitud y longitud)", transform=eje.transAxes, ha="right",
+             va="bottom", fontsize=10.5, color="#b9802f", fontweight="bold", bbox=caja, zorder=5)
+
+    eje.set_xlim(xmin - 0.65 * ancho, xmax + 0.75 * ancho)
+    eje.set_ylim(ymin - 0.12 * alto, ymax + 0.18 * alto)
+    eje.set_aspect("equal")
+    eje.set_xlabel("longitud (al oeste: negativa)", color="#5d6b7e")
+    eje.set_ylabel("latitud (al sur: negativa)", color="#5d6b7e")
+    eje.tick_params(labelsize=9, colors="#5d6b7e")
+    eje.grid(color="#dfe4ec", lw=0.6, zorder=0)
+    eje.set_title("Un mapa por dentro · subcircuito Iñaquito 3, La Carolina, Quito\n"
+                  "Vías y puntos: © colaboradores de OpenStreetMap · subcircuito: SEMPLADES",
+                  fontsize=10, color="#5d6b7e")
+    for borde in eje.spines.values():
+        borde.set_visible(False)
+    return fig
+
+
 def main() -> None:
     CARPETA.mkdir(parents=True, exist_ok=True)
     cafeterias = gi.crear_cafeterias()
     figuras = {
         "cafeterias_puntos": gi.dibujar_cafeterias(cafeterias, "puntos"),
         "cafeterias_zona": gi.dibujar_cafeterias(cafeterias, "zona"),
+        "mapa_piezas": mapa_piezas(),
         "franjas_utm": franjas_utm(),
         "snow_anotado": snow_anotado(),
     }

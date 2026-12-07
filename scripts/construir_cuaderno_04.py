@@ -48,7 +48,7 @@ def paso(numero, titulo, explicacion, codigo):
 md("""
 # Módulo 04 · Tableros en Streamlit
 
-**GeoIA con Python** · Sociedad Ecuatoriana de Estadística · Ricardo Robayo Martínez
+**Geoanalítica aumentada con IA** · Sociedad Ecuatoriana de Estadística · Ricardo Robayo Martínez
 
 Este es el **cuaderno de práctica** del módulo 04. Va de la mano con la presentación: cada lámina
 dice a qué sección venir (📓 **Cuaderno §N**). Las definiciones, los ejemplos y las fuentes están en

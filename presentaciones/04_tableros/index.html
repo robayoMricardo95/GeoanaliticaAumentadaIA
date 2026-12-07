@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/theme/white.css">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
   <style>
-/* GeoIA con Python · estilo común de las presentaciones (reveal.js 5.1, tema white).
+/* Geoanalítica aumentada con IA · estilo común de las presentaciones (reveal.js 5.1, tema white).
    Basado en el estilo de las charlas del autor ("Del agente al producto", IA Week 2026).
    construir.py lo incrusta dentro de cada index.html. */
 
@@ -372,6 +372,22 @@
 .reveal table.tabla-vistas td { font-family: "JetBrains Mono", monospace; }
 .reveal table.revision { font-size: 0.47em; }
 .reveal table.revision td:first-child { white-space: nowrap; }
+
+/* ------------------------------------------------------------- módulo 01: apertura con evolución */
+.ejemplos-apertura { display: flex; flex-direction: column; gap: 8px; }
+.ejemplos-apertura .def { font-size: 0.5em; padding: 8px 14px; }
+.ejemplos-apertura .def .pregunta { margin: 0; }
+.ejemplos-apertura .gancho { font-size: 0.55em; }
+.regla .suave { display: block; margin-top: 0.3em; color: var(--suave); font-weight: 400; }
+.evolucion { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.evolucion .ev {
+  display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; border-radius: 10px; font-size: 0.42em;
+  background: var(--caja); border: 1px solid var(--linea); border-top: 5px solid var(--e4);
+}
+.evolucion .ev .anio { font-weight: 800; color: var(--e4); }
+.evolucion .ev span:last-child { color: var(--suave); }
+.evolucion .ev.hoy { border-top-color: var(--bien); background: #f2f8f4; }
+.evolucion .ev.hoy .anio { color: var(--bien); }
 </style>
 </head>
 <body>
@@ -379,7 +395,7 @@
 
 <!-- ================================================================== 1 · PORTADA -->
 <section class="portada centrada" data-background-gradient="linear-gradient(135deg, #0f1e33 0%, #1c3557 100%)">
-  <p class="quien">GeoIA con Python · Módulo 04</p>
+  <p class="quien">Geoanalítica aumentada con IA · Módulo 04</p>
   <h1>Tableros en Streamlit</h1>
   <p class="sub">Lo construido, al alcance de quien no programa</p>
   <p class="autor">Ricardo Robayo Martínez</p>

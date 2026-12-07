@@ -1,0 +1,6 @@
+streamlit>=1.50
+pandas
+sqlalchemy>=2
+altair
+# Solo si el histórico va en una base Postgres en la nube:
+psycopg2-binary

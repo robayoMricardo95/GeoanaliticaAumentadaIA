@@ -56,7 +56,7 @@ def agente(pregunta, codigo):
 md("""
 # Módulo 02 · Datos y operaciones espaciales
 
-**GeoIA con Python** · Sociedad Ecuatoriana de Estadística · Ricardo Robayo Martínez
+**Geoanalítica aumentada con IA** · Sociedad Ecuatoriana de Estadística · Ricardo Robayo Martínez
 
 Este es el **cuaderno de práctica** del módulo 02. Va de la mano con la presentación: cada lámina
 dice a qué sección venir (📓 **Cuaderno §N**). Las definiciones, los ejemplos y las fuentes están en
@@ -67,7 +67,7 @@ la presentación; aquí está el código.
 | 0 | Preparar el entorno | — |
 | 1 | Las capas de la clase | ✏️ Su capa sobre Quito |
 | 2 | La tabla detrás del mapa | ✏️ La encuesta en el mapa |
-| 3 | Relaciones espaciales, conteos y tasas | ✏️ Cada incidente con su lugar más cercano |
+| 3 | Relaciones espaciales, conteos, tasas y hexágonos | ✏️ Cada incidente con su lugar más cercano · ✏️ ¿Cambia la zona más peligrosa? |
 | 4 | Geoprocesos: buffer, intersección, recorte y disolución | ✏️ ¿Cuántos incidentes caen cerca? |
 | 5 | Mapas coropléticos, de puntos, de grupos y de calor | ✏️ El mismo dato, cuatro mapas |
 | 6 | Taller: ¿están las UPC donde ocurren los incidentes? | 🧩 Taller completo, con revisión automática |
@@ -104,8 +104,9 @@ import warnings
 
 import geopandas as gpd
 import matplotlib.pyplot as plt
+import numpy as np
 import pandas as pd
-from shapely import LineString, Point
+from shapely import LineString, Point, Polygon
 
 import geoia
 from geoia import introduccion as gi
@@ -389,6 +390,112 @@ lineas = gpd.GeoDataFrame(
 mapa = lineas.explore(column="distancia_m", cmap="viridis_r", tiles="OpenStreetMap")
 lugares[lugares["osm_id"].isin(cerca["lugar_mas_cercano"])].explore(
     m=mapa, color="black", marker_kwds={"radius": 6}, tooltip=["nombre"])
+""")
+md("""
+### 3.5 El mismo dato, otras zonas: contar en hexágonos
+
+Los subcircuitos tienen tamaños muy distintos, así que comparar sus conteos es injusto. Una **malla de
+hexágonos** reparte la ciudad en celdas **iguales**: así, el conteo de cada celda ya se puede comparar.
+Además, permite ver el cuidado de la presentación: si cambian las zonas, cambia el resultado.
+
+Primero escribimos la función **en clase**. Trabaja en metros (EPSG:32717), como todo lo que mide.
+""")
+py("""
+def malla_hexagonos(zona, lado_m):
+    \"\"\"Hexágonos iguales, de lado `lado_m` metros, que cubren la zona (versión de clase).\"\"\"
+    zona_m = zona.to_crs(32717)
+    xmin, ymin, xmax, ymax = zona_m.total_bounds
+    alto = np.sqrt(3) * lado_m                       # alto de un hexágono
+    angulos = np.radians(range(0, 360, 60))          # sus seis vértices
+    hexagonos = []
+    for columna, x in enumerate(np.arange(xmin, xmax + 2 * lado_m, 1.5 * lado_m)):
+        desfase = alto / 2 if columna % 2 else 0     # las columnas impares bajan medio hexágono
+        for y in np.arange(ymin - alto, ymax + alto, alto):
+            hexagonos.append(Polygon([(x + lado_m * np.cos(a), y + desfase + lado_m * np.sin(a))
+                                      for a in angulos]))
+    malla = gpd.GeoDataFrame(geometry=hexagonos, crs=32717)
+    return malla[malla.intersects(zona_m.union_all())].reset_index(drop=True)
+""")
+md("Quito urbano: los subcircuitos cuyo centro cae en la parroquia urbana Quito (INEC 170150) y los incidentes que caen en ellos.")
+py("""
+parroquia_urbana = gi.cargar_limites("parroquias").query("codigo_parroquia == '170150'")
+subcircuitos = go.cargar_subcircuitos()
+centros = subcircuitos.representative_point()
+urbanos = subcircuitos[centros.within(parroquia_urbana.union_all())].to_crs(32717)
+
+puntos_quito = incidentes[incidentes["estado_coordenadas"] == "reparada"].to_crs(32717)
+puntos_quito = gpd.sjoin(puntos_quito, urbanos[["subcircuito", "geometry"]], predicate="within")
+print(len(urbanos), "subcircuitos urbanos ·", len(puntos_quito), "incidentes")
+""")
+md("Contamos los mismos incidentes de tres formas: por subcircuito, en hexágonos de 1 km de lado y en hexágonos de 500 m.")
+py("""
+def contar_en(zonas, puntos):
+    \"\"\"Cuántos puntos caen en cada zona (las zonas sin puntos quedan en 0).\"\"\"
+    conteo = gpd.sjoin(puntos[["geometry"]], zonas, predicate="within").groupby("index_right").size()
+    return zonas.assign(incidentes=conteo.reindex(zonas.index, fill_value=0))
+
+formas = {
+    "Subcircuitos": contar_en(urbanos[["geometry"]], puntos_quito),
+    "Hexágonos de 1 km": contar_en(malla_hexagonos(urbanos, 1000), puntos_quito),
+    "Hexágonos de 500 m": contar_en(malla_hexagonos(urbanos, 500), puntos_quito),
+}
+pd.DataFrame({
+    nombre: {"zonas": len(z),
+             "área de cada zona (km²)": f"{z.area.min() / 1e6:.2f} a {z.area.max() / 1e6:.2f}",
+             "la zona con más incidentes": z["incidentes"].max()}
+    for nombre, z in formas.items()
+}).T
+""")
+py("""
+fig, ejes = plt.subplots(1, 3, figsize=(15, 6))
+for eje, (nombre, z) in zip(ejes, formas.items()):
+    z.plot(ax=eje, column="incidentes", cmap="YlOrRd", scheme="quantiles", k=5,
+           edgecolor="white", linewidth=0.2)
+    z.loc[[z["incidentes"].idxmax()]].boundary.plot(ax=eje, color="black", linewidth=2)
+    eje.set_title(nombre)
+    eje.set_axis_off()
+fig.suptitle("Los mismos incidentes simulados de Quito urbano, contados en tres tipos de zona "
+             "(borde negro: la zona con más)")
+plt.show()
+""")
+md("""
+**Lea los tres mapas:**
+
+- **Celdas iguales:** con los hexágonos, el conteo ya se puede comparar entre celdas, porque todas
+  tienen la misma área. Con los subcircuitos no: unos miden menos de 1 km² y otros más de 10.
+- **Cambia el resultado:** la zona "más peligrosa" cambia de tamaño y de lugar según cómo se
+  dibujaron las zonas. Ese es el **problema de la unidad de área modificable**.
+- **No es una tasa:** sabemos cuántos incidentes hay en cada hexágono, pero no cuánta gente vive en
+  él. En el módulo 06 se usa la población del Censo 2022 por sector censal.
+""")
+manos_a_la_obra("¿cambia la zona más peligrosa?", """
+**Objetivo:** comprobar con sus propios ojos que el tamaño de las zonas cambia la respuesta.
+
+**Paso a paso**
+
+1. Ejecute la celda tal como está: cuenta los incidentes en hexágonos de 300 m de lado.
+2. Cambie `LADO_M` a `2000` y luego a `150`.
+3. Cambie `DELITO` por `"HURTO"` o `"ROBO DOMICILIOS"`.
+
+**Qué debería ver:** cuántos hexágonos hay, en cuántos no hubo ningún incidente y un mapa interactivo
+con el conteo de cada celda.
+
+**Para pensar:** con hexágonos muy grandes, ¿qué se pierde? Y con hexágonos muy pequeños, ¿qué
+pasa con las celdas en cero?
+
+**Si tarda mucho:** con lados menores a 150 m salen decenas de miles de hexágonos. Vuelva a 300.
+""", """
+# ✏️ Cambie los valores en MAYÚSCULAS
+LADO_M = 300                 # lado del hexágono, en metros
+DELITO = "ROBO A PERSONAS"   # "HURTO", "ROBO DOMICILIOS"...
+
+# --- de aquí para abajo no hace falta cambiar nada ---
+puntos = puntos_quito[puntos_quito["delito"] == DELITO]
+malla = contar_en(malla_hexagonos(urbanos, LADO_M), puntos)
+print(f"{len(malla)} hexágonos · {(malla['incidentes'] == 0).mean():.0%} sin incidentes · "
+      f"el que más tiene: {malla['incidentes'].max()}")
+malla[malla["incidentes"] > 0].to_crs(4326).explore(
+    column="incidentes", cmap="YlOrRd", scheme="quantiles", k=5, tiles="CartoDB positron")
 """)
 
 # ============================================================== §4

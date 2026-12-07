@@ -121,6 +121,55 @@ def colegios_300m() -> plt.Figure:
     return fig
 
 
+def malla_hexagonos(zona, lado_m: float):
+    """Hexágonos iguales de lado `lado_m` metros que cubren la zona (igual que en el cuaderno §3.5)."""
+    import geopandas as gpd
+    from shapely import Polygon
+
+    zona_m = zona.to_crs(32717)
+    xmin, ymin, xmax, ymax = zona_m.total_bounds
+    alto = np.sqrt(3) * lado_m
+    angulos = np.radians(range(0, 360, 60))
+    hexagonos = []
+    for columna, x in enumerate(np.arange(xmin, xmax + 2 * lado_m, 1.5 * lado_m)):
+        desfase = alto / 2 if columna % 2 else 0
+        for y in np.arange(ymin - alto, ymax + alto, alto):
+            hexagonos.append(Polygon([(x + lado_m * np.cos(a), y + desfase + lado_m * np.sin(a))
+                                      for a in angulos]))
+    malla = gpd.GeoDataFrame(geometry=hexagonos, crs=32717)
+    return malla[malla.intersects(zona_m.union_all())].reset_index(drop=True)
+
+
+def hexagonos_quito() -> plt.Figure:
+    """Los mismos incidentes de Quito urbano contados por subcircuito y en hexágonos de 1 km y 500 m."""
+    import geopandas as gpd
+
+    parroquia = gi.cargar_limites("parroquias").query("codigo_parroquia == '170150'")
+    subcircuitos = go.cargar_subcircuitos()
+    urbanos = subcircuitos[subcircuitos.representative_point().within(parroquia.union_all())].to_crs(32717)
+    incidentes = go.cargar_incidentes()
+    puntos = incidentes[incidentes["estado_coordenadas"] == "reparada"].to_crs(32717)
+    puntos = gpd.sjoin(puntos[["geometry"]], urbanos[["geometry"]], predicate="within")[["geometry"]]
+
+    def contar(zonas):
+        conteo = gpd.sjoin(puntos, zonas, predicate="within").groupby("index_right").size()
+        return zonas.assign(incidentes=conteo.reindex(zonas.index, fill_value=0))
+
+    formas = {"Subcircuitos (de 0,2 a 20 km²)": contar(urbanos[["geometry"]]),
+              "Hexágonos de 1 km de lado": contar(malla_hexagonos(urbanos, 1000)),
+              "Hexágonos de 500 m de lado": contar(malla_hexagonos(urbanos, 500))}
+    fig, ejes = plt.subplots(1, 3, figsize=(15, 6.2))
+    for eje, (nombre, z) in zip(ejes, formas.items()):
+        z.plot(ax=eje, column="incidentes", cmap="YlOrRd", scheme="quantiles", k=5,
+               edgecolor="white", linewidth=0.2)
+        z.loc[[z["incidentes"].idxmax()]].boundary.plot(ax=eje, color="black", linewidth=2.2)
+        maximo = f"{z['incidentes'].max():,}".replace(",", " ")
+        eje.set_title(f"{nombre}\nla zona con más: {maximo} incidentes", fontsize=13)
+        eje.set_axis_off()
+    plt.close(fig)
+    return fig
+
+
 def main() -> None:
     CARPETA.mkdir(parents=True, exist_ok=True)
     figuras = {
@@ -130,6 +179,7 @@ def main() -> None:
         **{archivo: (lambda e=esquema, t=titulo: un_corte(e, t)) for archivo, esquema, titulo in CORTES},
         "subcircuitos_quito": subcircuitos_quito,
         "colegios_300m": colegios_300m,
+        "hexagonos_quito": hexagonos_quito,
     }
     for nombre, funcion in figuras.items():
         try:
