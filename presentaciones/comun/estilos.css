@@ -449,3 +449,123 @@
 .desvios-g svg { flex: 0 0 96px; height: 72px; }
 .desvios-g h3 { font-size: 1em; margin: 0 0 0.2em; color: var(--tinta); }
 .desvios-g p { font-size: 0.85em; margin: 0; }
+
+/* ------------------------------------------------------------- 01: del SIG a la geocomputación (cadena de 5) */
+.cadena.cinco { grid-template-columns: 1fr auto 1fr auto 1.1fr auto 1.1fr auto 1fr; gap: 6px; }
+.cadena.cinco .eslabon .def { font-size: 0.43em; padding: 8px 12px; }
+.cadena.cinco .anio-cadena { display: inline-block; font-weight: 800; color: var(--acento); font-size: 0.9em; }
+.cadena.cinco .habilita .def { padding: 6px 12px; }
+.cadena.cinco .habilita .def h4 { font-size: 1.1em; margin: 0; }
+.cadena.cinco .habilita .def p { margin: 0; }
+.motores.simple .motor { font-size: 0.48em; padding: 8px 14px; }
+.motores.simple .motor b { font-size: 1.35em; }
+.frase .suave { display: block; font-size: 0.85em; opacity: 0.8; font-weight: 400; }
+
+/* ------------------------------------------------------------- 01: fuentes del curso, solo nombres */
+.fuentes-chips h3 { margin: 0 0 0.35em; }
+.fch-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.fch { background: var(--caja); border: 1px solid var(--linea); border-left: 8px solid var(--e1);
+  border-radius: 14px; padding: 10px 14px; font-size: 0.5em; }
+.fch.e2 { border-left-color: var(--e2); } .fch.e3 { border-left-color: var(--e3); } .fch.e4 { border-left-color: var(--e4); }
+.fch.e5 { border-left-color: var(--acento); grid-column: span 2; }
+.fch b { display: block; font-size: 1.15em; margin-bottom: 6px; }
+.fch p { margin: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.fch span { background: var(--fondo); border-radius: 999px; padding: 4px 12px; font-weight: 600; }
+.fch span i { font-style: normal; font-size: 0.8em; color: #b4443c; margin-left: 4px; }
+
+/* ------------------------------------------------------------- 01: línea de tiempo en dos filas */
+.linea-tiempo.cuatro-hitos { grid-template-columns: repeat(4, 1fr); margin-top: 0.15em; }
+.linea-tiempo.cuatro-hitos .hito { padding: 9px 14px; }
+.linea-tiempo.ia .hito { border-top-color: var(--e2); }
+.linea-tiempo.ia .hito .anio { color: var(--e2); }
+.fila-tiempo { font-size: 0.5em; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em;
+  color: var(--suave); margin: 0.5em 0 0; }
+
+/* ------------------------------------------------------------- 01: regla de oro con rangos de coordenadas */
+.oro-rangos { display: grid; grid-template-columns: 1.15fr 1fr; gap: 6px 22px; align-items: center; font-size: 0.5em; }
+.oro-rangos p { margin: 0; }
+.oro-rangos table { grid-row: span 2; font-size: 0.95em; margin: 0; width: 100%; }
+.oro-rangos th, .oro-rangos td { padding: 3px 10px; }
+.oro-rangos .pista { color: var(--tinta); }
+
+/* ------------------------------------------------------------- 01: franja de los 7 tipos de geometría */
+.siete-tipos { display: flex; gap: 14px; align-items: center; margin-top: 10px; padding: 6px 16px;
+  background: var(--caja); border: 1px solid var(--linea); border-radius: 14px; font-size: 0.46em; }
+.siete-tipos svg { height: 46px; flex: none; }
+.siete-tipos p { margin: 0; line-height: 1.4; }
+.siete-tipos code { font-size: 0.9em; }
+
+/* ------------------------------------------------------------- 01: el sistema de coordenadas en una lámina */
+.cuatro-src { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 0.3em; }
+.cuatro-src .def { font-size: 0.44em; padding: 10px 14px; text-align: center; }
+.cuatro-src .def svg { height: 56px; margin-bottom: 2px; }
+.cuatro-src .def h4 { margin: 0 0 0.2em; }
+.cuatro-src .tipo-src { font-size: 0.85em; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--suave); }
+.pie-src { display: grid; grid-template-columns: 1.35fr 1fr; gap: 14px; align-items: center; margin-top: 0.45em; }
+.pie-src table { font-size: 0.44em; margin: 0; }
+.pie-src .curioso { font-size: 0.48em; margin: 0; }
+
+/* Lámina de franjas UTM: mapa a la izquierda, pasos a la derecha */
+.utm-gajos { display: grid; grid-template-columns: 1.75fr 1fr; gap: 22px; align-items: center; margin-top: 0.2em; }
+.utm-gajos figure { margin: 0; }
+.utm-gajos img { width: 100%; max-height: 430px; object-fit: contain; border: none; }
+.utm-pasos { display: flex; flex-direction: column; gap: 2px; }
+.utm-paso { display: flex; gap: 12px; align-items: center; background: var(--caja); border-radius: 12px;
+  border-left: 6px solid var(--e4); padding: 8px 14px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); font-size: 0.55em; }
+.utm-paso .ico { font-size: 1.5em; }
+.utm-paso b { display: block; color: var(--tinta); }
+.utm-paso small { display: block; color: var(--suave); font-size: 0.85em; line-height: 1.25; }
+.utm-paso.fin { border-left-color: var(--bien); background: #f2f8f4; }
+.utm-flecha { text-align: center; color: var(--suave); font-size: 0.5em; line-height: 1; }
+/* Lámina de formatos: shapefile frente a GeoPackage, fila por fila */
+.duelo { display: grid; grid-template-columns: 1fr auto 1fr; gap: 6px 12px; align-items: stretch; margin-top: 0.5em; font-size: 0.5em; }
+.duelo-cab { font-weight: 800; font-size: 1.1em; padding: 2px 4px; }
+.duelo-cab small { font-weight: 500; color: var(--suave); font-size: 0.75em; margin-left: 6px; }
+.duelo-cab.mal { color: var(--mal); } .duelo-cab.bien { color: var(--bien); }
+.duelo-c { background: var(--caja); border-radius: 10px; padding: 7px 14px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+.duelo-c.mal { border-left: 6px solid var(--mal); }
+.duelo-c.bien { border-left: 6px solid var(--bien); background: #f2f8f4; }
+.duelo-f { align-self: center; color: var(--suave); font-weight: 800; }
+.duelo-pie { font-size: 0.5em; color: var(--suave); margin-top: 0.5em; }
+
+/* Lámina de las Poliburgers: pregunta para la sala */
+.voto { margin-top: 0.6em; background: var(--caja); border-radius: 14px; padding: 14px 20px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.06); border-left: 7px solid var(--e3); }
+.voto-preg { font-size: 0.58em; margin: 0 0 0.5em; }
+.voto-cod { display: inline-block; font-size: 1.05em; background: #eef0f8; border-radius: 8px; padding: 2px 10px; margin: 0 4px; }
+.voto-ops { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.voto-op { font-size: 0.55em; font-weight: 700; text-align: center; border: 2px solid #dde1ec; border-radius: 12px;
+  padding: 12px 8px; background: #fbfcfe; }
+.voto-op.ok.visible { border-color: var(--bien); background: #e9f5ee; color: var(--bien); }
+.voto-op.ok:not(.visible) { opacity: 1 !important; visibility: visible !important; }
+.voto-resp { font-size: 0.52em; margin-top: 0.6em; padding: 10px 14px; border-radius: 10px; background: #f2f8f4; }
+.voto-resp .suave { display: block; margin-top: 4px; }
+.voto-op .letra { display: inline-block; width: 1.6em; height: 1.6em; line-height: 1.6em; border-radius: 50%; background: var(--e3); color: #fff; margin-right: 6px; }
+.voto-op.ok.visible .letra { background: var(--bien); }
+
+/* Lámina del INEC: los tres niveles y el chequeo */
+.dpa { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; gap: 10px; align-items: center; margin-top: 0.3em; }
+.dpa-c { background: var(--caja); border-radius: 12px; border-top: 6px solid var(--e2); padding: 8px 14px; text-align: center;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.06); font-size: 0.55em; }
+.dpa-n { font-size: 1.7em; font-weight: 800; color: var(--e2); line-height: 1.1; }
+.dpa-c h4 { margin: 0 0 4px; font-size: 1.05em; }
+.dpa-c code { font-size: 1.15em; background: #eef4f1; border-radius: 6px; padding: 1px 8px; }
+.dpa-c code b { color: var(--acento); }
+.dpa-c small { display: block; color: var(--suave); margin-top: 4px; }
+.dpa-f { color: var(--suave); font-weight: 800; font-size: 0.8em; }
+.chequeo-titulo { font-size: 0.55em; font-weight: 800; margin: 0.55em 0 0.3em; }
+.chequeo { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+.chq { position: relative; display: flex; flex-direction: column; background: var(--caja); border-radius: 12px;
+  border-top: 5px solid var(--e4); padding: 8px 11px 8px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); font-size: 0.4em; }
+.chq-n { position: absolute; top: 7px; right: 9px; width: 1.7em; height: 1.7em; line-height: 1.7em; border-radius: 50%;
+  background: var(--e4); color: #fff; text-align: center; font-weight: 800; }
+.chq .ico { font-size: 1.5em; line-height: 1.1; }
+.chq h4 { margin: 3px 0 4px; font-size: 1.12em; line-height: 1.2; }
+.chq p { margin: 0 0 6px; color: var(--suave); line-height: 1.3; flex: 1; }
+.chq-ok { background: #e9f5ee; color: var(--bien); font-weight: 700; border-radius: 6px; padding: 3px 7px; margin-bottom: 5px; }
+.chq code { align-self: flex-start; font-size: 0.95em; background: #eef0f8; border-radius: 6px; padding: 1px 6px; }
+.ciclo { display: flex; gap: 14px; align-items: center; margin-top: 0.5em; background: #fdf6ea; border: 2px dashed var(--e4);
+  border-radius: 12px; padding: 6px 14px; font-size: 0.46em; }
+.ciclo-ico { font-size: 2.4em; color: var(--e4); font-weight: 800; line-height: 1; }
+.ciclo p { margin: 0; }
+.ciclo .suave { color: var(--suave); }

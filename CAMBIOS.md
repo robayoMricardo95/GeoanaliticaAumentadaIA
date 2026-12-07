@@ -1251,3 +1251,94 @@ Formato: **fecha · módulo · qué cambió · por qué** (constitución, regla 
 
 - **Qué cambió**: los pasos de «Cómo empezar» se hacen dentro de VS Code: clonar con **Git: Clone**, comandos en su terminal, crear `Data Points` y arrastrar los archivos en el Explorador, elegir el kernel `.venv`, `git pull` también desde Source Control y el consejo de trabajar en una copia del cuaderno.
 - **Por qué**: los participantes ya saben usar VS Code; así no tienen que pasar por PowerShell ni el Explorador de Windows.
+
+## 2026-12-07 · Módulo 01 · Presentación: láminas 3, 4 y 7–8
+
+- **Qué cambió**:
+  - láminas 7 («¿Por qué Python?») y 8 («¿cuál es cuál?») se unen en una sola: «¿Por qué Python? Del SIG con clics a la geocomputación». Cadena: análisis espacial → SIG (1963, clics) → geocomputación (1996, código) → lo que habilita (automatizar, geoestadística, IA geoespacial) → geoanalítica; abajo GDAL, PROJ y GEOS en una línea cada uno. Se quita el gancho de Toyota y Chevrolet;
+  - lámina 3: título «La ruta de hoy: del dato suelto al mapa del Ecuador»; cada paso es una pregunta (¿Qué es un dato espacial?, ¿Cómo se dibuja?, ¿Cómo se ubica y se mide?, ¿Se puede confiar?) con «La idea» que encadena con el siguiente; la frase final ya no promete preguntarle a la IA hoy (llega desde el módulo 04);
+  - la sección 1 pasa a llamarse «1 · ¿Qué es un dato espacial?» en sus chips;
+  - lámina 4: el SRC se define por unidad (grados o metros) y origen, con EPSG:4326 para guardar y EPSG:32717 para medir;
+  - se renumeran las referencias a láminas (separadores, mapa de la clase, notas). La presentación queda en 30 láminas.
+- **Por qué**: pedido del autor: la lámina 7 y la 8 contaban la misma historia por separado y el gancho no tenía relación; la lámina 3 no tenía secuencia clara.
+- **Ajuste**: lámina 2, la evolución queda solo con títulos (Mapa a mano, SIG con clics, Con código, Análisis aumentado con IA), sin nombrar a Snow para no adelantar el chiste de la lámina 8; lámina 3, los pasos 2 a 4 vuelven a su texto anterior (más claro), el paso 1 queda nuevo sin nombrar a Snow, y se quita la frase final.
+- **Ajuste 2**: lámina 3 sin paja: cada «¿Qué es?» y «Veremos» se lee de corrido; coordenadas incluye «los principales sistemas de georreferenciación»; Ecuador en datos queda en «cómo leerlos y chequearlos antes de usarlos».
+- **Ajuste 3**: lámina 5, «Lo que usamos en el curso» queda solo con nombres, en cinco tarjetas con etiquetas (Límites y población, Calles y lugares, Seguridad, Clima y relieve, Negocio); «simulado» se conserva como marca pequeña; sin módulos ni detalles.
+- **Ajuste 4**: sin fechas repetidas. Las fechas de herramientas (SIG 1963, código 1996) quedan solo en la lámina 2; la lámina 7 las pierde. La lámina 10 pasa a «De Snow a la IA: las ideas que usaremos en el curso», en dos filas: ideas clásicas (Snow 1854, Moran 1950, Krige 1960s, Tobler 1970) y, con un clic, métodos con puntos y polígonos de la era de la computación y la IA (LISA 1995, HDBSCAN 2013, random forest espacial y validación por zonas 2017–18, agentes 2023), cada uno con el módulo donde se usa. Sale Tomlinson y el «2004+».
+
+## 2026-12-07 · Módulo 01 · El sistema de coordenadas sube a la §3
+
+- **Qué cambió**:
+  - cuaderno: la sección de sistemas de coordenadas pasa de §5 a **§3**, justo después de los siete tipos de geometría; «Guardar y leer capas» pasa a §4 y «Ver los datos en un mapa web» a §5. Se renumeran subsecciones (3.1 a 3.5), la tabla de la portada y las referencias internas (§1, §2.2, §2.4, §6.1). En §2.4 se agrega que el paso a metros se explica en la §3. El bloque se movió sin cambiar código: no comparte variables con «guardar» ni con «mapa web». Cuaderno ejecutado de nuevo con sus salidas;
+  - presentación: las 4 láminas de coordenadas (ahora 16 a 19, sección «5 · El sistema de coordenadas») van después de las de geometría; formatos y mapa web pasan a «6 · Guardar y ver la capa» (láminas 20 y 21). Nuevo separador «Cuaderno §2» (lámina 15); el siguiente pasa a «Cuaderno §3, §4 y §5 · Medir, guardar y ver» (lámina 22) y el último a «Cuaderno §6 y §7 · Ecuador en datos» (lámina 25). Se actualizan chips 📓, la ruta de la lámina 3, la lámina 4, el mapa de la clase y las notas. La presentación queda en 31 láminas.
+- **Por qué**: el cuaderno ya medía en metros y mostraba mapas desde §2.4 sin haber explicado el sistema de coordenadas; ahora se explica apenas termina la geometría y antes de guardar o mostrar cualquier capa.
+- **Ajuste**: lámina 12 con redacción más clara: la línea «une los puntos en orden: es un recorrido y ya tiene largo; cada punto se llama vértice»; cada tarjeta y los dos desvíos en frases completas con punto final; regla de oro «si se invierten, cae en la Antártida».
+- **Ajuste**: lámina 12, desvíos explicados con el porqué: la envolvente es la figura que rodea los puntos sueltos (sirve para estimar cuánto ocupa la zona); el «8» se puede crear y guardar, pero mide mal porque sus dos mitades se restan (el área sale a menos de la mitad). Notas del expositor con la explicación técnica (regla del estándar, área con signo, cruces con otras capas que fallan en silencio).
+- **Ajuste**: cuaderno §2.4, nueva celda «¿Por qué está mal, si Python lo deja crear?» justo después de crear el «8» (se puede crear y guardar, pero el área sale mal porque sus mitades se restan, y al cruzarlo con otras capas puede fallar; por eso is_valid y make_valid antes de medir). Se corrigen las referencias del cuaderno a la lámina 13, que ahora es la 12.
+- **Ajuste**: lámina 12, la regla de oro suma los rangos de coordenadas (mundo: longitud −180 a 180, latitud −90 a 90; Ecuador: longitud −92 a −75, latitud −5 a 1,5) y una pista para detectar errores (latitud cerca de −78 = al revés; fuera de rango = mal ubicado), anticipando la §3.
+
+## 2026-12-07 · Módulo 01 · Nada de medir antes de la §3
+
+- **Qué cambió**:
+  - cuaderno §2: se quitan todas las medidas (área del multipunto, largo de la línea en grados, área del polígono y del hueco en grados², área del «8»). Los textos hablan de recorrido y zona, no de largo y área. La celda del «por qué el 8 está mal» queda corta y manda a la §3.3. De la tabla de funciones del §2.4 sale `gi.describir_geometria`;
+  - cuaderno §3.3: nueva subsección «Las piezas del §2, ahora en metros» con `gi.describir_geometria`, la tabla de medidas (largo, perímetro y área en m²) y la explicación de por qué el «8» mide mal (sus mitades se restan);
+  - presentación, láminas 12 a 14: sin largo ni área en las tarjetas; el «8» «da resultados falsos sin avisar (al medirlo, lo vemos en la §3)».
+- **Por qué**: medir pertenece al sistema de coordenadas; mezclarlo con las geometrías confundía.
+
+## 2026-12-07 · Módulo 01 · Revisión del autor al cuaderno, ajustada
+
+- **Qué cambió** (el autor quitó el «motor compartido» del §0 y las cuatro piezas del §1.1; se ajustó lo que quedó suelto):
+  - §1.1: vuelven el encabezado corto y la celda que carga el subcircuito, las avenidas, las UPC y las clínicas (ahora también define `carolina`), porque las celdas que el autor dejó (atributos de las UPC y el mapa) las necesitan; «Pieza 3 · Latitud y longitud» pasa a «Latitud y longitud»;
+  - §2.2: el comentario de la ruta dice el orden que usa el código (A → C → B → D);
+  - §3.3: el texto ya no fija el largo de la línea (cambia con el orden de la ruta);
+  - ejercicio del §2: «# ← ¿qué falta aquí?»;
+  - presentación: el separador del §0–§1 y las notas de las láminas 4 y 7 ya no citan el «motor compartido» ni las cuatro piezas en el cuaderno.
+  - Cuaderno ejecutado con sus salidas; nbmake pasa.
+
+## 2026-12-07 · Módulo 01 · Fuera las láminas de cafeterías y de tipos; los 7 tipos van a la lámina 12
+
+- **Qué cambió**: se eliminan las láminas «Las 8 cafeterías de Quito» y «Siete tipos de geometría… y polígonos que fallan» (su contenido ya estaba en la lámina 12 y en el cuaderno §2.3–§2.5). La lámina 12 suma una franja con los 7 tipos de geometría del estándar Simple Features, incluida `GeometryCollection` («una mezcla: un local, su ruta y su zona en un solo objeto»); su etiqueta pasa a «Cuaderno §2» y el desvío 2 remite al cuaderno §2.4. Se renumeran separadores, mapa de la clase y notas. La presentación queda en 29 láminas.
+- **Ajuste**: lámina 12, la regla de oro con los rangos ya no está visible desde el inicio: aparece con el último clic, después de las piezas, los 7 tipos y los dos desvíos.
+
+## 2026-12-07 · Módulo 01 · El sistema de coordenadas en una sola lámina
+
+- **Qué cambió**: las láminas «"-78.49 y -0.21": ¿es un lugar?», «Toda proyección sacrifica algo» y «Se guarda en latitud y longitud, se mide en metros» se unen en una (lámina 14): «Solo si sabemos en qué sistema están, sabemos dónde están» + la analogía de la hora en Ecuador y Madrid; cuatro tarjetas, una por clic (geográfico EPSG:4326 para guardar; proyectado que cuida formas: Mercator y UTM 17 Sur para medir; cuida áreas: Equal Earth; cuida distancias: azimutal equidistante); al pie, set_crs frente a to_crs y el dato curioso de Groenlandia con la recomendación de la ONU en una línea. Sale la caja «Un mapa más justo» y la tabla de códigos (quedan dentro de las tarjetas). Se aclara que el geográfico no es una proyección. Se renumeran separadores, mapa de la clase y notas. La presentación queda en 27 láminas.
+- **Ajuste**: ejercicio para casa del §2 («su ruta y su barrio»): sin medidas (el largo y el área pasan a «para pensar», en la §3); el barrio vuelve a fallar a propósito hasta cerrarlo; nuevo diccionario opcional `OTRAS_ZONAS` para sumar polígonos (una zona al inicio y otra al final de la ruta); el mapa se arma con una fila por pieza, comentado línea por línea, y `cmap="tab10"` da un color a cada pieza sin importar cuántas sean.
+- **Ajuste**: cuaderno §3.2, la figura del punto sin sistema pasa a tres casos comentados (✔ mapa y punto en metros; ✘ mapa en metros y punto sin sistema, a 10 000 km; ✔ mapa y punto en latitud y longitud, sin transformar). Nuevo texto: para dibujar basta que las capas estén en el mismo sistema; proyectar a UTM es para medir; to_crs solo falla con una capa sin etiqueta.
+
+## 2026-12-07 · Módulo 01 · Las definiciones, a la vista
+
+- Lámina 4: la regla ahora dice que cada cosa del mapa (la UPC, una avenida, el subcircuito) es un
+  **objeto geográfico**, con sus cuatro piezas.
+- Lámina 12: la franja de los 7 tipos empieza por «En los **datos vectoriales**, la geometría de
+  cada objeto es de uno de 7 tipos».
+- Lámina 22: «Puntos, líneas o polígonos (datos vectoriales)».
+- Glosario: nuevo «Objeto geográfico» (geometría + atributos, una fila de la tabla); «Dato espacial
+  (o geográfico)» aclara que puede ser vectorial o ráster; «Vectorial / Ráster» con ejemplo; «Los 7
+  tipos de geometría» reemplaza a «Multipunto, multilínea…»; polígono = «borde cerrado que encierra
+  una zona»; geometría inválida = «da resultados falsos sin avisar».
+- Cuaderno §1: una frase: cada fila es un objeto geográfico = geometría + atributos.
+
+## 2026-12-07 · Módulo 01 · Lámina 15: el porqué de la franja 17, en una frase
+
+- **Qué cambió**: la lámina de las franjas UTM ya no trae las tres cajas de porcentajes de distorsión (eran reales, calculadas con el factor de escala de PROJ, pero sobraban en clase). Nuevo título «Medimos con la franja 17: la que usan los datos oficiales» y una sola razón: casi todo Ecuador continental cae en el gajo 17 y los límites oficiales del INEC y de SEMPLADES vienen en WGS 84 / UTM zona 17 Sur (comprobado en sus archivos .prj). El mapa de franjas se agranda. El cuaderno §3.4 no cambia.
+- **Ajuste de diseño**: lámina 15, el texto pasa a cuatro cajitas en columna junto al mapa (🍊 60 gajos → 📍 Ecuador, gajo 17 → 🏛️ INEC y SEMPLADES en UTM 17 Sur → 📏 nosotros, EPSG:32717). Lámina 16, «¿Por qué quedó atrás?» y «¿Qué lo reemplaza?» se vuelven un cara a cara fila por fila (varios archivos → uno solo; 10 letras → nombres completos; 2 GB y fechas sin hora → sin tope y con hora) y una línea al pie. Nuevas clases `.utm-gajos`, `.utm-paso`, `.duelo` en estilos.css.
+- **Ajuste**: lámina 17 (Poliburgers) se vuelve una pregunta para la sala: se le da a `folium.Marker` el punto como lo usa shapely, `[-78.49, -0.21]`, y se vota dónde aparece (A Quito, B error, C Antártida). Con un clic se marca la C y la explicación: folium pide [latitud, longitud] y no avisa; truco: dibujar capas con `.explore()`. Sale el dato curioso de R (`sp` y sus cuatro envases). Nuevas clases `.voto*` en estilos.css (`.quiz` ya existía para otra cosa).
+- **Ajuste**: las láminas «Leer los límites oficiales» y «Chequear una capa» se funden en una (lámina 19, «Los límites oficiales: leerlos y chequearlos»): arriba, provincias → cantones → parroquias con su código encadenado (17 → 1701 → 170150); abajo, cuatro cajitas que aparecen con cada clic (¿tiene sistema?, ¿geometrías bien?, ¿celdas vacías?, ¿códigos como texto?), marcadas con la sección donde ya se vieron; al final, la tabla de frecuencias y la nota de las mayúsculas del INEC. Sale el gancho del Excel. Se renumeran separador, mapa de la clase y notas. La presentación queda en 26 láminas. Nuevas clases `.dpa`, `.chequeo`, `.chq` en estilos.css.
+- **Ajuste**: lámina 19, el chequeo se presenta como un **análisis exploratorio (EDA) espacial** en cinco preguntas numeradas, cada una con qué revisa, su beneficio (✔) y la instrucción de Python: (1) ¿tiene sistema de coordenadas? `capa.crs`; (2) ¿geometrías bien? (vacías o con el borde cruzado) `is_valid`; (3) ¿celdas vacías? (un dato que nadie registró) `isna()`; (4) ¿códigos como texto? (el código es la «cédula» de cada zona para unir tablas) `astype(str)`; (5) ¿cuántos hay de cada uno? (tabla de frecuencias) `value_counts()`. Al final, una franja «↻ Es un ciclo»: se corrige y se vuelve a preguntar hasta que las cinco salgan bien.
+
+## 2026-12-07 · Módulo 01 · Código comentado para explicarlo en clase
+
+- **Qué cambió**: 60 celdas de código del cuaderno 01 llevan comentarios nuevos que dicen qué hace cada función y qué significa cada argumento (por ejemplo `color`, `edgecolor`, `linewidth`, `markersize`, `ax=eje`, `crs`, `set_crs` frente a `to_crs`, `.explore(style_kwds=…)`, `folium.Marker([latitud, longitud], popup=…)`, `try/except`, `isin`, `iloc`, `value_counts`, y los argumentos de las funciones `gi.*`). Las funciones escritas en clase explican sus parámetros. Se corrige la errata «para   ano tapar». El código no cambia: se comprobó celda por celda comparando el árbol de sintaxis; nbmake pasa.
+
+## 2026-12-07 · Módulo 01 · §6 en orden: primero se chequea, después se usa
+
+- **Qué cambió**: el §6 del cuaderno usaba la capa (dibujar, filtrar) y recién después la chequeaba. Ahora sigue el ciclo de la lámina 19: **6.1** leer la capa tal como viene → **6.2** chequearla (las cuatro preguntas a mano y con `gi.chequear_capa(crudas, columna_codigo="DPA_PARROQ")`, sobre las parroquias crudas del INEC: sale `lista_para_usar = False` por 4 geometrías inválidas) → **6.3** corregir (a mano y con `gi.cargar_limites`) y volver a chequear los tres niveles (todos `True`) → **6.4** usar: dibujar y filtrar → **6.5** tabla de frecuencias (la quinta pregunta). Sale el ejemplo de la «capa con problemas» inventada (la capa real ya muestra uno) para aligerar. Cuaderno ejecutado con sus salidas; nbmake pasa.
+
+## 2026-12-07 · Módulo 01 · Revisión general antes de cerrar
+
+- Lámina 15: su etiqueta apuntaba al cuaderno §3.4, que ya no existe (la tabla de distorsión se quitó); ahora dice §3. El §3.5 del cuaderno (Mercator frente a Equal Earth) pasa a ser el §3.4, también en las notas.
+- Ya no hay §7 en el cuaderno: se corrigen la lámina 3, el separador «Cuaderno §6» (ahora con §6.1–6.3 y §6.4–6.5), el mapa de la clase y la portada del cuaderno.
+- El ejercicio de los dos cantones ya no remite a «la tabla de la sección 3.4», sino a la lámina 15.
+- Chips de sección renumerados sin saltos: 1 · dato espacial, 2 · historia, 3 · modelo vectorial, 4 · sistema de coordenadas, 5 · guardar y ver, 6 · Ecuador en datos.
+- Revisadas las 26 láminas en captura: nada se desborda. nbmake pasa.

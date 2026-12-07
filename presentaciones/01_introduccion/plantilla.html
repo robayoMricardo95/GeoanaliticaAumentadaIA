@@ -50,10 +50,10 @@
         <span class="suave">En los tres ejemplos, alguien decidió con un <i>dónde</i>: qué auto enviar, qué ruta tomar, si bloquear la tarjeta.</span></div>
       <h3 class="fragment" style="margin:0.45em 0 0.2em">Cómo ha evolucionado</h3>
       <div class="evolucion">
-        <div class="ev fragment"><span class="anio">1854</span><b>Mapa a mano</b><span>John Snow marca muertes por cólera en papel</span></div>
-        <div class="ev fragment"><span class="anio">1963</span><b>SIG, con clics</b><span>Cruzar capas en la computadora</span></div>
-        <div class="ev fragment"><span class="anio">1996</span><b>Con código</b><span>Una receta que se repite igual mañana</span></div>
-        <div class="ev hoy fragment"><span class="anio">Hoy</span><b>Aumentada con IA</b><span>Modelos que predicen y un agente que responde en español</span></div>
+        <div class="ev fragment"><span class="anio">1854</span><b>Mapa a mano</b></div>
+        <div class="ev fragment"><span class="anio">1963</span><b>SIG, con clics</b></div>
+        <div class="ev fragment"><span class="anio">1996</span><b>Con código</b></div>
+        <div class="ev hoy fragment"><span class="anio">Hoy</span><b>Análisis aumentado con IA</b></div>
       </div>
     </div>
   </div>
@@ -74,7 +74,7 @@
   <p class="fuente">Fuentes: Goodchild (2008); IEEE Milestone, Tomlinson (1963–1968); Openshaw y Abrahart (2000); Gartner (2017), <i>analítica aumentada</i>.</p>
   <aside class="notes">
     Orden de los clics: los tres ejemplos de la vida diaria, uno por uno; después la definición; después la
-    evolución en cuatro pasos; al final, el nombre del curso. La definición se retoma en la lámina 8: ahí se ve
+    evolución en cuatro pasos; al final, el nombre del curso. La definición se retoma en la lámina 7: ahí se ve
     de qué piezas se arma la geoanalítica (análisis espacial, SIG, geocomputación, geoestadística e IA). Las tres
     preguntas (¿dónde está?, ¿hay un patrón?, ¿qué pasaría si…?) corresponden a lo descriptivo, lo exploratorio y
     lo predictivo. "Analítica aumentada" es el término que Gartner popularizó en 2017 para el análisis de datos
@@ -86,14 +86,14 @@
 <!-- ================================================================== 3 · LA CLASE DE HOY -->
 <section>
   <div class="cabecera"><span class="chip">La clase de hoy</span><span class="donde">Cuatro pasos, de la idea al dato oficial</span></div>
-  <h2>Del "¿dónde estás?" a las capas del Ecuador</h2>
+  <h2>La ruta de hoy: del dato suelto al mapa del Ecuador</h2>
   <div class="ruta">
     <div class="etapa e1 fragment">
       <div class="tope"><span class="num">1</span>
         <svg viewBox="0 0 60 60"><path d="M30 6c-10 0-17 7.5-17 17 0 12 17 31 17 31s17-19 17-31c0-9.5-7-17-17-17z" fill="#2b7a8b"/><circle cx="30" cy="23" r="7" fill="#fff"/></svg></div>
-      <h4>Datos que saben dónde están</h4>
-      <div class="bloque"><span class="rotulo">¿Qué es?</span>Un dato que dice qué pasó <b>y dónde</b> pasó.</div>
-      <div class="bloque"><span class="rotulo">Veremos</span>Para qué sirve, por qué Python y cómo John Snow salvó vidas con un mapa.</div>
+      <h4>¿Qué es un dato espacial?</h4>
+      <div class="bloque"><span class="rotulo">¿Qué es?</span>Es lo que nos permite saber <b>qué pasó y dónde sucedió</b>.</div>
+      <div class="bloque"><span class="rotulo">Veremos</span>De dónde salen, para qué sirven, cómo se trabajan y la historia de un mapa que salvó vidas.</div>
       <div class="pie-etapa">📓 Cuaderno §0–§1</div>
     </div>
     <div class="etapa e3 fragment">
@@ -101,27 +101,26 @@
         <svg viewBox="0 0 90 60"><circle cx="12" cy="44" r="7" fill="#5a5fa8"/><polyline points="26,48 38,20 52,36" fill="none" stroke="#5a5fa8" stroke-width="4" stroke-linejoin="round"/><polygon points="60,50 64,14 86,18 84,46" fill="#eeeff8" stroke="#5a5fa8" stroke-width="4" stroke-linejoin="round"/></svg></div>
       <h4>Puntos, líneas y polígonos</h4>
       <div class="bloque"><span class="rotulo">¿Qué es?</span>Las tres piezas con las que se dibuja <b>todo mapa</b>.</div>
-      <div class="bloque"><span class="rotulo">Veremos</span>Armarlas, guardarlas en un archivo y verlas en un mapa web.</div>
-      <div class="pie-etapa">📓 Cuaderno §2–§4</div>
+      <div class="bloque"><span class="rotulo">Veremos</span>Cómo armarlas, guardarlas en un archivo y verlas en un mapa.</div>
+      <div class="pie-etapa">📓 Cuaderno §2, §4 y §5</div>
     </div>
     <div class="etapa e4 fragment">
       <div class="tope"><span class="num">3</span>
         <svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="24" fill="#f7f0e5" stroke="#b9802f" stroke-width="3"/><ellipse cx="30" cy="30" rx="24" ry="8" fill="none" stroke="#b9802f" stroke-width="2"/><ellipse cx="30" cy="30" rx="9" ry="24" fill="none" stroke="#b9802f" stroke-width="2"/></svg></div>
       <h4>Sistemas de coordenadas</h4>
-      <div class="bloque"><span class="rotulo">¿Qué es?</span>La regla que convierte unos <b>números en un lugar</b>.</div>
-      <div class="bloque"><span class="rotulo">Veremos</span>Se guarda en latitud y longitud, se mide en metros: distancias y áreas de verdad.</div>
-      <div class="pie-etapa">📓 Cuaderno §5</div>
+      <div class="bloque"><span class="rotulo">¿Qué es?</span>La regla que convierte números en un lugar: nos dice <b>en qué parte del mundo caen de verdad</b>.</div>
+      <div class="bloque"><span class="rotulo">Veremos</span>Cómo se guarda en latitud y longitud, cómo se mide en metros y los principales sistemas de georreferenciación.</div>
+      <div class="pie-etapa">📓 Cuaderno §3</div>
     </div>
     <div class="etapa e2 fragment">
       <div class="tope"><span class="num">4</span>
         <svg viewBox="0 0 60 60"><path d="M14 10 L34 6 L50 16 L52 34 L40 54 L22 50 L10 32 Z" fill="#ebf3ee" stroke="#3d7d5e" stroke-width="3" stroke-linejoin="round"/><path d="M14 10 L30 30 L52 34 M30 30 L22 50" fill="none" stroke="#3d7d5e" stroke-width="2"/></svg></div>
       <h4>Ecuador en datos</h4>
       <div class="bloque"><span class="rotulo">¿Qué es?</span>Los límites oficiales del INEC: <b>provincias, cantones y parroquias</b>.</div>
-      <div class="bloque"><span class="rotulo">Veremos</span>Leerlos y chequearlos antes de usarlos, como todo Excel que nos mandan.</div>
-      <div class="pie-etapa">📓 Cuaderno §6–§7</div>
+      <div class="bloque"><span class="rotulo">Veremos</span>Cómo leerlos y chequearlos antes de usarlos.</div>
+      <div class="pie-etapa">📓 Cuaderno §6</div>
     </div>
   </div>
-  <p class="frase fragment">Al final del curso, todo esto se le podrá preguntar a un agente de IA, en español.</p>
   <aside class="notes">
     Lámina para conectar con el grupo: contar la clase completa en un minuto, una tarjeta a la vez (cada clic
     muestra la siguiente). Es la ruta del día: cada bloque de láminas tiene el color de su tarjeta y termina en el
@@ -131,16 +130,16 @@
 
 <!-- ================================================================== 4 · 1.1 UN MAPA POR DENTRO -->
 <section>
-  <div class="cabecera"><span class="chip e1">1 · Datos que saben dónde están</span><span class="donde">Un mapa por dentro</span><span class="cuaderno">📓 Cuaderno §1</span></div>
+  <div class="cabecera"><span class="chip e1">1 · ¿Qué es un dato espacial?</span><span class="donde">Un mapa por dentro</span><span class="cuaderno">📓 Cuaderno §1</span></div>
   <h2>¿Qué es un dato espacial? Un mapa real, pieza por pieza</h2>
-  <p class="regla">Un <b>dato espacial</b> dice <b>qué</b> pasó y <b>dónde</b> pasó. Este mapa de La Carolina (Quito) tiene las cuatro piezas que usaremos todo el curso.</p>
+  <p class="regla">Un <b>dato espacial</b> dice <b>qué</b> pasó y <b>dónde</b> pasó. Cada cosa del mapa (la UPC, una avenida, el subcircuito) es un <b>objeto geográfico</b>, con cuatro piezas que usaremos todo el curso.</p>
   <div class="dos" style="grid-template-columns: 1.25fr 1fr; align-items:center">
     <figure><img src="figuras/mapa_piezas.jpg" alt="Subcircuito Iñaquito 3 con vías, una UPC y clínicas, con sus cuatro piezas señaladas" style="max-height:470px;border:none"></figure>
     <div class="piezas-mapa">
       <div class="def e1"><h4>1 · Geometría</h4><p class="pregunta"><b>Dónde está y qué forma tiene</b>: un <b>punto</b> (la UPC), una <b>línea</b> (la avenida) o un <b>polígono</b> (el subcircuito).</p><div class="ejemplo">Sirve para dibujar y medir</div></div>
       <div class="def e3"><h4>2 · Atributos</h4><p class="pregunta"><b>Lo que sabemos</b> de cada cosa: nombre, tipo, fuente… como las columnas de un Excel.</p><div class="ejemplo">Sirve para contar, filtrar y colorear</div></div>
       <div class="def e4"><h4>3 · Latitud y longitud</h4><p class="pregunta"><b>Latitud</b>: cuánto al norte o al sur de la línea ecuatorial (Quito, −0,18: apenas al sur). <b>Longitud</b>: cuánto al este u oeste de Greenwich (−78,49: al oeste).</p><div class="ejemplo">Sirve para ubicar sin confusión · en Python va <b>primero la longitud</b></div></div>
-      <div class="def e2"><h4>4 · Sistema de coordenadas (SRC)</h4><p class="pregunta">La <b>regla</b> que dice cómo leer esos números. <code>EPSG:4326</code> = latitud y longitud.</p><div class="ejemplo">Sirve para superponer capas y, en metros, medir (§5)</div></div>
+      <div class="def e2"><h4>4 · Sistema de coordenadas (SRC)</h4><p class="pregunta">La <b>regla</b> que dice qué significan esos números: <b>en qué unidad</b> están (grados o metros) y <b>desde dónde</b> se cuentan. Cada regla tiene un código: <code>EPSG:4326</code> = grados, para guardar; <code>EPSG:32717</code> = metros, para medir.</p><div class="ejemplo">Sin él, −78,49 es solo un número · sirve para superponer capas y medir (§3)</div></div>
     </div>
   </div>
   <p class="fuente">Fuentes: Goodchild (2008); Longley et al. (2005). Datos: © colaboradores de OpenStreetMap; subcircuitos de SEMPLADES.</p>
@@ -151,14 +150,14 @@
     la línea ecuatorial a ±90 en los polos; negativa al sur. Longitud: de 0 en Greenwich a ±180; negativa al oeste.
     Por eso todo Ecuador continental tiene longitud negativa y Quito, latitud apenas negativa. Definición formal:
     una técnica es espacial si sus resultados cambian cuando se cambian de lugar los objetos [Goodchild, 2008]. Gancho
-    opcional: "Si su encebollado llegó frío, el problema no fue la receta: fue la geografía." En el cuaderno §1 se
-    arma este mismo mapa con código, pieza por pieza.
+    opcional: "Si su encebollado llegó frío, el problema no fue la receta: fue la geografía." En el cuaderno §1.1 se
+    arma este mismo mapa con código.
   </aside>
 </section>
 
 <!-- ================================================================== 4 · 1.2 -->
 <section>
-  <div class="cabecera"><span class="chip e1">1 · Datos que saben dónde están</span><span class="donde">De dónde salen</span></div>
+  <div class="cabecera"><span class="chip e1">1 · ¿Qué es un dato espacial?</span><span class="donde">De dónde salen</span></div>
   <h2>¿Dónde se encuentran los datos espaciales?</h2>
   <div class="dos" style="grid-template-columns: 0.7fr 1.3fr">
     <div class="caja"><h3>Casi todo deja huella en el mapa</h3><ul>
@@ -168,30 +167,15 @@
       <li>La denuncia en el ECU 911.</li>
       <li>El sensor que mide la lluvia en el Pichincha.</li>
     </ul></div>
-    <div class="caja bien fuentes-curso"><h3>Lo que usamos en el curso</h3>
-      <div class="fc-grid">
-        <div><b>🗺️ Límites y población</b>
-          <span>INEC: provincias, cantones y parroquias (2012) · 01–09</span>
-          <span>SEMPLADES: subcircuitos de policía · 02</span>
-          <span>INEC: Censo 2022 por sector y parroquia · 06–07</span>
-          <span>INEC: población por provincia 2017 · 02–04</span></div>
-        <div><b>🛣️ Calles y lugares</b>
-          <span>OpenStreetMap: vías, UPC, hospitales, colegios y redes de calles · 01–06</span>
-          <span>Nominatim (de OpenStreetMap): direcciones a coordenadas · 03</span>
-          <span>Google Maps, opcional con clave propia · 03 y 06</span></div>
-        <div><b>🚨 Seguridad</b>
-          <span>ECU 911: 3,6 millones de emergencias de 2022 <i class="r">real</i> · 07</span>
-          <span>Incidentes por subcircuito <i class="s">simulado</i> · 02–05</span>
-          <span>Cajeros automáticos <i class="s">modificado por el autor</i> · 03–04</span></div>
-        <div><b>🌧️ Clima y relieve</b>
-          <span>INAMHI: lluvia y temperatura por estación <i class="r">real</i> · 08</span>
-          <span>NASA POWER <i class="m">modelo</i> · CHIRPS <i class="m">satélite</i> · 08</span>
-          <span>Altura del terreno: SRTM de la NASA · 08</span>
-          <span>Meuse (Países Bajos): el clásico de la geoestadística · 08</span></div>
-        <div><b>🛒 Negocio</b>
-          <span>Ventas de licor por tienda, Iowa (EE. UU.) <i class="r">real</i> · 09</span>
-          <span>Población por condado: U.S. Census Bureau · 09</span></div>
-      </div></div>
+    <div class="fuentes-chips"><h3>Lo que usamos en el curso</h3>
+      <div class="fch-grid">
+        <div class="fch e1"><b>🗺️ Límites y población</b><p><span>INEC</span><span>SEMPLADES</span><span>Censo 2022 por sector</span><span>Censo 2022 por parroquia</span></p></div>
+        <div class="fch e3"><b>🛣️ Calles y lugares</b><p><span>OpenStreetMap</span><span>Nominatim</span><span>Google Maps</span></p></div>
+        <div class="fch e2"><b>🚨 Seguridad</b><p><span>ECU 911</span><span>Incidentes por subcircuito <i>simulado</i></span><span>Cajeros automáticos <i>simulado</i></span></p></div>
+        <div class="fch e4"><b>🌧️ Clima y relieve</b><p><span>INAMHI</span><span>NASA POWER</span><span>CHIRPS</span><span>Altura del terreno</span></p></div>
+        <div class="fch e5"><b>🛒 Negocio</b><p><span>Ventas por tienda</span><span>Población</span></p></div>
+      </div>
+    </div>
   </div>
   <p class="gancho">"Ustedes generan datos espaciales hasta durmiendo: su celular reporta que pasaron ocho horas en el mismo punto. Eso, para un analista, es un <i>hogar</i>."</p>
   <aside class="notes">
@@ -204,7 +188,7 @@
 
 <!-- ================================================================== 5 · 1.3 -->
 <section>
-  <div class="cabecera"><span class="chip e1">1 · Datos que saben dónde están</span><span class="donde">Para qué sirven</span></div>
+  <div class="cabecera"><span class="chip e1">1 · ¿Qué es un dato espacial?</span><span class="donde">Para qué sirven</span></div>
   <h2>Si sé dónde…, puedo decidir</h2>
   <table>
     <tr><th>Si sé dónde…</th><th>…puedo decidir</th></tr>
@@ -224,68 +208,49 @@
   </aside>
 </section>
 
-<!-- ================================================================== 7 · 1.4 POR QUÉ PYTHON -->
+<!-- ================================================================== 7 · 1.4 DEL SIG A LA GEOCOMPUTACIÓN: POR QUÉ PYTHON -->
 <section>
-  <div class="cabecera"><span class="chip e1">1 · Datos que saben dónde están</span><span class="donde">La herramienta</span><span class="cuaderno">📓 Cuaderno §0</span></div>
-  <h2>¿Por qué Python?</h2>
-  <p class="intro">Con clics (QGIS, ArcGIS) es <b>pintar a mano</b>; con código es <b>escribir una receta</b>: mañana se repite con un clic.</p>
-  <div class="cuatro">
-    <div class="caja"><h3>🤖 Idioma de la IA</h3><p>Machine learning y agentes viven en Python.</p></div>
-    <div class="caja"><h3>🗺️ Idioma de los SIG</h3><p>QGIS y ArcGIS se automatizan con Python.</p></div>
-    <div class="caja"><h3>⚙️ El mismo motor</h3><p>Usa las mismas piezas que R y QGIS.</p></div>
-    <div class="caja"><h3>📊 Llega al producto</h3><p>Con Streamlit, el análisis es un tablero.</p></div>
-  </div>
-  <h3 style="margin-top:0.55em">El motor compartido: tres piezas que usan todos los programas de mapas</h3>
-  <div class="motores">
-    <div class="motor"><b>GDAL</b><span class="hace">Lee y escribe archivos de mapas</span><span class="puerta">En Python: <code>pyogrio</code>, dentro de geopandas</span></div>
-    <div class="motor"><b>PROJ</b><span class="hace">Convierte coordenadas de un sistema a otro</span><span class="puerta">En Python: <code>pyproj</code></span></div>
-    <div class="motor"><b>GEOS</b><span class="hace">Hace la geometría: cortar, unir, medir</span><span class="puerta">En Python: <code>shapely</code></span></div>
-  </div>
-  <p class="gancho">"Python y R son como Toyota y Chevrolet: la carrocería cambia, pero el motor lo fabrica el mismo proveedor."</p>
-  <aside class="notes">
-    GDAL, PROJ y GEOS son librerías escritas en C y C++ que usan por igual QGIS, R (paquete sf) y Python. En el
-    cuaderno §0 se imprimen sus versiones: es el mismo motor en la computadora de cada participante.
-    GeoPandas nació en SciPy 2013 y llegó a la 1.0 el 24 de junio de 2024 [GeoPandas changelog; Fleischmann, 2024].
-    Corrección del blog: QGIS no fue el primero en masificar el análisis espacial; ESRI existe desde 1969 y
-    ARC/INFO salió en 1982 [Esri]. QGIS masificó el SIG libre. SIG = Sistema de Información Geográfica (no
-    "Georreferenciada"). Matiz honesto: R sigue fuerte en estadística espacial clásica; Python, en IA y en
-    llevar el análisis a producto [Lovelace et al., 2025]. Equivalencias R → Python: sf → geopandas;
-    sp → shapely; leaflet → folium o .explore(); spdep → libpysal + esda; gstat → pykrige, scikit-gstat;
-    osmdata → osmnx; shiny → streamlit.
-  </aside>
-</section>
-
-<!-- ================================================================== 8 · 1.5 CUÁL ES CUÁL -->
-<section>
-  <div class="cabecera"><span class="chip e1">1 · Datos que saben dónde están</span><span class="donde">Cómo se conectan los nombres</span></div>
-  <h2>Geoanalítica, análisis espacial, geocomputación: ¿cuál es cuál?</h2>
-  <div class="cadena">
+  <div class="cabecera"><span class="chip e1">1 · ¿Qué es un dato espacial?</span><span class="donde">Con qué se hace</span><span class="cuaderno">📓 Cuaderno §0</span></div>
+  <h2>¿Por qué Python? Del SIG con clics a la geocomputación</h2>
+  <div class="cadena cinco">
     <div class="eslabon"><span class="paso-cadena">La técnica</span>
       <div class="def e1"><h4>Análisis espacial</h4><p class="pregunta">Analizar datos donde el <i>dónde</i> cambia la respuesta.</p></div></div>
-    <div class="flecha fragment" data-fragment-index="0">→</div>
-    <div class="eslabon"><span class="paso-cadena fragment" data-fragment-index="1">Con qué se hace</span>
-      <div class="def e3 fragment" data-fragment-index="1"><h4>SIG</h4><p class="pregunta">Software para guardar, cruzar y dibujar, <b>con clics</b>.</p></div>
-      <div class="def e3 fragment" data-fragment-index="2"><h4>Geocomputación</h4><p class="pregunta">Lo mismo <b>con código</b>, para que se pueda repetir.</p></div></div>
+    <div class="flecha fragment" data-fragment-index="1">→</div>
+    <div class="eslabon"><span class="paso-cadena fragment" data-fragment-index="1">Antes</span>
+      <div class="def e3 fragment" data-fragment-index="1"><h4>SIG</h4><p class="pregunta">Programas para guardar, cruzar y dibujar capas <b>con clics</b> (hoy QGIS, ArcGIS).</p><div class="ejemplo">Cada análisis, a mano</div></div></div>
+    <div class="flecha fragment" data-fragment-index="2">→</div>
+    <div class="eslabon"><span class="paso-cadena fragment" data-fragment-index="2">Hoy</span>
+      <div class="def e3 fragment" data-fragment-index="2"><h4>Geocomputación</h4><p class="pregunta">Lo mismo <b>con código</b>: una receta que se repite igual mañana, con otros datos.</p><div class="ejemplo">En este curso: <b>Python</b></div></div></div>
     <div class="flecha fragment" data-fragment-index="3">→</div>
-    <div class="eslabon"><span class="paso-cadena fragment" data-fragment-index="4">Técnicas especiales</span>
-      <div class="def e4 fragment" data-fragment-index="4"><h4>Geoestadística</h4><p class="pregunta">Estimar valores <b>donde no se midió</b>.</p></div>
-      <div class="def e4 fragment" data-fragment-index="5"><h4>IA geoespacial</h4><p class="pregunta">Modelos y agentes de IA con datos con ubicación.</p></div></div>
-    <div class="flecha fragment" data-fragment-index="6">→</div>
-    <div class="eslabon"><span class="paso-cadena fragment" data-fragment-index="7">Para qué</span>
-      <div class="def e2 fragment" data-fragment-index="7"><h4>Geoanalítica</h4><p class="pregunta">Usar todo lo anterior para responder <i>¿dónde?, ¿hay un patrón?, ¿qué pasaría si…?</i> y <b>tomar una decisión</b>.</p><div class="ejemplo">La definición de la lámina 2</div></div></div>
+    <div class="eslabon habilita"><span class="paso-cadena fragment" data-fragment-index="3">Lo que habilita</span>
+      <div class="def e4 fragment" data-fragment-index="3"><h4>⚙️ Automatizar</h4><p class="pregunta">Mil mapas con el mismo código.</p></div>
+      <div class="def e4 fragment" data-fragment-index="3"><h4>📈 Geoestadística</h4><p class="pregunta">Estimar <b>donde no se midió</b>.</p></div>
+      <div class="def e4 fragment" data-fragment-index="3"><h4>🤖 IA geoespacial</h4><p class="pregunta">Modelos y agentes con datos con ubicación.</p></div></div>
+    <div class="flecha fragment" data-fragment-index="4">→</div>
+    <div class="eslabon"><span class="paso-cadena fragment" data-fragment-index="4">Para qué</span>
+      <div class="def e2 fragment" data-fragment-index="4"><h4>Geoanalítica</h4><p class="pregunta">Responder <i>¿dónde?, ¿hay un patrón?, ¿qué pasaría si…?</i> y <b>tomar una decisión</b>.</p></div></div>
   </div>
-  <p class="gancho fragment" data-fragment-index="8">"Es como en la cocina: el análisis espacial es la técnica, la geocomputación es la receta escrita para que salga igual todas las veces y la geoanalítica es el plato que se sirve al cliente."</p>
-  <p class="frase fragment" data-fragment-index="9">En este curso: geocomputación e IA geoespacial al servicio de la geoanalítica. Eso es la <b>geoanalítica aumentada con IA</b>.</p>
-  <p class="fuente">Fuentes: Goodchild (2008); de Smith, Goodchild y Longley (2018); IEEE Milestone, Tomlinson (1963–1968); Lovelace et al. (2025); Wackernagel (2013).</p>
+  <h3 class="fragment" data-fragment-index="5" style="margin:0.5em 0 0.25em">Por dentro, todos usan el mismo motor: tres piezas</h3>
+  <div class="motores simple fragment" data-fragment-index="5">
+    <div class="motor"><b>GDAL</b><span class="hace">Abre y guarda los archivos de mapas</span><span class="puerta">En Python: geopandas lo usa al leer</span></div>
+    <div class="motor"><b>PROJ</b><span class="hace">Traduce coordenadas de un sistema a otro</span><span class="puerta">En Python: <code>pyproj</code></span></div>
+    <div class="motor"><b>GEOS</b><span class="hace">Hace las cuentas: cortar, unir, medir</span><span class="puerta">En Python: <code>shapely</code></span></div>
+  </div>
+  <p class="frase fragment" data-fragment-index="6">QGIS, R y Python usan esas mismas tres piezas. Python suma algo más: es el idioma de la IA y con Streamlit convierte el análisis en un tablero. Por eso: <b>geoanalítica aumentada con IA</b>.</p>
+  <p class="fuente">Fuentes: Goodchild (2008); de Smith, Goodchild y Longley (2018); IEEE Milestone, Tomlinson (1963–1968); Openshaw y Abrahart (2000); Lovelace et al. (2025); Wackernagel (2013).</p>
   <aside class="notes">
-    Leer la cadena de izquierda a derecha: hay una técnica (análisis espacial), se hace con clics (SIG) o con
-    código (geocomputación), a veces con técnicas especiales (geoestadística, IA geoespacial), y todo sirve para decidir
-    (geoanalítica). Análisis geoespacial es sinónimo de análisis espacial [de Smith, Goodchild y Longley, 2018].
-    Geoanalítica: sin definición académica única; es el nombre "de negocio". SIG: Roger Tomlinson desarrolló
-    desde 1963 el primer SIG computarizado (CGIS) y acuñó el término en 1968. Geocomputación: conferencia
-    GeoComputation, Leeds 1996 [Openshaw y Abrahart, 2000]. Corrección del blog: la sección original era casi
-    una traducción del capítulo 1 de Geocomputation with R; se cita y se reescribe. Geoestadística: Matheron;
-    nació en la minería [Wackernagel; Floch, INSEE]. IA geoespacial (en inglés, GeoAI): término reciente.
+    Une las antiguas láminas «¿Por qué Python?» y «¿cuál es cuál?». Leer de izquierda a derecha: hay una técnica
+    (análisis espacial); antes se hacía con clics en un SIG (Roger Tomlinson, primer SIG computarizado desde 1963;
+    acuñó el término en 1968); hoy se hace con código, la geocomputación (conferencia GeoComputation, Leeds 1996
+    [Openshaw y Abrahart, 2000]). Escribir el análisis como receta es lo que permite automatizarlo y lo que abre la
+    puerta a la geoestadística (Matheron, nació en la minería [Wackernagel]) y a la IA geoespacial (en inglés, GeoAI).
+    Todo eso sirve para decidir: geoanalítica (nombre "de negocio", sin definición académica única; es la definición
+    de la lámina 2). Análisis geoespacial es sinónimo de análisis espacial [de Smith, Goodchild y Longley, 2018].
+    El motor, en palabras simples: GDAL abre el archivo, PROJ traduce las coordenadas, GEOS hace las cuentas. Son
+    librerías en C y C++ que usan por igual QGIS, R (paquete sf) y Python. GeoPandas nació en SciPy 2013 y llegó a la 1.0 en junio de 2024. Matiz honesto: R sigue fuerte en
+    estadística espacial clásica; Python, en IA y en llevar el análisis a un producto [Lovelace et al., 2025].
+    Corrección del blog: QGIS no fue el primero en masificar el análisis espacial; ESRI existe desde 1969 y ARC/INFO
+    salió en 1982. SIG = Sistema de Información Geográfica.
   </aside>
 </section>
 
@@ -356,22 +321,34 @@
 <!-- ================================================================== 11 · 2.2 -->
 <section>
   <div class="cabecera"><span class="chip e1">2 · Una historia breve</span><span class="donde">La cronología en una lámina</span></div>
-  <h2>De Snow a la IA</h2>
-  <div class="linea-tiempo">
+  <h2>De Snow a la IA: las ideas que usaremos en el curso</h2>
+  <p class="fila-tiempo">Las ideas clásicas</p>
+  <div class="linea-tiempo cuatro-hitos">
     <div class="hito"><div class="anio">1854</div><p>Snow mapea el cólera en Londres</p><p class="porque">El mapa como prueba</p></div>
-    <div class="hito"><div class="anio">1950</div><p>Moran mide si los vecinos se parecen</p><p class="porque">Base de la estadística espacial</p></div>
-    <div class="hito"><div class="anio">1960s</div><p>Krige y Matheron estiman oro en minas</p><p class="porque">Estimar donde no se midió</p></div>
-    <div class="hito"><div class="anio">1963</div><p>Tomlinson crea el primer SIG en Canadá</p><p class="porque">Mapas en computadora</p></div>
-    <div class="hito"><div class="anio">1970</div><p>Tobler: primera ley de la geografía</p><p class="porque">La idea central del curso</p></div>
-    <div class="hito"><div class="anio">2004+</div><p>OpenStreetMap, GeoPandas y la IA</p><p class="porque">Datos abiertos, Python y agentes</p></div>
+    <div class="hito"><div class="anio">1950</div><p>Moran mide si los vecinos se parecen</p><p class="porque">Base de la estadística espacial · 07</p></div>
+    <div class="hito"><div class="anio">1960s</div><p>Krige y Matheron estiman oro en minas</p><p class="porque">Estimar donde no se midió · 08</p></div>
+    <div class="hito"><div class="anio">1970</div><p>Tobler: primera ley de la geografía</p><p class="porque">Lo cercano se parece más · 07–08</p></div>
+  </div>
+  <p class="fila-tiempo fragment" data-fragment-index="1">Cuando llegan la computación y la IA</p>
+  <div class="linea-tiempo cuatro-hitos ia fragment" data-fragment-index="1">
+    <div class="hito"><div class="anio">1995</div><p>Anselin: el Moran local (LISA)</p><p class="porque">Dice <b>dónde</b> está el foco · 07</p></div>
+    <div class="hito"><div class="anio">2013</div><p>HDBSCAN agrupa puntos</p><p class="porque">Grupos sin adivinar cuántos · 07</p></div>
+    <div class="hito"><div class="anio">2017–18</div><p>Random forest espacial y validación por zonas</p><p class="porque">Predecir con una nota honesta · 08–09</p></div>
+    <div class="hito"><div class="anio">2023</div><p>Agentes de IA</p><p class="porque">Preguntar en español y recibir un mapa · 05</p></div>
   </div>
   <p class="frase">"Todo está relacionado con todo lo demás, pero las cosas cercanas están más relacionadas que las lejanas." <span style="font-weight:600;color:var(--suave)">— Tobler, 1970</span></p>
   <p class="gancho">"Si no me creen, vean el precio de las casas: la suya se parece más a la del vecino que a una en Samborondón."</p>
-  <p class="fuente">Fuentes: Moran (1950); Chilès y Desassis (2018); IEEE Milestone; Tobler (1970).</p>
+  <p class="fuente">Fuentes: Moran (1950); Chilès y Desassis (2018); Tobler (1970); Anselin (1995); Campello, Moulavi y Sander (2013); Roberts et al. (2017); Hengl et al. (2018).</p>
   <aside class="notes">
     Moran (1950), "Notes on Continuous Stochastic Phenomena", Biometrika, 37, 17–23: origen del índice de Moran.
     "Krigeage" lo acuñó Pierre Carlier; Matheron lo tradujo como "kriging" en 1963 [Chilès y Desassis, 2018].
-    Tomlinson: CGIS desde 1963, término SIG en 1968 [IEEE Milestone]. Tobler, corrección del blog: decía 1969; la
+    Segunda fila, todos con puntos y polígonos (no imágenes): LISA, Anselin (1995), Geographical Analysis 27(2):
+    Moran dice si hay agrupamiento; LISA dice dónde. HDBSCAN, Campello, Moulavi y Sander (2013): grupos de
+    densidad sin fijar el número y con ruido aparte. Roberts et al. (2017), Ecography: la validación cruzada al azar
+    infla la nota cuando los datos están correlacionados en el espacio; hay que validar por bloques o zonas.
+    Hengl et al. (2018), PeerJ, "RFsp": random forest con distancias a los puntos medidos como alternativa al
+    kriging. 2023: agentes con modelos de lenguaje que usan herramientas. Las fechas de herramientas (SIG 1963,
+    código 1996) están solo en la lámina 2. Tobler, corrección del blog: decía 1969; la
     presentó en 1969 pero la publicó en 1970, Economic Geography, 46, 234–240. Si alguien pregunta por las
     librerías: "GeoPandas nació en 2013 y hoy es la herramienta estándar de Python para mapas".
   </aside>
@@ -383,104 +360,172 @@
   <h1>📓 Cuaderno §0 y §1 · Un dato espacial en una tabla</h1>
   <p class="que">Preparamos el entorno y convertimos el pedido a domicilio en una tabla con geometría.</p>
   <div class="ruta-nb">
-    <div><b>§0</b>Cargar las librerías y ver el "motor compartido" en su computadora</div>
+    <div><b>§0</b>Cargar las librerías del curso</div>
     <div><b>§1</b>El pedido a domicilio como GeoDataFrame: atributos + geometría</div>
-    <div><b>§1.1</b>El mapa de La Carolina, pieza por pieza: geometría, atributos, latitud y longitud, y SRC</div>
+    <div><b>§1.1</b>El mapa de La Carolina, armado con código</div>
   </div>
-  <span class="vuelta">Volvemos a la presentación en la lámina 13 · Puntos, líneas y polígonos</span>
+  <span class="vuelta">Volvemos a la presentación en la lámina 12 · Puntos, líneas y polígonos</span>
 </section>
 
 <!-- ================================================================== 15 · 4 VECTORIAL -->
 <section>
-  <div class="cabecera"><span class="chip e3">4 · El modelo vectorial</span><span class="donde">De un punto a un polígono</span><span class="cuaderno">📓 Cuaderno §2.1 y §2.2</span></div>
+  <div class="cabecera"><span class="chip e3">3 · El modelo vectorial</span><span class="donde">De un punto a un polígono</span><span class="cuaderno">📓 Cuaderno §2</span></div>
   <h2>Se construye pieza por pieza: cada paso agrega algo</h2>
   <div class="secuencia-g">
     <div class="paso-g"><span class="n">1</span><svg viewBox="0 0 120 90"><circle cx="15" cy="72" r="8" fill="#5a5fa8"/></svg>
-      <h4>Punto</h4><code>Point(lon, lat)</code><p>Una <b>ubicación</b></p></div>
+      <h4>Punto</h4><code>Point(lon, lat)</code><p>Un <b>solo lugar</b>.</p></div>
     <div class="flecha-g fragment" data-fragment-index="1">→</div>
     <div class="paso-g fragment" data-fragment-index="1"><span class="n">2</span><svg viewBox="0 0 120 90"><g fill="#5a5fa8"><circle cx="15" cy="72" r="7"/><circle cx="35" cy="20" r="7"/><circle cx="88" cy="14" r="7"/><circle cx="106" cy="58" r="7"/></g></svg>
-      <h4>Multipunto</h4><code>MultiPoint([A,B,C,D])</code><p>Varios lugares en <b>un solo objeto</b>: sin orden ni área</p></div>
+      <h4>Multipunto</h4><code>MultiPoint([A,B,C,D])</code><p>Varios lugares en <b>un solo objeto</b>. Todavía no tienen orden.</p></div>
     <div class="flecha-g fragment" data-fragment-index="2">→</div>
     <div class="paso-g fragment" data-fragment-index="2"><span class="n">3</span><svg viewBox="0 0 120 90"><polyline points="15,72 35,20 88,14 106,58" fill="none" stroke="#5a5fa8" stroke-width="5" stroke-linejoin="round"/><g fill="#fff" stroke="#5a5fa8" stroke-width="3"><circle cx="15" cy="72" r="5"/><circle cx="35" cy="20" r="5"/><circle cx="88" cy="14" r="5"/><circle cx="106" cy="58" r="5"/></g></svg>
-      <h4>Línea</h4><code>LineString([A,B,C,D])</code><p>El <b>orden</b>: un recorrido con largo. Cada punto es un <b>vértice</b></p></div>
+      <h4>Línea</h4><code>LineString([A,B,C,D])</code><p>Une los puntos <b>en orden</b>: es un <b>recorrido</b>. Cada punto se llama <b>vértice</b>.</p></div>
     <div class="flecha-g fragment" data-fragment-index="3">→</div>
     <div class="paso-g fragment" data-fragment-index="3"><span class="n">4</span><svg viewBox="0 0 120 90"><polygon points="15,72 35,20 88,14 106,58" fill="#eeeff8" stroke="#5a5fa8" stroke-width="4" stroke-linejoin="round"/><g fill="#fff" stroke="#5a5fa8" stroke-width="3"><circle cx="15" cy="72" r="5"/><circle cx="35" cy="20" r="5"/><circle cx="88" cy="14" r="5"/><circle cx="106" cy="58" r="5"/></g></svg>
-      <h4>Polígono</h4><code>Polygon([A,B,C,D,A])</code><p><b>Cierra</b> el borde (termina donde empieza): ya tiene <b>área</b></p></div>
+      <h4>Polígono</h4><code>Polygon([A,B,C,D,A])</code><p><b>Cierra</b> el borde: termina donde empieza. Ya encierra una <b>zona</b>.</p></div>
     <div class="flecha-g fragment" data-fragment-index="4">→</div>
     <div class="paso-g fragment" data-fragment-index="4"><span class="n">5</span><svg viewBox="0 0 120 90"><polygon points="15,72 35,20 88,14 106,58" fill="#eeeff8" stroke="#5a5fa8" stroke-width="4" stroke-linejoin="round"/><circle cx="62" cy="42" r="12" fill="#f7f8fb" stroke="#5a5fa8" stroke-width="3"/></svg>
-      <h4>Con hueco</h4><code>Polygon(borde, [hueco])</code><p>Un <b>hueco</b>: el parque La Carolina y su laguna</p></div>
+      <h4>Con hueco</h4><code>Polygon(borde, [hueco])</code><p>Un polígono con un <b>hueco</b>: el parque La Carolina y su laguna.</p></div>
     <div class="flecha-g fragment" data-fragment-index="5">→</div>
     <div class="paso-g fragment" data-fragment-index="5"><span class="n">6</span><svg viewBox="0 0 120 90"><polygon points="8,62 22,20 62,14 72,50" fill="#eeeff8" stroke="#5a5fa8" stroke-width="4" stroke-linejoin="round"/><polygon points="88,70 100,58 114,66 104,82" fill="#eeeff8" stroke="#5a5fa8" stroke-width="4" stroke-linejoin="round"/></svg>
-      <h4>Multipolígono</h4><code>MultiPolygon([p1, p2])</code><p><b>Varias piezas</b>: Ecuador = continente + Galápagos</p></div>
+      <h4>Multipolígono</h4><code>MultiPolygon([p1, p2])</code><p><b>Varias piezas</b> en un objeto: Ecuador = continente + Galápagos.</p></div>
+  </div>
+  <div class="siete-tipos fragment" data-fragment-index="6">
+    <svg viewBox="0 0 120 70"><polygon points="62,10 112,14 108,58 66,54" fill="#eeeff8" stroke="#5a5fa8" stroke-width="4" stroke-linejoin="round"/><polyline points="10,60 30,30 52,40" fill="none" stroke="#b9802f" stroke-width="4" stroke-linejoin="round"/><circle cx="16" cy="18" r="7" fill="#2b7a8b"/></svg>
+    <p>En los <b>datos vectoriales</b>, la geometría de cada objeto es de uno de <b>7 tipos</b> (estándar <i>Simple Features</i>, igual en QGIS, R y Python):
+      <code>Point</code> · <code>MultiPoint</code> · <code>LineString</code> · <code>MultiLineString</code> ·
+      <code>Polygon</code> (con o sin hueco) · <code>MultiPolygon</code> · <code>GeometryCollection</code>.
+      La <b>colección</b> es una <b>mezcla</b>: un local, su ruta de reparto y su zona en un solo objeto.</p>
   </div>
   <div class="desvios-g">
-    <div class="caja fragment" data-fragment-index="6"><svg viewBox="0 0 120 90"><polygon points="15,72 35,20 88,14 106,58" fill="none" stroke="#b9802f" stroke-width="3" stroke-dasharray="6 4"/><g fill="#5a5fa8"><circle cx="15" cy="72" r="6"/><circle cx="35" cy="20" r="6"/><circle cx="88" cy="14" r="6"/><circle cx="106" cy="58" r="6"/><circle cx="60" cy="45" r="6"/><circle cx="45" cy="55" r="6"/></g></svg>
-      <div><h3>Desvío 1 · Puntos sin orden → <b>envolvente convexa</b></h3><p>Si no sabemos el orden, el área sale de la envolvente: el polígono más pequeño que los encierra, <b>como una liga estirada alrededor de clavos</b>.</p></div></div>
-    <div class="caja mal fragment" data-fragment-index="7"><svg viewBox="0 0 120 90"><polygon points="15,72 88,14 35,20 106,58" fill="#fbe9e7" stroke="#b4443c" stroke-width="4" stroke-linejoin="round"/></svg>
-      <div><h3>Desvío 2 · Orden cruzado → <b>"8" inválido</b></h3><p>Con los mismos puntos en orden A, C, B, D el borde se cruza. Se detecta y se repara antes de medir (lámina 15).</p></div></div>
+    <div class="caja fragment" data-fragment-index="7"><svg viewBox="0 0 120 90"><polygon points="15,72 35,20 88,14 106,58" fill="none" stroke="#b9802f" stroke-width="3" stroke-dasharray="6 4"/><g fill="#5a5fa8"><circle cx="15" cy="72" r="6"/><circle cx="35" cy="20" r="6"/><circle cx="88" cy="14" r="6"/><circle cx="106" cy="58" r="6"/><circle cx="60" cy="45" r="6"/><circle cx="45" cy="55" r="6"/></g></svg>
+      <div><h3>Desvío 1 · Puntos sin orden → <b>envolvente convexa</b></h3><p>Con puntos sueltos no hay polígono. Lo que sí se puede trazar es la figura que <b>los rodea a todos</b>, como una liga estirada alrededor de unos clavos. Sirve para marcar la zona que ocupan.</p></div></div>
+    <div class="caja mal fragment" data-fragment-index="8"><svg viewBox="0 0 120 90"><polygon points="15,72 88,14 35,20 106,58" fill="#fbe9e7" stroke="#b4443c" stroke-width="4" stroke-linejoin="round"/></svg>
+      <div><h3>Desvío 2 · Orden cruzado → <b>"8" inválido</b></h3><p>Si se unen en otro orden (A, C, B, D), el borde se cruza y forma un «8». Python lo deja crear y hasta guardar, pero da <b>resultados falsos sin avisar</b> (al medirlo, lo vemos en la §3). Por eso se revisa y se repara antes de usarlo (cuaderno §2.4).</p></div></div>
   </div>
-  <p class="regla"><b>Regla de oro:</b> en Python va <b>(longitud, latitud)</b>. Quito es <code>(-78.49, -0.21)</code>; al revés, cae en la Antártida.</p>
+  <div class="regla oro-rangos fragment" data-fragment-index="9">
+    <p><b>Regla de oro:</b> en Python va <b>(longitud, latitud)</b>. Quito es <code>(-78.49, -0.21)</code>; si se invierten, cae en la Antártida.</p>
+    <table>
+      <tr><th></th><th>En el mundo</th><th>En Ecuador</th></tr>
+      <tr><td><b>Longitud</b> (este–oeste)</td><td>de −180 a 180</td><td>de <b>−92</b> (Galápagos) a <b>−75</b></td></tr>
+      <tr><td><b>Latitud</b> (norte–sur)</td><td>de −90 a 90</td><td>de <b>−5</b> a <b>1,5</b></td></tr>
+    </table>
+    <p class="pista">🔎 <b>Pista para detectar errores:</b> un dato del Ecuador con latitud cerca de −78 está <b>al revés</b>; uno fuera de esos rangos está <b>mal ubicado</b>. En la §3 se ve por qué.</p>
+  </div>
   <aside class="notes">
     La lámina avanza paso a paso: los mismos cuatro puntos (las cafeterías A, B, C y D del cuaderno) se vuelven
     multipunto, línea y polígono; después el hueco y las varias piezas. Cada paso agrega una sola idea: ubicación,
-    agrupar, orden, cierre, hueco, piezas. Corrección del blog: los puntos de una línea son vértices, no "nodos"
+    agrupar, orden, cierre, hueco, piezas. Franja de los 7 tipos: son los del estándar Simple Features de la OGC
+    (ISO 19125), los que usan QGIS, R (sf), Python y las bases de datos. El estándar completo define más (curvas,
+    superficies 3D), pero en la práctica se usan estos siete. El polígono con hueco sigue siendo Polygon; la
+    multilínea es, por ejemplo, un río con sus brazos o dos rutas de reparto; la colección mezcla tipos distintos.
+    Las cafeterías y la envolvente están en el cuaderno §2.3. Corrección del blog: los puntos de una línea son vértices, no "nodos"
     (nodo se reserva para los cruces en redes de calles). El multipunto no tiene área: si no hay orden, el área sale
-    de la envolvente convexa (desvío 1). Si el orden se cruza, el polígono queda en "8" (desvío 2). También existe la
+    de la envolvente convexa (desvío 1). Si el orden se cruza, el polígono queda en "8" (desvío 2): no está prohibido crearlo
+    ni guardarlo, pero rompe la regla del estándar (el borde no puede cruzarse a sí mismo). Al medir, shapely suma el
+    área con signo y las dos mitades del 8 giran en sentidos opuestos, así que se restan: en el cuaderno sale
+    139 377 m² frente a 368 925 m² bien ordenado. Al cruzarlo con otras capas (intersección, unión, punto dentro del
+    polígono) puede dar respuestas falsas o un error. Lo grave es que falla en silencio: por eso is_valid y make_valid. También existe la
     multilínea (varias líneas en un objeto, por ejemplo un río con sus brazos). Galápagos es la razón por la que
-    Ecuador no cabe en un solo polígono. Con las coordenadas invertidas, Quito cae en la Antártida.
+    Ecuador no cabe en un solo polígono. Rangos del Ecuador (con margen): longitud de −92,1 a −75,1 y latitud de −5,1
+    a 1,7, los mismos que usa el chequeo del cuaderno §2.1. Con las coordenadas invertidas, Quito cae en la Antártida.
   </aside>
 </section>
 
-<!-- ================================================================== 16 · CAFETERÍAS -->
-<section>
-  <div class="cabecera"><span class="chip e3">4 · El modelo vectorial</span><span class="donde">El ejemplo guía</span><span class="cuaderno">📓 Cuaderno §2.3</span></div>
-  <h2>Las 8 cafeterías de Quito <span class="simulado">simulado</span></h2>
-  <div class="dos">
-    <figure><img src="figuras/cafeterias_puntos.jpg" alt="Cafeterías como puntos" style="max-height:330px"><figcaption>Puntos: el tamaño es la ganancia (simulado)</figcaption></figure>
-    <figure><img src="figuras/cafeterias_zona.jpg" alt="Zona de cafeterías" style="max-height:330px"><figcaption>Multipunto → envolvente convexa (simulado)</figcaption></figure>
+<!-- ================================================================== 15 · AL CUADERNO §2 -->
+<section class="separador" data-background-gradient="linear-gradient(135deg, #0f1e33 0%, #1c3557 100%)">
+  <p class="numero">Ahora, al cuaderno</p>
+  <h1>📓 Cuaderno §2 · Puntos, líneas y polígonos en código</h1>
+  <p class="que">Lo que acabamos de ver, ahora en código.</p>
+  <div class="ruta-nb">
+    <div><b>§2</b>El orden de las coordenadas, de un punto a un polígono paso a paso, las cafeterías, los polígonos inválidos y los siete tipos</div>
   </div>
-  <p class="intro" style="margin-top:0.4em">Agrupar puntos da un <b>multipunto</b>, no un polígono. El área sale de la
-    <b>envolvente convexa</b>: el polígono más pequeño que los encierra, <b>como una liga estirada alrededor de clavos</b>.</p>
+  <span class="vuelta">Volvemos a la presentación en la lámina 14 · El sistema de coordenadas</span>
+</section>
+
+<!-- ================================================================== 14 · EL SISTEMA DE COORDENADAS (une las 3 láminas anteriores) -->
+<section>
+  <div class="cabecera"><span class="chip e4">4 · El sistema de coordenadas</span><span class="donde">¿Qué convierte unos números en un lugar?</span><span class="cuaderno">📓 Cuaderno §3</span></div>
+  <h2>"-78.49 y -0.21": ¿es un lugar?</h2>
+  <p class="intro"><b>Solo si sabemos en qué sistema están, sabemos dónde están.</b> Como "nos vemos a las 3 de la tarde":
+    no es la misma hora en Ecuador que en Madrid, y hay que saber la zona horaria de cada uno para convertirla. Con las
+    coordenadas pasa igual: esa regla se llama <b>Sistema de Referencia de Coordenadas (SRC)</b>.</p>
+  <div class="cuatro-src">
+    <div class="def e1 fragment" data-fragment-index="1">
+      <svg viewBox="0 0 120 70"><circle cx="60" cy="35" r="30" fill="#e6f1f3" stroke="#2b7a8b" stroke-width="3"/><ellipse cx="60" cy="35" rx="30" ry="10" fill="none" stroke="#2b7a8b" stroke-width="2"/><ellipse cx="60" cy="35" rx="11" ry="30" fill="none" stroke="#2b7a8b" stroke-width="2"/></svg>
+      <span class="tipo-src">Geográfico</span><h4>Latitud y longitud</h4>
+      <p class="pregunta">Sobre la Tierra redonda, sin aplanar. El del <b>GPS y el celular</b>.</p>
+      <div class="ejemplo"><b>EPSG:4326</b> · sirve para <b>guardar y compartir</b></div></div>
+    <div class="def e3 fragment" data-fragment-index="2">
+      <svg viewBox="0 0 120 70"><rect x="22" y="6" width="76" height="58" rx="3" fill="#eeeff8" stroke="#5a5fa8" stroke-width="3"/><g stroke="#5a5fa8" stroke-width="1.5"><line x1="22" y1="22" x2="98" y2="22"/><line x1="22" y1="35" x2="98" y2="35"/><line x1="22" y1="48" x2="98" y2="48"/><line x1="47" y1="6" x2="47" y2="64"/><line x1="73" y1="6" x2="73" y2="64"/></g></svg>
+      <span class="tipo-src">Proyectado</span><h4>Cuida las formas</h4>
+      <p class="pregunta">Ángulos y formas pequeñas bien; lejos de la línea equinoccial las áreas se inflan.</p>
+      <div class="ejemplo"><b>Mercator</b> (EPSG:3857, el fondo de los mapas web) y <b>UTM 17 Sur</b> (EPSG:32717): con él <b>medimos</b> en Ecuador</div></div>
+    <div class="def e2 fragment" data-fragment-index="3">
+      <svg viewBox="0 0 120 70"><ellipse cx="60" cy="35" rx="50" ry="28" fill="#ebf3ee" stroke="#3d7d5e" stroke-width="3"/><g fill="none" stroke="#3d7d5e" stroke-width="1.5"><path d="M10 35 H110"/><path d="M60 7 V63"/><path d="M33 10 Q24 35 33 60"/><path d="M87 10 Q96 35 87 60"/></g></svg>
+      <span class="tipo-src">Proyectado</span><h4>Cuida las áreas</h4>
+      <p class="pregunta">Cada país en su <b>tamaño real</b>; las formas se deforman un poco.</p>
+      <div class="ejemplo"><b>Equal Earth</b> (EPSG:8857): mapas del mundo que comparan tamaños</div></div>
+    <div class="def e4 fragment" data-fragment-index="4">
+      <svg viewBox="0 0 120 70"><circle cx="60" cy="35" r="30" fill="#f7f0e5" stroke="#b9802f" stroke-width="3"/><g fill="none" stroke="#b9802f" stroke-width="1.5"><circle cx="60" cy="35" r="20"/><circle cx="60" cy="35" r="10"/><path d="M60 5 V65 M30 35 H90"/></g><circle cx="60" cy="35" r="3" fill="#b9802f"/></svg>
+      <span class="tipo-src">Proyectado</span><h4>Cuida las distancias</h4>
+      <p class="pregunta">Exactas desde un <b>punto central</b> hacia cualquier otro.</p>
+      <div class="ejemplo"><b>Azimutal equidistante</b>: el emblema de la ONU</div></div>
+  </div>
+  <div class="pie-src fragment" data-fragment-index="5">
+    <table>
+      <tr><td><code>set_crs("EPSG:4326")</code></td><td><b>Pone la etiqueta</b>: los números no cambian</td><td>Escribir "dólares" en un sobre que ya tiene dólares</td></tr>
+      <tr><td><code>to_crs("EPSG:32717")</code></td><td><b>Transforma</b> los números</td><td>Cambiar los dólares a euros</td></tr>
+    </table>
+    <p class="curioso"><b>Dato curioso:</b> en Google Maps, Groenlandia parece del tamaño de África; en realidad África es
+      <b>14 veces</b> más grande. Por eso, en 2026, la ONU recomendó usar mapas de áreas iguales.</p>
+  </div>
+  <p class="fuente">Fuentes: EPSG.org; Snyder (1987), <i>Map Projections: A Working Manual</i>; Šavrič, Patterson y Jenny (2019); ONU, resolución A/80/L.104 (2026).</p>
   <aside class="notes">
-    Corrección del blog: agrupar las cafeterías no da un polígono, da un multipunto. Con las 8 cafeterías, la
-    envolvente convexa tiene 5 vértices; entre A y B hay 661 m. La semilla fija hace que las ganancias "al azar"
-    salgan iguales en todas las computadoras: en el cuaderno se escribe la función de clase y se compara con la
-    oficial.
+    Une las antiguas láminas del sistema de coordenadas, los tipos de proyección y "se guarda en latitud y longitud,
+    se mide en metros". Un clic por tarjeta. El geográfico no aplana nada (no es una proyección): por eso no sirve para
+    medir; las otras tres son proyectadas y cada familia elige qué cuidar, porque ninguna conserva todo (como aplanar
+    la cáscara de una naranja). Regla del curso: se guarda en EPSG:4326 y se mide en EPSG:32717; EPSG:3857 solo es
+    el fondo de los mapas web; Equal Earth no se usa porque trabajamos dentro de Ecuador. UTM es de la familia de
+    Mercator (transversa) cortada en franjas angostas: dentro de su franja mide en metros casi sin error (lámina
+    siguiente). Elipsoide: la forma matemática de la Tierra; datum: cómo se amarra a la Tierra real (WGS 84 es el
+    del GPS); SRC: el paquete completo (datum + proyección si aplica + unidades). EPSG: catálogo público de códigos,
+    creado en 1985 por el Grupo Europeo de Estudios del Petróleo; desde 2005 lo mantiene la IOGP. Resolución ONU
+    A/80/L.104, 4 de septiembre de 2026: 164 votos a 1, 6 abstenciones; recomienda, no obliga; campaña "Correct the
+    Map" (Africa No Filter y Speak Up Africa), respaldada por la Unión Africana. En el cuaderno: §3.1 set_crs y
+    to_crs, §3.2 capa sin sistema, §3.3 medir (661 m entre dos cafeterías; área de la Zona EPN), §3.4 Mercator
+    frente a Equal Earth. Corrección del blog: enlazaba epsg.io/32617 (zona 17 Norte); para Ecuador es 32717 (Sur).
   </aside>
 </section>
 
-<!-- ================================================================== 17 · TIPOS Y VALIDEZ -->
+<!-- ================================================================== 23 · FRANJAS UTM -->
 <section>
-  <div class="cabecera"><span class="chip e3">4 · El modelo vectorial</span><span class="donde">Un estándar para todos</span><span class="cuaderno">📓 Cuaderno §2.4 y §2.5</span></div>
-  <h2>Siete tipos de geometría… y polígonos que fallan</h2>
-  <div class="dos">
-    <div class="caja"><h3>El estándar <i>Simple Features</i></h3>
-      <p>Un polígono es igual en QGIS, R, Python y las bases de datos. Siete tipos:</p>
-      <p><code>Point</code> · <code>MultiPoint</code> · <code>LineString</code> · <code>MultiLineString</code> ·
-        <code>Polygon</code> · <code>MultiPolygon</code> · <code>GeometryCollection</code></p></div>
-    <div class="cuatro" style="grid-template-columns:1fr 1fr">
-      <div class="def e2" style="text-align:center">
-        <svg viewBox="0 0 120 90"><polygon points="20,75 20,15 100,15 100,75" fill="#ebf3ee" stroke="#3d7d5e" stroke-width="4"/></svg>
-        <h4>Cierra ✔</h4><p class="pregunta">Termina donde empieza</p></div>
-      <div class="def e4" style="text-align:center;border-top-color:var(--mal)">
-        <svg viewBox="0 0 120 90"><polygon points="20,15 100,75 100,15 20,75" fill="#fbe9e7" stroke="#b4443c" stroke-width="4" stroke-linejoin="round"/></svg>
-        <h4>Forma de "8" ✘</h4><p class="pregunta">El borde se cruza: es <b>inválido</b></p></div>
+  <div class="cabecera"><span class="chip e4">4 · El sistema de coordenadas</span><span class="donde">¿Por qué el código 32717?</span><span class="cuaderno">📓 Cuaderno §3</span></div>
+  <h2>Medimos con la franja 17: la que usan los datos oficiales</h2>
+  <div class="utm-gajos">
+    <figure><img src="figuras/franjas_utm.jpg" alt="Ecuador y las franjas UTM 15 a 18"></figure>
+    <div class="utm-pasos">
+      <div class="utm-paso"><span class="ico">🍊</span><div><b>60 gajos</b><small>UTM corta el mundo como una naranja</small></div></div>
+      <div class="utm-flecha">↓</div>
+      <div class="utm-paso"><span class="ico">📍</span><div><b>Ecuador → gajo 17</b><small>casi todo el país continental</small></div></div>
+      <div class="utm-flecha">↓</div>
+      <div class="utm-paso"><span class="ico">🏛️</span><div><b>INEC y SEMPLADES</b><small>sus límites oficiales vienen en UTM 17 Sur</small></div></div>
+      <div class="utm-flecha">↓</div>
+      <div class="utm-paso fin"><span class="ico">📏</span><div><b>Nosotros: EPSG:32717</b><small>medimos igual que el dato oficial</small></div></div>
     </div>
   </div>
-  <p class="frase">Un polígono inválido da errores al medir áreas: se detecta y se repara antes de usarlo.</p>
-  <p class="fuente">Fuente: Open Geospatial Consortium, <i>Simple Feature Access</i> (ISO 19125).</p>
+  <p class="fuente">Fuente: archivos de límites del INEC (2012) y de SEMPLADES, que vienen en WGS 84 / UTM zona 17 Sur.</p>
   <aside class="notes">
-    Estándar Simple Features del Open Geospatial Consortium (consorcio que define estándares de datos
-    geográficos). shapely detecta con is_valid y repara con make_valid; en geoia, reparar_geometria avisa qué hizo
-    (el "8" se vuelve un multipolígono de 2 partes). shapely cierra solo un polígono abierto sin avisar; la
-    función del curso lo exige para que la idea quede clara. GeoDataFrame: la tabla de geopandas con una columna
-    especial geometry; cada fila es un objeto, cada columna un atributo.
+    Mensaje único: usamos 32717 porque es el estándar de los datos oficiales del país (los .prj de las capas del
+    INEC y de SEMPLADES dicen WGS_1984_UTM_Zone_17S). "Sur" porque casi todo Ecuador está bajo la línea
+    equinoccial. Solo una franja del oriente amazónico y Galápagos quedan fuera del gajo 17; para este curso no
+    cambia nada.
   </aside>
 </section>
 
 <!-- ================================================================== 17 · FORMATOS -->
 <section>
-  <div class="cabecera"><span class="chip e3">4 · El modelo vectorial</span><span class="donde">Guardar el trabajo</span><span class="cuaderno">📓 Cuaderno §3</span></div>
+  <div class="cabecera"><span class="chip e3">5 · Guardar y ver la capa</span><span class="donde">Guardar el trabajo</span><span class="cuaderno">📓 Cuaderno §4</span></div>
   <h2>¿En qué formato se guarda una capa?</h2>
   <div class="tres">
     <div class="def e4"><h4>Shapefile <code>.shp</code></h4><p class="pregunta">El más conocido</p>
@@ -490,229 +535,124 @@
     <div class="def e1"><h4>GeoJSON <code>.geojson</code></h4><p class="pregunta">Texto legible, ideal para la web</p>
       <div class="ejemplo">En el curso: mapas web</div></div>
   </div>
-  <div class="dos" style="margin-top:0.5em">
-    <div class="caja mal"><h3>¿Por qué el shapefile quedó atrás?</h3><p>Nació a inicios de los años 90, pensado para las
-      computadoras de entonces:</p><ul>
-      <li>una capa son <b>varios archivos</b> que deben viajar juntos: si falta uno, la capa no abre;</li>
-      <li>los nombres de columna se cortan a <b>10 letras</b>;</li>
-      <li>no pasa de <b>2 GB</b> y no guarda bien fechas con hora.</li></ul></div>
-    <div class="caja bien"><h3>¿Qué lo reemplaza?</h3><p>El <b>GeoPackage</b> (2014) es un estándar abierto: toda la capa en
-      <b>un solo archivo</b>, sin esos límites, y lo abren QGIS, ArcGIS, R y Python. Se sigue viendo shapefile porque hay
-      muchos datos guardados así, como los límites del INEC.</p></div>
+  <div class="duelo">
+    <div class="duelo-cab mal">😓 Por qué el shapefile quedó atrás <small>años 90</small></div><div></div><div class="duelo-cab bien">✅ Lo reemplaza el GeoPackage <small>2014 · estándar abierto</small></div>
+    <div class="duelo-c mal">📂 <b>Varios archivos</b> que viajan juntos: si falta uno, no abre</div><div class="duelo-f">→</div><div class="duelo-c bien">📦 <b>Un solo archivo</b></div>
+    <div class="duelo-c mal">✂️ Nombres de columna cortados a <b>10 letras</b></div><div class="duelo-f">→</div><div class="duelo-c bien">🏷️ <b>Nombres completos</b></div>
+    <div class="duelo-c mal">🚧 Máximo <b>2 GB</b> y fechas sin hora</div><div class="duelo-f">→</div><div class="duelo-c bien">🕒 <b>Sin ese tope</b> y fechas con hora</div>
   </div>
+  <p class="duelo-pie">Lo abren QGIS, ArcGIS, R y Python. ¿Por qué sigue apareciendo el shapefile? Porque muchos datos
+    ya están guardados así, como los límites del INEC.</p>
   <p class="fuente">Fuentes: Esri (1998), <i>ESRI Shapefile Technical Description</i>; Open Geospatial Consortium (2014), <i>GeoPackage Encoding Standard</i>.</p>
   <aside class="notes">
     read_file lee los tres formatos (por debajo, GDAL vía pyogrio). En el cuaderno, guardar_capa avisa cuando el
-    shapefile recorta nombres de columna. Detalle curioso del Manos a la obra §3 (para casa): con un solo punto el
+    shapefile recorta nombres de columna. Detalle curioso del Manos a la obra §4 (para casa): con un solo punto el
     GeoPackage pesa más (es una pequeña base de datos SQLite); con miles de filas, el GeoJSON es el más pesado.
   </aside>
 </section>
 
 <!-- ================================================================== 18 · 5 MAPA WEB -->
 <section>
-  <div class="cabecera"><span class="chip e3">5 · Ver los datos en un mapa web</span><span class="donde">El ejemplo clásico de la Politécnica</span><span class="cuaderno">📓 Cuaderno §4</span></div>
-  <h2>Se venden Poliburgers</h2>
+  <div class="cabecera"><span class="chip e3">5 · Guardar y ver la capa</span><span class="donde">El ejemplo clásico de la Politécnica</span><span class="cuaderno">📓 Cuaderno §5</span></div>
+  <h2>Se venden Poliburgers: ¿dónde aparece el marcador?</h2>
   <div class="flujo">
-    <div class="paso">1 · Dibujar<small>el polígono de la zona, con sus 10 esquinas</small></div>
+    <div class="paso">1 · Dibujar<small>la zona de la Politécnica, con sus 10 esquinas</small></div>
     <div class="flecha">→</div>
     <div class="paso">2 · Convertir en tabla<small>con su sistema de coordenadas</small></div>
     <div class="flecha">→</div>
-    <div class="paso">3 · Mostrar<small>en un mapa web con calles de fondo y un marcador</small></div>
+    <div class="paso">3 · Mostrar<small>en un mapa web, con un marcador</small></div>
   </div>
-  <div class="dos" style="margin-top:0.35em">
-    <div class="caja bien"><h3>shapely y geopandas</h3><p><code>Point(longitud, latitud)</code>: primero "x" (este-oeste), luego "y" (norte-sur).</p></div>
-    <div class="caja mal"><h3>folium (los marcadores)</h3><p><code>Marker([latitud, longitud])</code>: ¡al revés! Si se invierte, las Poliburgers se van a la Antártida.</p></div>
-  </div>
-  <div class="curioso">
-    <p><b>Dato curioso: antes, en R, el mismo mapa pedía cuatro conversiones.</b> Con el paquete antiguo <code>sp</code> había
-      que pasar el polígono por cuatro "envases", uno dentro de otro, antes de poder dibujarlo:</p>
-    <div class="mini-cadena"><span>coordenadas</span>→<span>Polygon</span>→<span>Polygons</span>→<span>SpatialPolygons</span>→<span>SpatialPolygonsDataFrame</span></div>
-    <p>En Python bastan los tres pasos de arriba. Hoy R también lo simplificó con el paquete <code>sf</code>: los dos
-      aprendieron de esos errores.</p>
+  <div class="voto">
+    <p class="voto-preg">Copiamos el punto tal como lo usa <code>shapely</code>, (longitud, latitud), y se lo damos al marcador:
+      <code class="voto-cod">folium.Marker([-78.49, -0.21])</code> ¿Dónde aparecen las Poliburgers?</p>
+    <div class="voto-ops">
+      <div class="voto-op"><span class="letra">A</span>En la Politécnica, en Quito</div>
+      <div class="voto-op"><span class="letra">B</span>El mapa da error y no muestra nada</div>
+      <div class="voto-op ok fragment" data-fragment-index="1"><span class="letra">C</span>En la Antártida 🐧</div>
+    </div>
+    <div class="voto-resp fragment" data-fragment-index="1"><b>Sin ningún aviso.</b> <code>folium</code> pide
+      <b>[latitud, longitud]</b>: al revés que <code>shapely</code>. Leyó −78,49 como latitud, y eso es casi el Polo Sur.
+      <span class="suave">Truco: dibuje capas completas con <code>.explore()</code> y no tendrá que invertir nada a mano.</span></div>
   </div>
   <aside class="notes">
-    Corrección del blog: el título antiguo era "Proyección de polígonos en el mapa", pero proyección es otra cosa
-    (lámina siguiente): aquí solo se dibuja sobre un mapa. Trampa: muéstrala en vivo en el cuaderno (§4). La
-    versión oficial mapa_interactivo recibe capas completas y evita la trampa. Librerías: shapely (geometrías),
-    geopandas (tablas con geometría; .plot() y .explore()), folium (mapas web), matplotlib (mapas fijos),
-    streamlit-folium (mapas en el tablero). La Zona EPN mide unos 395 700 m². El fondo muestra
-    "© colaboradores de OpenStreetMap".
+    Pregunta para la sala: que voten A, B o C a mano alzada antes del clic. La mayoría elige A o B; la
+    respuesta es C, y lo importante es que Python no avisa. En el cuaderno §5 se ve en vivo: la zona de la EPN
+    con .explore() y el marcador con folium.Marker([latitud, longitud]). La versión oficial mapa_interactivo
+    recibe capas completas y evita la trampa. El fondo muestra "© colaboradores de OpenStreetMap".
   </aside>
 </section>
 
-<!-- ================================================================== 20 · AL CUADERNO §2–§4 -->
+<!-- ================================================================== 22 · AL CUADERNO §3–§5 -->
 <section class="separador" data-background-gradient="linear-gradient(135deg, #0f1e33 0%, #1c3557 100%)">
   <p class="numero">Ahora, al cuaderno</p>
-  <h1>📓 Cuaderno §2, §3 y §4 · Las piezas en código</h1>
-  <p class="que">Lo que acabamos de ver, ahora en código.</p>
+  <h1>📓 Cuaderno §3, §4 y §5 · Medir, guardar y ver</h1>
+  <p class="que">Pasamos a metros para medir; después guardamos la capa y la vemos en un mapa web.</p>
   <div class="ruta-nb">
-    <div><b>§2</b>El orden de las coordenadas, de un punto a un polígono paso a paso, las cafeterías, los polígonos inválidos y los siete tipos</div>
-    <div><b>§3</b>Guardar y leer en GeoPackage, shapefile y GeoJSON</div>
-    <div><b>§4</b>La zona de la Politécnica y la trampa de folium</div>
+    <div><b>§3</b>set_crs y to_crs, distancias y áreas, franjas UTM y Mercator frente a Equal Earth</div>
+    <div><b>§4</b>Guardar y leer en GeoPackage, shapefile y GeoJSON</div>
+    <div><b>§5</b>La zona de la Politécnica y la trampa de folium</div>
   </div>
-  <span class="vuelta">Volvemos a la presentación en la lámina 19 · El sistema de coordenadas</span>
+  <span class="vuelta">Volvemos a la presentación en la lámina 19 · Leer los límites oficiales</span>
 </section>
 
-<!-- ================================================================== 20 · 6 CRS -->
+<!-- ================================================================== 19 · INEC: LEER Y CHEQUEAR -->
 <section>
-  <div class="cabecera"><span class="chip e4">6 · El sistema de coordenadas</span><span class="donde">¿Qué convierte unos números en un lugar?</span><span class="cuaderno">📓 Cuaderno §5</span></div>
-  <h2>"-78.49 y -0.21": ¿es un lugar?</h2>
-  <p class="intro">Solo si sabemos <b>en qué sistema</b> están. Como "nos vemos a las 3": ¿hora de Ecuador o de Madrid?
-    Esa regla se llama <b>Sistema de Referencia de Coordenadas</b> (en inglés, CRS).</p>
-  <div class="dos">
-    <div class="def e1">
-      <svg viewBox="0 0 120 90"><circle cx="60" cy="45" r="38" fill="#e6f1f3" stroke="#2b7a8b" stroke-width="3"/><ellipse cx="60" cy="45" rx="38" ry="12" fill="none" stroke="#2b7a8b" stroke-width="2"/><ellipse cx="60" cy="45" rx="14" ry="38" fill="none" stroke="#2b7a8b" stroke-width="2"/></svg>
-      <h4>Geográfico</h4><p class="pregunta">Ubica con <b>latitud y longitud</b> sobre la Tierra redonda.</p>
-      <div class="ejemplo">Como un globo terráqueo · sirve para <b>guardar y compartir</b></div></div>
-    <div class="def e4">
-      <svg viewBox="0 0 120 90"><rect x="18" y="12" width="84" height="66" rx="4" fill="#f7f0e5" stroke="#b9802f" stroke-width="3"/><g stroke="#b9802f" stroke-width="1.5"><line x1="18" y1="34" x2="102" y2="34"/><line x1="18" y1="56" x2="102" y2="56"/><line x1="46" y1="12" x2="46" y2="78"/><line x1="74" y1="12" x2="74" y2="78"/></g></svg>
-      <h4>Proyectado</h4><p class="pregunta">Ubica sobre un plano, como una hoja, en <b>metros</b>.</p>
-      <div class="ejemplo">Como un mapa de papel · sirve para <b>medir</b> distancias y áreas</div></div>
+  <div class="cabecera"><span class="chip e2">6 · Ecuador en datos</span><span class="donde">Las capas oficiales del INEC</span><span class="cuaderno">📓 Cuaderno §6</span></div>
+  <h2>Los límites oficiales: leerlos y chequearlos</h2>
+  <div class="dpa">
+    <div class="dpa-c"><div class="dpa-n">24 + 1</div><h4>Provincias</h4><code>17</code><small>Pichincha · 2 dígitos</small></div>
+    <div class="dpa-f">→</div>
+    <div class="dpa-c"><div class="dpa-n">224</div><h4>Cantones</h4><code>17<b>01</b></code><small>Quito · empieza con su provincia</small></div>
+    <div class="dpa-f">→</div>
+    <div class="dpa-c"><div class="dpa-n">1 040</div><h4>Parroquias</h4><code>1701<b>50</b></code><small>Quito urbano · empieza con su cantón</small></div>
   </div>
-  <p class="frase">Pasar del globo a la hoja se llama <b>proyectar</b>.</p>
-  <p class="fuente">Fuentes: EPSG.org; Snyder (1987), <i>Map Projections: A Working Manual</i>.</p>
+  <p class="chequeo-titulo">🔎 Un análisis exploratorio (EDA) espacial: cinco preguntas antes de usar la capa</p>
+  <div class="chequeo">
+    <div class="chq fragment" data-fragment-index="1"><div class="chq-n">1</div><span class="ico">🧭</span>
+      <h4>¿Tiene sistema de coordenadas (SRC)?</h4>
+      <p>Sin él, −78,49 es solo un valor, no un lugar: no se puede superponer ni medir.</p>
+      <div class="chq-ok">✔ Sabemos dónde cae cada fila</div><code>capa.crs</code></div>
+    <div class="chq fragment" data-fragment-index="2"><div class="chq-n">2</div><span class="ico">📐</span>
+      <h4>¿Las geometrías están bien?</h4>
+      <p>Que ninguna venga <b>vacía</b> (una fila sin forma) ni con el <b>borde cruzado</b> (el «8» de la §2).</p>
+      <div class="chq-ok">✔ Áreas y cruces correctos</div><code>is_valid</code></div>
+    <div class="chq fragment" data-fragment-index="3"><div class="chq-n">3</div><span class="ico">⬜</span>
+      <h4>¿Hay celdas vacías?</h4>
+      <p>Un dato que nadie registró: una parroquia sin nombre o sin población. Si no se ven, promedios y mapas engañan.</p>
+      <div class="chq-ok">✔ Sabemos qué falta antes de concluir</div><code>isna()</code></div>
+    <div class="chq fragment" data-fragment-index="4"><div class="chq-n">4</div><span class="ico">🔢</span>
+      <h4>¿Los códigos son texto?</h4>
+      <p>El código es la <b>cédula</b> de cada zona: con él se une a otras tablas. Azuay es <b>01</b>; como número se vuelve 1 y ya no coincide.</p>
+      <div class="chq-ok">✔ Los cruces con el censo funcionan</div><code>astype(str)</code></div>
+    <div class="chq fragment" data-fragment-index="5"><div class="chq-n">5</div><span class="ico">📊</span>
+      <h4>¿Cuántos hay de cada uno?</h4>
+      <p>Tabla de frecuencias: ¿cuántas parroquias por cantón? Delata repetidos, raros y nombres escritos distinto.</p>
+      <div class="chq-ok">✔ Una primera foto de la base</div><code>value_counts()</code></div>
+  </div>
+  <div class="ciclo fragment" data-fragment-index="6"><span class="ciclo-ico">↻</span>
+    <p><b>Es un ciclo:</b> si una respuesta sale mal, se corrige (poner el sistema, reparar la geometría, completar,
+      pasar a texto) y <b>se vuelve a preguntar</b> hasta que las cinco salgan bien. Recién ahí se analiza.
+      <span class="suave">En el cuaderno, <code>gi.chequear_capa</code> responde las cuatro primeras de una vez.</span></p></div>
   <aside class="notes">
-    Elipsoide: la forma matemática de la Tierra, una esfera algo achatada en los polos. Datum: cómo se "amarra"
-    ese elipsoide a la Tierra real (WGS 84 es el del GPS). Proyección: la fórmula que aplana. CRS: el paquete
-    completo (datum + proyección si aplica + unidades). Corrección del blog: "representar un mundo 3D en 2D"
-    describe solo al CRS proyectado; el geográfico no aplana nada. En el curso hablamos de latitud y longitud,
-    no de "grados", para no sumar otra palabra.
+    Es el código DPA (División Político-Administrativa): cada nivel empieza con el código del anterior. Capas del
+    INEC 2012, ya descargadas en datos/publicos: el código las lee desde ahí y nunca descarga nada. Galápagos
+    (código 20) es un multipolígono; el "+1" es la zona no delimitada (90).
+    Las cuatro preguntas: (1) sistema: si viene vacío, set_crs con el de la fuente; (2) geometrías: is_valid, si
+    no, make_valid; (3) vacíos; (4) códigos como texto, porque llevan ceros a la izquierda. En el cuaderno,
+    chequear_capa revisa todo de una vez. Frecuencias: el cantón Loja tiene 14 de las 94 parroquias de la provincia.
   </aside>
 </section>
 
-<!-- ================================================================== 21 · TIPOS DE PROYECCIÓN -->
-<section>
-  <div class="cabecera"><span class="chip e4">6 · El sistema de coordenadas</span><span class="donde">Aplanar la cáscara de una naranja</span><span class="cuaderno">📓 Cuaderno §5.5</span></div>
-  <h2>Toda proyección sacrifica algo</h2>
-  <p class="intro">Aplanar la Tierra es como aplanar la cáscara de una naranja: algo se rompe o se estira. Ninguna
-    proyección conserva todo a la vez; cada familia elige qué cuidar.</p>
-  <div class="tres">
-    <div class="def e1"><h4>Cuida las formas</h4><p class="pregunta">Los ángulos y las formas pequeñas se ven bien; las áreas lejos de la línea equinoccial se inflan.</p>
-      <div class="ejemplo"><b>Mercator</b> (1569) y <b>UTM</b>: navegación, mapas web y medir dentro de una franja</div></div>
-    <div class="def e2"><h4>Cuida las áreas</h4><p class="pregunta">Cada país ocupa su tamaño real; las formas se deforman un poco.</p>
-      <div class="ejemplo"><b>Equal Earth</b> (2018), Gall-Peters</div></div>
-    <div class="def e4"><h4>Cuida las distancias</h4><p class="pregunta">Las distancias son exactas desde un punto central hacia cualquier otro.</p>
-      <div class="ejemplo"><b>Azimutal equidistante</b>: el emblema de la ONU</div></div>
-  </div>
-  <div class="dos" style="margin-top:0.5em">
-    <p class="curioso"><b>Dato curioso:</b> en Google Maps, Groenlandia parece del tamaño de África. En la vida real, África es unas
-      <b>14 veces</b> más grande. Groenlandia no miente: la proyección sí.</p>
-    <div class="caja bien"><h3>Lo nuevo: un mapa más justo</h3><p>En septiembre de 2026 la Asamblea General de la <b>ONU</b> aprobó la
-      resolución "Correct the Map", que <b>recomienda</b> (no obliga) usar proyecciones de <b>áreas iguales</b>, como Equal Earth,
-      para mostrar a África y a Sudamérica en su tamaño real. La Unión Africana ya la adoptó.</p></div>
-  </div>
-  <p class="fuente">Fuentes: Snyder (1987); Šavrič, Patterson y Jenny (2019); ONU, resolución A/80/L.104 (2026).</p>
-  <aside class="notes">
-    Por forma de la superficie también se clasifican en cilíndricas (Mercator, UTM), cónicas (mapas de países
-    anchos) y planas o azimutales (polos). La resolución A/80/L.104 se aprobó el 4 de septiembre de 2026 por 164
-    votos a 1 (Estados Unidos en contra, 6 abstenciones), presentada por Togo a nombre del Grupo Africano. No es
-    vinculante: no prohíbe Mercator. La campaña "Correct the Map" la iniciaron Africa No Filter y Speak Up Africa;
-    la Unión Africana la respaldó en agosto de 2025. Equal Earth la crearon Bojan Šavrič, Tom Patterson y
-    Bernhard Jenny en 2018.
-  </aside>
-</section>
-
-<!-- ================================================================== 22 · PARA QUÉ SE USA CADA UNA -->
-<section>
-  <div class="cabecera"><span class="chip e4">6 · El sistema de coordenadas</span><span class="donde">La regla del curso</span><span class="cuaderno">📓 Cuaderno §5.1 a §5.3</span></div>
-  <h2>Se guarda en latitud y longitud, se mide en metros</h2>
-  <table>
-    <tr><th>Código EPSG</th><th>Nombre</th><th>Para qué se usa</th><th>En el curso</th></tr>
-    <tr><td><b>EPSG:4326</b></td><td>WGS 84 (latitud y longitud)</td><td>El del GPS: guardar y compartir datos</td><td><b>Guardar</b> todas las capas</td></tr>
-    <tr><td><b>EPSG:32717</b></td><td>UTM zona 17 Sur</td><td>Medir distancias y áreas en metros en Ecuador continental</td><td><b>Medir</b></td></tr>
-    <tr><td>EPSG:3857</td><td>Web Mercator</td><td>Dibujar los mosaicos de Google Maps y OpenStreetMap</td><td>Solo el fondo de los mapas web</td></tr>
-    <tr><td>EPSG:8857</td><td>Equal Earth</td><td>Mapas del mundo que comparan tamaños de países</td><td>No se usa: trabajamos dentro de Ecuador</td></tr>
-  </table>
-  <table style="margin-top:0.4em">
-    <tr><th>Método</th><th>Qué hace</th><th>Analogía</th></tr>
-    <tr><td><code>set_crs("EPSG:4326")</code></td><td><b>Pone la etiqueta</b>; los números no cambian</td><td>Escribir "dólares" en un sobre que ya tiene dólares</td></tr>
-    <tr><td><code>to_crs("EPSG:32717")</code></td><td><b>Transforma</b> los números</td><td>Cambiar los dólares a euros</td></tr>
-  </table>
-  <p class="frase">Medir un área con latitud y longitud da un número que no significa nada.</p>
-  <p class="fuente">Fuentes: EPSG.org (registro de sistemas de coordenadas); Šavrič, Patterson y Jenny (2019).</p>
-  <aside class="notes">
-    EPSG es un catálogo público de códigos de sistemas de coordenadas, creado en 1985 por el Grupo Europeo de
-    Estudios del Petróleo; desde 2005 lo mantiene la IOGP. Corrección del blog: enlazaba epsg.io/32617 (zona 17
-    Norte); para Ecuador es 32717 (Sur). El código anterior en R también usaba un código equivocado: el curso nunca
-    lo usa. Una capa sin sistema no se puede superponer a otra: en el cuaderno (§5.2) se detecta y se corrige con
-    set_crs. En §5.3 se mide la distancia entre dos cafeterías (661 m) y el área de la Zona EPN.
-  </aside>
-</section>
-
-<!-- ================================================================== 23 · FRANJAS UTM -->
-<section>
-  <div class="cabecera"><span class="chip e4">6 · El sistema de coordenadas</span><span class="donde">¿Por qué el código 32717?</span><span class="cuaderno">📓 Cuaderno §5.4</span></div>
-  <h2>Medimos con la franja que cubre a Ecuador</h2>
-  <p class="intro">UTM corta el mundo en <b>60 gajos</b>, como una naranja. Dentro de cada gajo se mide en metros casi sin
-    error. Casi todo Ecuador continental cae en el <b>gajo 17</b>: por eso medimos con <b>32717</b> (17 Sur).</p>
-  <figure><img src="figuras/franjas_utm.jpg" alt="Ecuador y las franjas UTM 15 a 18" style="max-height:330px;border:none"></figure>
-  <div class="tres" style="margin-top:0.3em">
-    <div class="caja bien"><h3>Costa y Sierra</h3><p>Dentro de la franja 17: la medida es casi exacta (error ≈ 0,06 %).</p></div>
-    <div class="caja"><h3>Amazonía oriental</h3><p>Cae en la 18: con 32717 se estira un poco (≈ 0,5 %). Aceptable para clase.</p></div>
-    <div class="caja"><h3>Galápagos</h3><p>Queda lejos, en la 15 y la 16 (≈ 1,4 %). Para medir allí se usaría su propia franja.</p></div>
-  </div>
-  <p class="fuente">Fuente: Snyder (1987); límites: INEC (2012).</p>
-  <aside class="notes">
-    Cada franja mide 6° de longitud de ancho. "Sur" porque Ecuador está casi todo bajo la línea equinoccial: UTM
-    Sur suma 10 000 000 m al eje norte para no tener números negativos, por eso Esmeraldas pasa de 10 000 000 m.
-    En el Manos a la obra §5 (para casa) pueden comprobarlo midiendo hasta San Cristóbal (Galápagos) o Aguarico
-    (Amazonía oriental).
-  </aside>
-</section>
-
-<!-- ================================================================== 24 · 7 INEC -->
-<section>
-  <div class="cabecera"><span class="chip e2">7 · Ecuador en datos</span><span class="donde">Las capas oficiales del INEC</span><span class="cuaderno">📓 Cuaderno §6.1</span></div>
-  <h2>Leer los límites oficiales</h2>
-  <p class="intro">Alguien ya dibujó cada provincia, cantón y parroquia del país. Nuestro trabajo es <b>leerlos</b>,
-    revisarlos y ponerlos en un mapa.</p>
-  <div class="tres">
-    <div class="def e2"><div class="num">24 + 1</div><h4>Provincias</h4><p class="pregunta">Código de 2 dígitos</p><div class="ejemplo"><code>01</code> Azuay · <code>17</code> Pichincha · <code>90</code> zona no delimitada</div></div>
-    <div class="def e2"><div class="num">224</div><h4>Cantones</h4><p class="pregunta">Código de 4 dígitos</p><div class="ejemplo"><code>1701</code> Quito: empieza con el de su provincia</div></div>
-    <div class="def e2"><div class="num">1 040</div><h4>Parroquias</h4><p class="pregunta">Código de 6 dígitos</p><div class="ejemplo"><code>170150</code> Quito urbano: empieza con el de su cantón</div></div>
-  </div>
-  <p class="gancho">"Leer un mapa oficial es como abrir un Excel… solo que una de las columnas es el territorio. Y como todo Excel que nos mandan, antes de usarlo hay que revisar que no venga con sorpresas."</p>
-  <aside class="notes">
-    Es el código DPA (División Político-Administrativa). Capas del INEC 2012, ya descargadas en datos/publicos:
-    el código las lee desde ahí y nunca descarga nada. Formatos: read_file lee shapefile, GeoPackage y GeoJSON.
-    Primeros mapas: .plot() para un mapa fijo y .explore() para uno interactivo; los coropléticos con tasas se ven
-    en el módulo 02. Galápagos (código 20) es un multipolígono.
-  </aside>
-</section>
-
-<!-- ================================================================== 25 · CHEQUEAR -->
-<section>
-  <div class="cabecera"><span class="chip e2">7 · Ecuador en datos</span><span class="donde">Antes de usar una capa</span><span class="cuaderno">📓 Cuaderno §6.2 y §6.3</span></div>
-  <h2>Chequear una capa: cuatro preguntas</h2>
-  <div class="cuatro">
-    <div class="def e2"><div class="num">1</div><h4>¿Tiene sistema?</h4><p class="pregunta">Sin él, los números no son un lugar.</p></div>
-    <div class="def e2"><div class="num">2</div><h4>¿Geometrías bien?</h4><p class="pregunta">Vacías o inválidas dan errores al medir.</p></div>
-    <div class="def e2"><div class="num">3</div><h4>¿Celdas vacías?</h4><p class="pregunta">Esconden información que falta.</p></div>
-    <div class="def e2"><div class="num">4</div><h4>¿Código como texto?</h4><p class="pregunta">Azuay es <b>01</b>: como número, el cero se pierde y los cruces fallan.</p></div>
-  </div>
-  <div class="dos" style="margin-top:0.5em">
-    <div class="caja"><h3>Tabla de frecuencias</h3><p>Cuenta cuántas veces aparece cada valor: ¿cuántas parroquias tiene cada cantón de Loja? El cantón Loja tiene 14 de 94.</p></div>
-    <div class="caja"><h3>Una sorpresa del INEC</h3><p>Los nombres vienen en MAYÚSCULAS y sin tildes (<i>ESPINDOLA</i>, <i>GONZANAMA</i>). Limpiar textos es tema del módulo 03.</p></div>
-  </div>
-  <aside class="notes">
-    Revisión en cuatro pasos al leer cualquier capa: (1) sistema: si viene vacío, set_crs con el de la fuente; si
-    viene en otro, to_crs a 4326 para guardar; (2) geometrías válidas: is_valid, si no, make_valid; (3) vacíos;
-    (4) códigos como texto, porque llevan ceros a la izquierda. Capas muy detalladas hacen lentos los mapas web:
-    simplify las aligera para mostrar, nunca para medir. En el cuaderno, chequear_capa revisa todo de una vez.
-  </aside>
-</section>
-
-<!-- ================================================================== 26 · AL CUADERNO §5–§7 -->
+<!-- ================================================================== 25 · AL CUADERNO §6 -->
 <section class="separador" data-background-gradient="linear-gradient(135deg, #0f1e33 0%, #1c3557 100%)">
   <p class="numero">Ahora, al cuaderno</p>
-  <h1>📓 Cuaderno §5, §6 y §7 · Medir y revisar</h1>
-  <p class="que">Medimos en metros y revisamos las capas oficiales del país.</p>
+  <h1>📓 Cuaderno §6 · Ecuador en datos</h1>
+  <p class="que">Leemos y revisamos las capas oficiales del país.</p>
   <div class="ruta-nb">
-    <div><b>§5</b>set_crs y to_crs, distancias y áreas, franjas UTM y Mercator frente a Equal Earth</div>
-    <div><b>§6</b>Leer las capas del INEC, chequearlas y contar parroquias por cantón</div>
-    <div><b>§7</b>Comprobar que lo escrito en clase da lo mismo que <code>geoia</code></div>
+    <div><b>§6.1–6.3</b>Leer las capas del INEC, chequearlas, corregirlas y volver a chequear</div>
+    <div><b>§6.4–6.5</b>Usarlas: dibujar, filtrar y contar parroquias por cantón</div>
   </div>
-  <span class="vuelta">Volvemos a la presentación en la lámina 26 · ¿Qué tipo de dato espacial tengo?</span>
+  <span class="vuelta">Volvemos a la presentación en la lámina 21 · ¿Qué tipo de dato espacial tengo?</span>
 </section>
 
 <!-- ================================================================== 26 · QUÉ TIPO DE DATO TENGO -->
@@ -729,7 +669,7 @@
         Como <b>eventos sueltos</b>, <b>mediciones</b> o un <b>resumen por zona</b>.</p></div></div>
     <div class="flecha fragment" data-fragment-index="1">→</div>
     <div class="eslabon fragment" data-fragment-index="1"><span class="paso-cadena">Pregunta 3</span>
-      <div class="def e4"><h4>¿Con qué forma se midió?</h4><p class="pregunta"><b>Puntos, líneas o polígonos</b>: lo que vimos hoy.</p></div></div>
+      <div class="def e4"><h4>¿Con qué forma se midió?</h4><p class="pregunta"><b>Puntos, líneas o polígonos</b> (datos vectoriales): lo que vimos hoy.</p></div></div>
   </div>
   <div class="dos fragment" data-fragment-index="2" style="grid-template-columns: 1.35fr 1fr; align-items:start; margin-top:0.4em">
     <table class="tipos-dato">
@@ -790,23 +730,23 @@
   <table class="mapa-clase">
     <tr><th>Láminas</th><th>Tema</th><th>En clase: cuaderno</th><th>✏️ En casa: Manos a la obra</th></tr>
     <tr class="solo"><td>2–3</td><td>Apertura y la clase de hoy</td><td>— solo presentación</td><td></td></tr>
-    <tr><td>4–8</td><td>Qué es un dato espacial, de dónde sale, para qué sirve, por qué Python y sus motores</td><td class="nb">§0 y §1</td><td>§1 · Su primer dato espacial</td></tr>
-    <tr class="solo"><td>9–11</td><td>John Snow y la cronología, de Snow a la IA</td><td>— solo presentación</td><td></td></tr>
-    <tr><td>13–15</td><td>Puntos, líneas y polígonos; cafeterías; tipos y validez</td><td class="nb">§2</td><td>§2 · Su ruta y su barrio</td></tr>
-    <tr><td>16</td><td>Formatos: GeoPackage, shapefile, GeoJSON</td><td class="nb">§3</td><td>§3 · Su lugar en tres formatos</td></tr>
-    <tr><td>17</td><td>El mapa web y la trampa de folium</td><td class="nb">§4</td><td>§4 · Un marcador sin perderse</td></tr>
-    <tr><td>19–22</td><td>Sistemas de coordenadas, proyecciones, medir en metros, franjas UTM</td><td class="nb">§5</td><td>§5 · Dos cantones · Compare proyecciones</td></tr>
-    <tr><td>23–24</td><td>Capas del INEC, chequeo y frecuencias</td><td class="nb">§6 y §7</td><td>§6 · Conozca su provincia</td></tr>
-    <tr class="solo"><td>26–27</td><td>¿Qué tipo de dato espacial tengo? (para repasar en casa) y cierre</td><td>— solo presentación</td><td></td></tr>
+    <tr><td>4–7</td><td>Qué es un dato espacial, de dónde sale, para qué sirve y por qué Python: del SIG a la geocomputación</td><td class="nb">§0 y §1</td><td>§1 · Su primer dato espacial</td></tr>
+    <tr class="solo"><td>8–10</td><td>John Snow y la cronología, de Snow a la IA</td><td>— solo presentación</td><td></td></tr>
+    <tr><td>12</td><td>Puntos, líneas y polígonos: los 7 tipos y los polígonos que fallan</td><td class="nb">§2</td><td>§2 · Su ruta y su barrio</td></tr>
+    <tr><td>14–15</td><td>Sistemas de coordenadas, proyecciones, medir en metros, franjas UTM</td><td class="nb">§3</td><td>§3 · Dos cantones · Compare proyecciones</td></tr>
+    <tr><td>16</td><td>Formatos: GeoPackage, shapefile, GeoJSON</td><td class="nb">§4</td><td>§4 · Su lugar en tres formatos</td></tr>
+    <tr><td>17</td><td>El mapa web y la trampa de folium</td><td class="nb">§5</td><td>§5 · Un marcador sin perderse</td></tr>
+    <tr><td>19</td><td>Capas del INEC: leerlas, chequearlas y sus frecuencias</td><td class="nb">§6</td><td>§6 · Conozca su provincia</td></tr>
+    <tr class="solo"><td>21–22</td><td>¿Qué tipo de dato espacial tengo? (para repasar en casa) y cierre</td><td>— solo presentación</td><td></td></tr>
   </table>
   <p class="intro" style="margin-top:0.5em"><b>✏️ Para practicar en casa</b> (opcional): al final de cada sección del cuaderno hay un ejercicio con
     <b>sus</b> datos. La celda ya funciona: ejecútela, cambie solo lo que está en MAYÚSCULAS y vuelva a ejecutar. Cada
     ejercicio trae el paso a paso, qué debería ver y qué hacer si sale un ✘.</p>
   <p class="frase">La presentación explica el porqué; el cuaderno, el cómo.</p>
   <aside class="notes">
-    Láminas 13, 19 y 26 son los separadores "Ahora, al cuaderno". Los seis ejercicios son para casa y opcionales:
-    §1 un lugar que visita, §2 su ruta y su barrio (el polígono falla a propósito hasta cerrarlo), §3 su lugar en
-    tres formatos, §4 un marcador de folium, §5 la distancia entre dos cantones del INEC, §6 su provincia.
+    Láminas 11, 13, 18 y 20 son los separadores "Ahora, al cuaderno". Los seis ejercicios son para casa y opcionales:
+    §1 un lugar que visita, §2 su ruta y su barrio (el polígono falla a propósito hasta cerrarlo), §3 la distancia
+    entre dos cantones del INEC, §4 su lugar en tres formatos, §5 un marcador de folium, §6 su provincia.
     Recordar que Google Maps y OpenStreetMap copian primero la latitud. Si sobra tiempo en clase, el §1 se hace
     en vivo en unos 5 minutos.
   </aside>
@@ -818,8 +758,8 @@
   <h2>Glosario</h2>
   <table class="compacta">
     <tr><th>Término</th><th>Definición sencilla</th></tr>
-    <tr><td>Dato espacial</td><td>Dato que, además de decir qué pasó, dice dónde</td></tr>
-    <tr><td>Geometría / Atributo</td><td>Dónde está y qué forma tiene / lo que sabemos del objeto</td></tr>
+    <tr><td>Dato espacial (o geográfico)</td><td>Dato que, además de decir qué pasó, dice dónde. Puede ser vectorial o ráster</td></tr>
+    <tr><td>Objeto geográfico</td><td>Cada cosa del mapa (una cafetería, una parroquia): una fila de la tabla, con su <b>geometría</b> (la forma) y sus <b>atributos</b> (lo que sabemos de ella)</td></tr>
     <tr><td>Análisis espacial</td><td>Análisis cuyo resultado cambia si cambian las ubicaciones</td></tr>
     <tr><td>Geoanalítica</td><td>Análisis espacial al servicio de una decisión</td></tr>
     <tr><td>SIG</td><td>Sistema de Información Geográfica: software para guardar, cruzar y dibujar datos con ubicación</td></tr>
@@ -828,7 +768,7 @@
     <tr><td>IA geoespacial</td><td>Inteligencia artificial aplicada a datos con ubicación</td></tr>
     <tr><td>Primera ley de Tobler</td><td>Todo está relacionado, pero lo cercano más que lo lejano</td></tr>
     <tr><td>Objeto discreto / Campo continuo</td><td>Algo con borde claro, que está o no está / algo que tiene un valor en todas partes y cambia poco a poco</td></tr>
-    <tr><td>Vector / Raster</td><td>Puntos, líneas y polígonos / cuadrícula de celdas (no se usa en el curso)</td></tr>
+    <tr><td>Vectorial / Ráster</td><td>Objetos con puntos, líneas y polígonos / cuadrícula de celdas, como una foto de satélite (no se usa en el curso)</td></tr>
     <tr><td>Diagrama de Voronoi</td><td>Zonas de "punto más cercano" (la idea de la línea de Snow)</td></tr>
     <tr><td>Dato geoestadístico · de área · patrón de puntos</td><td>Mediciones de un campo continuo en algunos puntos · un valor por zona · dónde ocurrió cada evento</td></tr>
     <tr><td>Red</td><td>Calles o ríos: el espacio por donde ocurre algo; no es un tipo de fenómeno</td></tr>
@@ -841,11 +781,11 @@
   <h2>Glosario</h2>
   <table class="compacta">
     <tr><th>Término</th><th>Definición sencilla</th></tr>
-    <tr><td>Punto / Línea / Polígono</td><td>Una ubicación / puntos unidos en orden / línea cerrada que encierra un área</td></tr>
-    <tr><td>Multipunto, multilínea, multipolígono</td><td>Varias piezas del mismo tipo tratadas como un solo objeto</td></tr>
+    <tr><td>Punto / Línea / Polígono</td><td>Un solo lugar / puntos unidos en orden / borde cerrado que encierra una zona</td></tr>
+    <tr><td>Los 7 tipos de geometría</td><td>Punto, multipunto, línea, multilínea, polígono, multipolígono y colección (una mezcla); los «multi» son varias piezas del mismo tipo en un solo objeto</td></tr>
     <tr><td>Vértice</td><td>Cada punto que forma una línea o el borde de un polígono</td></tr>
     <tr><td>Envolvente convexa</td><td>El polígono más pequeño que encierra un grupo de puntos</td></tr>
-    <tr><td>Geometría inválida</td><td>Un polígono cuyo borde se cruza a sí mismo; da errores al medir</td></tr>
+    <tr><td>Geometría inválida</td><td>Un polígono cuyo borde se cruza a sí mismo; da resultados falsos sin avisar</td></tr>
     <tr><td>GeoDataFrame</td><td>Tabla de geopandas con una columna de geometría</td></tr>
     <tr><td>Semilla</td><td>Número que hace que lo "al azar" salga igual en todas las computadoras</td></tr>
     <tr><td>GeoPackage / Shapefile / GeoJSON</td><td>Formato recomendado de un archivo / formato antiguo de varios archivos / texto para la web</td></tr>
