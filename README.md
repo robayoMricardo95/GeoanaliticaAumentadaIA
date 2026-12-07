@@ -59,8 +59,7 @@ Después de instalar, **cierre y vuelva a abrir PowerShell** para que reconozca 
 
 ### Paso 2. Descargue el curso (clonar el repositorio)
 
-El repositorio es **privado**: primero acepte la invitación que llega a su correo de GitHub. Luego
-vaya a una carpeta con **ruta corta** (menos de 100 caracteres; nada de OneDrive con muchas
+No necesita cuenta de GitHub. Vaya a una carpeta con **ruta corta** (menos de 100 caracteres; nada de OneDrive con muchas
 subcarpetas) y clone:
 
 ```powershell
@@ -69,8 +68,7 @@ git clone https://github.com/robayoMricardo95/GeoanaliticaAumentadaIA.git
 cd GeoanaliticaAumentadaIA
 ```
 
-La primera vez, Git abre una ventana para iniciar sesión en GitHub. Desde aquí, **todos los
-comandos se escriben dentro de la carpeta `GeoanaliticaAumentadaIA`**.
+Desde aquí, **todos los comandos se escriben dentro de la carpeta `GeoanaliticaAumentadaIA`**.
 
 ### Paso 3. Cree el entorno e instale las librerías
 
@@ -174,7 +172,7 @@ ejemplo, `01_introduccion_mio.ipynb`), descarte el cambio en el original con
   ```
   El `index.html` que resulta trae dentro sus estilos e imágenes: se abre solo, sin servidor.
 - Para que los participantes sigan las clases desde la web, las presentaciones armadas se publican
-  en un repositorio público aparte (este repositorio es privado):
+  en un repositorio aparte, que solo contiene eso:
   ```bash
   python scripts/publicar_presentaciones.py
   ```
