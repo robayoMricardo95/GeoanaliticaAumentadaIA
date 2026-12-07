@@ -44,74 +44,88 @@ ejercicios ✏️ **Manos a la obra** son para practicar en casa con sus propios
 
 ## Cómo empezar, paso a paso
 
-Hágalo **una sola vez, antes de la primera clase**. Todos los comandos se escriben en
-**PowerShell** (menú Inicio → escriba «PowerShell»).
+Hágalo **una sola vez, antes de la primera clase**. Todo se hace **dentro de VS Code**: los
+comandos se escriben en su terminal (menú **Terminal → New Terminal**, o `` Ctrl+` ``).
 
 ### Paso 1. Instale los programas
 
-| Programa | Para qué | Cómo |
+| Programa | Para qué | Dónde |
 | --- | --- | --- |
-| **Python 3.14** | Ejecutar el código del curso | Desde [python.org](https://www.python.org/downloads/), o `winget install Python.Python.3.14` |
-| **Git** | Descargar el curso y recibir las actualizaciones | Desde [git-scm.com](https://git-scm.com/download/win), o `winget install Git.Git` |
-| **VS Code** | Abrir los cuadernos | Desde [code.visualstudio.com](https://code.visualstudio.com/), con las extensiones **Python** y **Jupyter** |
+| **Python 3.14** | Ejecutar el código del curso | [python.org](https://www.python.org/downloads/) |
+| **Git** | Descargar el curso y recibir las actualizaciones | [git-scm.com](https://git-scm.com/download/win) |
+| **VS Code** | Trabajar en todo el curso | [code.visualstudio.com](https://code.visualstudio.com/) |
 
-Después de instalar, **cierre y vuelva a abrir PowerShell** para que reconozca los programas nuevos.
+En VS Code instale las extensiones **Python** y **Jupyter** (ícono de cuadritos de la barra
+izquierda → busque el nombre → **Install**).
+
+Después de instalar Python y Git, **cierre y vuelva a abrir VS Code** para que los reconozca.
 
 ### Paso 2. Descargue el curso (clonar el repositorio)
 
-No necesita cuenta de GitHub. Vaya a una carpeta con **ruta corta** (menos de 100 caracteres; nada de OneDrive con muchas
-subcarpetas) y clone:
+No necesita cuenta de GitHub.
 
-```powershell
-cd $HOME\Documents
-git clone https://github.com/robayoMricardo95/GeoanaliticaAumentadaIA.git
-cd GeoanaliticaAumentadaIA
-```
+1. En VS Code: `Ctrl+Shift+P` → escriba **Git: Clone** → Enter.
+2. Pegue la dirección del curso y pulse Enter:
+   ```text
+   https://github.com/robayoMricardo95/GeoanaliticaAumentadaIA.git
+   ```
+3. Elija dónde guardarlo: una carpeta con **ruta corta**, por ejemplo `Documentos` (menos de 100
+   caracteres; nada de OneDrive con muchas subcarpetas).
+4. Cuando VS Code pregunte, pulse **Open** para abrir la carpeta `GeoanaliticaAumentadaIA`.
 
-Desde aquí, **todos los comandos se escriben dentro de la carpeta `GeoanaliticaAumentadaIA`**.
+Desde aquí, la terminal de VS Code ya está **dentro de la carpeta del curso**: todos los comandos
+de abajo se escriben ahí.
 
 ### Paso 3. Cree el entorno e instale las librerías
+
+Abra la terminal (**Terminal → New Terminal**) y escriba, una línea a la vez:
 
 ```powershell
 py -3.14 -m venv .venv
 .venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-La instalación tarda varios minutos. Si Windows bloquea algún archivo, vea
-[INSTALACION.md](INSTALACION.md).
+La instalación tarda varios minutos: espere a que vuelva a aparecer el cursor. Si VS Code pregunta
+si quiere usar el nuevo entorno para esta carpeta, responda **Yes**. Si Windows bloquea algún
+archivo, vea [INSTALACION.md](INSTALACION.md).
 
 ### Paso 4. Descargue los datos de Google Drive
 
-Los datos públicos ya vinieron con el repositorio en `datos/publicos/`. Lo que falta son las bases
-del curso, que no son públicas:
+Los datos públicos ya vinieron con el curso en `datos/publicos/`. Lo que falta son las bases del
+curso, que no son públicas:
 
 1. Abra la [carpeta **Data Points** en Google Drive](https://drive.google.com/drive/folders/12sQCvPpMNFaI-VunedWx3f-ISzczlud8?usp=sharing)
-   y descárguela completa (clic derecho → **Descargar**). Google la entrega en un `.zip`.
-2. Descomprima el `.zip`.
-3. Cree la carpeta **`datos\publicos\Data Points`**, con ese nombre exacto (con espacio y
-   mayúsculas), y ponga los archivos **directamente** dentro, sin una subcarpeta en medio.
+   y descárguela completa (botón **Descargar todo**, o clic derecho → **Descargar**). Google la
+   entrega en un `.zip`; descomprímalo.
+2. En el **Explorador** de VS Code (barra izquierda), abra `datos` → `publicos`. Clic derecho
+   sobre `publicos` → **New Folder** → escriba **`Data Points`**, con ese nombre exacto (con
+   espacio y mayúsculas).
+3. **Arrastre los archivos** descomprimidos y suéltelos sobre la carpeta `Data Points` del
+   Explorador de VS Code. Deben quedar **directamente** dentro, sin una subcarpeta en medio.
 
 Debe quedar así:
 
 ```text
-GeoanaliticaAumentadaIA\
-└── datos\
-    └── publicos\
-        ├── Data Points\               ← la carpeta que usted crea
+GeoanaliticaAumentadaIA
+└── datos
+    └── publicos
+        ├── Data Points                ← la carpeta que usted crea
         │   ├── Delitos ECU.xlsx            módulos 02, 04, 05 y 07
         │   ├── Base_Delitos.RData          módulo 02
         │   ├── Data_Sociodemografica.RData módulo 02
         │   ├── Cajeros_2020.xlsx           módulo 03
         │   ├── Agencias_competencia.xlsx   módulo 03
         │   └── capa_competencia_1.csv      módulo 03
-        ├── Shape File\                ← estas ya vinieron con el repositorio
-        ├── OSM\
+        ├── Shape File                 ← estas ya vinieron con el curso
+        ├── OSM
         └── …
 ```
 
 Si en Drive hay otros archivos, también puede dejarlos ahí: no estorban.
 
 ### Paso 5. Compruebe que todo está listo
+
+En la terminal de VS Code:
 
 ```powershell
 .venv\Scripts\python.exe -m geoia.verificar
@@ -120,32 +134,37 @@ Si en Drive hay otros archivos, también puede dejarlos ahí: no estorban.
 Debe terminar con **«Entorno listo ✔»**. Si dice que falta Data Points, revise el paso 4: casi
 siempre es el nombre de la carpeta o una subcarpeta de más.
 
-### Paso 6. Abra el curso en VS Code
+### Paso 6. Abra el primer cuaderno
 
-```powershell
-code .
-```
-
-Abra `notebooks/01_introduccion.ipynb`. Arriba a la derecha, en **Select Kernel**, elija el Python
-de `.venv`. Ejecute las celdas de arriba abajo.
+1. En el Explorador, abra `notebooks` → `01_introduccion.ipynb`.
+2. Arriba a la derecha, en **Select Kernel** → **Python Environments**, elija el que dice
+   **.venv**.
+3. Ejecute las celdas de arriba abajo (`Shift+Enter`).
 
 ### Paso 7 (opcional). La clave de Claude para el agente
 
-Solo hace falta para el chat con el agente de IA (desde el módulo 05). Copie `.env.ejemplo` como
-`.env` y ponga su clave de Anthropic. El archivo `.env` **nunca** se sube al repositorio. Sin
-clave, todo lo demás funciona.
+Solo hace falta para el chat con el agente de IA (desde el módulo 05). En el Explorador, copie
+`.env.ejemplo`, péguelo, renómbrelo como `.env` y ponga su clave de Anthropic. El archivo `.env`
+**nunca** se sube a GitHub. Sin clave, todo lo demás funciona.
 
 ### Antes de cada clase: traiga las actualizaciones
 
-Los cuadernos y presentaciones se actualizan durante el curso. Antes de cada clase:
+Los cuadernos y presentaciones se actualizan durante el curso. Antes de cada clase, abra la
+carpeta del curso en VS Code y, en la terminal:
 
 ```powershell
 git pull
 ```
 
-Si cambió algo en un cuaderno y `git pull` se queja, guarde su versión con otro nombre (por
-ejemplo, `01_introduccion_mio.ipynb`), descarte el cambio en el original con
-`git checkout -- notebooks/01_introduccion.ipynb` y vuelva a intentarlo.
+(O en la barra izquierda: ícono de **Source Control** → `…` → **Pull**.)
+
+**Consejo para no perder su trabajo:** antes de escribir en un cuaderno, haga una copia (clic
+derecho → **Copy** y **Paste** en el Explorador) y trabaje en ella, por ejemplo
+`01_introduccion_mio.ipynb`. Así `git pull` nunca choca con sus cambios.
+
+Si `git pull` se queja porque cambió un cuaderno original: guarde una copia con otro nombre,
+descarte el cambio del original (Source Control → clic derecho sobre el archivo → **Discard
+Changes**) y vuelva a intentarlo.
 
 ### En la clase
 
@@ -153,7 +172,7 @@ ejemplo, `01_introduccion_mio.ipynb`), descarte el cambio en el original con
 | --- | --- |
 | Seguir la presentación | En la [página de las presentaciones](https://robayomricardo95.github.io/GeoanaliticaAumentadaIA-clases/) |
 | Practicar | El cuaderno del módulo, en VS Code |
-| El tablero del curso | `.venv\Scripts\python.exe -m streamlit run app/main.py` |
+| El tablero del curso | En la terminal de VS Code: `.venv\Scripts\python.exe -m streamlit run app/main.py` |
 | El concurso | Desde el celular, en el enlace que da el profesor |
 
 ## Datos

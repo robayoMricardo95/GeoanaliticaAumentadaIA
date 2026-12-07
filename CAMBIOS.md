@@ -1246,3 +1246,8 @@ Formato: **fecha · módulo · qué cambió · por qué** (constitución, regla 
 
 - **Qué cambió**: `almacen.clave_presentador()` ya no tiene clave por defecto; se lee solo de `.streamlit/secrets.toml` (ignorado por Git). Sin ese archivo, las páginas Presentador y Resultados no se abren. LEEME del concurso actualizado.
 - **Por qué**: el repositorio se hará público durante el curso y la clave quedaba a la vista.
+
+## 2026-12-07 · Todo el curso · README: todo desde VS Code
+
+- **Qué cambió**: los pasos de «Cómo empezar» se hacen dentro de VS Code: clonar con **Git: Clone**, comandos en su terminal, crear `Data Points` y arrastrar los archivos en el Explorador, elegir el kernel `.venv`, `git pull` también desde Source Control y el consejo de trabajar en una copia del cuaderno.
+- **Por qué**: los participantes ya saben usar VS Code; así no tienen que pasar por PowerShell ni el Explorador de Windows.
