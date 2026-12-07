@@ -1,7 +1,10 @@
 # GeoIA con Python - dependencias del curso
-# Verificadas en Windows con Python 3.14 (instaladores ya compilados).
-# Instalar con:  pip install -r requirements.txt
+# Verificadas en Windows con Python 3.14 de python.org (instaladores ya compilados).
+# Instalar con:  pip install -r requirements.txt   (o, mas rapido: uv pip install -r requirements.txt)
 # Comprobar con: python -m geoia.verificar
+
+# Todas las versiones, tambien las de las dependencias, quedan fijas en restricciones.txt
+-c restricciones.txt
 
 # --- Datos espaciales ---
 geopandas==1.2.0

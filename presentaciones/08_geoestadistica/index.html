@@ -1,0 +1,872 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Módulo 08 · Geoestadística y machine learning</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/theme/white.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
+  <style>
+/* GeoIA con Python · estilo común de las presentaciones (reveal.js 5.1, tema white).
+   Basado en el estilo de las charlas del autor ("Del agente al producto", IA Week 2026).
+   construir.py lo incrusta dentro de cada index.html. */
+
+:root {
+  --tinta: #1e2a3b;          /* texto principal */
+  --suave: #5d6b7e;          /* texto secundario */
+  --linea: #dfe4ec;
+  --fondo: #f7f8fb;
+  --caja: #ffffff;
+  --noche: #0f1e33;          /* portada, separadores y cierre */
+  --noche-2: #1c3557;
+  --acento: #2f5d8a;
+
+  --e1: #2b7a8b;             /* bloque 1 (petróleo) */
+  --e2: #3d7d5e;             /* bloque 2 (salvia)   */
+  --e3: #5a5fa8;             /* bloque 3 (índigo)   */
+  --e4: #b9802f;             /* bloque 4 (ámbar)    */
+  --bien: #2f7d55;
+  --mal: #b4443c;
+  --oro: #ffd166;
+}
+
+/* ------------------------------------------------------------- base */
+.reveal-viewport { background: var(--fondo); }
+.reveal { font-family: "Inter", system-ui, sans-serif; color: var(--tinta); font-size: 32px; }
+.reveal .slides section { text-align: left; }
+.reveal h1, .reveal h2, .reveal h3, .reveal h4 {
+  font-family: "Inter", system-ui, sans-serif; text-transform: none;
+  color: var(--tinta); letter-spacing: -0.02em; font-weight: 800;
+}
+.reveal h2 { font-size: 1.35em; margin-bottom: 0.4em; }
+.reveal h3 { font-size: 0.95em; color: var(--suave); font-weight: 600; margin: 0 0 0.3em; }
+.reveal p, .reveal li { line-height: 1.35; }
+.reveal li + li { margin-top: 0.3em; }
+.reveal strong, .reveal b { color: var(--acento); }
+.reveal code { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 0.85em; }
+.reveal a { color: var(--acento); }
+.reveal p.intro { font-size: 0.72em; margin: 0 0 0.4em; }
+.reveal ul.compacta, .reveal ol.compacta { font-size: 0.66em; margin-left: 1.1em; }
+.nota { font-size: 0.5em; color: var(--suave); margin-top: 0.6em; }
+.simulado {
+  display: inline-block; vertical-align: middle; margin-left: 10px; padding: 3px 12px;
+  border-radius: 999px; background: #fde2e1; color: #8a1c17; font-size: 0.4em; font-weight: 700;
+}
+
+/* ------------------------------------------------------------- cabecera de cada lámina */
+.cabecera { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; font-size: 0.5em; }
+.chip {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 5px 14px; border-radius: 999px; font-weight: 700; color: #fff; background: var(--tinta);
+}
+.chip.e1 { background: var(--e1); } .chip.e2 { background: var(--e2); }
+.chip.e3 { background: var(--e3); } .chip.e4 { background: var(--e4); }
+.donde { color: var(--suave); font-weight: 600; }
+/* A qué sección del cuaderno corresponde la lámina */
+.cabecera .cuaderno {
+  margin-left: auto; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap;
+  padding: 5px 14px; border-radius: 999px; font-weight: 700;
+  background: #fff; border: 2px solid var(--acento); color: var(--acento);
+}
+
+/* ------------------------------------------------------------- portada, separadores y cierre */
+.reveal .slides section.portada.centrada, .reveal .slides section.cierre { text-align: center; }
+.portada h1 { color: #fff; font-size: 2.3em; line-height: 1.05; margin: 0.2em 0 0.15em; }
+.portada .sub { color: #c9d6ea; font-size: 0.95em; }
+.portada .autor { color: #fff; font-size: 0.8em; font-weight: 700; margin: 0.6em 0 0; }
+.portada .quien { color: #93a7c4; font-size: 0.6em; margin-top: 0.3em; }
+.portada .teclas { color: #93a7c4; font-size: 0.42em; margin-top: 1.2em; }
+.objetivo {
+  margin: 1.1em auto 0; max-width: 1050px; padding: 18px 24px; border-radius: 14px; text-align: left;
+  background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.18);
+  color: #e6edf7; font-size: 0.66em; line-height: 1.45;
+}
+.objetivo b, .portada b { color: var(--oro); }
+
+.separador .numero { color: rgba(255,255,255,0.6); font-size: 0.9em; font-weight: 800; margin: 0; }
+.reveal .separador h1 { color: #fff; font-size: 1.7em; line-height: 1.1; margin: 0.15em 0 0.2em; }
+.separador .que { color: rgba(255,255,255,0.92); font-size: 0.72em; max-width: 1000px; }
+.separador .ruta-nb { margin-top: 0.6em; display: grid; gap: 9px; max-width: 1050px; }
+.separador .ruta-nb div {
+  display: flex; gap: 16px; align-items: baseline; padding: 9px 18px; border-radius: 12px;
+  background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16);
+  color: #e6edf7; font-size: 0.52em;
+}
+.separador .ruta-nb b { color: var(--oro); min-width: 74px; }
+.separador .ruta-nb div.mo { border-color: rgba(255,209,102,0.55); }
+.separador .vuelta {
+  display: inline-block; margin-top: 0.8em; padding: 8px 16px; border-radius: 10px;
+  background: rgba(255,255,255,0.15); color: #fff; font-size: 0.52em; font-weight: 600;
+}
+
+.cierre h1 { color: #fff; font-size: 1.7em; margin-bottom: 0.4em; }
+.valor-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; text-align: left; }
+.valor-card {
+  background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.16);
+  border-radius: 14px; padding: 14px 18px; border-top: 5px solid var(--oro);
+}
+.valor-card h4 { color: #fff; font-size: 0.6em; margin: 0 0 0.35em; }
+.valor-card p { color: #d5deeb; font-size: 0.48em; line-height: 1.4; margin: 0; }
+.valor-card b { color: var(--oro); }
+.cierre .frase-cierre { color: #e6edf7; font-size: 0.72em; max-width: 1050px; margin: 0.9em auto 0; }
+.cierre .frase-cierre b { color: var(--oro); }
+
+/* ------------------------------------------------------------- piezas */
+.dos { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
+.tres { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.cuatro { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.caja {
+  background: var(--caja); border: 1px solid var(--linea); border-radius: 14px;
+  padding: 14px 18px; font-size: 0.6em;
+}
+.caja h3 { font-size: 1.1em; color: var(--tinta); font-weight: 800; margin: 0 0 0.3em; }
+.caja p { margin: 0.35em 0; }
+.caja ul, .caja ol { margin: 0.2em 0 0 1.1em; }
+.caja.bien { border-left: 7px solid var(--bien); }
+.caja.mal { border-left: 7px solid var(--mal); }
+
+/* Tarjetas de definición: título, pregunta y ejemplo */
+.def {
+  background: var(--caja); border: 1px solid var(--linea); border-radius: 16px;
+  padding: 16px 20px; font-size: 0.56em; border-top: 8px solid var(--e1);
+}
+.def.e2 { border-top-color: var(--e2); } .def.e3 { border-top-color: var(--e3); } .def.e4 { border-top-color: var(--e4); }
+.def h4 { font-size: 1.3em; color: var(--tinta); margin: 0.1em 0 0.25em; letter-spacing: -0.01em; }
+.def .pregunta { color: var(--suave); font-weight: 600; margin: 0 0 0.45em; }
+.def .ejemplo { margin-top: 0.5em; padding: 7px 12px; border-radius: 10px; background: var(--fondo); }
+.def svg { display: block; height: 84px; margin: 0 auto 6px; }
+.def .num { font-size: 1.9em; font-weight: 800; color: var(--suave); line-height: 1; }
+
+/* Lo que se dice en voz alta */
+.gancho {
+  margin-top: 0.5em; padding: 12px 22px; border-radius: 14px; font-size: 0.62em;
+  background: #fff7e6; border-left: 7px solid #e0a800; font-style: italic;
+}
+/* Sin rótulo: el público no debe leer "gancho" ni "chiste". */
+.curioso {
+  margin-top: 0.5em; padding: 10px 20px; border-radius: 14px; font-size: 0.56em;
+  background: #fff7e6; border-left: 7px solid #e0a800;
+}
+.curioso p { margin: 0.25em 0; }
+.mini-cadena { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0.3em 0; color: var(--suave); }
+.mini-cadena span {
+  font-family: "JetBrains Mono", monospace; font-size: 0.9em; padding: 3px 10px; border-radius: 8px;
+  background: #fff; border: 1px solid #e8d3a0; color: var(--tinta);
+}
+.fuente { font-size: 0.38em; color: var(--suave); margin: 0.6em 0 0; }
+.fuente::before { content: "📚 "; }
+.regla {
+  margin-top: 0.5em; padding: 11px 20px; border-radius: 14px; font-size: 0.6em;
+  background: #eef0f8; border-left: 7px solid var(--e3);
+}
+.regla code { background: #fff; padding: 2px 8px; border-radius: 6px; }
+.frase {
+  font-size: 1em; font-weight: 800; line-height: 1.25; margin: 0.5em 0 0;
+  border-left: 7px solid var(--acento); padding-left: 0.55em;
+}
+
+/* Tablas */
+.reveal table { font-size: 0.52em; border-collapse: collapse; width: 100%; margin: 0.3em 0; background: var(--caja); }
+.reveal table th { background: #eef2f7; font-weight: 700; }
+.reveal table th, .reveal table td { border: 1px solid var(--linea); padding: 6px 12px; vertical-align: top; }
+.reveal td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.reveal table.mapa-clase td:first-child { font-weight: 700; color: var(--suave); white-space: nowrap; }
+.reveal table.mapa-clase td.nb { font-weight: 700; color: var(--acento); white-space: nowrap; }
+.reveal table.mapa-clase tr.solo td { color: var(--suave); }
+.reveal table.compacta { font-size: 0.44em; }
+.reveal table.compacta th, .reveal table.compacta td { padding: 4px 10px; }
+
+/* Figuras */
+.reveal figure { margin: 0; text-align: center; }
+.reveal figure img { max-width: 100%; max-height: 420px; margin: 0; border-radius: 10px; border: 1px solid var(--linea); }
+.reveal figcaption { font-size: 0.4em; color: var(--suave); margin-top: 4px; }
+
+/* Línea de tiempo */
+.linea-tiempo { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; margin-top: 0.3em; }
+.hito {
+  background: var(--caja); border: 1px solid var(--linea); border-radius: 14px; padding: 12px 14px;
+  font-size: 0.48em; border-top: 6px solid var(--acento);
+}
+.hito .anio { font-size: 1.6em; font-weight: 800; color: var(--acento); line-height: 1; }
+.hito p { margin: 0.4em 0 0; }
+.hito .porque { color: var(--suave); font-style: italic; }
+
+/* Flujo de pasos */
+.flujo { display: flex; align-items: stretch; gap: 10px; margin: 0.4em 0; }
+.paso {
+  flex: 1; background: var(--caja); border: 2px solid var(--acento); border-radius: 12px;
+  padding: 10px 14px; font-size: 0.52em; font-weight: 700;
+}
+.paso small { display: block; font-weight: 400; color: var(--suave); margin-top: 4px; }
+.flecha { align-self: center; color: var(--suave); font-size: 0.9em; }
+
+/* ------------------------------------------------------------- ruta: resumen de la clase en etapas */
+.ruta { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 0.3em; }
+.etapa {
+  background: var(--caja); border: 1px solid var(--linea); border-radius: 16px;
+  padding: 14px 16px; font-size: 0.5em; border-top: 8px solid var(--e1);
+  display: flex; flex-direction: column; gap: 8px;
+}
+.etapa.e2 { border-top-color: var(--e2); } .etapa.e3 { border-top-color: var(--e3); } .etapa.e4 { border-top-color: var(--e4); }
+.etapa .tope { display: flex; align-items: center; justify-content: space-between; }
+.etapa .num { font-size: 2.2em; font-weight: 800; color: var(--suave); line-height: 1; }
+.etapa svg { height: 58px; width: auto; }
+.etapa h4 { font-size: 1.3em; margin: 0; letter-spacing: -0.01em; line-height: 1.15; }
+.etapa .bloque { padding: 7px 10px; border-radius: 10px; background: var(--fondo); line-height: 1.35; }
+.etapa .rotulo {
+  display: block; font-size: 0.78em; font-weight: 800; text-transform: uppercase;
+  letter-spacing: 0.04em; color: var(--suave); margin-bottom: 2px;
+}
+.etapa .pie-etapa { margin-top: auto; font-weight: 700; color: var(--acento); font-size: 0.95em; }
+.etapa.e1 .rotulo { color: var(--e1); } .etapa.e2 .rotulo { color: var(--e2); }
+.etapa.e3 .rotulo { color: var(--e3); } .etapa.e4 .rotulo { color: var(--e4); }
+
+/* ------------------------------------------------------------- el motor compartido */
+.motores { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.motor {
+  display: flex; flex-direction: column; gap: 4px; padding: 10px 16px; border-radius: 14px;
+  background: #1e2a3b; color: #e6edf7; font-size: 0.52em;
+}
+.motor b { color: var(--oro); font-size: 1.5em; letter-spacing: 0.02em; }
+.motor .puerta { color: #93a7c4; font-size: 0.92em; }
+.motor code { color: #fff; }
+
+/* ------------------------------------------------------------- cadena de conceptos conectados */
+.cadena { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr; gap: 8px; align-items: center; }
+.eslabon { display: flex; flex-direction: column; gap: 8px; }
+.eslabon .def { font-size: 0.48em; padding: 10px 14px; }
+.eslabon .def h4 { font-size: 1.25em; }
+.paso-cadena {
+  font-size: 0.42em; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em;
+  color: var(--suave); text-align: center;
+}
+
+/* ------------------------------------------------------------- John Snow: el de la serie y el real */
+.dos-snow { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; max-width: 900px; margin: 0.4em auto 0; }
+.snow-carta {
+  background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.18); border-radius: 16px;
+  padding: 16px; color: #e6edf7; font-size: 0.55em;
+}
+.snow-carta img, .snow-carta svg { height: 270px; width: auto; margin: 0 auto 8px; display: block; border-radius: 10px; }
+.snow-carta p { margin: 0; }
+/* ------------------------------------------------------------- preguntas al público y relaciones */
+.quiz { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.quiz .caja { display: flex; flex-direction: column; justify-content: space-between; min-height: 120px; font-size: 0.6em; }
+.quiz .respuesta {
+  align-self: flex-start; margin-top: 8px; padding: 4px 14px; border-radius: 999px;
+  background: var(--e1); color: #fff; font-weight: 800;
+}
+.relaciones { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+.relaciones .def { font-size: 0.48em; padding: 10px 12px; text-align: center; }
+.relaciones .def svg { height: 60px; }
+.pasos-v { display: grid; gap: 8px; }
+.pasos-v .paso { font-size: 0.62em; }
+.pasos-v .paso small { font-size: 0.88em; }
+.snow-carta img.recorte { width: 100%; height: 270px; object-fit: cover; object-position: center top; }
+.snow-carta .derechos { font-size: 0.7em; color: #93a7c4; margin-top: 4px; }
+
+/* ------------------------------------------------------------- módulo 02: lasaña, puente con el 01 y cortes */
+.reveal svg.lasana { display: block; width: 100%; max-height: 430px; margin: 0 auto; }
+.def .viene {
+  font-size: 0.85em; color: var(--suave); background: var(--fondo); border-radius: 999px;
+  padding: 3px 10px; display: inline-block; margin-bottom: 6px;
+}
+.cortes .caja p { margin: 0.25em 0; }
+.cortes .usar { color: var(--bien); }
+.cortes .usar b { color: var(--bien); }
+.cortes .cuidado { color: var(--mal); }
+.cortes .cuidado b { color: var(--mal); }
+.geo .def { padding: 8px 14px; font-size: 0.5em; }
+.geo .def svg { height: 46px; margin-bottom: 2px; }
+.geo .def h4 { font-size: 1.15em; }
+
+/* ------------------------------------------------------------- lámina de los tres cortes (módulo 02) */
+.cortes3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.cortes3 .corte { display: flex; flex-direction: column; gap: 6px; }
+.cortes3 img { width: 100%; max-height: 380px; object-fit: contain; margin: 0; }
+.cortes3 .caja { font-size: 0.46em; padding: 8px 12px; }
+.cortes3 .caja p { margin: 0.15em 0; }
+.cortes3 .usar, .cortes3 .usar b { color: var(--bien); }
+.cortes3 .cuidado, .cortes3 .cuidado b { color: var(--mal); }
+.lamina-cortes h2 { margin-bottom: 0.2em; }
+.cortes3 .calculo b { color: var(--acento); }
+
+/* ------------------------------------------------------------- módulo 03: los seis filtros del semáforo */
+.semaforo-pasos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 0.3em; }
+.semaforo-pasos .sp {
+  background: var(--caja); border: 1px solid var(--linea); border-left: 8px solid #8a96a8;
+  border-radius: 12px; padding: 8px 14px; font-size: 0.5em; font-weight: 700; line-height: 1.3;
+}
+.semaforo-pasos .sp b { display: inline-block; min-width: 1.4em; color: var(--suave); font-size: 1.3em; }
+.semaforo-pasos .sp small { display: block; font-weight: 600; color: var(--suave); margin-top: 3px; }
+.semaforo-pasos .sp.verde { border-left-color: #1a9850; }
+.semaforo-pasos .sp.amarillo { border-left-color: #e0b400; }
+.semaforo-pasos .sp.naranja { border-left-color: #f46d43; }
+.semaforo-pasos .sp.rojo { border-left-color: #d73027; }
+.caja.registro { font-size: 0.62em; }
+.caja.registro table { font-size: 0.92em; margin: 0.2em 0 0; }
+.caja.registro td { padding: 5px 8px; }
+.caja.con-codigo pre { font-size: 0.95em; margin: 0.4em 0; }
+.semaforo-pasos .sp { font-size: 0.56em; }
+.semaforo-pasos .sp small { font-size: 0.9em; }
+
+/* ------------------------------------------------------------- módulo 03: revisión del 4 de diciembre */
+.reveal table.ejemplos-ia { font-size: 0.44em; }
+.reveal table.ejemplos-ia td { padding: 6px 10px; }
+.reveal table.ejemplos-ia td.mal { color: var(--mal); }
+.reveal table.ejemplos-ia td.bien { color: var(--bien); font-weight: 600; }
+.herramientas .def { font-size: 0.5em; }
+.herramientas .def p { margin: 0.3em 0; }
+.herramientas .bien { color: var(--bien); }
+.herramientas .mal { color: var(--mal); }
+.etiqueta { font-size: 0.6em; padding: 2px 10px; border-radius: 999px; vertical-align: middle; margin-left: 6px; }
+.etiqueta.pago { background: #fbe9e7; color: var(--mal); }
+.etiqueta.gratis { background: #e3f2e8; color: var(--bien); }
+.escalera { display: grid; gap: 8px; margin-top: 0.3em; }
+.peldano {
+  display: grid; grid-template-columns: 46px 1fr 1fr; align-items: center; gap: 12px;
+  background: var(--caja); border: 1px solid var(--linea); border-radius: 12px; padding: 8px 14px;
+  font-size: 0.55em;
+}
+.peldano .n { font-size: 1.6em; font-weight: 800; color: var(--suave); text-align: center; }
+.peldano .q { font-weight: 700; }
+.peldano .si { padding: 5px 12px; border-radius: 10px; border-left: 7px solid; background: var(--fondo); }
+.peldano .si.verde { border-color: #1a9850; } .peldano .si.amarillo { border-color: #e0b400; }
+.peldano .si.naranja { border-color: #f46d43; } .peldano .si.rojo { border-color: #d73027; }
+.reveal table.versiones { font-size: 0.5em; }
+.reveal table.versiones .no { color: var(--mal); }
+.reveal table.versiones .ok { color: var(--bien); font-weight: 800; }
+.reveal table.versiones tr.elegida td { background: #e3f2e8; }
+.divisiones { display: flex; flex-wrap: wrap; gap: 8px; font-size: 0.5em; }
+.divisiones span { padding: 5px 12px; border-radius: 10px; background: var(--caja); border: 1px solid var(--linea); font-family: "JetBrains Mono", monospace; }
+.divisiones span.no { color: var(--mal); }
+.divisiones span.ok { color: var(--bien); border: 2px solid var(--bien); background: #e3f2e8; }
+.reveal table.ejemplos-ia { font-size: 0.4em; }
+.reveal table.ejemplos-ia span.mal { color: var(--mal); font-weight: 600; }
+.reveal table.ejemplos-ia span.bien { color: var(--bien); font-weight: 700; }
+.cuatro.chicas .caja { font-size: 0.46em; padding: 8px 12px; }
+
+.reveal svg.maqueta { width: 100%; max-height: 330px; }
+.reveal table .no { color: var(--mal); font-weight: 700; }
+.reveal table .ok { color: var(--bien); font-weight: 700; }
+
+/* ------------------------------------------------------------- módulo 04: bosquejo, pasos, historia y revisión */
+.reveal svg.bosquejo { width: 100%; max-height: 430px; }
+.reveal table.funciones { font-size: 0.46em; }
+.reveal table.funciones td:first-child { font-weight: 800; color: #b9802f; text-align: center; }
+.pasos-tablero { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+.pasos-tablero .pt {
+  display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: 12px;
+  background: var(--caja); border: 1px solid var(--linea); border-top: 6px solid var(--e3); font-size: 0.46em;
+}
+.pasos-tablero .pt b { font-family: "JetBrains Mono", monospace; color: var(--e3); }
+.pasos-tablero .pt span { font-weight: 700; }
+.pasos-tablero .pt code { font-size: 0.9em; color: var(--suave); }
+.pasos-tablero .pt.fin { border-top-color: var(--bien); background: #f2f8f4; }
+.historia { display: grid; grid-template-columns: 1fr auto 1.5fr auto 1fr; gap: 10px; align-items: center; }
+.historia .momento { background: var(--caja); border: 1px solid var(--linea); border-radius: 14px; padding: 10px 14px; font-size: 0.5em; }
+.historia .momento p { margin: 0.2em 0; }
+.historia .dia { display: inline-block; font-weight: 800; color: #fff; background: var(--e4); border-radius: 999px; padding: 2px 12px; margin-bottom: 4px; }
+.reveal table.tabla-vistas { font-size: 0.85em; margin: 0.3em 0 0; }
+.reveal table.tabla-vistas td { font-family: "JetBrains Mono", monospace; }
+.reveal table.revision { font-size: 0.47em; }
+.reveal table.revision td:first-child { white-space: nowrap; }
+</style>
+</head>
+<body>
+<div class="reveal"><div class="slides">
+
+<!-- ================================================================== 1 · PORTADA -->
+<section class="portada centrada" data-background-gradient="linear-gradient(135deg, #0f1e33 0%, #1c3557 100%)">
+  <p class="quien">GeoIA con Python · Módulo 08</p>
+  <h1>Geoestadística y machine learning</h1>
+  <p class="sub">¿Cuánto vale algo donde no se midió, y qué modelo lo estima mejor?</p>
+  <p class="autor">Ricardo Robayo Martínez</p>
+  <p class="quien">Sociedad Ecuatoriana de Estadística · 2026</p>
+  <div class="objetivo">
+    <b>Objetivo:</b> estimar la lluvia y la temperatura donde no hay estación, con <b>datos reales</b> del
+    <b>INAMHI</b>: ver la <b>tendencia</b>, medir con el <b>variograma</b> hasta dónde se parecen los vecinos,
+    predecir con <b>kriging</b> y su <b>mapa de incertidumbre</b>, convertir el espacio en <b>variables</b>, entrenar
+    <b>random forest</b>, <b>XGBoost</b> y <b>procesos gaussianos</b>, compararlos con el kriging y comprobar que un modelo global o un satélite <b>no reemplazan</b> a la estación. Cuaderno: <code>08_geoestadistica.ipynb</code>.
+  </div>
+  <p class="teclas">← → para avanzar · S abre las notas del expositor · cada lámina dice a qué sección del cuaderno ir</p>
+  <aside class="notes">
+    Día 8 completo: geoestadística en la primera mitad y machine learning espacial (9.1 y 9.2 del insumo) en la segunda. El curso tiene 9 módulos, uno por día. Datos reales: normales climatológicas 1981–2010 de las
+    estaciones del INAMHI (datos abiertos, CC-BY), altura SRTM en una malla de 10 km, NASA POWER (modelo global) y
+    CHIRPS (satélite) para comparar. Todo preparado con scripts reutilizables (datos/FUENTES.md). Nuevo especialista
+    del agente: "geoestadística". Constitución v4.5.0: datos abiertos internacionales de clima y relieve, solo en puntos.
+  </aside>
+</section>
+
+<!-- ================================================================== 2 · APERTURA -->
+<section>
+  <div class="cabecera"><span class="chip">Apertura</span><span class="donde">La pregunta del módulo</span></div>
+  <h2>Hay 312 pluviómetros. ¿Y el resto del país?</h2>
+  <div class="dos" style="grid-template-columns: 1fr auto 1fr; align-items:center">
+    <div class="caja mal"><h3>Lo que tenemos</h3>
+      <p>Mediciones en puntos fijos: las estaciones del INAMHI. Entre una y otra, a veces a 50 km, <b>nadie midió</b>.
+      ¿Cuánto llueve en la EPN? ¿En medio de la Amazonía?</p></div>
+    <div class="flecha" style="font-size:1.4em">→</div>
+    <div class="caja bien"><h3>Lo que hace la geoestadística</h3>
+      <p>Estima el valor en <b>cualquier punto</b> usando a los vecinos en la medida justa, y dice <b>qué tan segura</b>
+      está de cada estimación.</p></div>
+  </div>
+  <p class="gancho">"El kriging es el único pronóstico que admite que no está seguro. Si el meteorólogo hiciera lo mismo, nadie saldría sin paraguas."</p>
+  <aside class="notes">Enlace con el módulo 07: allí medimos la autocorrelación (Moran). Hoy la aprovechamos: si los vecinos se parecen, sirven para estimar donde no hay datos.</aside>
+</section>
+
+<!-- ================================================================== 3 · LA CLASE DE HOY -->
+<section>
+  <div class="cabecera"><span class="chip">La clase de hoy</span><span class="donde">De la tendencia a la incertidumbre</span></div>
+  <h2>Cuatro pasos, en dos mitades</h2>
+  <div class="ruta">
+    <div class="etapa e1 fragment">
+      <div class="tope"><span class="num">1</span>
+        <svg viewBox="0 0 60 60"><path d="M6 50 L54 12" stroke="#2b7a8b" stroke-width="4"/><circle cx="14" cy="42" r="3" fill="#2b7a8b"/><circle cx="28" cy="34" r="3" fill="#2b7a8b"/><circle cx="40" cy="22" r="3" fill="#2b7a8b"/></svg></div>
+      <h4>¿Hay tendencia?</h4>
+      <div class="bloque"><span class="rotulo">¿Qué es?</span>Un cambio ordenado con la altura o la ubicación.</div>
+      <div class="bloque"><span class="rotulo">Veremos</span>Las estaciones del INAMHI y la temperatura frente a la altura.</div>
+      <div class="pie-etapa">📓 Cuaderno §0–§2</div>
+    </div>
+    <div class="etapa e3 fragment">
+      <div class="tope"><span class="num">2</span>
+        <svg viewBox="0 0 60 60"><path d="M6 54 Q22 14 40 14 L56 14" stroke="#5a5fa8" stroke-width="4" fill="none"/><circle cx="12" cy="44" r="3" fill="#5a5fa8"/><circle cx="20" cy="30" r="3" fill="#5a5fa8"/><circle cx="32" cy="18" r="3" fill="#5a5fa8"/><circle cx="48" cy="15" r="3" fill="#5a5fa8"/></svg></div>
+      <h4>¿Hasta dónde?</h4>
+      <div class="bloque"><span class="rotulo">¿Qué es?</span>El variograma: cómo cambian las diferencias con la distancia.</div>
+      <div class="bloque"><span class="rotulo">Veremos</span>Pepita, meseta y rango de la lluvia.</div>
+      <div class="pie-etapa">📓 Cuaderno §3</div>
+    </div>
+    <div class="etapa e4 fragment">
+      <div class="tope"><span class="num">3</span>
+        <svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="22" fill="#f3e3c7"/><circle cx="30" cy="30" r="12" fill="#e0b56f"/><circle cx="30" cy="30" r="4" fill="#b9802f"/></svg></div>
+      <h4>¿Cuánto y qué tan seguro?</h4>
+      <div class="bloque"><span class="rotulo">¿Qué es?</span>El kriging: predicción e incertidumbre.</div>
+      <div class="bloque"><span class="rotulo">Veremos</span>Los dos mapas y la validación cruzada.</div>
+      <div class="pie-etapa">📓 Cuaderno §4</div>
+    </div>
+    <div class="etapa e2 fragment">
+      <div class="tope"><span class="num">4</span>
+        <svg viewBox="0 0 60 60"><rect x="8" y="30" width="20" height="22" fill="#d7191c" opacity="0.7"/><rect x="32" y="12" width="20" height="40" fill="#2c7bb6" opacity="0.7"/></svg></div>
+      <h4>¿Y el machine learning?</h4>
+      <div class="bloque"><span class="rotulo">¿Qué es?</span>El espacio como columnas y tres modelos.</div>
+      <div class="bloque"><span class="rotulo">Veremos</span>Random forest, XGBoost, procesos gaussianos y la gran comparación.</div>
+      <div class="pie-etapa">📓 Cuaderno §5–§13</div>
+    </div>
+  </div>
+  <p class="frase fragment">Primera mitad: <b>geoestadística</b>. Segunda mitad: <b>machine learning</b>. Al final, compiten.</p>
+  <aside class="notes">Calendario del día 8 (2 h 30): repaso 5 min, datos y tendencia 15, variograma 20 (versión corta), kriging y validación 25, descanso 10, espacio en variables 20, random forest, XGBoost y procesos gaussianos 30, gran comparación y dato real 15, agente y cierre 10.</aside>
+</section>
+
+<!-- ================================================================== 4 · LOS DATOS -->
+<section>
+  <div class="cabecera"><span class="chip e1">1 · Datos</span><span class="donde">Estaciones reales del INAMHI</span><span class="cuaderno">📓 Cuaderno §1</span></div>
+  <h2>Cientos de estaciones, 60 años de datos</h2>
+  <div class="dos" style="grid-template-columns: 1.15fr 1fr">
+    <table class="compacta">
+      <tr><th>Variable</th><th>Publicadas</th><th>Con ≥ 10 años completos (1981–2010), continente</th><th>Rango de la normal</th></tr>
+      <tr><td>Lluvia (total anual)</td><td>947</td><td><b>312</b></td><td>172 a 4 982 mm</td></tr>
+      <tr><td>Temperatura (media anual)</td><td>360</td><td><b>73</b></td><td>8,4 a 26,4 °C</td></tr>
+    </table>
+    <div class="caja"><h3>La normal climatológica</h3><p>El promedio de los años con los <b>12 meses completos</b> entre 1981 y 2010. Se descartan Galápagos, las coordenadas inválidas y una estación repetida en el mismo punto.</p></div>
+  </div>
+  <div class="dos" style="margin-top:0.5em">
+    <div class="caja bien"><h3>Dato real y abierto</h3><p>INAMHI en el portal de datos abiertos del Ecuador, licencia CC-BY. Un script reutilizable lo baja y calcula la normal: <code>scripts/descargar_inamhi.py</code>.</p></div>
+    <div class="caja mal"><h3>Cuidado con la fecha</h3><p>El portal llega hasta 2019 y no se actualiza desde 2021. Es la <b>normal climatológica</b>, no el clima de hoy.</p></div>
+  </div>
+  <p class="fuente">Fuente: INAMHI, "Precipitación Total Mensual" y "Temperatura Media Mensual", datosabiertos.gob.ec (CC-BY).</p>
+  <aside class="notes">De 947 estaciones de lluvia, 624 no tienen 10 años completos en 1981–2010: muchas tienen huecos. Eso es normal en redes de estaciones y es una lección: la mayoría de datos "publicados" no sirve sin limpiar. El CSV trae la Ñ dañada (I¥AQUITO); el script la repara.</aside>
+</section>
+
+<!-- ================================================================== 5 · TENDENCIA -->
+<section>
+  <div class="cabecera"><span class="chip e1">1 · Tendencia</span><span class="donde">Antes de interpolar</span><span class="cuaderno">📓 Cuaderno §2</span></div>
+  <h2>Cuanto más alto, más frío</h2>
+  <div class="dos" style="grid-template-columns: 1fr 1fr">
+    <div class="caja"><h3>Tendencia espacial</h3><p>El valor cambia de forma <b>ordenada</b> con la ubicación. Con la temperatura real del INAMHI:
+      <b>-4,45 °C por cada 1 000 m</b>, con una correlación de <b>-0,98</b>. Casi una recta perfecta.</p></div>
+    <div class="caja mal"><h3>Sin estacionariedad</h3><p>Estacionariedad: el nivel promedio es el mismo en toda la zona. Con tendencia, <b>no se cumple</b>. Se quita la tendencia o se incluye en el modelo (regresión kriging, §5).</p></div>
+  </div>
+  <div class="cadena" style="grid-template-columns: 1fr auto 1fr auto 1fr; margin-top:0.5em">
+    <div class="eslabon"><span class="paso-cadena">Costa · 5 m</span><div class="def e1"><h4>≈ 26 °C</h4></div></div>
+    <div class="flecha">→</div>
+    <div class="eslabon"><span class="paso-cadena">Quito · 2 800 m</span><div class="def e1"><h4>≈ 13,5 °C</h4></div></div>
+    <div class="flecha">→</div>
+    <div class="eslabon"><span class="paso-cadena">Páramo · 3 500 m</span><div class="def e1"><h4>≈ 10 °C</h4></div></div>
+  </div>
+  <p class="gancho">"Pedirle estacionariedad a la temperatura de Ecuador es como pedirle a un quiteño y a un guayaquileño que se vistan igual: el promedio no es el mismo en toda la zona."</p>
+  <aside class="notes">Basta un gráfico: la coordenada (o la altura) en el eje horizontal y la variable en el vertical. Si la nube sube o baja, hay tendencia. Los valores de la cadena son los de la recta (Quito-Iñaquito mide 14,9 °C: el centro de la ciudad es algo más cálido que la recta). Referencia en español: Giraldo (2015). La lluvia frente a la altura casi no tiene tendencia: manda la vertiente (costa, valle, ladera, Amazonía).</aside>
+</section>
+
+<!-- ================================================================== 6 · AL CUADERNO §0–§2 -->
+<section class="separador" data-background-gradient="linear-gradient(135deg, #0f1e33 0%, #1c3557 100%)">
+  <p class="numero">Ahora, al cuaderno</p>
+  <h1>📓 Cuaderno §0 a §2 · Datos y tendencia</h1>
+  <p class="que">Las estaciones reales del INAMHI en el mapa y la temperatura frente a la altura.</p>
+  <div class="ruta-nb">
+    <div><b>§0</b>Las librerías de hoy</div>
+    <div><b>§1</b>Lluvia y temperatura: cuántas estaciones y dónde</div>
+    <div><b>§2</b>Tendencia: altura, latitud y longitud</div>
+  </div>
+  <span class="vuelta">Volvemos a la presentación en la lámina 7 · El variograma</span>
+</section>
+
+<!-- ================================================================== 7 · VARIOGRAMA -->
+<section>
+  <div class="cabecera"><span class="chip e3">2 · Variograma</span><span class="donde">Cómo cambia una variable con la distancia</span><span class="cuaderno">📓 Cuaderno §3.1–§3.2</span></div>
+  <h2>El variograma: hasta dónde llega el chisme</h2>
+  <div class="cadena" style="grid-template-columns: 1fr auto 1fr auto 1fr">
+    <div class="eslabon"><span class="paso-cadena">1 · Cada par</span><div class="def e3"><p class="pregunta">Distancia entre dos estaciones y γ = ½ (z<sub>i</sub> − z<sub>j</sub>)²</p></div></div>
+    <div class="flecha">→</div>
+    <div class="eslabon"><span class="paso-cadena">2 · Agrupar</span><div class="def e3"><p class="pregunta">Pares por clases de distancia, como un histograma, y promediar</p></div></div>
+    <div class="flecha">→</div>
+    <div class="eslabon"><span class="paso-cadena">3 · Ajustar</span><div class="def e3"><p class="pregunta">Una curva: esférica, exponencial o gaussiana</p></div></div>
+  </div>
+  <table class="compacta" style="margin-top:0.5em">
+    <tr><th>Parte</th><th>Qué es</th><th>En palabras</th></tr>
+    <tr><td><b>Pepita</b> (<i>nugget</i>)</td><td>El valor a distancia casi cero</td><td>Diferencia entre dos puntos pegados: error de medición o variación muy fina</td></tr>
+    <tr><td><b>Meseta</b> (<i>sill</i>)</td><td>Donde la curva se aplana</td><td>Desde ahí, la distancia ya no explica las diferencias</td></tr>
+    <tr><td><b>Rango</b> (<i>range</i>)</td><td>Distancia a la que llega a la meseta</td><td>Hasta dónde "se conocen" los vecinos</td></tr>
+  </table>
+  <p class="gancho">"El variograma mide hasta dónde llega el chisme: cerca todos saben; lejos ya nadie se entera. Esa distancia es el rango."</p>
+  <p class="fuente">Fuentes: Matheron, G. (1963). Principles of geostatistics. <i>Economic Geology</i>, 58 · Cressie, N. (1993). <i>Statistics for Spatial Data</i>. Wiley.</p>
+  <aside class="notes">¿Por qué "semi"? Por el ½ de la fórmula. La razón más directa: así la meseta coincide con la varianza de los datos. Basta decir "por convención". Meseta total = meseta parcial + pepita: las librerías a veces informan solo la parcial.</aside>
+</section>
+
+<!-- ================================================================== 8 · VARIOGRAMA DE LA LLUVIA -->
+<section>
+  <div class="cabecera"><span class="chip e3">2 · Variograma</span><span class="donde">La lluvia del Ecuador</span><span class="cuaderno">📓 Cuaderno §3.2–§3.3</span></div>
+  <h2>Las estaciones se parecen hasta unos 140 km</h2>
+  <table class="compacta">
+    <tr><th>Modelo (312 estaciones, 15 clases)</th><th>Rango</th><th>Pepita</th><th>Meseta total</th><th>Error de ajuste</th></tr>
+    <tr><td><b>Esférico</b></td><td><b>140 km</b></td><td>0</td><td>796 347 mm²</td><td><b>66 778</b></td></tr>
+    <tr><td>Gaussiano</td><td>137 km</td><td>97 442 mm²</td><td>799 759 mm²</td><td>68 388</td></tr>
+    <tr><td>Exponencial</td><td>193 km</td><td>0</td><td>850 879 mm²</td><td>93 910</td></tr>
+  </table>
+  <div class="dos" style="margin-top:0.5em">
+    <div class="caja"><h3>¿Por qué la pepita es cero?</h3><p>Las estaciones están separadas por kilómetros: no hay pares lo bastante cerca para ver el error de medición. La pepita existe, pero no la vemos.</p></div>
+    <div class="caja bien"><h3>El modelo importa poco</h3><p>Esférico y gaussiano cuentan la misma historia. El esférico ajusta mejor y es el del script de R. Las distancias, siempre en metros (EPSG:32717).</p></div>
+  </div>
+  <p class="fuente">Fuente: INAMHI, normal 1981–2010 (CC-BY). Cálculo con scikit-gstat 1.0.27.</p>
+  <aside class="notes">La meseta de unos 800 000 mm² equivale a una desviación de unos 890 mm: la variación total de la lluvia del país. El ajuste no es lineal: hay que darle valores iniciales, como en el script con vgm(1, "Sph", 700, 1).</aside>
+</section>
+
+<!-- ================================================================== 9 · KRIGING -->
+<section>
+  <div class="cabecera"><span class="chip e4">3 · Kriging</span><span class="donde">Predicción con incertidumbre</span><span class="cuaderno">📓 Cuaderno §4.1–§4.3</span></div>
+  <h2>Dos mapas: cuánto y qué tan seguro</h2>
+  <div class="dos">
+    <div class="caja"><h3>1 · La predicción</h3><p>Cuánto llueve en cada punto de una malla cada 10 km: <b>2 483 puntos</b> en 0,1 s. Más peso a las estaciones cercanas, en la medida justa que dice el variograma.</p>
+      <p style="font-size:0.85em">Es una tabla de <b>puntos</b>, no una imagen: el curso no usa raster.</p></div>
+    <div class="caja bien"><h3>2 · La incertidumbre</h3><p>El más o menos del kriging en cada punto. <b>Este es el mensaje central.</b></p>
+      <table class="compacta">
+        <tr><th>Dónde</th><th>Más o menos</th></tr>
+        <tr><td>A menos de 5 km de una estación</td><td>± 202 mm</td></tr>
+        <tr><td>A más de 40 km</td><td>± 839 mm</td></tr>
+      </table></div>
+  </div>
+  <p class="intro" style="margin-top:0.4em">En la EPN: <b>1 165 mm al año, más o menos 196 mm</b> (entre 780 y 1 549 con 95 % de confianza). La estación más cercana, Quito-Iñaquito, a 3,6 km, midió 1 099 mm.</p>
+  <p class="fuente">En Python: <code>pykrige.OrdinaryKriging</code> en modo puntos, coordenadas en EPSG:32717.</p>
+  <aside class="notes">El script de R lo decía bien: "la varianza tiene que ser mínima donde tenemos información". El mapa de incertidumbre dice dónde falta una estación: para un gerente del INAMHI, es el mapa de dónde invertir.</aside>
+</section>
+
+<!-- ================================================================== 10 · VALIDACIÓN CRUZADA -->
+<section>
+  <div class="cabecera"><span class="chip e4">3 · Kriging</span><span class="donde">¿Funciona?</span><span class="cuaderno">📓 Cuaderno §4.4–§4.5</span></div>
+  <h2>Validación cruzada: quitar una estación y predecirla</h2>
+  <div class="cadena" style="grid-template-columns: 1fr auto 1fr auto 1fr">
+    <div class="eslabon"><span class="paso-cadena">1 · Quitar</span><div class="def e4"><p class="pregunta">Se esconde una estación</p></div></div>
+    <div class="flecha">→</div>
+    <div class="eslabon"><span class="paso-cadena">2 · Predecir</span><div class="def e4"><p class="pregunta">Se estima con las otras 311</p></div></div>
+    <div class="flecha">→</div>
+    <div class="eslabon"><span class="paso-cadena">3 · Comparar</span><div class="def e4"><p class="pregunta">Con lo medido; y así las 312 veces</p></div></div>
+  </div>
+  <table class="compacta" style="margin-top:0.5em">
+    <tr><th>Método (lluvia del país)</th><th>Error medio absoluto</th></tr>
+    <tr><td><b>Kriging ordinario</b></td><td><b>338 mm</b></td></tr>
+    <tr><td>Copiar la estación más cercana</td><td>390 mm</td></tr>
+    <tr><td>Promedio nacional</td><td>617 mm</td></tr>
+  </table>
+  <p class="frase">El kriging gana al método ingenuo. Sin validar, el mapa es solo bonito.</p>
+  <aside class="notes">5 s para las 312 estaciones. El script de R lo dejó como pendiente ("existe una forma más precisa... cross validation"): aquí se hace. Siempre comparar con un método ingenuo; ganarle al promedio es fácil.</aside>
+</section>
+
+<!-- ================================================================== 11 · AL CUADERNO §3–§4 -->
+<section class="separador" data-background-gradient="linear-gradient(135deg, #0f1e33 0%, #1c3557 100%)">
+  <p class="numero">Ahora, al cuaderno</p>
+  <h1>📓 Cuaderno §3 y §4 · Variograma y kriging</h1>
+  <p class="que">La nube, el variograma, los dos mapas, la validación cruzada y la EPN.</p>
+  <div class="ruta-nb">
+    <div><b>§3</b>Nube, variograma empírico y tres modelos</div>
+    <div><b>§4</b>Kriging en la malla, incertidumbre, validación cruzada y un punto</div>
+  </div>
+  <span class="vuelta">Volvemos a la presentación en la lámina 12 · El espacio como variables</span>
+</section>
+
+<!-- ================================================================== 12 · EL ESPACIO COMO VARIABLES -->
+<section>
+  <div class="cabecera"><span class="chip e2">4 · Machine learning</span><span class="donde">Convertir el espacio en variables</span><span class="cuaderno">📓 Cuaderno §5</span></div>
+  <h2>El modelo no ve el mapa: solo ve columnas</h2>
+  <table class="compacta">
+    <tr><th>Columna</th><th>Qué mide</th><th>En otros problemas</th></tr>
+    <tr><td><b>Este y norte</b> (km, EPSG:32717)</td><td>Dónde está la estación</td><td>Dónde está la tienda o la parroquia</td></tr>
+    <tr><td><b>Altura</b> (SRTM)</td><td>Una variable que explica</td><td>Población alrededor, ingreso</td></tr>
+    <tr><td><b>Rezago espacial</b></td><td>El promedio de las 5 estaciones vecinas</td><td>La tasa de las parroquias que colindan</td></tr>
+    <tr><td><b>Distancia</b></td><td>Qué tan lejos está algo importante</td><td>Metros a la UPC más cercana</td></tr>
+  </table>
+  <div class="dos" style="margin-top:0.5em">
+    <div class="caja"><h3>El rezago es Moran hecho columna</h3><p>La misma idea del módulo 07: "dime cómo son tus vecinos". Aquí, para la temperatura, la altura y el rezago dicen casi todo.</p></div>
+    <div class="caja mal"><h3>Cuidado con la fuga de información</h3><p>El rezago de una estación <b>no</b> incluye su propio valor, y al validar se calcula solo con las de entrenamiento. Si no, el modelo hace trampa.</p></div>
+  </div>
+  <p class="gancho">"Dime con quién andas y te diré quién eres: eso, en Python, se llama rezago espacial."</p>
+  <aside class="notes">En el día 9 (módulo 09) se suman distancias y conteos en un radio para otros problemas (por ejemplo, ventas por tienda). Hoy basta con coordenadas, altura y rezago.</aside>
+</section>
+
+<!-- ================================================================== 13 · TRES MODELOS -->
+<section>
+  <div class="cabecera"><span class="chip e2">4 · Machine learning</span><span class="donde">Tres maneras de aprender</span><span class="cuaderno">📓 Cuaderno §6</span></div>
+  <h2>Random forest, XGBoost y procesos gaussianos</h2>
+  <div class="tres">
+    <div class="caja"><h3>Random forest</h3><p>Muchos árboles de preguntas de sí o no; cada uno ve una parte distinta de los datos y <b>votan</b>.</p></div>
+    <div class="caja"><h3>XGBoost</h3><p>Árboles <b>en fila</b>: cada uno corrige los errores del anterior.</p></div>
+    <div class="caja bien"><h3>Procesos gaussianos</h3><p>El kriging con más variables. Con solo las coordenadas, <b>es</b> el kriging; y también dice qué tan seguro está.</p></div>
+  </div>
+  <table class="compacta" style="margin-top:0.5em">
+    <tr><th>En la cumbre más alta de la malla (4 672 m; la estación más alta, 3 510 m)</th><th>Temperatura predicha</th></tr>
+    <tr><td>Random forest · XGBoost</td><td>9,6 °C · 8,3 °C: repiten lo más frío que vieron</td></tr>
+    <tr><td>Procesos gaussianos</td><td>4,8 °C: siguen la tendencia, y con su incertidumbre</td></tr>
+  </table>
+  <p class="gancho">"Random forest es una asamblea barrial: todos opinan y gana la mayoría. XGBoost es la reunión de directiva: cada uno arregla lo que el anterior dejó mal. Y el proceso gaussiano es el kriging que fue a la universidad."</p>
+  <p class="fuente">Fuentes: Breiman (2001) · Chen y Guestrin (2016) · Rasmussen y Williams (2006). En Python: scikit-learn y xgboost, sin librerías nuevas.</p>
+  <aside class="notes">Los árboles no extrapolan: promedian hojas entrenadas con las estaciones, así que nunca predicen más frío que la estación más fría. Es la primera lección del machine learning espacial. Se descartó LightGBM (otro boosting de árboles, no suma un concepto) y la regresión geográficamente ponderada (librería nueva y no cabe en el tiempo).</aside>
+</section>
+
+<!-- ================================================================== 14 · LA GRAN COMPARACIÓN -->
+<section>
+  <div class="cabecera"><span class="chip e2">4 · Machine learning</span><span class="donde">La gran comparación</span><span class="cuaderno">📓 Cuaderno §7</span></div>
+  <h2>¿Kriging o machine learning? Depende de la variable</h2>
+  <div class="dos">
+    <table class="compacta">
+      <tr><th>Lluvia · error medio</th><th></th></tr>
+      <tr><td><b>Kriging ordinario</b></td><td><b>342 mm</b></td></tr>
+      <tr><td>Regresión kriging</td><td>347 mm</td></tr>
+      <tr><td>Random forest</td><td>361 mm</td></tr>
+      <tr><td>XGBoost</td><td>371 mm</td></tr>
+      <tr><td>Estación más cercana</td><td>390 mm</td></tr>
+      <tr><td>Procesos gaussianos</td><td>410 mm</td></tr>
+    </table>
+    <table class="compacta">
+      <tr><th>Temperatura · error medio</th><th></th></tr>
+      <tr><td><b>Regresión kriging</b> (recta + kriging)</td><td><b>0,57 °C</b></td></tr>
+      <tr><td>Procesos gaussianos</td><td>0,64 °C</td></tr>
+      <tr><td>XGBoost</td><td>0,71 °C</td></tr>
+      <tr><td>Random forest</td><td>0,78 °C</td></tr>
+      <tr><td>Estación más cercana</td><td>1,89 °C</td></tr>
+      <tr><td>Kriging ordinario</td><td>2,08 °C</td></tr>
+    </table>
+  </div>
+  <div class="dos" style="margin-top:0.4em">
+    <div class="caja"><h3>Cuando solo importa dónde</h3><p>La lluvia depende de la vertiente, no de la altura: el <b>kriging</b> basta.</p></div>
+    <div class="caja bien"><h3>Cuando hay una variable que explica</h3><p>La altura manda: los modelos que la usan bajan el error <b>a menos de la mitad</b>.</p></div>
+  </div>
+  <p class="gancho">"Es trabajo en equipo: la regresión hace lo grueso y el kriging los acabados."</p>
+  <aside class="notes">Validación cruzada de 10 grupos al azar, la misma para todos. Mañana (módulo 09) la validación espacial da la nota honesta, Optuna afina a todos y SHAP explica a los árboles. La regresión kriging es la idea que el script de R intuía al comparar variogramas con ~ dist: Hengl (2009).</aside>
+</section>
+
+<!-- ================================================================== 15 · EL DATO REAL FRENTE AL MODELO GLOBAL -->
+<section>
+  <div class="cabecera"><span class="chip e1">5 · Dato real</span><span class="donde">¿El modelo global reemplaza a la estación?</span><span class="cuaderno">📓 Cuaderno §8.1</span></div>
+  <h2>El modelo global se equivoca por el doble o por la mitad</h2>
+  <table class="compacta">
+    <tr><th>Estación (lluvia, mm/año)</th><th>INAMHI (medido)</th><th>NASA POWER (modelo)</th><th>ERA5 (otro modelo)</th></tr>
+    <tr><td>Izobamba (Quito sur)</td><td>1 486</td><td>1 282</td><td>2 795</td></tr>
+    <tr><td>Puyo</td><td><b>4 593</b></td><td><b>1 790</b></td><td>1 937</td></tr>
+    <tr><td>Guayaquil aeropuerto</td><td>1 315</td><td>994</td><td>2 351</td></tr>
+    <tr><td>Esmeraldas-Tachina</td><td>789</td><td>1 633</td><td>2 259</td></tr>
+    <tr><td>Cuenca aeropuerto</td><td>852</td><td>953</td><td>1 435</td></tr>
+  </table>
+  <div class="dos" style="margin-top:0.5em">
+    <div class="caja"><h3>Error medio en las 312 estaciones</h3><p>Kriging (validación cruzada): <b>338 mm</b> · estación más cercana: 390 mm · NASA POWER: <b>580 mm</b>.</p></div>
+    <div class="caja mal"><h3>Por qué falla</h3><p>Celdas de unos 50 km no ven los Andes: la Amazonía y la ladera quedan "promediadas" con lo que las rodea.</p></div>
+  </div>
+  <p class="fuente">Fuentes: INAMHI (CC-BY); NASA POWER, climatología 1981–2010 (MERRA-2); ERA5 vía Open-Meteo, 1991–2010. Scripts: <code>descargar_nasa_power.py</code>.</p>
+  <aside class="notes">ERA5 se probó primero, pero bajar 30 años diarios para 312 estaciones agota la cuota de Open-Meteo: se usó NASA POWER, que da la climatología en una consulta por punto. Los modelos globales sirven donde no hay nada; donde hay estaciones, la estación manda.</aside>
+</section>
+
+<!-- ================================================================== 16 · ZOOM A QUITO -->
+<section>
+  <div class="cabecera"><span class="chip e1">5 · Dato real</span><span class="donde">Zoom a Quito: pocas estaciones y microclimas</span><span class="cuaderno">📓 Cuaderno §8.2</span></div>
+  <h2>En Quito, el kriging no gana</h2>
+  <div class="dos" style="grid-template-columns: 1fr 1.1fr">
+    <div>
+      <div class="caja"><h3>41 estaciones, del desierto a la selva</h3><p>De <b>343 mm</b> (El Quinche) a <b>3 656 mm</b> (Chiriboga) en pocos kilómetros. El variograma no llega a aplanarse dentro de la zona.</p></div>
+      <div class="caja mal"><h3>El satélite suaviza</h3><p>CHIRPS (celdas de 5 km): El Quinche 920 mm, Chiriboga 1 784 mm. Se pasa en el valle seco y se queda corto en la ladera.</p></div>
+    </div>
+    <table class="compacta">
+      <tr><th>Método (validación cruzada)</th><th>Error medio</th></tr>
+      <tr><td><b>Estación más cercana</b></td><td><b>242 mm</b></td></tr>
+      <tr><td>Kriging</td><td>280 mm</td></tr>
+      <tr><td>Kriging con CHIRPS de apoyo</td><td>295 mm</td></tr>
+      <tr><td>CHIRPS (satélite)</td><td>391 mm</td></tr>
+      <tr><td>Promedio de la zona</td><td>491 mm</td></tr>
+    </table>
+  </div>
+  <p class="frase">Con pocas estaciones y microclimas fuertes, hay que <b>validar antes de creerle al mapa</b>.</p>
+  <p class="fuente">Fuentes: INAMHI (CC-BY); CHIRPS 2.0, UC Santa Bárbara (dominio público), vía ClimateSERV. Script: <code>descargar_chirps.py</code>.</p>
+  <aside class="notes">Esta es una lámina de honestidad: el método no siempre gana. Con 41 estaciones y el contraste valle–ladera, el vecino más cercano es mejor. Para Quito, una red más densa (por ejemplo, la de FONAG o la Secretaría de Ambiente) o una covariable como la vertiente cambiarían el resultado. CHIRPS es mejor que NASA POWER a esta escala, pero no reemplaza a la estación.</aside>
+</section>
+
+<!-- ================================================================== 17 · CUÁNDO NO USAR KRIGING -->
+<section>
+  <div class="cabecera"><span class="chip e3">Límites</span><span class="donde">Campo continuo o puntos</span><span class="cuaderno">📓 Cuaderno §9</span></div>
+  <h2>Cuándo NO usar kriging</h2>
+  <div class="dos">
+    <div class="caja bien"><h3>Sí: campo continuo</h3><p>Existe en todo el territorio y se mide en puntos fijos.</p>
+      <ul><li>Lluvia y temperatura</li><li>Altura del terreno</li><li>Contaminación del aire</li></ul></div>
+    <div class="caja mal"><h3>No: eventos o lugares</h3><p>Solo existen donde ocurren.</p>
+      <ul><li><b>Delitos</b>: patrón de puntos (densidad, HDBSCAN; módulos 02 y 07)</li>
+        <li><b>Ventas por tienda</b>: atributo de un lugar (machine learning; módulo 09)</li>
+        <li><b>Emergencias del ECU 911</b>: conteos por zona (Moran; módulo 07)</li></ul></div>
+  </div>
+  <p class="gancho">"Entre dos tiendas no hay una venta intermedia; entre dos pluviómetros sí hay lluvia."</p>
+  <aside class="notes">El error más común: krigear delitos para "llenar" el mapa. Un delito no ocurre en medio de dos delitos. Para delitos: densidad de kernel (módulo 02), HDBSCAN y Moran (módulo 07); para predecirlos: machine learning con variables espaciales (módulo 09).</aside>
+</section>
+
+<!-- ================================================================== 18 · AGENTE Y CORRECCIONES -->
+<section>
+  <div class="cabecera"><span class="chip e2">Agente</span><span class="donde">El agente, el tablero y el script de R</span><span class="cuaderno">📓 Cuaderno §10–§12</span></div>
+  <h2>El equipo suma un cuarto especialista</h2>
+  <div class="dos">
+    <div>
+      <div class="caja"><h3>"Geoestadística"</h3><p><code>variograma</code> · <code>predecir_en_punto</code> · <code>mapa_kriging</code> · <code>comparar_modelos</code>. <i>"¿Cuánta lluvia anual se estima en la EPN y qué tan segura es?" → "1 165 mm, más o menos 196; la estación más cercana está a 3,6 km."</i></p></div>
+      <div class="caja"><h3>Página 08 del tablero</h3><p>Zona, variable y modelo; pestañas variograma, kriging e incertidumbre, un punto, machine learning y el dato real.</p></div>
+    </div>
+    <table class="compacta">
+      <tr><th>El script de R</th><th>En el curso</th></tr>
+      <tr><td>Pepita = lo que pasa después del rango</td><td>Es la variación a distancia casi cero</td></tr>
+      <tr><td><code>~ x + y</code> "ordinary kriging"</td><td>Es kriging universal</td></tr>
+      <tr><td><code>dist</code> "euclidiana"</td><td>Es la distancia al río</td></tr>
+      <tr><td>Código <code>"Exp"</code>, resultado de <code>Sph</code></td><td>Se comparan los tres modelos</td></tr>
+      <tr><td>Validación cruzada pendiente</td><td>Hecha (§4.4)</td></tr>
+      <tr><td>epsg:28992 "de Bélgica"</td><td>Es de los Países Bajos</td></tr>
+    </table>
+  </div>
+  <p class="frase">El coordinador no se reescribe: el especialista se agrega al registro.</p>
+  <aside class="notes">Cuatro especialistas: datos y mapas (11 herramientas), accesibilidad (4), estadística espacial (3) y geoestadística (4). El agente único ve las 22. Más correcciones en el cuaderno §10: rworldxtra no hace kriging (son mapas del mundo); sp y +init=epsg son obsoletos.</aside>
+</section>
+
+<!-- ================================================================== 19 · AL CUADERNO §5–§13 -->
+<section class="separador" data-background-gradient="linear-gradient(135deg, #0f1e33 0%, #1c3557 100%)">
+  <p class="numero">Ahora, al cuaderno</p>
+  <h1>📓 Cuaderno §5 a §13 · Machine learning, dato real y taller</h1>
+  <p class="que">El espacio como columnas, tres modelos, la gran comparación, el dato real y el taller.</p>
+  <div class="ruta-nb">
+    <div><b>§5–§7</b>Variables espaciales; random forest, XGBoost y procesos gaussianos; la gran comparación</div>
+    <div><b>§8</b>NASA POWER en el país y CHIRPS en Quito</div>
+    <div><b>§9–§12</b>Cuándo no krigear, el especialista, el tablero y el script de R</div>
+    <div><b>§13</b>🧩 Taller (en casa): ¿cuánto llueve donde no hay estación?</div>
+  </div>
+  <span class="vuelta">Volvemos a la presentación en la lámina 20 · Cierre</span>
+</section>
+
+<!-- ================================================================== 20 · CIERRE -->
+<section class="portada cierre" data-background-gradient="linear-gradient(135deg, #0f1e33 0%, #1c3557 100%)">
+  <h1>Estimar donde no se midió, y elegir el modelo con datos</h1>
+  <div class="valor-grid">
+    <div class="valor-card"><h4>1 · Tendencia</h4><p>Primero mirarla: la temperatura <b>baja 4,45 °C</b> por cada 1 000 m.</p></div>
+    <div class="valor-card"><h4>2 · Variograma</h4><p>Pepita, meseta y rango: la lluvia se parece hasta <b>140 km</b>.</p></div>
+    <div class="valor-card"><h4>3 · Kriging</h4><p>Dos mapas: el valor y su <b>incertidumbre</b>. Y siempre validar.</p></div>
+    <div class="valor-card"><h4>4 · Machine learning</h4><p>El espacio como columnas; los árboles <b>no extrapolan</b>.</p></div>
+    <div class="valor-card"><h4>5 · Dato real</h4><p>El modelo global y el satélite <b>no reemplazan</b> a la estación.</p></div>
+    <div class="valor-card"><h4>6 · Quién gana</h4><p>Solo ubicación: <b>kriging</b>. Hay una variable que explica: <b>machine learning</b>.</p></div>
+  </div>
+  <p class="frase-cierre">"Un mapa sin su incertidumbre es una opinión con colores."</p>
+  <aside class="notes">Mañana, día 9 (módulo 09, el último): validación cruzada espacial donde compiten todos los modelos, Optuna para afinarlos, SHAP para explicar a los árboles, red neuronal y red de grafos, y la demo final. Fuera de alcance hoy: kriging de bloques, cokriging y simulación; delitos y ventas no se krigean.</aside>
+</section>
+
+<!-- ================================================================== 21 · MAPA DE LA CLASE -->
+<section>
+  <div class="cabecera"><span class="chip">Cierre</span><span class="donde">Cómo usar juntas la presentación y el cuaderno</span></div>
+  <h2>Mapa de la clase</h2>
+  <table class="mapa-clase">
+    <tr><th>Láminas</th><th>Tema</th><th>En clase: cuaderno</th><th>✏️ En casa: Manos a la obra</th></tr>
+    <tr class="solo"><td>2–3</td><td>Apertura y la clase de hoy</td><td>— solo presentación</td><td></td></tr>
+    <tr><td>4–5</td><td>Datos del INAMHI y tendencia</td><td class="nb">§0 a §2</td><td>§1 · Otra variable, otra zona · §2 · Otro eje</td></tr>
+    <tr><td>7–10</td><td>Variograma, kriging y validación cruzada</td><td class="nb">§3 y §4</td><td>§3 · Otro modelo, otras clases · §4 · Su propio punto</td></tr>
+    <tr><td>12–14</td><td><b>Machine learning: variables, tres modelos y la gran comparación</b></td><td class="nb">§5 a §7</td><td>§5 · Las variables de la lluvia · §6 · Otro modelo · §7 · Bosque o recta</td></tr>
+    <tr><td>15–16</td><td><b>El dato real: NASA POWER y Quito con CHIRPS</b></td><td class="nb">§8</td><td>§8 · Su estación</td></tr>
+    <tr><td>17–18</td><td>Cuándo no krigear, el agente, el tablero y el script de R</td><td class="nb">§9 a §12</td><td></td></tr>
+    <tr><td>—</td><td>🧩 Taller: ¿cuánto llueve donde no hay estación?</td><td>—</td><td>§13 · Taller con revisión automática</td></tr>
+    <tr class="solo"><td>20</td><td>Cierre</td><td>— solo presentación</td><td></td></tr>
+  </table>
+  <p class="intro" style="margin-top:0.4em"><b>Sin internet:</b> las estaciones, la malla con altura, NASA POWER y CHIRPS ya vienen en
+    <code>datos/publicos/</code>; los scripts de <code>datos/FUENTES.md</code> sirven para otra zona u otro periodo. En el <b>taller</b>, la revisión dice ✔, ✘ o "pendiente" sin revelar el valor.</p>
+  <p class="frase">La presentación explica el porqué; el cuaderno, el cómo.</p>
+  <aside class="notes">Láminas 6, 11 y 19 son los separadores "Ahora, al cuaderno". Soluciones del taller en notebooks/08_geoestadistica_soluciones.ipynb.</aside>
+</section>
+
+<!-- ================================================================== 22 · GLOSARIO -->
+<section>
+  <div class="cabecera"><span class="chip">Glosario</span><span class="donde">Módulo 08</span></div>
+  <h2>Glosario</h2>
+  <table class="compacta">
+    <tr><th>Término</th><th>Definición sencilla</th></tr>
+    <tr><td>Normal climatológica</td><td>Promedio de 30 años de una variable del clima (aquí, 1981–2010)</td></tr>
+    <tr><td>Tendencia · estacionariedad</td><td>Cambio ordenado con la ubicación · el promedio es el mismo en toda la zona</td></tr>
+    <tr><td>Semivarianza</td><td>La mitad de la diferencia al cuadrado entre dos puntos</td></tr>
+    <tr><td>Variograma</td><td>Cómo crece la semivarianza con la distancia</td></tr>
+    <tr><td>Pepita · meseta · rango</td><td>Diferencia a distancia cero · donde se aplana · a qué distancia se aplana</td></tr>
+    <tr><td>Kriging ordinario</td><td>Estimación con pesos que salen del variograma, con su incertidumbre</td></tr>
+    <tr><td>Kriging universal</td><td>Kriging con una tendencia en las coordenadas (<code>~ x + y</code>)</td></tr>
+    <tr><td>Regresión kriging</td><td>Regresión para la tendencia + kriging de los residuos</td></tr>
+    <tr><td>Rezago espacial</td><td>El promedio de la variable en los vecinos (sin el propio)</td></tr>
+    <tr><td>Random forest · XGBoost</td><td>Árboles que votan · árboles en fila que corrigen errores</td></tr>
+    <tr><td>Procesos gaussianos</td><td>El kriging como machine learning: acepta variables y da incertidumbre</td></tr>
+    <tr><td>Validación cruzada</td><td>Esconder cada dato, predecirlo con los demás y medir el error</td></tr>
+    <tr><td>Reanálisis · satélite</td><td>Modelo del clima en celdas (NASA POWER, ERA5) · estimación desde el espacio (CHIRPS)</td></tr>
+    <tr><td>Extrapolar</td><td>Predecir fuera del rango de lo que se vio al entrenar</td></tr>
+  </table>
+</section>
+
+<!-- ================================================================== 23 · BIBLIOGRAFÍA -->
+<section>
+  <div class="cabecera"><span class="chip">Bibliografía</span><span class="donde">Para seguir aprendiendo</span></div>
+  <h2>Bibliografía y fuentes</h2>
+  <div class="dos">
+    <div class="caja"><h3>Métodos</h3><ul style="font-size:0.82em">
+      <li>Matheron, G. (1963). Principles of geostatistics. <i>Economic Geology</i>, 58.</li>
+      <li>Cressie, N. (1993). <i>Statistics for Spatial Data</i>. Wiley.</li>
+      <li>Hengl, T. (2009). <i>A Practical Guide to Geostatistical Mapping</i>. JRC.</li>
+      <li>Giraldo, R. (2015). <i>Introducción a la geoestadística</i>. Universidad Nacional de Colombia.</li>
+      <li>Mälicke, M. (2022). SciKit-GStat 1.0. <i>Geoscientific Model Development</i>, 15.</li>
+      <li>Murphy, B. et al. PyKrige: kriging toolkit for Python (documentación).</li>
+      <li>Breiman, L. (2001). Random forests. <i>Machine Learning</i>, 45.</li>
+      <li>Chen, T. y Guestrin, C. (2016). XGBoost. <i>KDD</i>.</li>
+      <li>Rasmussen, C. y Williams, C. (2006). <i>Gaussian Processes for Machine Learning</i>. MIT Press.</li>
+    </ul></div>
+    <div class="caja"><h3>Datos y material</h3><ul style="font-size:0.82em">
+      <li>INAMHI. Precipitación total mensual y temperatura media mensual · datosabiertos.gob.ec (CC-BY)</li>
+      <li>NASA POWER, climatología 1981–2010 · power.larc.nasa.gov</li>
+      <li>Funk, C. et al. (2015). CHIRPS. <i>Scientific Data</i>, 2 · vía ClimateSERV (NASA SERVIR)</li>
+      <li>SRTM 90 m (NASA) vía OpenTopoData · altura en puntos</li>
+      <li>Blog del autor: "Funciones de dependencia espacial"; script de R con <i>meuse</i>.</li>
+      <li>Catálogo de fuentes con enlaces: <code>datos/FUENTES.md</code>.</li>
+    </ul></div>
+  </div>
+  <p class="nota">Solo datos de clima y relieve en puntos: ningún dato de personas y ninguna imagen raster.</p>
+</section>
+
+</div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/notes/notes.js"></script>
+<script>
+  Reveal.initialize({
+    hash: true, slideNumber: "c/t",
+    width: 1280, height: 760, margin: 0.025,
+    transition: "fade",
+    plugins: [RevealNotes],   // S = notas del expositor
+  });
+</script>
+</body>
+</html>

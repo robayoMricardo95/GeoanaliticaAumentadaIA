@@ -61,6 +61,61 @@ Todos los scripts tienen ayuda: `python scripts/<script>.py --help`.
 | **Cómo se usa** | `ge.cargar_emergencias_ecu911()` · `ge.tasa_ecu911("robos")` |
 | **Ojo** | Son alertas **atendidas**, contadas donde se generó la alerta: no son delitos denunciados. Dependen de quién llama, de la cobertura y de dónde pasa la gente (el aeropuerto de Tababela, por ejemplo) |
 
+## 2.3 Clima y relieve en puntos · módulo 08
+
+Todo se guarda como **tablas de puntos** (nunca imágenes raster, regla 10), con su `fuente.md` en
+la misma carpeta. Los scripts usan un agente de usuario genérico, pausan entre consultas y
+reintentan si el servicio pide esperar.
+
+### 2.3.1 Estaciones del INAMHI (datos **reales**)
+
+| | |
+|---|---|
+| **Qué** | Normal climatológica 1981–2010 por estación: lluvia total anual (mm) y temperatura media anual (°C). Promedio de los años con los 12 meses completos; solo estaciones con al menos 10 de esos años, en Ecuador continental |
+| **Dónde está** | `datos/publicos/INAMHI/normal_lluvia_1981_2010.csv` (312 estaciones) y `normal_temperatura_1981_2010.csv` (73) |
+| **Página de origen** | INAMHI en el portal de datos abiertos del Ecuador: [Precipitación Total Mensual](https://www.datosabiertos.gob.ec/dataset/precipitacion-total-mensual) (947 estaciones) y [Temperatura Media Mensual](https://www.datosabiertos.gob.ec/dataset/temperatura-media-mensual) (360), de 1960 a 2019 |
+| **Licencia** | Creative Commons Atribución (CC-BY): citar "INAMHI" |
+| **Volver a generar** | `python scripts/descargar_inamhi.py --variable lluvia` y `--variable temperatura` (segundos) |
+| **Otro periodo** | `--desde 1991 --hasta 2019 --minimo-anios 15` |
+| **Cómo se usa** | `gg.cargar_estaciones("lluvia")` · `gg.kriging("lluvia")` |
+| **Ojo** | El portal llega hasta 2019 y no se actualiza desde 2021: es una normal, no el clima de hoy. El CSV trae la Ñ como "¥"; el script la repara |
+
+### 2.3.2 Altura del terreno en una malla de puntos
+
+| | |
+|---|---|
+| **Qué** | Altura (m) en 2 483 puntos cada 10 km dentro de Ecuador continental |
+| **Dónde está** | `datos/publicos/Elevacion/malla_ecuador_10km.csv` |
+| **Página de origen** | SRTM de 90 m (NASA, dominio público) vía [OpenTopoData](https://www.opentopodata.org/datasets/srtm/); alternativa: Copernicus DEM vía [Open-Meteo](https://open-meteo.com/en/docs/elevation-api) |
+| **Volver a generar** | `python scripts/descargar_elevacion.py` (≈ 45 s) |
+| **Otra zona** | `--zona 1701 --paso 1` (Quito cada 1 km); `--puntos mis_puntos.csv` para puntos propios; `--servicio open-meteo` |
+| **Cómo se usa** | `gg.cargar_malla()` · `gg.regresion_kriging()` |
+| **Ojo** | OpenTopoData permite 1 000 consultas de 100 puntos por día |
+
+### 2.3.3 NASA POWER: lluvia de un **modelo** global en las estaciones
+
+| | |
+|---|---|
+| **Qué** | Climatología 1981–2010 de la lluvia corregida (`PRECTOTCORR`, reanálisis MERRA-2, celdas de unos 50 km) en cada estación de lluvia del INAMHI |
+| **Dónde está** | `datos/publicos/NASA_POWER/lluvia_estaciones_1981_2010.csv` |
+| **Página de origen** | [API de climatología de NASA POWER](https://power.larc.nasa.gov/docs/services/api/temporal/climatology/), sin clave |
+| **Volver a generar** | `python scripts/descargar_nasa_power.py` (≈ 4 min, una consulta por estación) |
+| **Otros puntos u otra variable** | `--estaciones mis_puntos.csv --parametro T2M` |
+| **Cómo se usa** | `gg.comparar_modelo_global()` |
+| **Ojo** | Es un modelo, no una medición: se rotula "modelo". ERA5 (Open-Meteo) se descartó porque 30 años diarios por estación agotan la cuota del servicio |
+
+### 2.3.4 CHIRPS: lluvia **satelital** en las estaciones de Quito
+
+| | |
+|---|---|
+| **Qué** | Lluvia media anual 1981–2010 de CHIRPS 2.0 (satélite infrarrojo corregido con estaciones, celdas de 0,05°, unos 5 km) en las 41 estaciones del cantón Quito y 15 km alrededor |
+| **Dónde está** | `datos/publicos/CHIRPS/lluvia_estaciones_1701_1981_2010.csv` |
+| **Página de origen** | [CHIRPS](https://www.chc.ucsb.edu/data/chirps) (Climate Hazards Center, UC Santa Bárbara; dominio público), consultado con la API de [ClimateSERV](https://climateserv.servirglobal.net/) (NASA SERVIR), sin clave |
+| **Volver a generar** | `python scripts/descargar_chirps.py` (≈ 20 min: tramos de 10 años por estación) |
+| **Otra zona** | `--zona 0101 --margen-km 10` (Cuenca) |
+| **Cómo se usa** | `gg.comparar_quito()` |
+| **Ojo** | La API no acepta más de unos 10 años por consulta. No hace falta Google Earth Engine |
+
 ## 3. OpenStreetMap
 
 | | |

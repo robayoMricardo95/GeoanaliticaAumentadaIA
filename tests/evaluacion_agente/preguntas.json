@@ -164,5 +164,40 @@
     "parametros_esperados": {
       "tamano_minimo": 50
     }
+  },
+  {
+    "modulo": "08",
+    "pregunta": "¿Cuánta lluvia anual se estima en la EPN y qué tan segura es la estimación?",
+    "herramienta_esperada": "predecir_en_punto",
+    "parametros_esperados": {
+      "variable": "lluvia",
+      "latitud": -0.2105,
+      "longitud": -78.4889
+    }
+  },
+  {
+    "modulo": "08",
+    "pregunta": "¿Hasta qué distancia se parecen las estaciones de lluvia del Ecuador? Muéstrame el variograma",
+    "herramienta_esperada": "variograma",
+    "parametros_esperados": {
+      "variable": "lluvia"
+    }
+  },
+  {
+    "modulo": "08",
+    "pregunta": "Muéstrame el mapa de incertidumbre del kriging de la temperatura",
+    "herramienta_esperada": "mapa_kriging",
+    "parametros_esperados": {
+      "variable": "temperatura",
+      "mostrar": "incertidumbre"
+    }
+  },
+  {
+    "modulo": "08",
+    "pregunta": "¿Qué modelo estima mejor la temperatura: kriging, random forest, XGBoost o procesos gaussianos?",
+    "herramienta_esperada": "comparar_modelos",
+    "parametros_esperados": {
+      "variable": "temperatura"
+    }
   }
 ]

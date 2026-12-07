@@ -734,3 +734,100 @@ Formato: **fecha · módulo · qué cambió · por qué** (constitución, regla 
     cambian;
   - `tests/evaluacion_agente/preguntas.json`: 3 preguntas nuevas;
   - `app/main.py`: la página 07 en Análisis; `presentaciones/index.html`: enlace al módulo 07.
+
+## 2026-12-06 · Constitución · Enmienda a v4.5.0
+
+- **Qué cambió**: la regla 8 permite **datos abiertos internacionales de clima y relieve** sin
+  clave y sin datos de personas (NASA POWER, CHIRPS, altura SRTM), consultados **solo en puntos**
+  con un script reutilizable y su `fuente.md`, y rotulados "real", "satélite" o "modelo". Las
+  estaciones del INAMHI entran en los datos abiertos oficiales, resumidas por estación.
+- **Por qué**: el módulo 08 usa datos reales (pedido del autor) y necesita la altura en la malla
+  de predicción y un modelo global para comparar.
+- **Efecto en módulos publicados**: ninguno. La regla 10 (sin raster) no cambia.
+
+## 2026-12-06 · Módulo 08 · Geoestadística y machine learning espacial
+
+- **Qué cambió**: se crea el módulo 08 "Geoestadística": tendencia y estacionariedad,
+  variograma, kriging ordinario con su mapa de incertidumbre, validación cruzada y regresión
+  kriging, con **datos reales** de las estaciones del INAMHI.
+- **Por qué**: día 8 del curso (insumo "Módulos 6 a 10"). El autor pidió datos reales en lugar de
+  lluvia simulada y **condensar el curso a 9 módulos, uno por día**: el 08 suma la entrada al
+  machine learning (9.1 y 9.2) y el 09 absorbe el antiguo 10. El insumo se actualizó.
+- **Machine learning espacial (9.1 y 9.2)**: `gg.variables_espaciales` (este, norte, altura y
+  rezago de 5 vecinos sin la propia), `gg.comparar_modelos_ml` (kriging, estación más cercana,
+  regresión kriging, random forest, XGBoost y procesos gaussianos con la misma validación
+  cruzada) y `gg.predecir_malla_ml`. Procesos gaussianos como tercer modelo: el kriging visto como
+  machine learning, con incertidumbre y sin librería nueva. Resultado: en la lluvia gana el
+  kriging (342 mm); en la temperatura, la regresión kriging (0,57 °C) y los procesos gaussianos
+  (0,64 °C), frente a 2,08 °C del kriging solo.
+- **Piezas**:
+  - `geoia/geoestadistica.py` (`gg`): `cargar_estaciones`, `cargar_malla`, `tendencia`,
+    `nube_variograma`, `variograma`, `comparar_modelos`, `grafico_variograma`, `kriging`,
+    `predecir_en_punto`, `validacion_cruzada`, `mapa_kriging`, `regresion_kriging`,
+    `comparar_metodos_temperatura`, `comparar_modelo_global`, `comparar_quito`,
+    `grafico_medido_estimado`, `CUANDO_USAR_KRIGING` y el taller (`revisar`);
+  - `app/pages/08_geoestadistica.py`, en la sección Análisis;
+  - `notebooks/08_geoestadistica.ipynb` y su cuaderno de soluciones, generados con
+    `scripts/construir_cuaderno_08.py`;
+  - `presentaciones/08_geoestadistica/` (23 láminas, estilo común);
+  - `tests/test_geoestadistica.py` (sin internet ni clave).
+- **Insumos reutilizables** (con `--help` en español, `fuente.md` y entrada en
+  `datos/FUENTES.md` §2.3):
+  - `scripts/descargar_inamhi.py`: normal 1981–2010 por estación (312 de lluvia, 73 de
+    temperatura en Ecuador continental);
+  - `scripts/descargar_elevacion.py`: altura SRTM en una malla de puntos (2 483 cada 10 km) o en
+    puntos propios, con OpenTopoData u Open-Meteo;
+  - `scripts/descargar_nasa_power.py`: climatología del modelo global en las estaciones;
+  - `scripts/descargar_chirps.py`: lluvia satelital CHIRPS (ClimateSERV) en las estaciones de
+    una zona; Quito por defecto.
+- **Librerías**: ninguna nueva (scikit-gstat, pykrige y scikit-learn ya estaban fijadas).
+- **Hallazgos**:
+  - la temperatura baja 4,45 °C por cada 1 000 m (r = -0,98);
+  - la lluvia se parece hasta unos 140 km (variograma esférico);
+  - en validación cruzada, el kriging de la lluvia se equivoca 338 mm, la estación más cercana
+    390 mm y NASA POWER 580 mm;
+  - la regresión kriging de la temperatura (0,54 a 0,71 °C) gana al kriging solo (1,91 °C); con
+    una sola variable la recta gana al random forest, que además no extrapola;
+  - en Quito (41 estaciones), la estación más cercana gana al kriging y a CHIRPS: lección de
+    límites.
+- **Decisiones técnicas**:
+  - ERA5 (Open-Meteo) se descartó: 30 años diarios por estación agotan la cuota del servicio.
+    NASA POWER da la climatología en una consulta por punto;
+  - Google Earth Engine no hace falta: CHIRPS se consulta sin clave por ClimateSERV;
+  - la predicción se hace sobre una malla de puntos, nunca un raster (regla 10).
+- **Correcciones al script `Estadistica espacial.R`** (sección 4, *meuse*): la pepita es la
+  variación a distancia casi cero; `~ x + y` es kriging universal; `dist` es la distancia al río;
+  el código ajusta `"Exp"` y el comentario muestra el esférico; EPSG:28992 es de los Países
+  Bajos; `rworldxtra` no hace kriging; la validación cruzada se hace.
+- **Cambios a módulos anteriores** (regla 28; no se renombra ni se quita nada):
+  - `geoia/tools.py`: 4 herramientas nuevas (`variograma`, `predecir_en_punto`,
+    `mapa_kriging`, `comparar_modelos`) y la lista `HERRAMIENTAS_GEOESTADISTICA`; `HERRAMIENTAS`
+    ahora tiene 22;
+  - `geoia/agentes`: especialista "geoestadistica" en `ESPECIALISTAS`; los otros tres no cambian;
+  - `app/pages/05_asistente.py`: el chat también dibuja gráficos (el variograma);
+  - `tests/evaluacion_agente/preguntas.json`: 4 preguntas nuevas;
+  - `app/main.py`: la página 08 en Análisis; `presentaciones/index.html`: enlace al módulo 08;
+  - `docs-MdRuta/Módulos 6 a 10 …`: 9 módulos, calendario de los días 8 y 9 y procesos gaussianos;
+  - `scripts/descargar_ecu911.py`: su `fuente_2022.md` perdía las comas del texto; corregido.
+
+## 2026-12-06 · Entorno · Python de python.org y versiones fijas (constitución v4.5.1)
+
+- **Qué cambió**:
+  - el entorno `.venv` se rehízo con el **Python 3.14 firmado de python.org** (3.14.10). Las
+    librerías se instalan con uv, que es más rápido, sobre ese Python;
+  - nuevo `restricciones.txt`: las 164 versiones exactas de todas las librerías, también las
+    dependencias (por ejemplo, pandas 3.1.1). `requirements.txt` lo usa con `-c restricciones.txt`;
+  - nueva guía `INSTALACION.md` para los participantes, con qué hacer si Windows bloquea un
+    archivo;
+  - regla 12 de la constitución (v4.5.1) y el aviso de `geoia.verificar` apuntan a esa guía;
+  - el cuaderno 04 (§6) ya funciona con o sin clave de Claude: con clave, la página del
+    Asistente muestra el chat en lugar del aviso.
+- **Por qué**: el **Control inteligente de aplicaciones** de Windows 11 bloqueó el `python.exe` sin
+  firma del entorno creado con uv y una versión nueva de pandas (3.1.2) que entró sin estar fijada.
+- **Respaldo**: los entornos anteriores quedan como `.venv_bloqueado/` y `.venv_uv_respaldo/`
+  (ignorados por git); se pueden borrar cuando el autor lo decida.
+- **Los cuadernos ya no gastan crédito de Claude al probarse**: nuevo `conftest.py` en la raíz que
+  vacía las claves de Claude y Google también para `pytest --nbmake notebooks` (antes solo
+  `tests/conftest.py`, que no se carga para los cuadernos). Las corridas de prueba llamaban a la
+  API real con la clave de `.env`; al agotarse el saldo fallaron los cuadernos 03 y 05. Para
+  probar con Claude real a propósito: `$env:GEOIA_CON_CLAVE = "1"`.

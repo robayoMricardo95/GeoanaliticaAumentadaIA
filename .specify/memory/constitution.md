@@ -54,7 +54,13 @@ tablero y lo que responde el agente sea siempre el mismo cálculo.
      pública del Ecuador y sin datos de personas: por ejemplo, la base de emergencias del ECU 911
      (CC-BY) y las bases del Censo 2022 del INEC. Se guardan solo agregados por zona (parroquia,
      cantón o sector), con un script reutilizable que los prepara y su `fuente.md`, y se rotulan
-     "real" con su fuente y su licencia.
+     "real" con su fuente y su licencia. Las estaciones del INAMHI entran aquí, resumidas por
+     estación (normal climatológica);
+   - **datos abiertos internacionales de clima y relieve**, sin clave y sin datos de personas (por
+     ejemplo, NASA POWER, CHIRPS y la altura SRTM): se consultan **solo en puntos** con un script
+     reutilizable, se guardan como tabla pequeña con su `fuente.md` y se rotulan "real",
+     "satélite" o "modelo" con su fuente. La regla 10 sigue igual: nunca se baja ni se guarda un
+     raster.
 
    Las capas oficiales ya están descargadas y el código las lee desde la carpeta del proyecto;
    nunca las descarga. Los cruces entre capas oficiales se hacen por el código DPA (provincia,
@@ -102,9 +108,13 @@ libres de información sensible.
 
 ### III. Tecnología
 
-12. Python 3.14. Los participantes ya lo tienen instalado; el curso no enseña a instalar Python.
-    Las dependencias se declaran en `requirements.txt` con versiones fijas y se instalan con
-    `pip install -r requirements.txt`.
+12. Python 3.14. Los participantes ya lo tienen instalado; el curso no enseña a instalar Python,
+    pero recomienda el instalador **firmado de python.org** (en Windows 11, el Control inteligente
+    de aplicaciones puede bloquear ejecutables sin firma). Las dependencias se declaran en
+    `requirements.txt` con versiones fijas, y **todas** las versiones, también las de las
+    dependencias, quedan fijas en `restricciones.txt` (`-c restricciones.txt`). Se instalan con
+    `pip install -r requirements.txt` o, más rápido, con `uv pip install -r requirements.txt`.
+    Los pasos están en `INSTALACION.md`.
 13. La plataforma principal es Windows: todo debe instalarse y ejecutarse en Windows con
     Python 3.14. Las rutas se construyen con pathlib, nunca escritas a mano.
 14. Librerías base: geopandas, shapely, pyproj, geodatasets, matplotlib, folium, mapclassify,
@@ -324,4 +334,13 @@ cuadernos y versiones ya entregadas.
   - regla 25.1: las figuras de datos reales de seguridad son posibles si salen de esos datos
     abiertos oficiales agregados.
 
-**Versión**: 4.4.0 | **Ratificada**: 2026-11-03 | **Última enmienda**: 2026-12-05
+- **2026-12-06 · v4.5.0**:
+  - regla 8: se permiten datos abiertos internacionales de clima y relieve (NASA POWER, CHIRPS,
+    SRTM), consultados solo en puntos, con script reutilizable y `fuente.md`, rotulados "real",
+    "satélite" o "modelo"; las estaciones del INAMHI se resumen por estación.
+
+- **2026-12-06 · v4.5.1**:
+  - regla 12: se recomienda el Python firmado de python.org; todas las versiones quedan fijas en
+    `restricciones.txt`; uv es una alternativa rápida a pip; guía en `INSTALACION.md`.
+
+**Versión**: 4.5.1 | **Ratificada**: 2026-11-03 | **Última enmienda**: 2026-12-06

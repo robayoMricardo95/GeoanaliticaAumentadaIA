@@ -16,6 +16,7 @@ PAGINA_02 = str(RAIZ / "app" / "pages" / "02_operaciones.py")
 PAGINA_03 = str(RAIZ / "app" / "pages" / "03_tratamiento.py")
 PAGINA_06 = str(RAIZ / "app" / "pages" / "06_accesibilidad.py")
 PAGINA_07 = str(RAIZ / "app" / "pages" / "07_estadistica.py")
+PAGINA_08 = str(RAIZ / "app" / "pages" / "08_geoestadistica.py")
 
 
 def test_entrada_unica_arranca_en_la_portada():
@@ -91,7 +92,7 @@ def test_pagina_modulo_03_semaforo_y_direccion():
 
 
 def test_agente_ve_todas_las_herramientas():
-    assert len(HERRAMIENTAS) == 18             # 11 de datos + 4 de accesibilidad + 3 de estadística
+    assert len(HERRAMIENTAS) == 22    # 11 de datos + 4 de accesibilidad + 3 de estadística + 4 de geoestadística
 
 
 # ---------------------------------------------------------------- Módulo 04
@@ -106,7 +107,8 @@ def test_menu_tiene_las_cuatro_secciones():
     for seccion in ('"Datos"', '"Tablero"', '"Asistente"', '"Análisis"'):
         assert seccion in texto
     for pagina in ("04_resumen.py", "04_mapa.py", "05_asistente.py", "01_introduccion.py",
-                   "02_operaciones.py", "03_tratamiento.py", "06_accesibilidad.py", "07_estadistica.py"):
+                   "02_operaciones.py", "03_tratamiento.py", "06_accesibilidad.py", "07_estadistica.py",
+                   "08_geoestadistica.py"):
         assert pagina in texto
     portada = (RAIZ / "app" / "pages" / "inicio.py").read_text(encoding="utf-8")
     assert "desde el\nmódulo 05" in portada and "05_asistente.py" in portada
@@ -287,4 +289,45 @@ def test_pagina_estadistica_pasa_la_lista_de_chequeo():
     from geoia import tablero as gb
 
     revision = gb.revisar_pagina(PAGINA_07)
+    assert revision.attrs["aprobada"], revision.to_string()
+
+
+# ---------------------------------------------------------------- Módulo 08
+
+
+def test_pagina_geoestadistica_cambia_con_el_modelo():
+    app = AppTest.from_file(PAGINA_08, default_timeout=300).run()
+    assert not app.exception
+    antes = app.metric[0].value                                       # rango del variograma
+    app.radio(key="modelo").set_value("Exponencial").run()
+    assert not app.exception
+    assert app.metric[0].value != antes
+    app.radio(key="mostrar").set_value("Incertidumbre").run()
+    app.radio(key="variable").set_value("Temperatura media (°C)").run()
+    assert not app.exception
+    assert any("°C" in m.value for m in app.metric)
+
+
+def test_pagina_geoestadistica_punto_y_quito():
+    app = AppTest.from_file(PAGINA_08, default_timeout=300).run()
+    app.number_input(key="latitud").set_value(-12.0).run()            # Lima: fuera del país
+    assert any("fuera de Ecuador" in e.value for e in app.error)
+    app.number_input(key="latitud").set_value(-0.2105).run()
+    app.radio(key="zona").set_value("Quito (cantón y 15 km)").run()
+    assert not app.exception
+    assert any("estaciones" in w.value for w in app.warning)          # advertencia de pocas
+
+
+def test_pagina_geoestadistica_machine_learning():
+    app = AppTest.from_file(PAGINA_08, default_timeout=300).run()
+    app.radio(key="variable").set_value("Temperatura media (°C)").run()
+    app.radio(key="modelo_ml").set_value("XGBoost").run()
+    assert not app.exception
+    assert any("Gana" in c.value for c in app.caption)
+
+
+def test_pagina_geoestadistica_pasa_la_lista_de_chequeo():
+    from geoia import tablero as gb
+
+    revision = gb.revisar_pagina(PAGINA_08)
     assert revision.attrs["aprobada"], revision.to_string()

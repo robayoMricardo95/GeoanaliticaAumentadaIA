@@ -140,8 +140,8 @@ def pruebas_minimas() -> list[dict]:
         except ImportError as error:
             if "Control de aplicaciones" in str(error) or "DLL" in str(error):
                 raise RuntimeError(
-                    "Windows bloqueó una librería de los agentes. Reinstálela con: "
-                    "uv pip install --python .venv\Scripts\python.exe --reinstall ormsgpack"
+                    "Windows bloqueó una librería de los agentes (Control inteligente de "
+                    "aplicaciones). Siga la sección final de INSTALACION.md"
                 ) from error
             raise
         return "LangChain, LangGraph y la memoria SQLite cargan bien"

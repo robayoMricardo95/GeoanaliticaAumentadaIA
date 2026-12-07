@@ -1,22 +1,23 @@
 # Módulos 6 a 10 — Análisis espacial avanzado con Python
 
+> **Ajuste del 6 dic de 2026:** el curso queda en **9 módulos, uno por día**. El módulo 8 suma la entrada al machine learning (9.1 y 9.2, con procesos gaussianos como tercer modelo) y el módulo 9 absorbe el antiguo módulo 10 (ahora 9.6 a 9.9). El título del archivo se conserva para no romper enlaces.
+
 Nov 28, 2026 · @Ricardo Robayo
 
 Insumo detallado de la segunda mitad del curso GeoIA con Python (4 clases de 2 horas y media, 10 horas en total). Mismo formato que el documento de los módulos 1 a 3: **A · Para la charla** y **B · Para el expositor**.
 
 ## Alcance
 
-Los módulos 6 a 10 se dan en cuatro clases de 2 horas y media (días 6 a 9 del curso, 10 horas en total). Cada una responde una pregunta distinta sobre los mismos datos simulados de Ecuador que se construyeron en los módulos 1 a 3.
+Los módulos 6 a 9 se dan en cuatro clases de 2 horas y media (días 6 a 9 del curso, 10 horas en total): **un módulo por día**. *Ajuste del 6 dic: el antiguo módulo 10 (deep learning y cierre) se funde con el 9, y el módulo 8 incluye la entrada al machine learning (9.1 y 9.2), así que el curso tiene 9 módulos en 9 días.* Cada uno responde una pregunta distinta; desde el módulo 8 se trabaja además con datos reales de clima (INAMHI).
 
 | Módulo | Pregunta que responde | Material en R que se usa | Qué queda fuera del curso |
 | --- | --- | --- | --- |
 | 6 · Accesibilidad | ¿A quién le queda cerca el servicio y a quién no? | Ninguno (es nuevo) | Optimización de rutas (es investigación de operaciones) |
 | 7 · Estadística espacial | ¿Los delitos se agrupan de verdad o es casualidad? | Blogs "Análisis exploratorio" y "Autocorrelación espacial"; script de estadística espacial (vecinos, Moran) | Modelos de regresión espacial (rezago y error espacial) |
-| 8 · Geoestadística | ¿Cuánto vale algo donde no se midió? | Blog "Funciones de dependencia espacial"; script (variograma y kriging con meuse) | Kriging de bloques, cokriging, simulación |
-| 9 · Machine learning espacial | ¿Qué explica y predice el fenómeno? | Ninguno (es nuevo) | Modelos bayesianos espaciales |
-| 10 · Deep learning y cierre | ¿Aporta algo una red neuronal? ¿Cómo queda el producto? | Ninguno (es nuevo) | Visión por computadora sobre imágenes (no hay raster en el curso) |
+| 8 · Geoestadística y machine learning espacial | ¿Cuánto vale algo donde no se midió, y qué modelo lo estima mejor? | Blog "Funciones de dependencia espacial"; script (variograma y kriging con meuse) | Kriging de bloques, cokriging, simulación; regresión geográficamente ponderada |
+| 9 · Machine learning, deep learning y cierre | ¿Qué modelo gana con una nota honesta, por qué, y cómo queda el producto? | Ninguno (es nuevo) | Modelos bayesianos espaciales; visión por computadora sobre imágenes (no hay raster en el curso) |
 
-**El hilo de los cinco módulos:** el 6 mide distancias reales por las calles; el 7 prueba si los patrones son reales; el 8 estima donde no hay datos; el 9 y el 10 predicen y explican. Cada uno termina con una herramienta nueva para el agente.
+**El hilo de los cuatro módulos:** el 6 mide distancias reales por las calles; el 7 prueba si los patrones son reales; el 8 estima donde no hay datos y abre el machine learning; el 9 pone a competir los modelos con una nota honesta, los afina, los explica y cierra con el producto. Cada uno termina con herramientas nuevas para el agente.
 
 **Reglas que pesan en estos módulos:** todo corre en una laptop sin GPU y cada función tarda menos de 2 minutos (regla 16); solo datos vectoriales (regla 10), así que las predicciones del kriging se hacen sobre una malla de puntos, no sobre una imagen; distancias y áreas en EPSG:32717 (regla 11).
 
@@ -26,10 +27,10 @@ Los módulos 6 a 10 se dan en cuatro clases de 2 horas y media (días 6 a 9 del 
 | --- | --- | --- |
 | **6** | Accesibilidad y cobertura | Módulo 6 completo |
 | **7** | Estadística espacial | Módulo 7 completo |
-| **8** | Geoestadística y entrada al machine learning | Módulo 8 completo; 9.1 y 9.2 |
-| **9** | Machine learning, deep learning y cierre | 9.3, 9.4 y Optuna; módulo 10 completo |
+| **8** | Geoestadística y machine learning espacial | Módulo 8 (8.1 a 8.5); 9.1 y 9.2 |
+| **9** | Machine learning, deep learning y cierre | 9.3 a 9.9 |
 
-En el código siguen siendo 10 módulos, cada uno con sus cinco piezas (regla 2); lo que cambia es cuántos se ven por día. Cada clase tiene un descanso de 10 minutos.
+En el código hay **9 módulos, uno por día**, cada uno con sus cinco piezas (regla 2): las secciones 9.1 y 9.2 se construyen dentro del módulo 08, y el antiguo módulo 10 (ahora 9.6 a 9.9) dentro del módulo 09. Cada clase tiene un descanso de 10 minutos.
 
 #### Día 6 · Accesibilidad
 
@@ -59,40 +60,40 @@ Es el primer día con `osmnx`; el margen sirve para resolver instalaciones o des
 | 20 | HDBSCAN: agrupar puntos | 7.5 |
 | 15 | Agente y cierre | 7.6 |
 
-#### Día 8 · Geoestadística y entrada al machine learning
+#### Día 8 · Geoestadística y machine learning espacial
 
 | Min | Bloque | Sección |
 | --- | --- | --- |
 | 5 | Repaso | — |
-| 10 | Tendencia y estacionariedad | 8.1 |
-| 25 | Variograma | 8.2 |
-| 25 | Kriging y su mapa de incertidumbre | 8.3 |
+| 15 | Datos reales del INAMHI; tendencia y estacionariedad | 8.1 |
+| 20 | Variograma (versión corta: la nube y los tres modelos quedan en el cuaderno) | 8.2 |
+| 25 | Kriging, su mapa de incertidumbre y la validación cruzada | 8.3 |
 | 10 | Descanso | — |
-| 20 | Regresión kriging con random forest: el puente | 8.4 |
-| 25 | Convertir el espacio en variables: distancia, conteo y rezago espacial | 9.1 |
-| 20 | Random forest y XGBoost | 9.2 |
-| 10 | Agente | 8.5 |
+| 20 | Convertir el espacio en variables: coordenadas, altura, distancia y rezago espacial | 9.1 |
+| 30 | Random forest, XGBoost y procesos gaussianos ("el kriging era machine learning") | 9.2 |
+| 15 | La gran comparación: kriging, regresión kriging y modelos; el dato real (modelo global y Quito) | 8.4 |
+| 10 | Agente y cierre | 8.5 y 9.5 |
 
 #### Día 9 · Machine learning, deep learning y cierre
 
 | Min | Bloque | Sección |
 | --- | --- | --- |
 | 5 | Repaso | — |
-| 25 | Validación cruzada espacial: la nota honesta | 9.3 |
-| 15 | SHAP: ¿por qué esta parroquia sale roja? | 9.4 |
-| 10 | Optuna: buscar los mejores ajustes | 9.2 |
+| 25 | Validación cruzada espacial: los modelos compiten con la nota honesta | 9.3 |
+| 20 | Optuna: afinar a todos los competidores | 9.4 |
+| 15 | SHAP: ¿por qué gana y qué explica cada modelo de árboles? | 9.5 |
 | 10 | Descanso | — |
-| 15 | Red neuronal simple contra XGBoost | 10.1 |
-| 30 | Red neuronal de grafos | 10.2 |
-| 30 | Demo final del producto | 10.3 y 10.4 |
-| 10 | Cierre del curso | 10.3 |
+| 15 | Red neuronal simple: un competidor más | 9.6 |
+| 25 | Red neuronal de grafos | 9.7 |
+| 25 | Demo final del producto | 9.8 y 9.9 |
+| 10 | Cierre del curso | 9.8 |
 
-**Por qué este reparto:** la estadística espacial tiene un día propio porque es lo que más valora el público de la Sociedad Ecuatoriana de Estadística, y porque Moran y el rezago espacial son la base del machine learning y de la red de grafos. La regresión kriging con random forest une la geoestadística con el machine learning dentro del mismo día 8, así que el salto al día 9 no se siente.
+**Por qué este reparto:** la estadística espacial tiene un día propio porque es lo que más valora el público de la Sociedad Ecuatoriana de Estadística, y porque Moran y el rezago espacial son la base del machine learning y de la red de grafos. El día 8 cierra con random forest, XGBoost y procesos gaussianos ya entrenados, y una primera comparación con el kriging; el día 9 los pone a competir con validación espacial, los afina con Optuna y los explica con SHAP.
 
 **Riesgos del calendario:**
 
-- El día 8 tiene dos temas grandes. Si el kriging se alarga, el bloque de random forest y XGBoost (9.2) pasa al inicio del día 9 y se recorta Optuna.
-- En el día 9, la red de grafos depende de que `torch_geometric` instale en Windows con Python 3.14. Probarlo antes; si falla, se usa el plan B de la sección 10.2.
+- El día 8 tiene dos temas grandes. Por eso el kriging va en versión corta (la nube del variograma, los tres modelos y el detalle de Quito quedan en el cuaderno, para casa). Si aun así se alarga, los procesos gaussianos pasan al inicio del día 9.
+- En el día 9, la red de grafos depende de que `torch_geometric` instale en Windows con Python 3.14. Probarlo antes; si falla, se usa el plan B de la sección 9.7.
 
 ## Módulo 6 · Accesibilidad y cobertura
 
@@ -282,9 +283,11 @@ Con los puntos (sin agregar por zonas) se pueden buscar **grupos densos**: lugar
 - Herramientas propuestas: `moran_global(variable, nivel, criterio_vecinos)`, `zonas_calientes(variable, nivel)`, `clusters_puntos(tipo_delito, tamano_minimo)`.
 - El agente no solo devuelve el número: lo explica en español sencillo ("I de Moran = 0,42, significativo: los robos simulados tienden a agruparse en parroquias vecinas").
 
-## Módulo 8 · Geoestadística
+## Módulo 8 · Geoestadística y machine learning espacial
 
-**Día 8 del curso · primera mitad de la clase.** La segunda mitad empieza el módulo 9.
+**Día 8 del curso · módulo completo.** Primera mitad: geoestadística (8.1 a 8.3). Segunda mitad: el espacio como variables y los primeros modelos (9.1 y 9.2), y la gran comparación (8.4).
+
+**Datos (decisión del 6 dic):** reales, no simulados. Normales climatológicas 1981–2010 de las estaciones del **INAMHI** (datos abiertos, CC-BY): lluvia en 312 estaciones y temperatura en 73 de Ecuador continental; altura SRTM en una malla de puntos; NASA POWER (modelo global) y CHIRPS (satélite, en Quito) para comparar. Todo con scripts reutilizables.
 
 ### 8.1 Antes de interpolar: tendencia y estacionariedad
 
@@ -306,7 +309,7 @@ Para verlo basta un gráfico: en el eje horizontal la coordenada (latitud o long
 
 #### A · Para la charla
 
-Tomamos la lluvia medida en estaciones de Quito (simuladas). Para cada par de estaciones calculamos dos cosas: qué tan lejos están y qué tan distinta fue su lluvia. Eso es la **semivarianza**:
+Tomamos la lluvia medida en las estaciones del INAMHI (reales). Para cada par de estaciones calculamos dos cosas: qué tan lejos están y qué tan distinta fue su lluvia. Eso es la **semivarianza**:
 
 ```latex
 \gamma(x_i, x_j) = \frac{1}{2}\,(z_i - z_j)^2
@@ -346,7 +349,7 @@ El **kriging** usa el variograma para estimar el valor en cualquier punto: les d
 - **En Python:** `pykrige.OrdinaryKriging` sobre una malla de puntos (no un raster, regla 10). Coordenadas en EPSG:32717.
 - **El mapa de incertidumbre es el mensaje central:** el script lo dice bien ("la varianza tiene que ser mínima donde tenemos información").
 - **Validar:** dejar fuera una estación, predecirla con las demás y repetir con todas (validación cruzada dejando uno fuera). El script lo menciona como pendiente; aquí se hace.
-- **Datos:** el script usa *meuse* (metales en un río de Países Bajos, viene con R). En el curso se usan estaciones simuladas de Ecuador, como la lluvia de Quito del blog.
+- **Datos:** el script usa *meuse* (metales en un río de Países Bajos, viene con R). En el curso se usan las estaciones reales del INAMHI.
 
 ### 8.4 Regresión kriging
 
@@ -371,12 +374,12 @@ Se suman y se obtiene una predicción mejor que cualquiera de las dos por separa
 
 ### 8.5 Desde el agente
 
-- Herramientas propuestas: `variograma(variable)`, `predecir_en_punto(variable, latitud, longitud)` (devuelve valor e incertidumbre), `mapa_kriging(variable)`.
-- Pregunta de ejemplo: "¿Cuánta lluvia simulada se estima en la EPN y qué tan segura es la estimación?".
+- Herramientas: `variograma(variable)`, `predecir_en_punto(variable, latitud, longitud)` (devuelve valor e incertidumbre), `mapa_kriging(variable)` y `comparar_modelos(variable)` (kriging frente a random forest, XGBoost y procesos gaussianos).
+- Pregunta de ejemplo: "¿Cuánta lluvia anual se estima en la EPN y qué tan segura es la estimación?".
 
-## Módulo 9 · Machine learning espacial
+## Módulo 9 · Machine learning, deep learning y cierre
 
-**Repartido en dos días:** 9.1 y 9.2 en la segunda mitad del día 8; 9.3, 9.4 y Optuna al inicio del día 9.
+**Las secciones 9.1 y 9.2 se ven en el día 8** (en el código, dentro del módulo 08), con la lluvia y la temperatura del INAMHI. **El día 9 es el módulo 09 completo** (9.3 a 9.9): validación espacial, Optuna, SHAP, red neuronal, red de grafos y cierre. *El antiguo módulo 10 quedó como 9.6 a 9.9.*
 
 ### 9.1 Convertir el espacio en variables
 
@@ -399,7 +402,7 @@ Un modelo de machine learning no "ve" el mapa: solo ve columnas. Nuestro trabajo
 - **Distancia al más cercano:** `gpd.sjoin_nearest(puntos, upc, distance_col="distancia_m")`, siempre en EPSG:32717 para que salga en metros.
 - **Cuidado con la fuga de información:** si el rezago se calcula con datos del periodo que se quiere predecir, el modelo "hace trampa". Las variables se calculan con el periodo anterior.
 
-### 9.2 El modelo: random forest y XGBoost
+### 9.2 Los modelos: random forest, XGBoost y procesos gaussianos
 
 #### A · Para la charla
 
@@ -407,15 +410,18 @@ Un modelo de machine learning no "ve" el mapa: solo ve columnas. Nuestro trabajo
 - **Random forest:** muchos árboles que votan; cada uno ve una parte distinta de los datos.
 - **XGBoost:** árboles en fila, donde cada uno corrige los errores del anterior.
 
-> **Gancho:** "Random forest es una asamblea barrial: todos opinan y gana la mayoría. XGBoost es la reunión de directiva: cada uno arregla lo que el anterior dejó mal."
+- **Procesos gaussianos** (*decisión del 6 dic*): el kriging visto como machine learning. Con solo las coordenadas, es el mismo kriging; con más variables (la altura), aprende como un modelo y además dice **qué tan seguro** está, cosa que los árboles no hacen.
+
+> **Gancho:** "Random forest es una asamblea barrial: todos opinan y gana la mayoría. XGBoost es la reunión de directiva: cada uno arregla lo que el anterior dejó mal. Y el proceso gaussiano es el kriging que fue a la universidad."
 
 #### B · Para el expositor
 
-- **Librerías:** `sklearn.ensemble.RandomForestRegressor` y `xgboost.XGBRegressor`.
-- **Objetivo sugerido:** la tasa de delitos simulados por parroquia, o si una celda de la malla tendrá al menos un incidente el próximo mes (clasificación).
-- **Ajuste de hiperparámetros:** `optuna` busca la mejor combinación probando de forma inteligente, no al azar. Se ve en el día 9, después de la validación espacial, con pocas pruebas (20 a 30) para que corra en minutos.
+- **Librerías:** `sklearn.ensemble.RandomForestRegressor`, `xgboost.XGBRegressor` y `sklearn.gaussian_process.GaussianProcessRegressor` (sin librerías nuevas).
+- **Objetivo en el día 8:** la lluvia y la temperatura del INAMHI, con este, norte, altura y rezago espacial (promedio de las estaciones vecinas, sin la propia). Medición del 6 dic, validación cruzada de 10 grupos: **lluvia** → gana el kriging (342 mm; random forest 360, XGBoost 377, procesos gaussianos 376): con solo la ubicación, el kriging basta. **Temperatura** → gana el machine learning con la altura (procesos gaussianos 0,64 °C, XGBoost 0,71, random forest 0,75; kriging 1,93). Esa es la lección del día.
+- **Lección extra:** los modelos de árboles no extrapolan (en la cumbre más alta de la malla, el random forest repite lo más frío que vio).
+- **Ajuste de hiperparámetros:** `optuna` se ve en el día 9 (9.4), para afinar a todos los competidores.
 
-### 9.3 Validación cruzada espacial
+### 9.3 Validación cruzada espacial: los modelos compiten
 
 #### A · Para la charla
 
@@ -429,9 +435,17 @@ La solución es separar por **zonas**: entrenamos con unos cantones y probamos e
 
 - **En Python:** `sklearn.model_selection.GroupKFold` usando el cantón (o bloques de una malla) como grupo **\[Roberts et al., 2017\]**.
 - **Mensaje clave:** mostrar en clase las dos notas, la aleatoria y la espacial. La espacial casi siempre es peor y es la honesta. Esa diferencia es el aprendizaje del módulo.
+- **La competencia:** kriging, random forest, XGBoost, procesos gaussianos y (en 9.6) la red neuronal, todos con la misma validación espacial. Una tabla con la nota aleatoria y la espacial de cada uno.
 - **Conexión con el módulo 7:** la causa es la autocorrelación espacial; puntos cercanos se parecen.
 
-### 9.4 Explicar el modelo con SHAP
+### 9.4 Optuna: afinar a todos los competidores
+
+- **Para la charla:** cada modelo tiene perillas (profundidad de los árboles, tasa de aprendizaje, cuántos árboles). Optuna prueba combinaciones de forma inteligente, aprendiendo de las pruebas anteriores, no al azar.
+- **Para el expositor:** un estudio de Optuna por modelo, con la **validación espacial** como nota (si se afina con la nota aleatoria, se afina para hacer trampa); 20 a 30 pruebas por modelo para que corra en minutos. Se compara la tabla de la competencia antes y después de afinar.
+
+> **Gancho:** "Optuna es el mecánico que ajusta el carro antes de la carrera: no cambia el carro, le saca lo mejor."
+
+### 9.5 Explicar el modelo con SHAP
 
 #### A · Para la charla
 
@@ -444,16 +458,9 @@ La solución es separar por **zonas**: entrenamos con unos cantones y probamos e
 - **En Python:** `shap.TreeExplainer(modelo)`; gráfico resumen y un mapa con el valor SHAP de la variable principal por parroquia.
 - **Advertencia:** SHAP explica el modelo, no la realidad. Que la distancia a la UPC pese mucho no prueba que la UPC cause menos delitos.
 
-### 9.5 Desde el agente
+- **Comparar modelos de árboles:** SHAP del random forest y de XGBoost lado a lado: ¿explican lo mismo con las mismas variables?
 
-- Herramientas propuestas: `entrenar_modelo_riesgo()`, `predecir_riesgo(parroquia)`, `explicar_prediccion(parroquia)`.
-- Pregunta de ejemplo: "¿Qué parroquias tienen más riesgo simulado el próximo mes y qué lo explica?".
-
-## Módulo 10 · Deep learning y cierre
-
-**Día 9 del curso · segunda mitad de la clase,** después de la validación espacial y SHAP.
-
-### 10.1 Red neuronal: qué se ajusta y para qué
+### 9.6 Red neuronal: un competidor más
 
 #### A · Para la charla
 
@@ -472,9 +479,9 @@ Una **red neuronal** es una cadena de capas; cada capa mezcla las variables y pa
 
 - **En Python:** un perceptrón multicapa en `torch` con las mismas variables del módulo 9 y la misma validación espacial, para comparar en igualdad de condiciones.
 - **Ser honesto:** en datos de tabla (filas y columnas) los modelos de árboles suelen ganarle a la red neuronal **\[Grinsztajn et al., 2022\]**. Si en clase gana XGBoost, ese es el mensaje, no un fracaso.
-- **Optuna** sirve igual que en el módulo 9 para buscar las perillas.
+- **Optuna** sirve igual que en 9.4 para buscar las perillas.
 
-### 10.2 Redes neuronales sobre grafos (GNN)
+### 9.7 Redes neuronales sobre grafos (GNN)
 
 #### A · Para la charla
 
@@ -487,12 +494,12 @@ Las parroquias y sus vecinas forman un **grafo**: cada parroquia es un nodo y ca
 
 #### B · Para el expositor
 
-- **Modelo:** GCN (red convolucional de grafos) **\[Kipf y Welling, 2017\]**. Cada capa es, en esencia, un rezago espacial (módulo 9) seguido de una transformación aprendida. Esa conexión cierra el arco del curso: pesos espaciales → Moran → rezago → GNN.
+- **Modelo:** GCN (red convolucional de grafos) **\[Kipf y Welling, 2017\]**. Cada capa es, en esencia, un rezago espacial (9.1) seguido de una transformación aprendida. Esa conexión cierra el arco del curso: pesos espaciales → Moran → rezago → GNN.
 - **Librería:** `torch_geometric` (`GCNConv`). El grafo sale de `libpysal.weights.Queen` convertido a lista de aristas.
 - **Riesgo técnico:** `torch_geometric` puede no tener versión lista para Python 3.14 en Windows. Plan B (regla 15): escribir la capa GCN a mano en `torch` puro con la matriz de vecindad normalizada; son unas 15 líneas y además enseña qué hace por dentro. Probar la instalación antes del curso.
 - **Tamaño del problema:** unas 1.000 parroquias en Ecuador; corre en CPU en segundos. No hace falta GPU.
 
-### 10.3 Cierre: de la pregunta al producto
+### 9.8 Cierre: de la pregunta al producto
 
 #### A · Para la charla
 
@@ -500,7 +507,7 @@ Demo final con el agente, recorriendo el curso con preguntas encadenadas:
 
 1. "¿Dónde se concentran los incidentes simulados?" (módulos 2 y 7).
 2. "¿Qué zonas quedan a más de 15 minutos a pie de una UPC?" (módulo 6).
-3. "¿Qué parroquias tienen más riesgo el próximo mes y por qué?" (módulos 9 y 10).
+3. "¿Qué modelo estima mejor la lluvia o el riesgo, y por qué?" (módulos 8 y 9).
 4. "Arma un resumen para el jefe con mapa." (módulos 4 y 5).
 
 > **Gancho:** "Empezamos contando puntos en un mapa y terminamos con un analista que no duerme. El que decide sigue siendo usted."
@@ -511,10 +518,10 @@ Demo final con el agente, recorriendo el curso con preguntas encadenadas:
 - **Entregable sugerido:** cada alumno deja funcionando una herramienta nueva del agente con su prueba.
 - **Recordar la regla 8:** todo con datos simulados y fuentes públicas.
 
-### 10.4 Desde el agente
+### 9.9 Desde el agente
 
-- Herramientas propuestas: `comparar_modelos()` (árboles vs. red vs. GNN con validación espacial), `riesgo_por_vecindad(parroquia)`.
-- Pregunta de ejemplo: "¿Qué modelo predice mejor el riesgo simulado y por cuánto?".
+- Herramientas propuestas: `competencia_modelos()` (kriging, árboles, procesos gaussianos, red y GNN con validación espacial), `explicar_prediccion(...)` (SHAP) y `riesgo_por_vecindad(parroquia)`.
+- Pregunta de ejemplo: "¿Qué modelo predice mejor y por cuánto, con la nota honesta?".
 
 ## 11 · Correcciones, decisiones y fuentes
 
@@ -535,7 +542,7 @@ Demo final con el agente, recorriendo el curso con preguntas encadenadas:
 
 ### 11.2 Decisiones pendientes para Ricardo
 
-1. **Datos del módulo 8:** ¿estaciones simuladas de lluvia en Quito (como el blog) o alguna otra variable continua?
+1. ~~**Datos del módulo 8**~~ · *Resuelto el 6 dic:* estaciones reales del INAMHI (lluvia y temperatura), con NASA POWER y CHIRPS para comparar.
 2. **Objetivo del módulo 9:** ¿tasa por parroquia (regresión) o "habrá incidente en la celda" (clasificación)?
 3. **GNN:** ¿se prueba `torch_geometric` en tu máquina antes del curso o se va directo al plan B en `torch` puro?
 4. **Red vial del módulo 6:** ¿se descarga una vez de OpenStreetMap y se guarda en `datos/generados`, o se usa solo la descarga en vivo para la demo?

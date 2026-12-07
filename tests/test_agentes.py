@@ -37,7 +37,7 @@ def test_sin_clave_no_hay_modelo(monkeypatch):
 
 def test_almacen_guarda_el_mapa_y_rotula_los_datos():
     herramientas = {h.name: h for h in ga.herramientas_para_agente()}
-    assert set(herramientas) == set(POR_NOMBRE)                      # mismas 18, mismos nombres
+    assert set(herramientas) == set(POR_NOMBRE)                      # mismas 22, mismos nombres
     assert herramientas["calcular_tasa"].description == POR_NOMBRE["calcular_tasa"].description
     turno = ga.turno_nuevo()
     mensaje = herramientas["mostrar_mapa_provincia"].invoke(
@@ -116,13 +116,14 @@ def test_coordinador_delega_y_el_mapa_llega(tmp_path):
 
 def test_especialistas_con_sus_herramientas():
     from geoia.tools import (HERRAMIENTAS_ACCESIBILIDAD, HERRAMIENTAS_DATOS,
-                             HERRAMIENTAS_ESTADISTICA)
+                             HERRAMIENTAS_ESTADISTICA, HERRAMIENTAS_GEOESTADISTICA)
 
-    assert list(ga.ESPECIALISTAS) == ["datos_y_mapas", "accesibilidad", "estadistica_espacial"]
+    assert list(ga.ESPECIALISTAS) == ["datos_y_mapas", "accesibilidad", "estadistica_espacial",
+                                      "geoestadistica"]
     assert len(HERRAMIENTAS_DATOS) == 11 and len(HERRAMIENTAS_ACCESIBILIDAD) == 4
-    assert len(HERRAMIENTAS_ESTADISTICA) == 3
+    assert len(HERRAMIENTAS_ESTADISTICA) == 3 and len(HERRAMIENTAS_GEOESTADISTICA) == 4
     for fabrica in (ga.crear_especialista_datos, ga.crear_especialista_accesibilidad,
-                    ga.crear_especialista_estadistica):
+                    ga.crear_especialista_estadistica, ga.crear_especialista_geoestadistica):
         assert "tools" in fabrica(_ensayo(("responder", "ok"))).get_graph().nodes
 
 
@@ -155,6 +156,22 @@ def test_coordinador_delega_en_estadistica_espacial():
     assert [(ll.herramienta, ll.especialista) for ll in respuesta.llamadas] == [
         ("moran_global", "estadistica_espacial")]
     assert "I de Moran" in respuesta.llamadas[0].resumen
+
+
+def test_coordinador_delega_en_geoestadistica():
+    pregunta = "¿Cuánta lluvia anual se estima en la EPN y qué tan segura es la estimación?"
+    coordinador = ga.crear_coordinador(
+        _ensayo(("herramienta", "geoestadistica", {"pregunta": pregunta}),
+                ("responder", "Unos 1 165 mm al año.")),
+        modelo_especialista=_ensayo(
+            ("herramienta", "predecir_en_punto",
+             {"variable": "lluvia", "latitud": -0.2105, "longitud": -78.4889}),
+            ("responder", "Se estiman 1 165 mm, más o menos 196 mm.")))
+    respuesta = ga.preguntar(coordinador, pregunta, ga.nueva_conversacion(), registrar=False)
+    assert respuesta.error is None
+    assert [(ll.herramienta, ll.especialista) for ll in respuesta.llamadas] == [
+        ("predecir_en_punto", "geoestadistica")]
+    assert "IÑAQUITO" in respuesta.llamadas[0].resumen
 
 
 def test_registrar_un_especialista_nuevo_sin_tocar_el_coordinador():

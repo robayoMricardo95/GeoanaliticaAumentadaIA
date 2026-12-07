@@ -632,11 +632,13 @@ gb.mostrar_revision(PAGINAS / PAGINA);
 md("""
 ## 6. La página del Asistente
 
-Queda lista y vacía: en el módulo 05 se vuelve el chat. Sin clave, explica cómo activarla.
+Queda lista: en el módulo 05 se vuelve el chat. Sin clave, explica cómo activarla; con clave, ya
+muestra el chat.
 """)
 py("""
 asistente = AppTest.from_file(str(PAGINAS / "05_asistente.py"), default_timeout=60).run()
-print(asistente.info[0].value)
+# Sin clave, la página muestra un aviso; con clave, ya muestra el chat (módulo 05).
+print(asistente.info[0].value if asistente.info else "Hay clave de Claude: la página ya muestra el chat.")
 """)
 
 # ============================================================== §7 · Taller

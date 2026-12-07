@@ -61,6 +61,8 @@ def dibujar(artefactos, clave: str):
                       key=f"{clave}_{i}")
         elif hasattr(artefacto, "columns"):
             st.dataframe(artefacto, hide_index=True, width="stretch")
+        elif hasattr(artefacto, "savefig"):                 # gráficos (variograma, módulo 08)
+            st.pyplot(artefacto)
 
 
 def volver_a_ejecutar(llamadas) -> list:

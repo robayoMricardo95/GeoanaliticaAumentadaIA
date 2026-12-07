@@ -132,8 +132,8 @@ def main() -> None:
         f"[portal de datos abiertos del Ecuador]({PAGINA}). Licencia Creative Commons Atribución "
         "(CC-BY).\n"
         f"- **Meses**: {', '.join(m for m, _ in meses)}.\n"
-        f"- **Cifras**: {total:,} emergencias en {conteo['codigo_parroquia'].nunique():,} "
-        "parroquias.\n".replace(",", " ")
+        f"- **Cifras**: {total:_} emergencias en {conteo['codigo_parroquia'].nunique():_} "
+        "parroquias.\n".replace("_", " ")
         + "- **Qué es**: emergencias **coordinadas** por el ECU 911 (llamadas y alertas atendidas), "
         "contadas por la parroquia donde se generó la alerta. No es lo mismo que delitos "
         "denunciados: depende de quién llama y de dónde hay cobertura.\n"

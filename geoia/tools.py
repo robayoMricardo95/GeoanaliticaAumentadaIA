@@ -16,8 +16,11 @@ Módulo 03 · tratamiento de datos: ``contar_calidad_coordenadas``, ``estandariz
 Módulo 06 · accesibilidad: ``ruta_mas_corta``, ``isocrona``, ``poblacion_cubierta`` y
 ``zonas_desatendidas``.
 Módulo 07 · estadística espacial: ``moran_global``, ``zonas_calientes`` y ``clusters_puntos``.
-``HERRAMIENTAS_DATOS`` (11), ``HERRAMIENTAS_ACCESIBILIDAD`` (4) y ``HERRAMIENTAS_ESTADISTICA`` (3)
-son las de cada especialista; todas se reúnen en ``HERRAMIENTAS`` (18).
+Módulo 08 · geoestadística y machine learning espacial: ``variograma``, ``predecir_en_punto``,
+``mapa_kriging`` y ``comparar_modelos``.
+``HERRAMIENTAS_DATOS`` (11), ``HERRAMIENTAS_ACCESIBILIDAD`` (4), ``HERRAMIENTAS_ESTADISTICA`` (3)
+y ``HERRAMIENTAS_GEOESTADISTICA`` (4) son las de cada especialista; todas se reúnen en
+``HERRAMIENTAS`` (22).
 """
 
 from __future__ import annotations
@@ -653,6 +656,133 @@ def clusters_puntos(tipo_delito: str | None = None, tamano_minimo: int = 100):
             "EPSG:32717."), mapa
 
 
+# ---------------------------------------------------------------------------
+# Módulo 08 · Geoestadística
+# ---------------------------------------------------------------------------
+
+VariableClima = Literal["lluvia", "temperatura"]
+ModeloVariograma = Literal["esferico", "exponencial", "gaussiano"]
+
+
+class _ParametrosVariograma(BaseModel):
+    variable: VariableClima = Field(default="lluvia", description="'lluvia' (total anual, mm) o "
+                                    "'temperatura' (media anual, °C).")
+    modelo: ModeloVariograma = Field(default="esferico", description="Curva que se ajusta: "
+                                     "'esferico', 'exponencial' o 'gaussiano'.")
+
+
+@tool("variograma", args_schema=_ParametrosVariograma, response_format="content_and_artifact")
+@_de_solo_lectura
+def variograma(variable: str = "lluvia", modelo: str = "esferico"):
+    """Calcula y dibuja el variograma de la lluvia o la temperatura de las estaciones del INAMHI
+    (Ecuador continental, normal 1981–2010): hasta qué distancia se parecen las estaciones
+    vecinas (rango), la meseta y la pepita, explicados en español sencillo."""
+    from geoia import geoestadistica as gg
+
+    try:
+        resultado = gg.variograma(variable, modelo)
+        figura = gg.grafico_variograma(resultado)
+    except ErrorGeoIA as error:
+        return str(error), None
+    return (f"Variograma de la {gg.VARIABLES[variable][2]} con {resultado['estaciones']} "
+            f"estaciones del INAMHI (datos reales, normal 1981–2010). "
+            f"{resultado['interpretacion']} Meseta total = meseta parcial "
+            f"({gg._coma(resultado['meseta_parcial'])}) + pepita. Distancias medidas en metros "
+            "(EPSG:32717)."), figura
+
+
+class _ParametrosPunto(BaseModel):
+    variable: VariableClima = Field(description="'lluvia' (total anual, mm) o 'temperatura' "
+                                    "(media anual, °C).")
+    latitud: float = Field(ge=-5.1, le=1.6, description="Latitud en grados (Ecuador continental: "
+                           "-5,0 a 1,5). Ejemplo: la EPN de Quito es -0.2105.")
+    longitud: float = Field(ge=-81.2, le=-75.1, description="Longitud en grados (Ecuador "
+                            "continental: -81,1 a -75,2). Ejemplo: la EPN es -78.4889.")
+
+
+@tool("predecir_en_punto", args_schema=_ParametrosPunto)
+@_de_solo_lectura
+def predecir_en_punto(variable: str, latitud: float, longitud: float) -> str:
+    """Estima con kriging la lluvia anual o la temperatura media en un punto de Ecuador
+    continental donde no hay estación, y dice qué tan segura es la estimación (más o menos e
+    intervalo de 95 %) y cuál es la estación del INAMHI más cercana."""
+    from geoia import geoestadistica as gg
+
+    try:
+        r = gg.predecir_en_punto(variable, latitud, longitud)
+    except ErrorGeoIA as error:
+        return str(error)
+    return (f"{r['interpretacion']} Método: kriging ordinario esférico con las estaciones del "
+            "INAMHI (datos reales).")
+
+
+class _ParametrosMapaKriging(BaseModel):
+    variable: VariableClima = Field(default="lluvia", description="'lluvia' o 'temperatura'.")
+    mostrar: Literal["prediccion", "incertidumbre"] = Field(
+        default="prediccion", description="'prediccion' (cuánto se estima) o 'incertidumbre' (qué "
+        "tan seguro está el kriging en cada punto).")
+
+
+@tool("mapa_kriging", args_schema=_ParametrosMapaKriging, response_format="content_and_artifact")
+@_de_solo_lectura
+def mapa_kriging(variable: str = "lluvia", mostrar: str = "prediccion"):
+    """Dibuja el mapa de kriging de la lluvia anual o la temperatura media en Ecuador continental
+    (malla de puntos cada 10 km): la predicción o su incertidumbre, con las estaciones del INAMHI
+    encima."""
+    from geoia import geoestadistica as gg
+
+    try:
+        resultado = gg.kriging(variable)
+        mapa = gg.mapa_kriging(resultado, mostrar)
+    except ErrorGeoIA as error:
+        return str(error), None
+    unidad = gg.VARIABLES[variable][1]
+    cerca = resultado.loc[resultado["distancia_estacion_km"] < 5, "desviacion"].mean()
+    lejos = resultado.loc[resultado["distancia_estacion_km"] > 40, "desviacion"].mean()
+    resumen = gg.validacion_cruzada(variable).attrs["resumen"].set_index("metodo")
+    decimales = 0 if variable == "lluvia" else 1
+    return (f"Mapa de {'la ' + gg.VARIABLES[variable][2] + ' estimada' if mostrar == 'prediccion' else 'incertidumbre del kriging'} "
+            f"en {len(resultado)} puntos (kriging ordinario, estaciones del INAMHI, normal "
+            f"1981–2010). Estimado: de {gg._coma(resultado['prediccion'].min(), decimales)} a "
+            f"{gg._coma(resultado['prediccion'].max(), decimales)} {unidad}. La incertidumbre es "
+            f"de ±{gg._coma(cerca, decimales)} {unidad} cerca de una estación y de "
+            f"±{gg._coma(lejos, decimales)} {unidad} lejos (a más de 40 km). En validación cruzada "
+            f"el kriging se equivoca en promedio "
+            f"{gg._coma(resumen.loc['kriging', 'error_medio_absoluto'], decimales)} {unidad}."), mapa
+
+
+class _ParametrosComparar(BaseModel):
+    variable: VariableClima = Field(default="lluvia", description="'lluvia' (total anual, mm) o "
+                                    "'temperatura' (media anual, °C).")
+
+
+@tool("comparar_modelos", args_schema=_ParametrosComparar, response_format="content_and_artifact")
+@_de_solo_lectura
+def comparar_modelos(variable: str = "lluvia"):
+    """Compara qué método estima mejor la lluvia o la temperatura de las estaciones del INAMHI
+    en validación cruzada: kriging, estación más cercana, regresión kriging, random forest,
+    XGBoost y procesos gaussianos (con este, norte, altura y rezago espacial). Devuelve la tabla
+    de errores y explica quién gana y por qué."""
+    from geoia import geoestadistica as gg
+
+    try:
+        tabla = gg.comparar_modelos_ml(variable)
+    except ErrorGeoIA as error:
+        return str(error), None
+    unidad = gg.VARIABLES[variable][1]
+    decimales = 0 if variable == "lluvia" else 2
+    filas = "; ".join(f"{n}: {gg._coma(e, decimales)} {unidad}"
+                      for n, e in zip(tabla["nombre"], tabla["error_medio_absoluto"]))
+    explicacion = ("Con la lluvia manda la ubicación (la vertiente), y la altura casi no ayuda: el "
+                   "kriging basta." if variable == "lluvia" else
+                   "Con la temperatura manda la altura: los modelos que la usan bajan el error a "
+                   "menos de la mitad que el kriging solo.")
+    return (f"Error medio absoluto en validación cruzada de {tabla.attrs['grupos']} grupos "
+            f"({gg.VARIABLES[variable][2]}, estaciones reales del INAMHI): {filas}. Gana: "
+            f"{gg.NOMBRES_METODOS[tabla.attrs['ganador']]}. {explicacion} Es una validación al "
+            "azar; la nota honesta (validación espacial) llega en el módulo 09."),         tabla[["nombre", "error_medio_absoluto"]].round(decimales)
+
+
 #: Herramientas del especialista "datos y mapas" (módulos 01 a 03).
 HERRAMIENTAS_DATOS = [
     listar_provincias,
@@ -676,12 +806,16 @@ HERRAMIENTAS_ACCESIBILIDAD = [ruta_mas_corta, isocrona, poblacion_cubierta, zona
 #: Herramientas del especialista "estadística espacial" (módulo 07).
 HERRAMIENTAS_ESTADISTICA = [moran_global, zonas_calientes, clusters_puntos]
 
+#: Herramientas del especialista "geoestadística" (módulo 08).
+HERRAMIENTAS_GEOESTADISTICA = [variograma, predecir_en_punto, mapa_kriging, comparar_modelos]
+
 #: Todas las herramientas registradas (el agente único las usa todas).
-HERRAMIENTAS = HERRAMIENTAS_DATOS + HERRAMIENTAS_ACCESIBILIDAD + HERRAMIENTAS_ESTADISTICA
+HERRAMIENTAS = (HERRAMIENTAS_DATOS + HERRAMIENTAS_ACCESIBILIDAD + HERRAMIENTAS_ESTADISTICA
+                + HERRAMIENTAS_GEOESTADISTICA)
 
 for _herramienta in HERRAMIENTAS:
     # Si el agente manda parámetros inválidos, responde con un mensaje en vez de fallar.
     _herramienta.handle_validation_error = _mensaje_validacion
 
 __all__ = ["HERRAMIENTAS", "HERRAMIENTAS_ACCESIBILIDAD", "HERRAMIENTAS_DATOS",
-           "HERRAMIENTAS_ESTADISTICA"]
+           "HERRAMIENTAS_ESTADISTICA", "HERRAMIENTAS_GEOESTADISTICA"]

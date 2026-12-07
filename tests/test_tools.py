@@ -25,7 +25,9 @@ def test_herramientas_registradas():
                              "geocodificar_direccion"]
     assert nombres[11:15] == ["ruta_mas_corta", "isocrona", "poblacion_cubierta",
                               "zonas_desatendidas"]                     # módulo 06
-    assert nombres[15:] == ["moran_global", "zonas_calientes", "clusters_puntos"]   # módulo 07
+    assert nombres[15:18] == ["moran_global", "zonas_calientes", "clusters_puntos"]  # módulo 07
+    assert nombres[18:] == ["variograma", "predecir_en_punto", "mapa_kriging",
+                            "comparar_modelos"]                         # módulo 08
     for herramienta in HERRAMIENTAS:
         assert herramienta.description.strip()
         assert herramienta.args_schema is not None
