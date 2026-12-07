@@ -26,15 +26,15 @@ PAUSA_REVELACION = 12  # con "Avanzar solo": segundos que se muestra el resultad
 
 TABLAS = [
     """CREATE TABLE IF NOT EXISTS estado (
-        clave TEXT PRIMARY KEY, edicion TEXT, banco TEXT, indice INTEGER, inicio REAL, fase TEXT)""",
+        clave TEXT PRIMARY KEY, edicion TEXT, banco TEXT, indice INTEGER, inicio DOUBLE PRECISION, fase TEXT)""",
     """CREATE TABLE IF NOT EXISTS participantes (
-        edicion TEXT, apodo TEXT, creado REAL, PRIMARY KEY (edicion, apodo))""",
+        edicion TEXT, apodo TEXT, creado DOUBLE PRECISION, PRIMARY KEY (edicion, apodo))""",
     """CREATE TABLE IF NOT EXISTS respuestas (
-        edicion TEXT, banco TEXT, indice INTEGER, apodo TEXT, opcion INTEGER, segundos REAL,
-        correcta INTEGER, puntos INTEGER, momento REAL,
+        edicion TEXT, banco TEXT, indice INTEGER, apodo TEXT, opcion INTEGER, segundos DOUBLE PRECISION,
+        correcta INTEGER, puntos INTEGER, momento DOUBLE PRECISION,
         PRIMARY KEY (edicion, banco, indice, apodo))""",
     """CREATE TABLE IF NOT EXISTS palabras (
-        edicion TEXT, banco TEXT, indice INTEGER, apodo TEXT, texto TEXT, momento REAL,
+        edicion TEXT, banco TEXT, indice INTEGER, apodo TEXT, texto TEXT, momento DOUBLE PRECISION,
         PRIMARY KEY (edicion, banco, indice, apodo))""",
 ]
 

@@ -1364,3 +1364,7 @@ Formato: **fecha · módulo · qué cambió · por qué** (constitución, regla 
 - `almacen.py`: si no hay `secrets.toml`, lee `CLAVE_PRESENTADOR` y `BASE_DE_DATOS_URL` de las variables de entorno (la configuración de la Web App). Nuevas funciones `borrar_edicion` y `ediciones`.
 - **Resultados → 🗑 Borrar una edición** (barra lateral): borra participantes, respuestas y nubes de una edición, pidiendo escribir su nombre para confirmar.
 - **`admin/admin_concurso.ipynb`** (fuera de GitHub, en `.gitignore` junto con su conexión): participantes y perfil, cada respuesta con su pregunta y puntos, podio por juego y total, aciertos por pregunta y respuestas abiertas; filtra el horario de clase (19:00–21:30, hora de Ecuador).
+
+## 2026-12-07 · Concurso · Corrección: precisión de la hora en PostgreSQL
+
+- En Azure, el participante veía `StreamlitValueOutOfRangeError` en la barra de tiempo y el reloj del presentador marcaba más segundos de los que tenía la pregunta. Causa: las columnas de tiempo se crearon como `REAL`, que en PostgreSQL guarda solo unos 7 dígitos; la hora en segundos (10 dígitos) se redondeaba hasta en un minuto. En SQLite no pasaba. Se cambiaron a `DOUBLE PRECISION` en la base de Azure y en `almacen.py`, y la barra del participante queda siempre entre 0 y 1. Redesplegado.

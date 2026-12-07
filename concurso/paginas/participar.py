@@ -62,7 +62,7 @@ def juego():
 
     if almacen.es_nube(pregunta):                   # pregunta abierta: nube de palabras
         if fase == "pregunta" and mia is None:
-            st.progress(restante / pregunta.get("segundos", 20), text=f"⏱ {restante:.0f} s" if restante > 0 else "⏱ Tiempo cumplido: aún puede responder")
+            st.progress(min(1.0, max(0.0, restante / pregunta.get("segundos", 20))), text=f"⏱ {restante:.0f} s" if restante > 0 else "⏱ Tiempo cumplido: aún puede responder")
             with st.form(f"nube{est['indice']}", clear_on_submit=True):
                 texto = st.text_input("Su respuesta (una o pocas palabras)", max_chars=40)
                 if st.form_submit_button("Enviar", type="primary", width="stretch") and texto.strip():
@@ -78,7 +78,7 @@ def juego():
         return
 
     if fase == "pregunta" and mia is None:
-        st.progress(restante / pregunta.get("segundos", 20), text=f"⏱ {restante:.0f} s" if restante > 0 else "⏱ Tiempo cumplido: aún puede responder")
+        st.progress(min(1.0, max(0.0, restante / pregunta.get("segundos", 20))), text=f"⏱ {restante:.0f} s" if restante > 0 else "⏱ Tiempo cumplido: aún puede responder")
         for i, texto in enumerate(pregunta["opciones"]):
             if i % 2 == 0:                          # dos opciones por fila, en el mismo orden que el proyector
                 columnas = st.columns(2)
