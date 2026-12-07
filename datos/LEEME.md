@@ -16,6 +16,7 @@
 | `publicos/Elevacion/` | Altura del terreno (SRTM) en una malla de puntos cada 10 km de Ecuador continental (módulo 08) |
 | `publicos/NASA_POWER/` | Lluvia de un **modelo** global (NASA POWER) en las estaciones del INAMHI (módulo 08) |
 | `publicos/CHIRPS/` | Lluvia **satelital** (CHIRPS) en las estaciones de Quito (módulo 08) |
+| `publicos/Iowa/` | Ventas **reales** de licor por tienda de Iowa, EE. UU. (2025, datos abiertos CC BY 4.0), ubicadas con Nominatim, y población por condado (módulo 09) |
 | `publicos/Nominatim/` | Resultados guardados de la demo de geocodificación (módulo 03) |
 | `generados/` | Copias de trabajo que crea `geoia` (no se suben; se regeneran solas) |
 

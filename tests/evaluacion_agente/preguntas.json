@@ -199,5 +199,29 @@
     "parametros_esperados": {
       "variable": "temperatura"
     }
+  },
+  {
+    "modulo": "09",
+    "pregunta": "¿Qué modelo predice mejor la tasa de emergencias de seguridad del ECU 911, con la nota honesta?",
+    "herramienta_esperada": "competencia_modelos",
+    "parametros_esperados": {
+      "categoria": "seguridad"
+    }
+  },
+  {
+    "modulo": "09",
+    "pregunta": "¿Por qué el modelo predice una tasa alta de emergencias en Tababela?",
+    "herramienta_esperada": "explicar_prediccion",
+    "parametros_esperados": {
+      "parroquia": "Tababela"
+    }
+  },
+  {
+    "modulo": "09",
+    "pregunta": "¿Cómo está Tababela frente a sus parroquias vecinas?",
+    "herramienta_esperada": "riesgo_por_vecindad",
+    "parametros_esperados": {
+      "parroquia": "Tababela"
+    }
   }
 ]

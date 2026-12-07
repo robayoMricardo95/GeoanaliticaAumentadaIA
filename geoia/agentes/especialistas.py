@@ -5,7 +5,8 @@ Módulo 05: el agente único (para entender el ciclo) y el especialista "datos y
 herramientas de rutas, isócronas y cobertura. Módulo 07: el especialista "estadística espacial",
 con 3 herramientas (Moran, zonas calientes y grupos de puntos). Módulo 08: el especialista
 "geoestadística", con 4 herramientas (variograma, predicción en un punto, mapa de kriging y
-comparación con random forest, XGBoost y procesos gaussianos). Los
+comparación con random forest, XGBoost y procesos gaussianos). Módulo 09: el especialista
+"modelos predictivos", con 3 herramientas (competencia con la nota honesta, SHAP y vecindad). Los
 módulos siguientes agregan los
 suyos al registro ``ESPECIALISTAS`` sin tocar el coordinador.
 """
@@ -19,12 +20,13 @@ from geoia.agentes.instrucciones import (INSTRUCCIONES_AGENTE,
                                         INSTRUCCIONES_ESPECIALISTA_ACCESIBILIDAD,
                                         INSTRUCCIONES_ESPECIALISTA_DATOS,
                                         INSTRUCCIONES_ESPECIALISTA_ESTADISTICA,
-                                        INSTRUCCIONES_ESPECIALISTA_GEOESTADISTICA)
+                                        INSTRUCCIONES_ESPECIALISTA_GEOESTADISTICA,
+                                        INSTRUCCIONES_ESPECIALISTA_MODELOS)
 from geoia.agentes.modelo import crear_modelo
 
 
 def crear_agente_unico(modelo=None, checkpointer=None):
-    """Crea un agente con todas las herramientas del curso (22): el ciclo pensar → herramienta → responder.
+    """Crea un agente con todas las herramientas del curso (25): el ciclo pensar → herramienta → responder.
 
     Parámetros:
         modelo: un modelo de lenguaje (por defecto, Claude con ``MODELO_COORDINADOR``); en
@@ -126,6 +128,21 @@ def crear_especialista_geoestadistica(modelo=None):
                         name="geoestadistica")
 
 
+def crear_especialista_modelos(modelo=None):
+    """Crea el especialista "modelos predictivos" con las 3 herramientas del módulo 09.
+
+    Ejemplo:
+        >>> especialista = crear_especialista_modelos()  # doctest: +SKIP
+    """
+    from geoia.tools import HERRAMIENTAS_MODELOS
+
+    return create_agent(modelo if modelo is not None else crear_modelo("especialista"),
+                        herramientas_para_agente(HERRAMIENTAS_MODELOS,
+                                                 especialista="modelos_predictivos"),
+                        system_prompt=INSTRUCCIONES_ESPECIALISTA_MODELOS,
+                        name="modelos_predictivos")
+
+
 #: Registro de especialistas: nombre de la herramienta del coordinador → (descripción, fábrica).
 #: Los módulos 07 (estadística espacial) y 09 (predicción) agregan aquí los suyos.
 ESPECIALISTAS = {
@@ -161,8 +178,15 @@ ESPECIALISTAS = {
         "coordenadas.",
         crear_especialista_geoestadistica,
     ),
+    "modelos_predictivos": (
+        "Especialista en modelos predictivos con datos reales del ECU 911: qué modelo predice "
+        "mejor la tasa de emergencias por parroquia con la nota honesta (validación espacial), "
+        "por qué una parroquia sale alta o baja (SHAP) y cómo se compara con sus vecinas (red de "
+        "grafos). Pásale la pregunta completa, con la parroquia y el tipo de emergencia.",
+        crear_especialista_modelos,
+    ),
 }
 
 __all__ = ["ESPECIALISTAS", "crear_agente_unico", "crear_especialista_accesibilidad",
            "crear_especialista_datos", "crear_especialista_estadistica",
-           "crear_especialista_geoestadistica"]
+           "crear_especialista_geoestadistica", "crear_especialista_modelos"]

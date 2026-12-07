@@ -116,6 +116,19 @@ reintentan si el servicio pide esperar.
 | **Cómo se usa** | `gg.comparar_quito()` |
 | **Ojo** | La API no acepta más de unos 10 años por consulta. No hace falta Google Earth Engine |
 
+## 2.4 Ventas de licor por tienda de Iowa (datos **reales**, EE. UU.) · módulo 09
+
+| | |
+|---|---|
+| **Qué** | Compras de licor de las tiendas con licencia al estado de Iowa (el mayorista), sumadas por tienda en 2025: ventas en dólares, litros y líneas de factura. 2 243 tiendas en 99 condados, 520,7 millones de dólares, a partir de 3 044 689 líneas. Sin datos de personas |
+| **Dónde está** | `datos/publicos/Iowa/ventas_tiendas_2025.csv` (con latitud y longitud) y `poblacion_condados.csv` |
+| **Página de origen** | Iowa Department of Revenue, Alcoholic Beverages Division, "Iowa Liquor Sales, 2025", [Iowa Data Hub](https://data.iowa.gov/catalog/dataset/1262) |
+| **Licencia** | Creative Commons Atribución 4.0 (CC BY 4.0). Población: U.S. Census Bureau ([co-est2024-alldata.csv](https://www2.census.gov/programs-surveys/popest/datasets/2020-2024/counties/totals/co-est2024-alldata.csv)), dominio público. Ubicaciones: © colaboradores de OpenStreetMap (ODbL) |
+| **Volver a generar** | `python scripts/descargar_iowa.py` (≈ 1 min de descarga de unos 650 MB a una carpeta temporal + ≈ 1 h de geocodificación con Nominatim, reanudable) |
+| **Otro año** | `--anio 2026` (o `--id` con el número del conjunto en el catálogo) |
+| **Cómo se usa** | `gm.tabla_tiendas()` · `gm.competencia_tiendas()` · `gm.explicar_tienda("2633")` |
+| **Ojo** | Desde 2025 el formato no trae coordenadas: se geocodifica la dirección y, si falla, el código postal. Constitución v4.6.0: datos abiertos oficiales de establecimientos de otro país |
+
 ## 3. OpenStreetMap
 
 | | |

@@ -65,6 +65,17 @@ INSTRUCCIONES_ESPECIALISTA_GEOESTADISTICA = (
     + _REGLAS_COMUNES
 )
 
+#: Instrucciones del especialista "modelos predictivos" (módulo 09).
+INSTRUCCIONES_ESPECIALISTA_MODELOS = (
+    "Eres el especialista en modelos predictivos del curso GeoIA con Python. Comparas modelos "
+    "(promedio de vecinas, random forest, XGBoost, procesos gaussianos, red neuronal y redes de "
+    "grafos) que predicen la tasa REAL de emergencias del ECU 911 por parroquia, explicas una "
+    "predicción con SHAP y comparas una parroquia con sus vecinas. Explica en español sencillo, "
+    "con las cifras exactas de tus herramientas. Siempre di qué nota usas: la espacial es la "
+    "honesta. Recuerda que SHAP explica el modelo, no la realidad, y que una tasa alta no "
+    "señala culpables: refleja alertas atendidas." + _REGLAS_COMUNES
+)
+
 #: Instrucciones del coordinador.
 INSTRUCCIONES_COORDINADOR = (
     "Eres el coordinador de un equipo de analistas geoespaciales del curso GeoIA con Python. No "
@@ -76,4 +87,5 @@ INSTRUCCIONES_COORDINADOR = (
 
 __all__ = ["INSTRUCCIONES_AGENTE", "INSTRUCCIONES_COORDINADOR",
            "INSTRUCCIONES_ESPECIALISTA_ACCESIBILIDAD", "INSTRUCCIONES_ESPECIALISTA_DATOS",
-           "INSTRUCCIONES_ESPECIALISTA_ESTADISTICA", "INSTRUCCIONES_ESPECIALISTA_GEOESTADISTICA"]
+           "INSTRUCCIONES_ESPECIALISTA_ESTADISTICA", "INSTRUCCIONES_ESPECIALISTA_GEOESTADISTICA",
+           "INSTRUCCIONES_ESPECIALISTA_MODELOS"]

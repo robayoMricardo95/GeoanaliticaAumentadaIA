@@ -115,7 +115,7 @@ def herramientas_para_agente(herramientas=None, especialista: str | None = None)
     """Prepara las herramientas del curso para un agente: mismas, pero con almacén.
 
     Parámetros:
-        herramientas: lista de herramientas (por defecto, las 22 de ``geoia.tools``).
+        herramientas: lista de herramientas (por defecto, las 25 de ``geoia.tools``).
         especialista: nombre del especialista que las usará (queda en cada ``Llamada``).
 
     Devuelve:
@@ -123,7 +123,7 @@ def herramientas_para_agente(herramientas=None, especialista: str | None = None)
 
     Ejemplo:
         >>> len(herramientas_para_agente())
-        22
+        25
     """
     if herramientas is None:
         from geoia.tools import HERRAMIENTAS

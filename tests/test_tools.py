@@ -26,8 +26,10 @@ def test_herramientas_registradas():
     assert nombres[11:15] == ["ruta_mas_corta", "isocrona", "poblacion_cubierta",
                               "zonas_desatendidas"]                     # módulo 06
     assert nombres[15:18] == ["moran_global", "zonas_calientes", "clusters_puntos"]  # módulo 07
-    assert nombres[18:] == ["variograma", "predecir_en_punto", "mapa_kriging",
-                            "comparar_modelos"]                         # módulo 08
+    assert nombres[18:22] == ["variograma", "predecir_en_punto", "mapa_kriging",
+                              "comparar_modelos"]                       # módulo 08
+    assert nombres[22:] == ["competencia_modelos", "explicar_prediccion",
+                            "riesgo_por_vecindad"]                      # módulo 09
     for herramienta in HERRAMIENTAS:
         assert herramienta.description.strip()
         assert herramienta.args_schema is not None

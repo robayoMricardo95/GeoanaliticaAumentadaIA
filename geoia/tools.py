@@ -19,8 +19,10 @@ Módulo 07 · estadística espacial: ``moran_global``, ``zonas_calientes`` y ``c
 Módulo 08 · geoestadística y machine learning espacial: ``variograma``, ``predecir_en_punto``,
 ``mapa_kriging`` y ``comparar_modelos``.
 ``HERRAMIENTAS_DATOS`` (11), ``HERRAMIENTAS_ACCESIBILIDAD`` (4), ``HERRAMIENTAS_ESTADISTICA`` (3)
-y ``HERRAMIENTAS_GEOESTADISTICA`` (4) son las de cada especialista; todas se reúnen en
-``HERRAMIENTAS`` (22).
+Módulo 09 · modelos predictivos: ``competencia_modelos``, ``explicar_prediccion`` y
+``riesgo_por_vecindad``.
+``HERRAMIENTAS_GEOESTADISTICA`` (4) y ``HERRAMIENTAS_MODELOS`` (3) son las de cada especialista;
+todas se reúnen en ``HERRAMIENTAS`` (25).
 """
 
 from __future__ import annotations
@@ -783,6 +785,87 @@ def comparar_modelos(variable: str = "lluvia"):
             "azar; la nota honesta (validación espacial) llega en el módulo 09."),         tabla[["nombre", "error_medio_absoluto"]].round(decimales)
 
 
+# ---------------------------------------------------------------------------
+# Módulo 09 · Modelos predictivos
+# ---------------------------------------------------------------------------
+
+CategoriaEmergencia = Literal["seguridad", "robos", "violencia", "transito", "sanitaria"]
+
+
+class _ParametrosCompetencia(BaseModel):
+    categoria: CategoriaEmergencia = Field(
+        default="seguridad", description="Tipo de emergencia del ECU 911: 'seguridad', 'robos', "
+        "'violencia', 'transito' o 'sanitaria'.")
+
+
+@tool("competencia_modelos", args_schema=_ParametrosCompetencia,
+      response_format="content_and_artifact")
+@_de_solo_lectura
+def competencia_modelos(categoria: str = "seguridad"):
+    """Pone a competir a los modelos (promedio de vecinas, random forest, XGBoost, procesos
+    gaussianos, red neuronal y redes de grafos) para predecir la tasa REAL de emergencias del
+    ECU 911 por parroquia, con la nota aleatoria y con la nota honesta (validación espacial por
+    provincia). Dice quién gana y por cuánto."""
+    from geoia import modelos as gm
+
+    try:
+        tabla = gm.competencia(categoria)
+    except ErrorGeoIA as error:
+        return str(error), None
+    a = tabla.attrs
+    primero = tabla.iloc[0]
+    texto = (f"Tasa de emergencias de {categoria} por 1 000 habitantes (ECU 911, 2022; 5 pliegues). "
+             f"Con la nota honesta (validación espacial por provincia) gana {primero['nombre']} con "
+             f"un error de {gm._n(primero['espacial'])}; con la nota aleatoria ganaba "
+             f"{gm.MODELOS[a['ganador_aleatoria']]}. Todos empeoran al pasar a la espacial (en "
+             f"promedio {gm._n(tabla['diferencia'].mean())} puntos): la aleatoria es optimista "
+             f"porque cada parroquia tiene a su vecina en el entrenamiento. Predecir siempre el "
+             f"promedio daría {gm._n(a['error_media'])}.")
+    return texto, tabla[["nombre", "aleatoria", "espacial", "diferencia"]].round(1)
+
+
+class _ParametrosParroquia(BaseModel):
+    parroquia: str = Field(description="Nombre de la parroquia (por ejemplo, 'Tababela') o su "
+                           "código DPA de 6 dígitos.")
+    categoria: CategoriaEmergencia = Field(default="seguridad", description="Tipo de emergencia.")
+
+
+@tool("explicar_prediccion", args_schema=_ParametrosParroquia)
+@_de_solo_lectura
+def explicar_prediccion(parroquia: str, categoria: str = "seguridad") -> str:
+    """Explica con SHAP por qué el modelo (XGBoost) predice una tasa alta o baja de emergencias
+    del ECU 911 en una parroquia: qué variables la suben y cuáles la bajan. Recuerda que SHAP
+    explica el modelo, no la realidad."""
+    from geoia import modelos as gm
+
+    try:
+        resultado = gm.explicar_zona(parroquia, categoria=categoria)
+    except ErrorGeoIA as error:
+        return str(error)
+    principales = "; ".join(f"{v}: {'+' if a >= 0 else ''}{gm._n(a)}" for v, a in
+                            zip(resultado["aportes"]["variable"][:4],
+                                resultado["aportes"]["aporte"][:4]))
+    return (f"{resultado['interpretacion']} Tasa real: {gm._n(resultado['real'])}. Aportes "
+            f"principales: {principales}.")
+
+
+@tool("riesgo_por_vecindad", args_schema=_ParametrosParroquia,
+      response_format="content_and_artifact")
+@_de_solo_lectura
+def riesgo_por_vecindad(parroquia: str, categoria: str = "seguridad"):
+    """Compara la tasa real de emergencias del ECU 911 de una parroquia con la de sus parroquias
+    vecinas y con lo que estima la red neuronal de grafos (que aprende de las vecinas), y dibuja
+    el mapa de la predicción honesta."""
+    from geoia import modelos as gm
+
+    try:
+        resultado = gm.riesgo_por_vecindad(parroquia, categoria)
+        mapa = gm.mapa_prediccion(gm.red_de_grafos(categoria=categoria))
+    except ErrorGeoIA as error:
+        return str(error), None
+    return (f"{resultado['interpretacion']} Vecinas: {', '.join(resultado['vecinas']) or 'ninguna'}."), mapa
+
+
 #: Herramientas del especialista "datos y mapas" (módulos 01 a 03).
 HERRAMIENTAS_DATOS = [
     listar_provincias,
@@ -809,13 +892,16 @@ HERRAMIENTAS_ESTADISTICA = [moran_global, zonas_calientes, clusters_puntos]
 #: Herramientas del especialista "geoestadística" (módulo 08).
 HERRAMIENTAS_GEOESTADISTICA = [variograma, predecir_en_punto, mapa_kriging, comparar_modelos]
 
+#: Herramientas del especialista "modelos predictivos" (módulo 09).
+HERRAMIENTAS_MODELOS = [competencia_modelos, explicar_prediccion, riesgo_por_vecindad]
+
 #: Todas las herramientas registradas (el agente único las usa todas).
 HERRAMIENTAS = (HERRAMIENTAS_DATOS + HERRAMIENTAS_ACCESIBILIDAD + HERRAMIENTAS_ESTADISTICA
-                + HERRAMIENTAS_GEOESTADISTICA)
+                + HERRAMIENTAS_GEOESTADISTICA + HERRAMIENTAS_MODELOS)
 
 for _herramienta in HERRAMIENTAS:
     # Si el agente manda parámetros inválidos, responde con un mensaje en vez de fallar.
     _herramienta.handle_validation_error = _mensaje_validacion
 
 __all__ = ["HERRAMIENTAS", "HERRAMIENTAS_ACCESIBILIDAD", "HERRAMIENTAS_DATOS",
-           "HERRAMIENTAS_ESTADISTICA", "HERRAMIENTAS_GEOESTADISTICA"]
+           "HERRAMIENTAS_ESTADISTICA", "HERRAMIENTAS_GEOESTADISTICA", "HERRAMIENTAS_MODELOS"]

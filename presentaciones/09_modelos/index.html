@@ -1,0 +1,805 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Módulo 09 · Machine learning, deep learning y cierre</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/theme/white.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
+  <style>
+/* GeoIA con Python · estilo común de las presentaciones (reveal.js 5.1, tema white).
+   Basado en el estilo de las charlas del autor ("Del agente al producto", IA Week 2026).
+   construir.py lo incrusta dentro de cada index.html. */
+
+:root {
+  --tinta: #1e2a3b;          /* texto principal */
+  --suave: #5d6b7e;          /* texto secundario */
+  --linea: #dfe4ec;
+  --fondo: #f7f8fb;
+  --caja: #ffffff;
+  --noche: #0f1e33;          /* portada, separadores y cierre */
+  --noche-2: #1c3557;
+  --acento: #2f5d8a;
+
+  --e1: #2b7a8b;             /* bloque 1 (petróleo) */
+  --e2: #3d7d5e;             /* bloque 2 (salvia)   */
+  --e3: #5a5fa8;             /* bloque 3 (índigo)   */
+  --e4: #b9802f;             /* bloque 4 (ámbar)    */
+  --bien: #2f7d55;
+  --mal: #b4443c;
+  --oro: #ffd166;
+}
+
+/* ------------------------------------------------------------- base */
+.reveal-viewport { background: var(--fondo); }
+.reveal { font-family: "Inter", system-ui, sans-serif; color: var(--tinta); font-size: 32px; }
+.reveal .slides section { text-align: left; }
+.reveal h1, .reveal h2, .reveal h3, .reveal h4 {
+  font-family: "Inter", system-ui, sans-serif; text-transform: none;
+  color: var(--tinta); letter-spacing: -0.02em; font-weight: 800;
+}
+.reveal h2 { font-size: 1.35em; margin-bottom: 0.4em; }
+.reveal h3 { font-size: 0.95em; color: var(--suave); font-weight: 600; margin: 0 0 0.3em; }
+.reveal p, .reveal li { line-height: 1.35; }
+.reveal li + li { margin-top: 0.3em; }
+.reveal strong, .reveal b { color: var(--acento); }
+.reveal code { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 0.85em; }
+.reveal a { color: var(--acento); }
+.reveal p.intro { font-size: 0.72em; margin: 0 0 0.4em; }
+.reveal ul.compacta, .reveal ol.compacta { font-size: 0.66em; margin-left: 1.1em; }
+.nota { font-size: 0.5em; color: var(--suave); margin-top: 0.6em; }
+.simulado {
+  display: inline-block; vertical-align: middle; margin-left: 10px; padding: 3px 12px;
+  border-radius: 999px; background: #fde2e1; color: #8a1c17; font-size: 0.4em; font-weight: 700;
+}
+
+/* ------------------------------------------------------------- cabecera de cada lámina */
+.cabecera { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; font-size: 0.5em; }
+.chip {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 5px 14px; border-radius: 999px; font-weight: 700; color: #fff; background: var(--tinta);
+}
+.chip.e1 { background: var(--e1); } .chip.e2 { background: var(--e2); }
+.chip.e3 { background: var(--e3); } .chip.e4 { background: var(--e4); }
+.donde { color: var(--suave); font-weight: 600; }
+/* A qué sección del cuaderno corresponde la lámina */
+.cabecera .cuaderno {
+  margin-left: auto; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap;
+  padding: 5px 14px; border-radius: 999px; font-weight: 700;
+  background: #fff; border: 2px solid var(--acento); color: var(--acento);
+}
+
+/* ------------------------------------------------------------- portada, separadores y cierre */
+.reveal .slides section.portada.centrada, .reveal .slides section.cierre { text-align: center; }
+.portada h1 { color: #fff; font-size: 2.3em; line-height: 1.05; margin: 0.2em 0 0.15em; }
+.portada .sub { color: #c9d6ea; font-size: 0.95em; }
+.portada .autor { color: #fff; font-size: 0.8em; font-weight: 700; margin: 0.6em 0 0; }
+.portada .quien { color: #93a7c4; font-size: 0.6em; margin-top: 0.3em; }
+.portada .teclas { color: #93a7c4; font-size: 0.42em; margin-top: 1.2em; }
+.objetivo {
+  margin: 1.1em auto 0; max-width: 1050px; padding: 18px 24px; border-radius: 14px; text-align: left;
+  background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.18);
+  color: #e6edf7; font-size: 0.66em; line-height: 1.45;
+}
+.objetivo b, .portada b { color: var(--oro); }
+
+.separador .numero { color: rgba(255,255,255,0.6); font-size: 0.9em; font-weight: 800; margin: 0; }
+.reveal .separador h1 { color: #fff; font-size: 1.7em; line-height: 1.1; margin: 0.15em 0 0.2em; }
+.separador .que { color: rgba(255,255,255,0.92); font-size: 0.72em; max-width: 1000px; }
+.separador .ruta-nb { margin-top: 0.6em; display: grid; gap: 9px; max-width: 1050px; }
+.separador .ruta-nb div {
+  display: flex; gap: 16px; align-items: baseline; padding: 9px 18px; border-radius: 12px;
+  background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16);
+  color: #e6edf7; font-size: 0.52em;
+}
+.separador .ruta-nb b { color: var(--oro); min-width: 74px; }
+.separador .ruta-nb div.mo { border-color: rgba(255,209,102,0.55); }
+.separador .vuelta {
+  display: inline-block; margin-top: 0.8em; padding: 8px 16px; border-radius: 10px;
+  background: rgba(255,255,255,0.15); color: #fff; font-size: 0.52em; font-weight: 600;
+}
+
+.cierre h1 { color: #fff; font-size: 1.7em; margin-bottom: 0.4em; }
+.valor-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; text-align: left; }
+.valor-card {
+  background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.16);
+  border-radius: 14px; padding: 14px 18px; border-top: 5px solid var(--oro);
+}
+.valor-card h4 { color: #fff; font-size: 0.6em; margin: 0 0 0.35em; }
+.valor-card p { color: #d5deeb; font-size: 0.48em; line-height: 1.4; margin: 0; }
+.valor-card b { color: var(--oro); }
+.cierre .frase-cierre { color: #e6edf7; font-size: 0.72em; max-width: 1050px; margin: 0.9em auto 0; }
+.cierre .frase-cierre b { color: var(--oro); }
+
+/* ------------------------------------------------------------- piezas */
+.dos { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
+.tres { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.cuatro { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.caja {
+  background: var(--caja); border: 1px solid var(--linea); border-radius: 14px;
+  padding: 14px 18px; font-size: 0.6em;
+}
+.caja h3 { font-size: 1.1em; color: var(--tinta); font-weight: 800; margin: 0 0 0.3em; }
+.caja p { margin: 0.35em 0; }
+.caja ul, .caja ol { margin: 0.2em 0 0 1.1em; }
+.caja.bien { border-left: 7px solid var(--bien); }
+.caja.mal { border-left: 7px solid var(--mal); }
+
+/* Tarjetas de definición: título, pregunta y ejemplo */
+.def {
+  background: var(--caja); border: 1px solid var(--linea); border-radius: 16px;
+  padding: 16px 20px; font-size: 0.56em; border-top: 8px solid var(--e1);
+}
+.def.e2 { border-top-color: var(--e2); } .def.e3 { border-top-color: var(--e3); } .def.e4 { border-top-color: var(--e4); }
+.def h4 { font-size: 1.3em; color: var(--tinta); margin: 0.1em 0 0.25em; letter-spacing: -0.01em; }
+.def .pregunta { color: var(--suave); font-weight: 600; margin: 0 0 0.45em; }
+.def .ejemplo { margin-top: 0.5em; padding: 7px 12px; border-radius: 10px; background: var(--fondo); }
+.def svg { display: block; height: 84px; margin: 0 auto 6px; }
+.def .num { font-size: 1.9em; font-weight: 800; color: var(--suave); line-height: 1; }
+
+/* Lo que se dice en voz alta */
+.gancho {
+  margin-top: 0.5em; padding: 12px 22px; border-radius: 14px; font-size: 0.62em;
+  background: #fff7e6; border-left: 7px solid #e0a800; font-style: italic;
+}
+/* Sin rótulo: el público no debe leer "gancho" ni "chiste". */
+.curioso {
+  margin-top: 0.5em; padding: 10px 20px; border-radius: 14px; font-size: 0.56em;
+  background: #fff7e6; border-left: 7px solid #e0a800;
+}
+.curioso p { margin: 0.25em 0; }
+.mini-cadena { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0.3em 0; color: var(--suave); }
+.mini-cadena span {
+  font-family: "JetBrains Mono", monospace; font-size: 0.9em; padding: 3px 10px; border-radius: 8px;
+  background: #fff; border: 1px solid #e8d3a0; color: var(--tinta);
+}
+.fuente { font-size: 0.38em; color: var(--suave); margin: 0.6em 0 0; }
+.fuente::before { content: "📚 "; }
+.regla {
+  margin-top: 0.5em; padding: 11px 20px; border-radius: 14px; font-size: 0.6em;
+  background: #eef0f8; border-left: 7px solid var(--e3);
+}
+.regla code { background: #fff; padding: 2px 8px; border-radius: 6px; }
+.frase {
+  font-size: 1em; font-weight: 800; line-height: 1.25; margin: 0.5em 0 0;
+  border-left: 7px solid var(--acento); padding-left: 0.55em;
+}
+
+/* Tablas */
+.reveal table { font-size: 0.52em; border-collapse: collapse; width: 100%; margin: 0.3em 0; background: var(--caja); }
+.reveal table th { background: #eef2f7; font-weight: 700; }
+.reveal table th, .reveal table td { border: 1px solid var(--linea); padding: 6px 12px; vertical-align: top; }
+.reveal td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.reveal table.mapa-clase td:first-child { font-weight: 700; color: var(--suave); white-space: nowrap; }
+.reveal table.mapa-clase td.nb { font-weight: 700; color: var(--acento); white-space: nowrap; }
+.reveal table.mapa-clase tr.solo td { color: var(--suave); }
+.reveal table.compacta { font-size: 0.44em; }
+.reveal table.compacta th, .reveal table.compacta td { padding: 4px 10px; }
+
+/* Figuras */
+.reveal figure { margin: 0; text-align: center; }
+.reveal figure img { max-width: 100%; max-height: 420px; margin: 0; border-radius: 10px; border: 1px solid var(--linea); }
+.reveal figcaption { font-size: 0.4em; color: var(--suave); margin-top: 4px; }
+
+/* Línea de tiempo */
+.linea-tiempo { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; margin-top: 0.3em; }
+.hito {
+  background: var(--caja); border: 1px solid var(--linea); border-radius: 14px; padding: 12px 14px;
+  font-size: 0.48em; border-top: 6px solid var(--acento);
+}
+.hito .anio { font-size: 1.6em; font-weight: 800; color: var(--acento); line-height: 1; }
+.hito p { margin: 0.4em 0 0; }
+.hito .porque { color: var(--suave); font-style: italic; }
+
+/* Flujo de pasos */
+.flujo { display: flex; align-items: stretch; gap: 10px; margin: 0.4em 0; }
+.paso {
+  flex: 1; background: var(--caja); border: 2px solid var(--acento); border-radius: 12px;
+  padding: 10px 14px; font-size: 0.52em; font-weight: 700;
+}
+.paso small { display: block; font-weight: 400; color: var(--suave); margin-top: 4px; }
+.flecha { align-self: center; color: var(--suave); font-size: 0.9em; }
+
+/* ------------------------------------------------------------- ruta: resumen de la clase en etapas */
+.ruta { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 0.3em; }
+.etapa {
+  background: var(--caja); border: 1px solid var(--linea); border-radius: 16px;
+  padding: 14px 16px; font-size: 0.5em; border-top: 8px solid var(--e1);
+  display: flex; flex-direction: column; gap: 8px;
+}
+.etapa.e2 { border-top-color: var(--e2); } .etapa.e3 { border-top-color: var(--e3); } .etapa.e4 { border-top-color: var(--e4); }
+.etapa .tope { display: flex; align-items: center; justify-content: space-between; }
+.etapa .num { font-size: 2.2em; font-weight: 800; color: var(--suave); line-height: 1; }
+.etapa svg { height: 58px; width: auto; }
+.etapa h4 { font-size: 1.3em; margin: 0; letter-spacing: -0.01em; line-height: 1.15; }
+.etapa .bloque { padding: 7px 10px; border-radius: 10px; background: var(--fondo); line-height: 1.35; }
+.etapa .rotulo {
+  display: block; font-size: 0.78em; font-weight: 800; text-transform: uppercase;
+  letter-spacing: 0.04em; color: var(--suave); margin-bottom: 2px;
+}
+.etapa .pie-etapa { margin-top: auto; font-weight: 700; color: var(--acento); font-size: 0.95em; }
+.etapa.e1 .rotulo { color: var(--e1); } .etapa.e2 .rotulo { color: var(--e2); }
+.etapa.e3 .rotulo { color: var(--e3); } .etapa.e4 .rotulo { color: var(--e4); }
+
+/* ------------------------------------------------------------- el motor compartido */
+.motores { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.motor {
+  display: flex; flex-direction: column; gap: 4px; padding: 10px 16px; border-radius: 14px;
+  background: #1e2a3b; color: #e6edf7; font-size: 0.52em;
+}
+.motor b { color: var(--oro); font-size: 1.5em; letter-spacing: 0.02em; }
+.motor .puerta { color: #93a7c4; font-size: 0.92em; }
+.motor code { color: #fff; }
+
+/* ------------------------------------------------------------- cadena de conceptos conectados */
+.cadena { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr; gap: 8px; align-items: center; }
+.eslabon { display: flex; flex-direction: column; gap: 8px; }
+.eslabon .def { font-size: 0.48em; padding: 10px 14px; }
+.eslabon .def h4 { font-size: 1.25em; }
+.paso-cadena {
+  font-size: 0.42em; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em;
+  color: var(--suave); text-align: center;
+}
+
+/* ------------------------------------------------------------- John Snow: el de la serie y el real */
+.dos-snow { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; max-width: 900px; margin: 0.4em auto 0; }
+.snow-carta {
+  background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.18); border-radius: 16px;
+  padding: 16px; color: #e6edf7; font-size: 0.55em;
+}
+.snow-carta img, .snow-carta svg { height: 270px; width: auto; margin: 0 auto 8px; display: block; border-radius: 10px; }
+.snow-carta p { margin: 0; }
+/* ------------------------------------------------------------- preguntas al público y relaciones */
+.quiz { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.quiz .caja { display: flex; flex-direction: column; justify-content: space-between; min-height: 120px; font-size: 0.6em; }
+.quiz .respuesta {
+  align-self: flex-start; margin-top: 8px; padding: 4px 14px; border-radius: 999px;
+  background: var(--e1); color: #fff; font-weight: 800;
+}
+.relaciones { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+.relaciones .def { font-size: 0.48em; padding: 10px 12px; text-align: center; }
+.relaciones .def svg { height: 60px; }
+.pasos-v { display: grid; gap: 8px; }
+.pasos-v .paso { font-size: 0.62em; }
+.pasos-v .paso small { font-size: 0.88em; }
+.snow-carta img.recorte { width: 100%; height: 270px; object-fit: cover; object-position: center top; }
+.snow-carta .derechos { font-size: 0.7em; color: #93a7c4; margin-top: 4px; }
+
+/* ------------------------------------------------------------- módulo 02: lasaña, puente con el 01 y cortes */
+.reveal svg.lasana { display: block; width: 100%; max-height: 430px; margin: 0 auto; }
+.def .viene {
+  font-size: 0.85em; color: var(--suave); background: var(--fondo); border-radius: 999px;
+  padding: 3px 10px; display: inline-block; margin-bottom: 6px;
+}
+.cortes .caja p { margin: 0.25em 0; }
+.cortes .usar { color: var(--bien); }
+.cortes .usar b { color: var(--bien); }
+.cortes .cuidado { color: var(--mal); }
+.cortes .cuidado b { color: var(--mal); }
+.geo .def { padding: 8px 14px; font-size: 0.5em; }
+.geo .def svg { height: 46px; margin-bottom: 2px; }
+.geo .def h4 { font-size: 1.15em; }
+
+/* ------------------------------------------------------------- lámina de los tres cortes (módulo 02) */
+.cortes3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.cortes3 .corte { display: flex; flex-direction: column; gap: 6px; }
+.cortes3 img { width: 100%; max-height: 380px; object-fit: contain; margin: 0; }
+.cortes3 .caja { font-size: 0.46em; padding: 8px 12px; }
+.cortes3 .caja p { margin: 0.15em 0; }
+.cortes3 .usar, .cortes3 .usar b { color: var(--bien); }
+.cortes3 .cuidado, .cortes3 .cuidado b { color: var(--mal); }
+.lamina-cortes h2 { margin-bottom: 0.2em; }
+.cortes3 .calculo b { color: var(--acento); }
+
+/* ------------------------------------------------------------- módulo 03: los seis filtros del semáforo */
+.semaforo-pasos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 0.3em; }
+.semaforo-pasos .sp {
+  background: var(--caja); border: 1px solid var(--linea); border-left: 8px solid #8a96a8;
+  border-radius: 12px; padding: 8px 14px; font-size: 0.5em; font-weight: 700; line-height: 1.3;
+}
+.semaforo-pasos .sp b { display: inline-block; min-width: 1.4em; color: var(--suave); font-size: 1.3em; }
+.semaforo-pasos .sp small { display: block; font-weight: 600; color: var(--suave); margin-top: 3px; }
+.semaforo-pasos .sp.verde { border-left-color: #1a9850; }
+.semaforo-pasos .sp.amarillo { border-left-color: #e0b400; }
+.semaforo-pasos .sp.naranja { border-left-color: #f46d43; }
+.semaforo-pasos .sp.rojo { border-left-color: #d73027; }
+.caja.registro { font-size: 0.62em; }
+.caja.registro table { font-size: 0.92em; margin: 0.2em 0 0; }
+.caja.registro td { padding: 5px 8px; }
+.caja.con-codigo pre { font-size: 0.95em; margin: 0.4em 0; }
+.semaforo-pasos .sp { font-size: 0.56em; }
+.semaforo-pasos .sp small { font-size: 0.9em; }
+
+/* ------------------------------------------------------------- módulo 03: revisión del 4 de diciembre */
+.reveal table.ejemplos-ia { font-size: 0.44em; }
+.reveal table.ejemplos-ia td { padding: 6px 10px; }
+.reveal table.ejemplos-ia td.mal { color: var(--mal); }
+.reveal table.ejemplos-ia td.bien { color: var(--bien); font-weight: 600; }
+.herramientas .def { font-size: 0.5em; }
+.herramientas .def p { margin: 0.3em 0; }
+.herramientas .bien { color: var(--bien); }
+.herramientas .mal { color: var(--mal); }
+.etiqueta { font-size: 0.6em; padding: 2px 10px; border-radius: 999px; vertical-align: middle; margin-left: 6px; }
+.etiqueta.pago { background: #fbe9e7; color: var(--mal); }
+.etiqueta.gratis { background: #e3f2e8; color: var(--bien); }
+.escalera { display: grid; gap: 8px; margin-top: 0.3em; }
+.peldano {
+  display: grid; grid-template-columns: 46px 1fr 1fr; align-items: center; gap: 12px;
+  background: var(--caja); border: 1px solid var(--linea); border-radius: 12px; padding: 8px 14px;
+  font-size: 0.55em;
+}
+.peldano .n { font-size: 1.6em; font-weight: 800; color: var(--suave); text-align: center; }
+.peldano .q { font-weight: 700; }
+.peldano .si { padding: 5px 12px; border-radius: 10px; border-left: 7px solid; background: var(--fondo); }
+.peldano .si.verde { border-color: #1a9850; } .peldano .si.amarillo { border-color: #e0b400; }
+.peldano .si.naranja { border-color: #f46d43; } .peldano .si.rojo { border-color: #d73027; }
+.reveal table.versiones { font-size: 0.5em; }
+.reveal table.versiones .no { color: var(--mal); }
+.reveal table.versiones .ok { color: var(--bien); font-weight: 800; }
+.reveal table.versiones tr.elegida td { background: #e3f2e8; }
+.divisiones { display: flex; flex-wrap: wrap; gap: 8px; font-size: 0.5em; }
+.divisiones span { padding: 5px 12px; border-radius: 10px; background: var(--caja); border: 1px solid var(--linea); font-family: "JetBrains Mono", monospace; }
+.divisiones span.no { color: var(--mal); }
+.divisiones span.ok { color: var(--bien); border: 2px solid var(--bien); background: #e3f2e8; }
+.reveal table.ejemplos-ia { font-size: 0.4em; }
+.reveal table.ejemplos-ia span.mal { color: var(--mal); font-weight: 600; }
+.reveal table.ejemplos-ia span.bien { color: var(--bien); font-weight: 700; }
+.cuatro.chicas .caja { font-size: 0.46em; padding: 8px 12px; }
+
+.reveal svg.maqueta { width: 100%; max-height: 330px; }
+.reveal table .no { color: var(--mal); font-weight: 700; }
+.reveal table .ok { color: var(--bien); font-weight: 700; }
+
+/* ------------------------------------------------------------- módulo 04: bosquejo, pasos, historia y revisión */
+.reveal svg.bosquejo { width: 100%; max-height: 430px; }
+.reveal table.funciones { font-size: 0.46em; }
+.reveal table.funciones td:first-child { font-weight: 800; color: #b9802f; text-align: center; }
+.pasos-tablero { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+.pasos-tablero .pt {
+  display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: 12px;
+  background: var(--caja); border: 1px solid var(--linea); border-top: 6px solid var(--e3); font-size: 0.46em;
+}
+.pasos-tablero .pt b { font-family: "JetBrains Mono", monospace; color: var(--e3); }
+.pasos-tablero .pt span { font-weight: 700; }
+.pasos-tablero .pt code { font-size: 0.9em; color: var(--suave); }
+.pasos-tablero .pt.fin { border-top-color: var(--bien); background: #f2f8f4; }
+.historia { display: grid; grid-template-columns: 1fr auto 1.5fr auto 1fr; gap: 10px; align-items: center; }
+.historia .momento { background: var(--caja); border: 1px solid var(--linea); border-radius: 14px; padding: 10px 14px; font-size: 0.5em; }
+.historia .momento p { margin: 0.2em 0; }
+.historia .dia { display: inline-block; font-weight: 800; color: #fff; background: var(--e4); border-radius: 999px; padding: 2px 12px; margin-bottom: 4px; }
+.reveal table.tabla-vistas { font-size: 0.85em; margin: 0.3em 0 0; }
+.reveal table.tabla-vistas td { font-family: "JetBrains Mono", monospace; }
+.reveal table.revision { font-size: 0.47em; }
+.reveal table.revision td:first-child { white-space: nowrap; }
+</style>
+</head>
+<body>
+<div class="reveal"><div class="slides">
+
+<!-- ================================================================== 1 · PORTADA -->
+<section class="portada centrada" data-background-gradient="linear-gradient(135deg, #0f1e33 0%, #1c3557 100%)">
+  <p class="quien">GeoIA con Python · Módulo 09 · Último día</p>
+  <h1>Machine learning, deep learning y cierre</h1>
+  <p class="sub">¿Qué modelo gana con una nota honesta, por qué, y cómo queda el producto?</p>
+  <p class="autor">Ricardo Robayo Martínez</p>
+  <p class="quien">Sociedad Ecuatoriana de Estadística · 2026</p>
+  <div class="objetivo">
+    <b>Objetivo:</b> poner a competir a los modelos con la <b>validación espacial</b> (la nota honesta),
+    <b>afinarlos</b> con Optuna, <b>explicarlos</b> con SHAP, probar una <b>red neuronal</b> y una
+    <b>red de grafos</b>, llevar el método a un <b>caso de negocio</b> con ventas reales y cerrar el curso
+    con la <b>demo del producto</b>. Cuaderno: <code>09_modelos.ipynb</code>.
+  </div>
+  <p class="teclas">← → para avanzar · S abre las notas del expositor · cada lámina dice a qué sección del cuaderno ir</p>
+  <aside class="notes">
+    Datos reales: la tasa de emergencias del ECU 911 por parroquia (2022, CC-BY) con la población del Censo 2022,
+    y las ventas de licor de 2 243 tiendas de Iowa (EE. UU., CC BY 4.0). Nuevo especialista del agente: "modelos
+    predictivos". Constitución v4.6.0: datos abiertos oficiales de establecimientos de otros países.
+  </aside>
+</section>
+
+<!-- ================================================================== 2 · APERTURA -->
+<section>
+  <div class="cabecera"><span class="chip">Apertura</span><span class="donde">La pregunta del día</span></div>
+  <h2>La nota que engaña</h2>
+  <div class="dos" style="grid-template-columns: 1fr auto 1fr; align-items:center">
+    <div class="caja mal"><h3>Separar al azar</h3>
+      <p>Se entrena con unas parroquias y se prueba con otras… que tienen a su vecina en el entrenamiento. Como las
+      vecinas se parecen (módulo 07), el modelo "se copia" y la nota sale alta.</p></div>
+    <div class="flecha" style="font-size:1.4em">→</div>
+    <div class="caja bien"><h3>Separar por provincias</h3>
+      <p>Se entrena con unas provincias y se prueba en otras que el modelo <b>nunca vio</b>. La nota baja, pero es la
+      que vale cuando el modelo se usa en un lugar nuevo.</p></div>
+  </div>
+  <p class="gancho">"Es como tomar la prueba con el compañero de al lado: la nota sale altísima, pero no mide lo que sabes. La validación espacial te cambia de aula."</p>
+  <aside class="notes">Enlace con el día 8: allí la gran comparación usó grupos al azar. Hoy repetimos la competencia con la nota honesta.</aside>
+</section>
+
+<!-- ================================================================== 3 · LA CLASE DE HOY -->
+<section>
+  <div class="cabecera"><span class="chip">La clase de hoy</span><span class="donde">De la nota honesta al producto</span></div>
+  <h2>Cuatro pasos y un cierre</h2>
+  <div class="ruta">
+    <div class="etapa e1 fragment">
+      <div class="tope"><span class="num">1</span>
+        <svg viewBox="0 0 60 60"><rect x="6" y="10" width="20" height="40" fill="#2b7a8b"/><rect x="34" y="10" width="20" height="40" fill="#a6cfd8"/></svg></div>
+      <h4>¿Quién gana?</h4>
+      <div class="bloque"><span class="rotulo">¿Qué es?</span>Validación espacial: la nota honesta.</div>
+      <div class="bloque"><span class="rotulo">Veremos</span>Siete modelos compitiendo.</div>
+      <div class="pie-etapa">📓 Cuaderno §0–§2</div>
+    </div>
+    <div class="etapa e3 fragment">
+      <div class="tope"><span class="num">2</span>
+        <svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="20" fill="none" stroke="#5a5fa8" stroke-width="5"/><path d="M30 30 L44 18" stroke="#5a5fa8" stroke-width="5"/></svg></div>
+      <h4>¿Se puede mejorar?</h4>
+      <div class="bloque"><span class="rotulo">¿Qué es?</span>Optuna: afinar las perillas.</div>
+      <div class="bloque"><span class="rotulo">Veremos</span>Antes y después, con la nota honesta.</div>
+      <div class="pie-etapa">📓 Cuaderno §3</div>
+    </div>
+    <div class="etapa e4 fragment">
+      <div class="tope"><span class="num">3</span>
+        <svg viewBox="0 0 60 60"><rect x="8" y="34" width="10" height="18" fill="#b9802f"/><rect x="24" y="22" width="10" height="30" fill="#b9802f"/><rect x="40" y="10" width="10" height="42" fill="#b9802f"/></svg></div>
+      <h4>¿Por qué?</h4>
+      <div class="bloque"><span class="rotulo">¿Qué es?</span>SHAP: reparte la predicción.</div>
+      <div class="bloque"><span class="rotulo">Veremos</span>Tababela, el aeropuerto.</div>
+      <div class="pie-etapa">📓 Cuaderno §4</div>
+    </div>
+    <div class="etapa e2 fragment">
+      <div class="tope"><span class="num">4</span>
+        <svg viewBox="0 0 60 60"><circle cx="14" cy="16" r="6" fill="#d7191c"/><circle cx="44" cy="14" r="6" fill="#d7191c"/><circle cx="30" cy="44" r="6" fill="#d7191c"/><path d="M14 16 L44 14 L30 44 Z" fill="none" stroke="#d7191c" stroke-width="2"/></svg></div>
+      <h4>¿Y las redes?</h4>
+      <div class="bloque"><span class="rotulo">¿Qué es?</span>Red neuronal y red de grafos.</div>
+      <div class="bloque"><span class="rotulo">Veremos</span>Iowa, la demo y el cierre del curso.</div>
+      <div class="pie-etapa">📓 Cuaderno §5–§10</div>
+    </div>
+  </div>
+  <p class="frase fragment">Primero la nota honesta; después afinar y explicar; al final, el producto.</p>
+  <aside class="notes">Calendario del día 9 (2 h 30): repaso 5 min, validación espacial 25, Optuna 20, SHAP 15, descanso 10, red neuronal 15, red de grafos 25, demo 25, cierre 10.</aside>
+</section>
+
+<!-- ================================================================== 4 · LA TABLA DE PARROQUIAS -->
+<section>
+  <div class="cabecera"><span class="chip e1">1 · Datos</span><span class="donde">El modelo solo ve columnas</span><span class="cuaderno">📓 Cuaderno §1</span></div>
+  <h2>Las parroquias como tabla</h2>
+  <div class="dos" style="grid-template-columns: 1fr 1.1fr">
+    <div class="caja"><h3>Lo que se predice</h3><p>La tasa <b>real</b> de emergencias del ECU 911 por 1 000 habitantes, en 1 023 parroquias de Ecuador continental (2022). Seguridad por defecto; también robos, violencia, tránsito y sanitaria.</p>
+      <p style="font-size:0.85em">Si se predijera siempre el promedio, el error sería de 46,6.</p></div>
+    <table class="compacta">
+      <tr><th>Columna</th><th>De dónde sale</th></tr>
+      <tr><td>Población y densidad</td><td>Censo 2022</td></tr>
+      <tr><td>Este y norte</td><td>Centro de la parroquia (EPSG:32717)</td></tr>
+      <tr><td>Es urbana</td><td>Código DPA terminado en 50</td></tr>
+      <tr><td>Altura</td><td>Malla SRTM del módulo 08</td></tr>
+      <tr><td>Distancia a la cabecera</td><td>Al centro urbano del cantón</td></tr>
+      <tr><td><b>Tasa de las vecinas</b></td><td>Rezago (módulo 07), sin la propia</td></tr>
+    </table>
+  </div>
+  <p class="intro" style="margin-top:0.4em">Las capas de OpenStreetMap del curso cubren solo Quito: para todo el país se usan variables nacionales.</p>
+  <aside class="notes">Fuga de información: el rezago se calcula dentro de cada pliegue, solo con las parroquias de entrenamiento. Si se usara la tasa de una vecina que está en la prueba, el modelo haría trampa.</aside>
+</section>
+
+<!-- ================================================================== 5 · LA COMPETENCIA -->
+<section>
+  <div class="cabecera"><span class="chip e1">1 · ¿Quién gana?</span><span class="donde">La competencia</span><span class="cuaderno">📓 Cuaderno §2</span></div>
+  <h2>Todos empeoran con la nota honesta</h2>
+  <table class="compacta">
+    <tr><th>Modelo (tasa de seguridad, 5 pliegues)</th><th>Nota al azar</th><th>Nota honesta (por provincia)</th><th>Empeora</th></tr>
+    <tr><td><b>Red de grafos GraphSAGE</b></td><td>31,5</td><td><b>35,9</b></td><td>4,4</td></tr>
+    <tr><td>Red neuronal</td><td>30,6</td><td>36,1</td><td>5,4</td></tr>
+    <tr><td>XGBoost</td><td>30,0</td><td>36,3</td><td>6,3</td></tr>
+    <tr><td>Procesos gaussianos</td><td>31,0</td><td>36,4</td><td>5,5</td></tr>
+    <tr><td>Random forest</td><td>30,6</td><td>36,7</td><td>6,1</td></tr>
+    <tr><td>Red de grafos GCN</td><td>37,6</td><td>42,6</td><td>5,0</td></tr>
+    <tr><td>Promedio de las vecinas (referencia)</td><td>42,5</td><td>49,5</td><td>7,0</td></tr>
+  </table>
+  <div class="dos" style="margin-top:0.4em">
+    <div class="caja mal"><h3>Con la nota al azar</h3><p>Gana XGBoost por poco. Todos parecen mejores de lo que son.</p></div>
+    <div class="caja bien"><h3>Con la nota honesta</h3><p>Gana la <b>red de grafos</b>, la que aprende de las vecinas. Las diferencias entre los mejores son pequeñas: decidir con la nota correcta importa.</p></div>
+  </div>
+  <p class="fuente">Fuentes: Roberts, D. R. et al. (2017). Cross-validation strategies for data with spatial structure. <i>Ecography</i>, 40(8). ECU 911 (CC-BY); INEC, Censo 2022.</p>
+  <aside class="notes">Error medio absoluto en emergencias por 1 000 habitantes. GroupKFold por provincia: ninguna provincia está a la vez en entrenamiento y prueba. La diferencia entre las dos notas es la autocorrelación espacial del módulo 07 en acción.</aside>
+</section>
+
+<!-- ================================================================== 6 · AL CUADERNO §0–§2 -->
+<section class="separador" data-background-gradient="linear-gradient(135deg, #0f1e33 0%, #1c3557 100%)">
+  <p class="numero">Ahora, al cuaderno</p>
+  <h1>📓 Cuaderno §0 a §2 · La tabla y la nota honesta</h1>
+  <p class="que">Las parroquias como tabla y siete modelos compitiendo con dos notas.</p>
+  <div class="ruta-nb">
+    <div><b>§0</b>Las librerías de hoy</div>
+    <div><b>§1</b>La tasa del ECU 911 y sus columnas</div>
+    <div><b>§2</b>Validación al azar frente a espacial</div>
+  </div>
+  <span class="vuelta">Volvemos a la presentación en la lámina 7 · Optuna</span>
+</section>
+
+<!-- ================================================================== 7 · OPTUNA -->
+<section>
+  <div class="cabecera"><span class="chip e3">2 · Afinar</span><span class="donde">Optuna</span><span class="cuaderno">📓 Cuaderno §3</span></div>
+  <h2>El mecánico antes de la carrera</h2>
+  <div class="dos">
+    <div class="caja"><h3>Qué hace</h3><p>Cada modelo tiene perillas: profundidad de los árboles, cuántos árboles, tasa de aprendizaje, neuronas. Optuna prueba combinaciones y <b>aprende de las pruebas anteriores</b>: no prueba al azar.</p>
+      <p>La nota que optimiza es la <b>espacial</b>. Si afinara con la aleatoria, afinaría para hacer trampa.</p></div>
+    <div class="caja bien"><h3>XGBoost, 20 pruebas, 10 s</h3>
+      <table class="compacta">
+        <tr><th></th><th>Nota honesta</th></tr>
+        <tr><td>Por defecto</td><td>36,3</td></tr>
+        <tr><td>Afinado</td><td><b>35,3</b></td></tr>
+      </table>
+      <p style="font-size:0.85em">Optuna elige árboles <b>poco profundos</b> y hojas grandes: con la nota honesta, lo simple generaliza mejor.</p></div>
+  </div>
+  <p class="gancho">"Optuna es el mecánico que ajusta el carro antes de la carrera: no cambia el carro, le saca lo mejor."</p>
+  <p class="fuente">Fuente: Akiba, T. et al. (2019). Optuna: a next-generation hyperparameter optimization framework. <i>KDD</i>.</p>
+  <aside class="notes">La primera prueba es la configuración por defecto: así Optuna nunca empeora. 20 a 30 pruebas por modelo bastan en clase. La mejora es pequeña: el mensaje es que afinar ayuda poco si los datos no explican más.</aside>
+</section>
+
+<!-- ================================================================== 8 · SHAP -->
+<section>
+  <div class="cabecera"><span class="chip e4">3 · ¿Por qué?</span><span class="donde">SHAP</span><span class="cuaderno">📓 Cuaderno §4.1–§4.2</span></div>
+  <h2>¿Por qué esta parroquia sale alta?</h2>
+  <div class="dos" style="grid-template-columns: 1fr 1.1fr">
+    <table class="compacta">
+      <tr><th>Lo que más pesa (XGBoost)</th><th>Aporte medio</th></tr>
+      <tr><td><b>Tasa de las vecinas</b></td><td>14,3</td></tr>
+      <tr><td>Densidad</td><td>13,0</td></tr>
+      <tr><td>Distancia a la cabecera</td><td>9,7</td></tr>
+      <tr><td>Población</td><td>9,6</td></tr>
+      <tr><td>Este · norte · altura · urbana</td><td>7,2 · 5,0 · 4,4 · 4,0</td></tr>
+    </table>
+    <div class="caja"><h3>Tababela, el aeropuerto de Quito</h3><p>Tasa real de 322,8, cinco veces el promedio. SHAP reparte la predicción: cuánto la sube la población pequeña, cuánto la densidad, cuánto las vecinas. La suma de los aportes más el valor base da exactamente la predicción.</p></div>
+  </div>
+  <p class="gancho">"Al jefe no le basta con 'el modelo dice'. SHAP es la respuesta a '¿y por qué?'."</p>
+  <p class="fuente">Fuente: Lundberg, S. y Lee, S.-I. (2017). A unified approach to interpreting model predictions. <i>NeurIPS</i>.</p>
+  <aside class="notes">Tababela sale alta porque ahí está el aeropuerto: muchas alertas y poca gente que vive allí (la lección del módulo 07). SHAP con TreeExplainer tarda menos de un segundo para las 1 023 parroquias.</aside>
+</section>
+
+<!-- ================================================================== 9 · SHAP NO ES LA REALIDAD -->
+<section>
+  <div class="cabecera"><span class="chip e4">3 · ¿Por qué?</span><span class="donde">Lo que SHAP no dice</span><span class="cuaderno">📓 Cuaderno §4.3–§4.4</span></div>
+  <h2>SHAP explica el modelo, no la realidad</h2>
+  <div class="dos">
+    <div class="caja mal"><h3>Lo que NO prueba</h3><p>Que la densidad pese mucho no prueba que la densidad <b>cause</b> emergencias. Dice cómo decide el modelo con estos datos.</p></div>
+    <div class="caja"><h3>Dos modelos, ¿la misma historia?</h3><p>Random forest y XGBoost coinciden en las primeras variables: la tasa de las vecinas y la densidad. Cuando dos modelos distintos coinciden, la explicación es más confiable.</p></div>
+  </div>
+  <div class="caja" style="margin-top:0.5em"><h3>El mapa del aporte</h3><p>El aporte de "la tasa de las vecinas" en cada parroquia: rojo sube, azul baja. Se ven las zonas donde el vecindario empuja hacia arriba.</p></div>
+  <p class="frase">Una explicación sirve para preguntar mejor, no para acusar a una zona.</p>
+  <aside class="notes">Pregunta para la sala: si el modelo dice que la distancia a la cabecera sube la tasa, ¿qué variable podría faltar? (cobertura del 911, vías, turismo).</aside>
+</section>
+
+<!-- ================================================================== 10 · AL CUADERNO §3–§4 -->
+<section class="separador" data-background-gradient="linear-gradient(135deg, #0f1e33 0%, #1c3557 100%)">
+  <p class="numero">Ahora, al cuaderno</p>
+  <h1>📓 Cuaderno §3 y §4 · Optuna y SHAP</h1>
+  <p class="que">Afinar con la nota honesta y explicar una parroquia, el mapa y dos modelos.</p>
+  <div class="ruta-nb">
+    <div><b>§3</b>Optuna: historia de las pruebas y competencia afinada</div>
+    <div><b>§4</b>SHAP: lo global, Tababela, el mapa y random forest frente a XGBoost</div>
+  </div>
+  <span class="vuelta">Volvemos a la presentación en la lámina 11 · Red neuronal</span>
+</section>
+
+<!-- ================================================================== 11 · RED NEURONAL -->
+<section>
+  <div class="cabecera"><span class="chip e2">4 · Redes</span><span class="donde">Un competidor más</span><span class="cuaderno">📓 Cuaderno §5</span></div>
+  <h2>Red neuronal: capas que mezclan las columnas</h2>
+  <table class="compacta">
+    <tr><th>Perilla</th><th>Qué controla</th><th>Si se exagera</th></tr>
+    <tr><td>Capas y neuronas</td><td>Qué tan compleja es la red</td><td>Memoriza en lugar de aprender</td></tr>
+    <tr><td>Tasa de aprendizaje</td><td>El tamaño de cada corrección</td><td>Muy alta no converge; muy baja tarda</td></tr>
+    <tr><td>Épocas</td><td>Cuántas vueltas a los datos</td><td>Sobreajuste</td></tr>
+    <tr><td><i>Dropout</i></td><td>Apaga neuronas al azar al entrenar</td><td>Muy alto: no aprende</td></tr>
+  </table>
+  <div class="caja" style="margin-top:0.5em"><h3>Resultado honesto</h3><p>36,1 con la nota espacial: empata con los árboles. En datos de tabla, los árboles suelen ganar (Grinsztajn, 2022). Si gana XGBoost, ese es el mensaje, no un fracaso.</p></div>
+  <p class="gancho">"Ajustar una red neuronal es como afinar una guitarra: si aprietas mucho la cuerda se rompe; si la dejas floja, no suena."</p>
+  <p class="fuente">Fuente: Grinsztajn, L., Oyallon, E. y Varoquaux, G. (2022). Why do tree-based models still outperform deep learning on tabular data? <i>NeurIPS</i>.</p>
+  <aside class="notes">Perceptrón de 32 y 16 neuronas en torch, en CPU, en segundos. La curva de aprendizaje del cuaderno muestra el error de entrenamiento bajando siempre y el de prueba estancándose.</aside>
+</section>
+
+<!-- ================================================================== 12 · RED DE GRAFOS -->
+<section>
+  <div class="cabecera"><span class="chip e2">4 · Redes</span><span class="donde">Las parroquias conversan</span><span class="cuaderno">📓 Cuaderno §6</span></div>
+  <h2>Red neuronal de grafos</h2>
+  <div class="dos" style="grid-template-columns: 1fr 1fr">
+    <div class="caja"><h3>El grafo</h3><p>Cada parroquia es un nodo; cada frontera compartida, una conexión (la reina del módulo 07). En cada capa, cada parroquia <b>escucha</b> a sus vecinas: con una capa, a las de al lado; con dos, también a las vecinas de sus vecinas.</p></div>
+    <table class="compacta">
+      <tr><th>Red (nota honesta)</th><th>Error</th></tr>
+      <tr><td><b>GraphSAGE, 1 capa</b></td><td><b>35,9</b></td></tr>
+      <tr><td>GraphSAGE, 2 capas</td><td>36,4</td></tr>
+      <tr><td>GCN, 1 capa</td><td>42,6</td></tr>
+      <tr><td>Predecir el promedio</td><td>46,6</td></tr>
+    </table>
+  </div>
+  <div class="dos" style="margin-top:0.4em">
+    <div class="caja mal"><h3>GCN: la del insumo</h3><p>Promedia a la parroquia con sus vecinas y <b>diluye sus propios datos</b>.</p></div>
+    <div class="caja bien"><h3>GraphSAGE: la que gana</h3><p>Guarda aparte "yo" y "mis vecinas". Escuchar a los vecinos sin olvidarse de uno mismo.</p></div>
+  </div>
+  <p class="gancho">"Una red de grafos funciona como el grupo de WhatsApp del barrio: en una vuelta te enteras de lo de tu vecino; en dos, de lo de toda la cuadra."</p>
+  <aside class="notes">Hamilton, Ying y Leskovec (2017) proponen GraphSAGE; Kipf y Welling (2017), GCN. torch_geometric instala en Windows con Python 3.14; por si no, el cuaderno trae GraphSAGE escrito a mano en torch (x·W₁ + promedio de vecinas·W₂), con el mismo resultado.</aside>
+</section>
+
+<!-- ================================================================== 13 · EL ARCO DEL CURSO -->
+<section>
+  <div class="cabecera"><span class="chip e2">4 · Redes</span><span class="donde">Todo estaba conectado</span><span class="cuaderno">📓 Cuaderno §6</span></div>
+  <h2>De los vecinos a la red de grafos</h2>
+  <div class="cadena" style="grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr">
+    <div class="eslabon"><span class="paso-cadena">Módulo 07</span><div class="def e3"><h4>Pesos</h4><p class="pregunta">¿Quién es mi vecino?</p></div></div>
+    <div class="flecha">→</div>
+    <div class="eslabon"><span class="paso-cadena">Módulo 07</span><div class="def e3"><h4>Moran</h4><p class="pregunta">¿Los vecinos se parecen?</p></div></div>
+    <div class="flecha">→</div>
+    <div class="eslabon"><span class="paso-cadena">Módulo 08</span><div class="def e3"><h4>Rezago</h4><p class="pregunta">El promedio de los vecinos como columna</p></div></div>
+    <div class="flecha">→</div>
+    <div class="eslabon"><span class="paso-cadena">Módulo 09</span><div class="def e3"><h4>Red de grafos</h4><p class="pregunta">El rezago aprendido, capa por capa</p></div></div>
+  </div>
+  <p class="frase">Cada capa de GraphSAGE es un rezago espacial con una transformación aprendida.</p>
+  <aside class="notes">Este es el momento de unir el curso: la misma idea de vecindad, desde la estadística clásica hasta el deep learning.</aside>
+</section>
+
+<!-- ================================================================== 14 · IOWA: EL CASO -->
+<section>
+  <div class="cabecera"><span class="chip e1">5 · Negocio</span><span class="donde">Ventas reales por tienda</span><span class="cuaderno">📓 Cuaderno §7</span></div>
+  <h2>¿Qué tienda vende más y por qué?</h2>
+  <div class="dos" style="grid-template-columns: 1.1fr 1fr">
+    <div class="caja"><h3>La base: Iowa, EE. UU.</h3><p>El estado es el mayorista del licor y publica cada compra de las tiendas con licencia. En 2025: <b>3 044 689 líneas</b> de factura de <b>2 243 tiendas</b> en 99 condados, por <b>520,7 millones de dólares</b>.</p>
+      <p style="font-size:0.85em">Datos abiertos (CC BY 4.0). Sin datos de personas. Desde 2025 no trae coordenadas: se geocodifica la dirección, como en el módulo 03.</p></div>
+    <table class="compacta">
+      <tr><th>Variable</th><th>Qué mide</th></tr>
+      <tr><td>Población del condado</td><td>Mercado potencial (Censo de EE. UU.)</td></tr>
+      <tr><td>Competidores a 5 km</td><td>Cuántas tiendas cerca</td></tr>
+      <tr><td>Es de una cadena</td><td>Hy-Vee, Casey's, Fareway…</td></tr>
+      <tr><td>Tiendas en la ciudad</td><td>Tamaño de la ciudad</td></tr>
+      <tr><td>Ventas de las vecinas</td><td>Rezago, sin la propia</td></tr>
+    </table>
+  </div>
+  <p class="fuente">Fuentes: Iowa Department of Revenue, Alcoholic Beverages Division, Iowa Liquor Sales 2025, Iowa Data Hub (CC BY 4.0) · U.S. Census Bureau · © colaboradores de OpenStreetMap.</p>
+  <aside class="notes">Se predice el log10 de las ventas (van de 7 dólares a 16,5 millones). La validación espacial es por condado. El caso muestra que el método sirve igual para una pregunta de empresa.</aside>
+</section>
+
+<!-- ================================================================== 15 · IOWA: LO QUE DICE -->
+<section>
+  <div class="cabecera"><span class="chip e1">5 · Negocio</span><span class="donde">El método, en una empresa</span><span class="cuaderno">📓 Cuaderno §7</span></div>
+  <h2>Mismo método, otra pregunta</h2>
+  <div class="tres">
+    <div class="caja"><h3>1 · La nota honesta</h3><p>Validación por condado: el modelo predice condados que nunca vio, como cuando se evalúa abrir una tienda en un lugar nuevo.</p></div>
+    <div class="caja"><h3>2 · SHAP por tienda</h3><p>¿Por qué la tienda más grande vende 16,5 millones? Qué parte es la ciudad, qué parte la cadena, qué parte la competencia.</p></div>
+    <div class="caja"><h3>3 · Para decidir</h3><p>Dónde el modelo espera más ventas de las que hay: zonas con oportunidad o tiendas que rinden menos.</p></div>
+  </div>
+  <p class="frase">Del Ecuador a Iowa, de emergencias a ventas: la geoanalítica es la misma.</p>
+  <aside class="notes">Las cifras de la competencia de Iowa están en el cuaderno §7 y en la página del tablero. Recordar: son compras de las tiendas al estado, no ventas al público final.</aside>
+</section>
+
+<!-- ================================================================== 16 · AL CUADERNO §5–§7 -->
+<section class="separador" data-background-gradient="linear-gradient(135deg, #0f1e33 0%, #1c3557 100%)">
+  <p class="numero">Ahora, al cuaderno</p>
+  <h1>📓 Cuaderno §5 a §7 · Redes e Iowa</h1>
+  <p class="que">La curva de la red neuronal, las redes de grafos y el caso de negocio.</p>
+  <div class="ruta-nb">
+    <div><b>§5</b>Red neuronal y su curva de aprendizaje</div>
+    <div><b>§6</b>GCN frente a GraphSAGE, la versión a mano y la vecindad</div>
+    <div><b>§7</b>Iowa: tiendas, cadenas, competencia y SHAP por tienda</div>
+  </div>
+  <span class="vuelta">Volvemos a la presentación en la lámina 17 · La demo final</span>
+</section>
+
+<!-- ================================================================== 17 · DEMO FINAL -->
+<section>
+  <div class="cabecera"><span class="chip e2">El producto</span><span class="donde">La demo final</span><span class="cuaderno">📓 Cuaderno §8–§9</span></div>
+  <h2>Un equipo de cinco especialistas</h2>
+  <div class="dos" style="grid-template-columns: 1fr 1.1fr">
+    <div class="caja"><h3>"Modelos predictivos"</h3><p><code>competencia_modelos</code> · <code>explicar_prediccion</code> · <code>riesgo_por_vecindad</code>. Se suma a datos y mapas, accesibilidad, estadística espacial y geoestadística: <b>25 herramientas</b>.</p></div>
+    <table class="compacta">
+      <tr><th>Pregunta encadenada</th><th>Módulos</th></tr>
+      <tr><td>¿Dónde se concentran las emergencias de violencia?</td><td>02 y 07</td></tr>
+      <tr><td>¿Qué zonas de Quito quedan a más de 15 min a pie de una UPC?</td><td>06</td></tr>
+      <tr><td>¿Qué modelo predice mejor la tasa y por qué Tababela sale alta?</td><td>08 y 09</td></tr>
+      <tr><td>Arma un resumen para el jefe con mapa</td><td>04 y 05</td></tr>
+    </table>
+  </div>
+  <p class="gancho">"Empezamos contando puntos en un mapa y terminamos con un analista que no duerme. El que decide sigue siendo usted."</p>
+  <aside class="notes">Con la clave de Claude, la demo va en vivo en la página Asistente del tablero. Sin clave, el cuaderno §8 la muestra con un modelo de ensayo. La página 09 del tablero tiene cinco pestañas: la nota honesta, Optuna, SHAP, redes e Iowa.</aside>
+</section>
+
+<!-- ================================================================== 18 · AL CUADERNO §8–§10 -->
+<section class="separador" data-background-gradient="linear-gradient(135deg, #0f1e33 0%, #1c3557 100%)">
+  <p class="numero">Ahora, al cuaderno</p>
+  <h1>📓 Cuaderno §8 a §10 · Demo y taller</h1>
+  <p class="que">El equipo de agentes, la página del tablero y el último taller.</p>
+  <div class="ruta-nb">
+    <div><b>§8</b>El especialista y la demo encadenada</div>
+    <div><b>§9</b>La página 09 del tablero</div>
+    <div><b>§10</b>🧩 Taller (en casa): ¿qué modelo gana de verdad?</div>
+  </div>
+  <span class="vuelta">Volvemos a la presentación en la lámina 19 · Cierre del curso</span>
+</section>
+
+<!-- ================================================================== 19 · CIERRE DEL CURSO -->
+<section class="portada cierre" data-background-gradient="linear-gradient(135deg, #0f1e33 0%, #1c3557 100%)">
+  <h1>De la pregunta al producto</h1>
+  <div class="valor-grid">
+    <div class="valor-card"><h4>01–03 · Datos</h4><p>Leer, operar, limpiar y <b>geocodificar</b> datos espaciales.</p></div>
+    <div class="valor-card"><h4>04–05 · Producto</h4><p>Tableros y <b>agentes de IA</b> que usan las funciones del curso.</p></div>
+    <div class="valor-card"><h4>06 · Distancias reales</h4><p>Por las calles, no en línea recta.</p></div>
+    <div class="valor-card"><h4>07 · ¿Es real?</h4><p>Moran y LISA: el patrón <b>significativo</b>.</p></div>
+    <div class="valor-card"><h4>08 · Estimar</h4><p>Kriging con su <b>incertidumbre</b> y los primeros modelos.</p></div>
+    <div class="valor-card"><h4>09 · Decidir bien</h4><p>La <b>nota honesta</b>, afinar, explicar y las redes de grafos.</p></div>
+  </div>
+  <p class="frase-cierre">"El agente no reemplaza el criterio: cada herramienta la construyeron ustedes y saben cómo validarla."</p>
+  <aside class="notes">Entregable sugerido: cada participante deja funcionando una herramienta nueva del agente con su prueba. Fuera de alcance del curso: modelos bayesianos espaciales y visión por computadora sobre imágenes.</aside>
+</section>
+
+<!-- ================================================================== 20 · MAPA DE LA CLASE -->
+<section>
+  <div class="cabecera"><span class="chip">Cierre</span><span class="donde">Cómo usar juntas la presentación y el cuaderno</span></div>
+  <h2>Mapa de la clase</h2>
+  <table class="mapa-clase">
+    <tr><th>Láminas</th><th>Tema</th><th>En clase: cuaderno</th><th>✏️ En casa: Manos a la obra</th></tr>
+    <tr class="solo"><td>2–3</td><td>Apertura y la clase de hoy</td><td>— solo presentación</td><td></td></tr>
+    <tr><td>4–5</td><td>La tabla y la nota honesta</td><td class="nb">§0 a §2</td><td>§1 · Otra emergencia · §2 · Sus propios competidores</td></tr>
+    <tr><td>7–9</td><td>Optuna y SHAP</td><td class="nb">§3 y §4</td><td>§3 · Otro modelo, más pruebas · §4 · Su parroquia</td></tr>
+    <tr><td>11–13</td><td>Red neuronal y red de grafos</td><td class="nb">§5 y §6</td><td>§5 · Más o menos épocas · §6 · Capas y tipo</td></tr>
+    <tr><td>14–15</td><td><b>Iowa: ¿qué tienda vende más?</b></td><td class="nb">§7</td><td>§7 · Su tienda</td></tr>
+    <tr><td>17</td><td>El especialista y la demo final</td><td class="nb">§8 y §9</td><td></td></tr>
+    <tr><td>—</td><td>🧩 Taller: ¿qué modelo gana de verdad?</td><td>—</td><td>§10 · Taller con revisión automática</td></tr>
+    <tr class="solo"><td>19</td><td>Cierre del curso</td><td>— solo presentación</td><td></td></tr>
+  </table>
+  <p class="intro" style="margin-top:0.4em"><b>Sin internet:</b> el ECU 911, el censo, la malla del módulo 08 y las tiendas de Iowa ya vienen en <code>datos/publicos/</code>. En el <b>taller</b>, la revisión dice ✔, ✘ o "pendiente" sin revelar el valor.</p>
+  <p class="frase">La presentación explica el porqué; el cuaderno, el cómo.</p>
+  <aside class="notes">Láminas 6, 10, 16 y 18 son los separadores "Ahora, al cuaderno". Soluciones del taller en notebooks/09_modelos_soluciones.ipynb.</aside>
+</section>
+
+<!-- ================================================================== 21 · GLOSARIO -->
+<section>
+  <div class="cabecera"><span class="chip">Glosario</span><span class="donde">Módulo 09</span></div>
+  <h2>Glosario</h2>
+  <table class="compacta">
+    <tr><th>Término</th><th>Definición sencilla</th></tr>
+    <tr><td>Validación cruzada</td><td>Esconder parte de los datos, predecirlos con el resto y medir el error</td></tr>
+    <tr><td>Validación espacial</td><td>Esconder zonas enteras (provincias, condados): la nota honesta</td></tr>
+    <tr><td>Fuga de información</td><td>Cuando el modelo ve, sin querer, lo que debía predecir</td></tr>
+    <tr><td>Hiperparámetro · Optuna</td><td>Perilla que se fija antes de entrenar · herramienta que las busca</td></tr>
+    <tr><td>SHAP</td><td>Reparte cada predicción entre las variables que la explican</td></tr>
+    <tr><td>Red neuronal · época</td><td>Capas que mezclan las columnas · una vuelta completa a los datos</td></tr>
+    <tr><td>Sobreajuste</td><td>Memorizar el entrenamiento en lugar de aprender</td></tr>
+    <tr><td>Grafo · red de grafos</td><td>Nodos y conexiones · red neuronal que aprende de los vecinos</td></tr>
+    <tr><td>GCN · GraphSAGE</td><td>Promedia con los vecinos · combina "yo" y "mis vecinos"</td></tr>
+  </table>
+</section>
+
+<!-- ================================================================== 22 · BIBLIOGRAFÍA -->
+<section>
+  <div class="cabecera"><span class="chip">Bibliografía</span><span class="donde">Para seguir aprendiendo</span></div>
+  <h2>Bibliografía y fuentes</h2>
+  <div class="dos">
+    <div class="caja"><h3>Métodos</h3><ul style="font-size:0.8em">
+      <li>Roberts, D. R. et al. (2017). Cross-validation strategies for data with temporal, spatial, hierarchical, or phylogenetic structure. <i>Ecography</i>, 40(8).</li>
+      <li>Akiba, T. et al. (2019). Optuna. <i>KDD</i>.</li>
+      <li>Lundberg, S. y Lee, S.-I. (2017). A unified approach to interpreting model predictions. <i>NeurIPS</i>.</li>
+      <li>Grinsztajn, L., Oyallon, E. y Varoquaux, G. (2022). Why do tree-based models still outperform deep learning on tabular data? <i>NeurIPS</i>.</li>
+      <li>Kipf, T. y Welling, M. (2017). Semi-supervised classification with graph convolutional networks. <i>ICLR</i>.</li>
+      <li>Hamilton, W., Ying, R. y Leskovec, J. (2017). Inductive representation learning on large graphs. <i>NeurIPS</i>.</li>
+    </ul></div>
+    <div class="caja"><h3>Datos y material</h3><ul style="font-size:0.8em">
+      <li>ECU 911 (2023). Base de Emergencias 2022 · datosabiertos.gob.ec (CC-BY)</li>
+      <li>INEC (2024). Censo de Población y Vivienda 2022</li>
+      <li>Iowa Department of Revenue (2026). Iowa Liquor Sales 2025 · Iowa Data Hub (CC BY 4.0)</li>
+      <li>U.S. Census Bureau. Estimaciones de población por condado 2024</li>
+      <li>Rey, S., Arribas-Bel, D. y Wolf, L. (2023). <i>Geographic Data Science with Python</i>. CRC Press.</li>
+      <li>Catálogo de fuentes con enlaces: <code>datos/FUENTES.md</code>.</li>
+    </ul></div>
+  </div>
+  <p class="nota">Solo totales por zona y por establecimiento: ningún dato de personas.</p>
+</section>
+
+</div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/notes/notes.js"></script>
+<script>
+  Reveal.initialize({
+    hash: true, slideNumber: "c/t",
+    width: 1280, height: 760, margin: 0.025,
+    transition: "fade",
+    plugins: [RevealNotes],   // S = notas del expositor
+  });
+</script>
+</body>
+</html>

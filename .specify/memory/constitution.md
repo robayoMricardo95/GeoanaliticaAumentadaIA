@@ -60,12 +60,17 @@ tablero y lo que responde el agente sea siempre el mismo cálculo.
      ejemplo, NASA POWER, CHIRPS y la altura SRTM): se consultan **solo en puntos** con un script
      reutilizable, se guardan como tabla pequeña con su `fuente.md` y se rotulan "real",
      "satélite" o "modelo" con su fuente. La regla 10 sigue igual: nunca se baja ni se guarda un
-     raster.
+     raster;
+   - **datos abiertos oficiales de otros países sobre establecimientos** (por ejemplo, las
+     ventas de licor por tienda del estado de Iowa, CC BY 4.0): con licencia abierta, agregados
+     por establecimiento, sin datos de personas, preparados con un script reutilizable y su
+     `fuente.md`, y rotulados "real" con su fuente.
 
    Las capas oficiales ya están descargadas y el código las lee desde la carpeta del proyecto;
    nunca las descarga. Los cruces entre capas oficiales se hacen por el código DPA (provincia,
    cantón, parroquia), leído siempre como texto. Fuera de la encuesta del INEC agregada, está
-   prohibido usar datos reales de personas o de empresas.
+   prohibido usar datos reales de personas. Los datos reales de empresas solo se usan si son
+   datos abiertos oficiales de establecimientos, como permite esta misma regla.
 
    8.1 Carpeta de datos:
    - `datos/publicos/Shape File`: capas espaciales oficiales (límites del INEC y subcircuitos).
@@ -343,4 +348,9 @@ cuadernos y versiones ya entregadas.
   - regla 12: se recomienda el Python firmado de python.org; todas las versiones quedan fijas en
     `restricciones.txt`; uv es una alternativa rápida a pip; guía en `INSTALACION.md`.
 
-**Versión**: 4.5.1 | **Ratificada**: 2026-11-03 | **Última enmienda**: 2026-12-06
+- **2026-12-06 · v4.6.0**:
+  - regla 8: se permiten datos abiertos oficiales de otros países sobre establecimientos (caso de
+    negocio del módulo 09: ventas de licor por tienda de Iowa), agregados por establecimiento y sin
+    datos de personas.
+
+**Versión**: 4.6.0 | **Ratificada**: 2026-11-03 | **Última enmienda**: 2026-12-06

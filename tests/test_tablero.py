@@ -17,6 +17,7 @@ PAGINA_03 = str(RAIZ / "app" / "pages" / "03_tratamiento.py")
 PAGINA_06 = str(RAIZ / "app" / "pages" / "06_accesibilidad.py")
 PAGINA_07 = str(RAIZ / "app" / "pages" / "07_estadistica.py")
 PAGINA_08 = str(RAIZ / "app" / "pages" / "08_geoestadistica.py")
+PAGINA_09 = str(RAIZ / "app" / "pages" / "09_modelos.py")
 
 
 def test_entrada_unica_arranca_en_la_portada():
@@ -92,7 +93,7 @@ def test_pagina_modulo_03_semaforo_y_direccion():
 
 
 def test_agente_ve_todas_las_herramientas():
-    assert len(HERRAMIENTAS) == 22    # 11 de datos + 4 de accesibilidad + 3 de estadística + 4 de geoestadística
+    assert len(HERRAMIENTAS) == 25    # 11 + 4 + 3 + 4 de geoestadística + 3 de modelos predictivos
 
 
 # ---------------------------------------------------------------- Módulo 04
@@ -108,7 +109,7 @@ def test_menu_tiene_las_cuatro_secciones():
         assert seccion in texto
     for pagina in ("04_resumen.py", "04_mapa.py", "05_asistente.py", "01_introduccion.py",
                    "02_operaciones.py", "03_tratamiento.py", "06_accesibilidad.py", "07_estadistica.py",
-                   "08_geoestadistica.py"):
+                   "08_geoestadistica.py", "09_modelos.py"):
         assert pagina in texto
     portada = (RAIZ / "app" / "pages" / "inicio.py").read_text(encoding="utf-8")
     assert "desde el\nmódulo 05" in portada and "05_asistente.py" in portada
@@ -330,4 +331,24 @@ def test_pagina_geoestadistica_pasa_la_lista_de_chequeo():
     from geoia import tablero as gb
 
     revision = gb.revisar_pagina(PAGINA_08)
+    assert revision.attrs["aprobada"], revision.to_string()
+
+
+# ---------------------------------------------------------------- Módulo 09
+
+
+def test_pagina_modelos_competencia_y_shap():
+    app = AppTest.from_file(PAGINA_09, default_timeout=600).run()
+    assert not app.exception
+    assert any(m.label == "Gana con la nota honesta" for m in app.metric)
+    app.text_input(key="zona").set_value("Atlantis").run()
+    assert any("No encontré" in e.value for e in app.error)
+    app.radio(key="capas").set_value(2).run()
+    assert not app.exception
+
+
+def test_pagina_modelos_pasa_la_lista_de_chequeo():
+    from geoia import tablero as gb
+
+    revision = gb.revisar_pagina(PAGINA_09)
     assert revision.attrs["aprobada"], revision.to_string()
