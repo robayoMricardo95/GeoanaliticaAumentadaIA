@@ -33,13 +33,61 @@ def texto_pregunta(fila):
     return bancos[fila["banco"]]["preguntas"][fila["indice"]]["texto"]
 
 
-ranking, por_juego, por_pregunta, antes_despues, encuestas, historico = st.tabs(
-    ["🏆 Ranking total", "Por juego", "Por pregunta", "Antes y después", "Encuestas", "Histórico"])
+ranking, perfiles, por_juego, por_pregunta, antes_despues, encuestas, historico = st.tabs(
+    ["🏆 Ranking total", "👥 Participantes", "Por juego", "Por pregunta", "Antes y después", "Encuestas",
+     "Histórico"])
 
 with ranking:
     total = almacen.ranking(edicion)
     st.markdown(estilo.podio(total), unsafe_allow_html=True)
     st.dataframe(total, hide_index=True, width="stretch")
+
+with perfiles:
+    # Una fila por participante con sus respuestas a las preguntas marcadas con "perfil" en el JSON
+    # (a qué se dedica, para qué quiere datos espaciales, niveles autopercibidos...).
+    columnas, opciones_de = [], {}
+    for banco in bancos.values():
+        for p in banco["preguntas"]:
+            if p.get("perfil") and p["perfil"] not in columnas:
+                columnas.append(p["perfil"])
+                if p.get("opciones"):
+                    opciones_de[p["perfil"]] = p["opciones"]
+    filas = {a: {"apodo": a} for a in almacen.participantes(edicion)}
+
+    def anotar(apodo, banco, indice, valor_de):
+        pregunta = bancos.get(banco, {}).get("preguntas", [])
+        if indice < len(pregunta) and pregunta[indice].get("perfil"):
+            filas.setdefault(apodo, {"apodo": apodo})[pregunta[indice]["perfil"]] = valor_de(pregunta[indice])
+
+    for _, r in almacen.palabras(edicion).iterrows():
+        anotar(r["apodo"], r["banco"], int(r["indice"]), lambda p, r=r: r["texto"])
+    for _, r in datos[datos["correcta"] < 0].iterrows():
+        anotar(r["apodo"], r["banco"], int(r["indice"]), lambda p, r=r: p["opciones"][int(r["opcion"])])
+
+    perfil = pd.DataFrame(list(filas.values()))
+    for columna in columnas:
+        if columna not in perfil:
+            perfil[columna] = None
+    perfil = perfil[["apodo", *columnas]]
+    if not columnas:
+        st.info('Ninguna pregunta tiene "perfil" en los archivos de preguntas.')
+    else:
+        st.caption(f"{len(perfil)} participantes. Sirve para elegir ejemplos que les toquen de cerca "
+                   "y saber a quién hacer participar.")
+        niveles = [c for c in columnas if c in opciones_de]
+        for grupo in [niveles[i:i + 2] for i in range(0, len(niveles), 2)]:
+            for columna, lugar in zip(grupo, st.columns(2)):
+                conteo = pd.DataFrame({"respuesta": opciones_de[columna],
+                                       "personas": [int((perfil[columna] == o).sum())
+                                                    for o in opciones_de[columna]]})
+                lugar.markdown(f"**{columna}**")
+                lugar.altair_chart(alt.Chart(conteo).mark_bar(color="#2f5d8a").encode(
+                    x=alt.X("personas:Q", axis=alt.Axis(tickMinStep=1)),
+                    y=alt.Y("respuesta:N", sort=None, title=None)), width="stretch")
+        st.markdown("#### Cada participante")
+        st.dataframe(perfil, hide_index=True, width="stretch")
+        st.download_button("⬇ Descargar participantes (CSV)", perfil.to_csv(index=False).encode("utf-8-sig"),
+                           f"participantes_{edicion}.csv", "text/csv")
 
 with por_juego:
     for banco in datos["banco"].unique():

@@ -1,183 +1,201 @@
 {
- "titulo": "Módulo 01 · Apertura",
- "preguntas": [
-  {
-   "tipo": "nube",
-   "texto": "Una palabra que se le viene a la mente con «mapa»",
-   "segundos": 40
-  },
-  {
-   "tipo": "nube",
-   "texto": "¿Dónde trabaja? (institución o sector, en pocas palabras)",
-   "segundos": 40
-  },
-  {
-   "tipo": "nube",
-   "texto": "¿A qué se dedica? (una o dos palabras)",
-   "segundos": 40
-  },
-  {
-   "tipo": "nube",
-   "texto": "¿Para qué quiere usar datos espaciales?",
-   "segundos": 45
-  },
-  {
-   "texto": "¿Cuál es su nivel de Python?",
-   "opciones": [
-    "Nunca lo usé",
-    "Básico: copio y adapto",
-    "Intermedio: escribo funciones",
-    "Avanzado"
-   ],
-   "correcta": null,
-   "segundos": 15
-  },
-  {
-   "texto": "¿Ha trabajado con datos espaciales?",
-   "opciones": [
-    "Nunca",
-    "Solo direcciones en Excel",
-    "En QGIS o ArcGIS",
-    "Con código (Python o R)"
-   ],
-   "correcta": null,
-   "segundos": 15
-  },
-  {
-   "texto": "¿Usa IA (ChatGPT, Claude) para programar?",
-   "opciones": [
-    "Nunca",
-    "A veces",
-    "Seguido",
-    "Todos los días"
-   ],
-   "correcta": null,
-   "segundos": 15
-  },
-  {
-   "texto": "En Python, ¿en qué orden se escribe un punto?",
-   "opciones": [
-    "(latitud, longitud)",
-    "(longitud, latitud)",
-    "Da igual",
-    "(norte, este)"
-   ],
-   "correcta": 1,
-   "segundos": 20,
-   "tema": "Orden de las coordenadas"
-  },
-  {
-   "texto": "¿Qué sistema de coordenadas sirve para medir en metros en Ecuador?",
-   "opciones": [
-    "EPSG:4326",
-    "EPSG:32717",
-    "EPSG:3857",
-    "Ninguno"
-   ],
-   "correcta": 1,
-   "segundos": 20,
-   "tema": "Medir en metros"
-  },
-  {
-   "texto": "¿Por qué Ecuador no cabe en un solo polígono?",
-   "opciones": [
-    "Por las provincias",
-    "Por Galápagos",
-    "Por los ríos",
-    "Por la línea ecuatorial"
-   ],
-   "correcta": 1,
-   "segundos": 20,
-   "tema": "Multipolígono"
-  },
-  {
-   "texto": "¿Cuántos tipos de geometría tiene el estándar de datos espaciales?",
-   "opciones": [
-    "3",
-    "5",
-    "7",
-    "10"
-   ],
-   "correcta": 2,
-   "segundos": 20,
-   "tema": "Tipos de geometría"
-  },
-  {
-   "texto": "¿Por qué comparar robos por cada 100 000 habitantes y no el total?",
-   "opciones": [
-    "Es más fácil",
-    "Las zonas tienen distinta población",
-    "Lo pide la ley",
-    "Da números más grandes"
-   ],
-   "correcta": 1,
-   "segundos": 20
-  },
-  {
-   "texto": "¿Qué es geocodificar?",
-   "opciones": [
-    "Cifrar datos",
-    "Convertir una dirección en latitud y longitud",
-    "Dibujar un mapa",
-    "Borrar duplicados"
-   ],
-   "correcta": 1,
-   "segundos": 20
-  },
-  {
-   "texto": "¿Qué es un tablero (dashboard)?",
-   "opciones": [
-    "Un Excel con gráficos",
-    "Una página donde se filtra y el mapa responde",
-    "Un PDF",
-    "Una base de datos"
-   ],
-   "correcta": 1,
-   "segundos": 20
-  },
-  {
-   "texto": "¿Qué hace un agente de IA?",
-   "opciones": [
-    "Escribe todo el código",
-    "Elige una herramienta y la usa para responder",
-    "Reemplaza al analista",
-    "Solo traduce"
-   ],
-   "correcta": 1,
-   "segundos": 20
-  },
-  {
-   "texto": "¿Qué es una isócrona?",
-   "opciones": [
-    "Una línea recta",
-    "La zona a la que se llega en X minutos",
-    "Un reloj",
-    "Un mapa de calor"
-   ],
-   "correcta": 1,
-   "segundos": 20
-  },
-  {
-   "texto": "¿Qué pregunta responde la estadística espacial?",
-   "opciones": [
-    "¿Cuál es el promedio?",
-    "¿Los casos se agrupan o es casualidad?",
-    "¿Cuántas filas hay?",
-    "¿Qué color usar?"
-   ],
-   "correcta": 1,
-   "segundos": 20
-  },
-  {
-   "texto": "¿Qué es el kriging?",
-   "opciones": [
-    "Un tipo de gráfico",
-    "Estimar valores donde no se midió, con los vecinos",
-    "Un formato de archivo",
-    "Una proyección"
-   ],
-   "correcta": 1,
-   "segundos": 20
-  }
- ]
+  "titulo": "Módulo 01 · Apertura",
+  "preguntas": [
+    {
+      "tipo": "nube",
+      "texto": "Una palabra que se le viene a la mente con «mapa»",
+      "segundos": 40
+    },
+    {
+      "tipo": "nube",
+      "texto": "¿Dónde trabaja? (institución o sector, en pocas palabras)",
+      "segundos": 40,
+      "perfil": "Dónde trabaja"
+    },
+    {
+      "tipo": "nube",
+      "texto": "¿A qué se dedica? (una o dos palabras)",
+      "segundos": 40,
+      "perfil": "A qué se dedica"
+    },
+    {
+      "tipo": "nube",
+      "texto": "¿Para qué quiere usar datos espaciales?",
+      "segundos": 45,
+      "perfil": "Para qué quiere datos espaciales"
+    },
+    {
+      "texto": "¿Cómo calificaría su nivel de Python?",
+      "opciones": [
+        "Bajo",
+        "Medio bajo",
+        "Medio alto",
+        "Alto"
+      ],
+      "correcta": null,
+      "segundos": 15,
+      "perfil": "Nivel de Python"
+    },
+    {
+      "texto": "¿Cómo calificaría su nivel en análisis de datos geoespaciales?",
+      "opciones": [
+        "Bajo",
+        "Medio bajo",
+        "Medio alto",
+        "Alto"
+      ],
+      "correcta": null,
+      "segundos": 15,
+      "perfil": "Nivel geoespacial"
+    },
+    {
+      "texto": "¿Cómo trabaja hoy con datos espaciales?",
+      "opciones": [
+        "Todavía no",
+        "Solo direcciones en Excel",
+        "En QGIS o ArcGIS",
+        "Con código (Python o R)"
+      ],
+      "correcta": null,
+      "segundos": 15,
+      "perfil": "Cómo usa hoy los datos espaciales"
+    },
+    {
+      "texto": "¿Usa IA (ChatGPT, Claude) para programar?",
+      "opciones": [
+        "Nunca",
+        "A veces",
+        "Seguido",
+        "Todos los días"
+      ],
+      "correcta": null,
+      "segundos": 15,
+      "perfil": "Usa IA para programar"
+    },
+    {
+      "texto": "En Python, ¿en qué orden se escribe un punto?",
+      "opciones": [
+        "(latitud, longitud)",
+        "(longitud, latitud)",
+        "Da igual",
+        "(norte, este)"
+      ],
+      "correcta": 1,
+      "segundos": 20,
+      "tema": "Orden de las coordenadas"
+    },
+    {
+      "texto": "¿Qué sistema de coordenadas sirve para medir en metros en Ecuador?",
+      "opciones": [
+        "EPSG:4326",
+        "EPSG:32717",
+        "EPSG:3857",
+        "Ninguno"
+      ],
+      "correcta": 1,
+      "segundos": 20,
+      "tema": "Medir en metros"
+    },
+    {
+      "texto": "¿Por qué Ecuador no cabe en un solo polígono?",
+      "opciones": [
+        "Por las provincias",
+        "Por Galápagos",
+        "Por los ríos",
+        "Por la línea ecuatorial"
+      ],
+      "correcta": 1,
+      "segundos": 20,
+      "tema": "Multipolígono"
+    },
+    {
+      "texto": "¿Cuántos tipos de geometría tiene el estándar de datos espaciales?",
+      "opciones": [
+        "3",
+        "5",
+        "7",
+        "10"
+      ],
+      "correcta": 2,
+      "segundos": 20,
+      "tema": "Tipos de geometría"
+    },
+    {
+      "texto": "¿Por qué comparar robos por cada 100 000 habitantes y no el total?",
+      "opciones": [
+        "Es más fácil",
+        "Las zonas tienen distinta población",
+        "Lo pide la ley",
+        "Da números más grandes"
+      ],
+      "correcta": 1,
+      "segundos": 20
+    },
+    {
+      "texto": "¿Qué es geocodificar?",
+      "opciones": [
+        "Cifrar datos",
+        "Convertir una dirección en latitud y longitud",
+        "Dibujar un mapa",
+        "Borrar duplicados"
+      ],
+      "correcta": 1,
+      "segundos": 20
+    },
+    {
+      "texto": "¿Qué es un tablero (dashboard)?",
+      "opciones": [
+        "Un Excel con gráficos",
+        "Una página donde se filtra y el mapa responde",
+        "Un PDF",
+        "Una base de datos"
+      ],
+      "correcta": 1,
+      "segundos": 20
+    },
+    {
+      "texto": "¿Qué hace un agente de IA?",
+      "opciones": [
+        "Escribe todo el código",
+        "Elige una herramienta y la usa para responder",
+        "Reemplaza al analista",
+        "Solo traduce"
+      ],
+      "correcta": 1,
+      "segundos": 20
+    },
+    {
+      "texto": "¿Qué es una isócrona?",
+      "opciones": [
+        "Una línea recta",
+        "La zona a la que se llega en X minutos",
+        "Un reloj",
+        "Un mapa de calor"
+      ],
+      "correcta": 1,
+      "segundos": 20
+    },
+    {
+      "texto": "¿Qué pregunta responde la estadística espacial?",
+      "opciones": [
+        "¿Cuál es el promedio?",
+        "¿Los casos se agrupan o es casualidad?",
+        "¿Cuántas filas hay?",
+        "¿Qué color usar?"
+      ],
+      "correcta": 1,
+      "segundos": 20
+    },
+    {
+      "texto": "¿Qué es el kriging?",
+      "opciones": [
+        "Un tipo de gráfico",
+        "Estimar valores donde no se midió, con los vecinos",
+        "Un formato de archivo",
+        "Una proyección"
+      ],
+      "correcta": 1,
+      "segundos": 20
+    }
+  ]
 }

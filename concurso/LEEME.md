@@ -45,9 +45,39 @@ Un archivo JSON por juego en `concurso/preguntas/`. Cada pregunta tiene:
   mientras más personas escriben lo mismo ("inec" e "INEC" cuentan juntas).
 - `tema` (opcional): si la misma pregunta está en la apertura y en el cierre con el mismo tema, la
   pestaña **Antes y después** compara los aciertos.
+- `perfil` (opcional, en encuestas y nubes): el nombre de una columna del reporte **👥 Participantes**
+  (por ejemplo `"Nivel de Python"`). Ese reporte muestra una fila por persona con sus respuestas: dónde
+  trabaja, a qué se dedica, para qué quiere datos espaciales, cómo los usa hoy y su nivel
+  autopercibido de Python y de análisis geoespacial (bajo, medio bajo, medio alto, alto), con un
+  gráfico por nivel y descarga en CSV. Sirve para elegir ejemplos cercanos y a quién hacer participar.
 
 ## Histórico
 
 Todo queda en la tabla `respuestas`. En la computadora se guarda en `concurso/datos/concurso.db`
 (SQLite). En la nube, el disco se borra al reiniciar: hay que usar una base Postgres y poner su
 dirección en los secretos (ver `secrets.toml.ejemplo`).
+
+## Publicarla en la nube (Streamlit Community Cloud + Postgres gratis)
+
+Se hace una sola vez; después cada `git push` la actualiza sola.
+
+1. **La base de datos.** Cree una cuenta gratis en [neon.tech](https://neon.tech) → **New project** →
+   copie la *connection string* (`postgresql://usuario:clave@servidor/base?sslmode=require`).
+2. **La aplicación.** Entre a [share.streamlit.io](https://share.streamlit.io) con su cuenta de GitHub →
+   **Create app** → **Deploy a public app from GitHub**:
+   - Repository: `robayoMricardo95/GeoanaliticaAumentadaIA` · Branch: `master`
+   - Main file path: `concurso/app.py` (usa `concurso/requirements.txt`, que es liviano)
+   - App URL: un nombre corto, por ejemplo `concurso-geoanalitica`
+3. **Los secretos.** En **Advanced settings → Secrets** pegue (con su clave y su dirección de Neon,
+   agregando `+psycopg2` después de `postgresql`):
+   ```toml
+   clave_presentador = "su-clave"
+
+   [base_de_datos]
+   url = "postgresql+psycopg2://usuario:clave@servidor/base?sslmode=require"
+   ```
+4. **Deploy.** En uno o dos minutos queda en `https://<nombre>.streamlit.app`. Ese es el enlace que se
+   pega en **Presentador → Enlace para los participantes**.
+5. **Probar antes de la clase:** abra el enlace en el celular, entre con un apodo de prueba, abra la
+   sala desde el computador y responda una pregunta; en **Resultados** debe aparecer. Use una edición
+   de prueba (por ejemplo "Prueba") para no mezclarla con la del curso.

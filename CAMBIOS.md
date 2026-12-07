@@ -1342,3 +1342,10 @@ Formato: **fecha · módulo · qué cambió · por qué** (constitución, regla 
 - El ejercicio de los dos cantones ya no remite a «la tabla de la sección 3.4», sino a la lámina 15.
 - Chips de sección renumerados sin saltos: 1 · dato espacial, 2 · historia, 3 · modelo vectorial, 4 · sistema de coordenadas, 5 · guardar y ver, 6 · Ecuador en datos.
 - Revisadas las 26 láminas en captura: nada se desborda. nbmake pasa.
+
+## 2026-12-07 · Concurso · Perfil de los participantes y guía para la nube
+
+- **Apertura del módulo 01**: el nivel de Python se autopercibe en cuatro niveles (bajo, medio bajo, medio alto, alto) y se suma la misma pregunta para el análisis de datos geoespaciales. «¿Ha trabajado con datos espaciales?» pasa a «¿Cómo trabaja hoy con datos espaciales?» (Todavía no · Solo direcciones en Excel · En QGIS o ArcGIS · Con código).
+- **Nuevo campo `perfil`** en las preguntas de encuesta y nube: marca qué respuestas van al reporte.
+- **Resultados → 👥 Participantes** (con clave): una fila por persona con dónde trabaja, a qué se dedica, para qué quiere datos espaciales, cómo los usa hoy, si usa IA y sus dos niveles; un gráfico por pregunta de opciones y descarga en CSV. Probado con datos de prueba en una base temporal.
+- **concurso/LEEME.md**: el campo `perfil` y los pasos para publicarlo en Streamlit Community Cloud con una base Postgres gratis (Neon).
