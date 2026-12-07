@@ -1349,3 +1349,18 @@ Formato: **fecha · módulo · qué cambió · por qué** (constitución, regla 
 - **Nuevo campo `perfil`** en las preguntas de encuesta y nube: marca qué respuestas van al reporte.
 - **Resultados → 👥 Participantes** (con clave): una fila por persona con dónde trabaja, a qué se dedica, para qué quiere datos espaciales, cómo los usa hoy, si usa IA y sus dos niveles; un gráfico por pregunta de opciones y descarga en CSV. Probado con datos de prueba en una base temporal.
 - **concurso/LEEME.md**: el campo `perfil` y los pasos para publicarlo en Streamlit Community Cloud con una base Postgres gratis (Neon).
+
+## 2026-12-07 · Concurso · El presentador cierra cada pregunta
+
+- **El tiempo es una referencia**: la pregunta ya no se cierra sola; sigue recibiendo respuestas (con 500 puntos como mínimo si acierta) hasta que el presentador pulsa **⏹ Cerrar** junto al reloj o **⏹ Cerrar pregunta** en la barra lateral. Con **Avanzar solo** se cierra al acabarse el tiempo, como antes.
+- **Pantalla del presentador**: arriba, cuántas personas participan y cuántas ya respondieron. Al cerrar: gráfico de barras con cuántas personas eligieron cada respuesta (y su porcentaje; la correcta en verde), la respuesta correcta y por qué, y el top 5 solo en las preguntas con puntos. En las encuestas (niveles, perfil), el gráfico y la aclaración de que no suman puntos.
+- **🔑 Respuestas del juego** (barra lateral, solo para el presentador): la correcta de cada pregunta y su explicación.
+- **Explicaciones**: las 16 preguntas con respuesta correcta que no tenían el porqué (11 de la apertura y 5 del cierre) ya lo tienen. El participante también la ve en su celular al cerrarse la pregunta.
+- Probado de punta a punta en una base temporal: respuesta tardía aceptada con 500 puntos, respuesta después de cerrar rechazada, encuestas sin puntos en el ranking.
+
+## 2026-12-07 · Concurso · Publicado en Azure
+
+- **Web App** `concurso-geoanalitica` (https://concurso-geoanalitica.azurewebsites.net, plan B1 Linux, West US 2) y **PostgreSQL** `pg-concurso-geoanalitica` (B1ms, base `concurso`) en el grupo `rg-geoanalitica`. En East US 2 no había cupo para B1 ni para PostgreSQL B1ms. Probado contra la base de Azure: el flujo completo funciona y la edición de prueba se borró.
+- `almacen.py`: si no hay `secrets.toml`, lee `CLAVE_PRESENTADOR` y `BASE_DE_DATOS_URL` de las variables de entorno (la configuración de la Web App). Nuevas funciones `borrar_edicion` y `ediciones`.
+- **Resultados → 🗑 Borrar una edición** (barra lateral): borra participantes, respuestas y nubes de una edición, pidiendo escribir su nombre para confirmar.
+- **`admin/admin_concurso.ipynb`** (fuera de GitHub, en `.gitignore` junto con su conexión): participantes y perfil, cada respuesta con su pregunta y puntos, podio por juego y total, aciertos por pregunta y respuestas abiertas; filtra el horario de clase (19:00–21:30, hora de Ecuador).

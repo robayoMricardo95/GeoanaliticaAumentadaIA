@@ -62,36 +62,36 @@ def juego():
 
     if almacen.es_nube(pregunta):                   # pregunta abierta: nube de palabras
         if fase == "pregunta" and mia is None:
-            st.progress(restante / pregunta.get("segundos", 20), text=f"⏱ {restante:.0f} s")
+            st.progress(restante / pregunta.get("segundos", 20), text=f"⏱ {restante:.0f} s" if restante > 0 else "⏱ Tiempo cumplido: aún puede responder")
             with st.form(f"nube{est['indice']}", clear_on_submit=True):
                 texto = st.text_input("Su respuesta (una o pocas palabras)", max_chars=40)
                 if st.form_submit_button("Enviar", type="primary", width="stretch") and texto.strip():
                     if not almacen.responder_texto(est, apodo, texto):
-                        st.warning("Se acabó el tiempo.")
+                        st.warning("La pregunta ya se cerró.")
                     st.rerun(scope="fragment")
         elif mia is not None:
             st.markdown(f'<div class="resultado neutro"><b>✔ Enviado</b>«{html.escape(mia["texto"])}». '
                         f'Mire la nube en la pantalla.</div>', unsafe_allow_html=True)
         else:
-            st.markdown('<div class="resultado neutro"><b>⏱ Se acabó el tiempo</b>Mire la nube en '
+            st.markdown('<div class="resultado neutro"><b>⏹ Pregunta cerrada</b>Mire la nube en '
                         'la pantalla.</div>', unsafe_allow_html=True)
         return
 
     if fase == "pregunta" and mia is None:
-        st.progress(restante / pregunta.get("segundos", 20), text=f"⏱ {restante:.0f} s")
+        st.progress(restante / pregunta.get("segundos", 20), text=f"⏱ {restante:.0f} s" if restante > 0 else "⏱ Tiempo cumplido: aún puede responder")
         for i, texto in enumerate(pregunta["opciones"]):
             if i % 2 == 0:                          # dos opciones por fila, en el mismo orden que el proyector
                 columnas = st.columns(2)
             with columnas[i % 2].container(key=f"op{i}"):
                 if st.button(f"{estilo.FORMAS[i]}  {texto}", key=f"b{est['indice']}_{i}", width="stretch"):
                     if not almacen.responder(est, apodo, i):
-                        st.warning("Se acabó el tiempo.")
+                        st.warning("La pregunta ya se cerró.")
                     st.rerun(scope="fragment")
         return
 
     if fase == "pregunta":
         st.markdown('<div class="resultado neutro"><b>✔ Respuesta enviada</b>'
-                    'Espere a que se acabe el tiempo…</div>', unsafe_allow_html=True)
+                    'Espere a que el profesor cierre la pregunta…</div>', unsafe_allow_html=True)
         return
 
     # se acabó el tiempo: cómo le fue
@@ -99,7 +99,7 @@ def juego():
         st.markdown('<div class="resultado neutro"><b>¡Gracias!</b>Esta pregunta no da puntos: '
                     'es para conocernos.</div>', unsafe_allow_html=True)
     elif mia is None:
-        st.markdown('<div class="resultado no"><b>⏱ Sin respuesta</b>Se acabó el tiempo.</div>',
+        st.markdown('<div class="resultado no"><b>⏹ Sin respuesta</b>La pregunta se cerró.</div>',
                     unsafe_allow_html=True)
     elif mia["correcta"] == 1:
         st.markdown(f'<div class="resultado si"><b>✔ ¡Correcto!</b>+{mia["puntos"]} puntos</div>',
@@ -108,6 +108,8 @@ def juego():
         correcta = pregunta["opciones"][pregunta["correcta"]]
         st.markdown(f'<div class="resultado no"><b>✘ Incorrecto</b>Era: {html.escape(correcta)}</div>',
                     unsafe_allow_html=True)
+    if not encuesta and pregunta.get("explicacion"):
+        st.info(pregunta["explicacion"])
     tabla = almacen.ranking(est["edicion"], est["banco"])
     fila = tabla[tabla["apodo"] == apodo]
     if not fila.empty:

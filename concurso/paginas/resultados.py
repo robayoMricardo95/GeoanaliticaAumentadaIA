@@ -19,6 +19,20 @@ if not st.session_state.get("presentador"):
     st.stop()
 
 bancos = almacen.bancos()
+
+# Limpiar pruebas: borra una edición completa (pida escribir su nombre para no borrar por error)
+with st.sidebar.expander("🗑 Borrar una edición (pruebas)"):
+    lista = almacen.ediciones()
+    if not lista:
+        st.caption("No hay ediciones guardadas.")
+    else:
+        a_borrar = st.selectbox("Edición", lista, key="a_borrar")
+        confirmar = st.text_input("Escriba el nombre exacto para confirmar", key="confirmar_borrar")
+        if st.button("Borrar para siempre", type="primary", disabled=confirmar != a_borrar):
+            almacen.borrar_edicion(a_borrar)
+            st.success(f"Se borró la edición «{a_borrar}».")
+            st.rerun()
+
 todas = almacen.respuestas()
 if todas.empty:
     st.info("Todavía no hay respuestas guardadas.")

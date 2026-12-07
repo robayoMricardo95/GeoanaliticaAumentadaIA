@@ -4,6 +4,8 @@ import html
 import time
 from datetime import date
 
+import altair as alt
+import pandas as pd
 import streamlit as st
 
 import almacen
@@ -46,7 +48,8 @@ with st.sidebar:
         if adelante.button("Siguiente ▶", width="stretch"):
             almacen.siguiente(almacen.estado())
             st.rerun()
-        if st.button("⏭ Terminar el tiempo ya", width="stretch"):
+        if st.button("⏹ Cerrar pregunta", width="stretch",
+                     help="Deja de recibir respuestas y muestra el resultado. El tiempo es solo una referencia."):
             actual = almacen.estado()
             if actual["fase"] == "pregunta":
                 almacen.revelar_ya(actual)
@@ -54,7 +57,32 @@ with st.sidebar:
             actual = almacen.estado()
             almacen.poner_estado(actual["edicion"], actual["banco"], actual["indice"], "fin")
     st.toggle("Avanzar solo", key="automatico",
-              help=f"Tras mostrar el resultado {almacen.PAUSA_REVELACION} s, pasa a la siguiente.")
+              help=f"Cierra la pregunta al acabarse el tiempo y, {almacen.PAUSA_REVELACION} s después, "
+                   "pasa a la siguiente. Apagado: usted cierra cada pregunta.")
+    # Solo para el presentador: la respuesta correcta de cada pregunta y por qué
+    with st.expander("🔑 Respuestas del juego"):
+        for n, p in enumerate(bancos[banco]["preguntas"], start=1):
+            if p.get("correcta") is None:
+                continue                            # encuestas y nubes: no tienen respuesta correcta
+            st.markdown(f"**{n}. {p['texto']}**  \n✔ {p['opciones'][p['correcta']]}"
+                        + (f"  \n_{p['explicacion']}_" if p.get("explicacion") else ""))
+
+
+def grafico_respuestas(opciones, conteos, correcta):
+    """Barras: cuántas personas eligieron cada opción (la correcta en verde)."""
+    total = max(sum(conteos), 1)
+    datos = pd.DataFrame({"opción": [f"{estilo.FORMAS[i]} {o}" for i, o in enumerate(opciones)],
+                          "personas": conteos,
+                          "texto": [f"{c}  ({c / total:.0%})" for c in conteos],
+                          "es": ["correcta" if i == correcta else "otra" for i in range(len(opciones))]})
+    colores = alt.Scale(domain=["correcta", "otra"],
+                        range=["#2f7d55", "#2f5d8a" if correcta is None else "#b8c2cf"])
+    barras = alt.Chart(datos).mark_bar().encode(
+        x=alt.X("personas:Q", title=None, axis=None),
+        y=alt.Y("opción:N", sort=None, title=None, axis=alt.Axis(labelFontSize=16, labelLimit=500)),
+        color=alt.Color("es:N", scale=colores, legend=None))
+    etiquetas = barras.mark_text(align="left", dx=6, fontSize=16).encode(text="texto:N")
+    return (barras + etiquetas).properties(height=45 * len(opciones))
 
 
 # ------------------------------------------------------------------ pantalla grande
@@ -87,6 +115,7 @@ def pantalla():
 
     if almacen.es_nube(pregunta):                   # nube de palabras: crece en vivo
         textos = almacen.palabras(est["edicion"], est["banco"], est["indice"])["texto"]
+        st.markdown(participacion(est, len(textos)), unsafe_allow_html=True)
         izquierda, derecha = st.columns([5, 1])
         izquierda.markdown(f'<div class="contador"><span>Pregunta {est["indice"] + 1} de {total} · '
                            f'nube de palabras, sin puntos</span></div><div class="pregunta-grande">'
@@ -95,16 +124,18 @@ def pantalla():
         poco = " poco" if fase == "pregunta" and restante <= 5 else ""
         derecha.markdown(f'<div class="reloj{poco}">{reloj}</div><p style="text-align:center">'
                          f'{len(textos)} respuestas</p>', unsafe_allow_html=True)
+        if fase == "pregunta" and derecha.button("⏹ Cerrar", key=f"cerrar{est['indice']}",
+                                                 type="primary", width="stretch"):
+            almacen.revelar_ya(est)
+            st.rerun(scope="fragment")
         st.markdown(estilo.nube(textos), unsafe_allow_html=True)
-        fin_del_tiempo = est["inicio"] + pregunta.get("segundos", 20)
-        if (fase == "revelada" and st.session_state.get("automatico")
-                and time.time() - fin_del_tiempo > almacen.PAUSA_REVELACION):
-            almacen.siguiente(est)
+        avanzar_solo(est, fase, restante)
         return
 
     datos = almacen.respuestas(est["edicion"])
     datos = datos[(datos["banco"] == est["banco"]) & (datos["indice"] == est["indice"])]
     encuesta = pregunta.get("correcta") is None
+    st.markdown(participacion(est, len(datos)), unsafe_allow_html=True)
     izquierda, derecha = st.columns([5, 1])
     izquierda.markdown(f'<div class="contador"><span>Pregunta {est["indice"] + 1} de {total}'
                        f'{" · encuesta, sin puntos" if encuesta else ""}</span></div>'
@@ -114,25 +145,52 @@ def pantalla():
     if fase == "pregunta":
         poco = " poco" if restante <= 5 else ""
         derecha.markdown(f'<div class="reloj{poco}">{restante:.0f}</div>'
-                         f'<p style="text-align:center">{len(datos)} respuestas</p>',
+                         f'<p style="text-align:center">{"tiempo de referencia" if restante > 0 else "tiempo cumplido"}</p>',
                          unsafe_allow_html=True)
+        if derecha.button("⏹ Cerrar", key=f"cerrar{est['indice']}", type="primary", width="stretch"):
+            almacen.revelar_ya(est)
+            st.rerun(scope="fragment")
         st.markdown(estilo.mosaico(pregunta["opciones"]), unsafe_allow_html=True)
+        avanzar_solo(est, fase, restante)
         return
 
-    # revelada: cuántos eligieron cada opción y el top 5 del juego
+    # cerrada: cuántos eligieron cada opción, la correcta y por qué
     conteos = [int((datos["opcion"] == i).sum()) for i in range(len(pregunta["opciones"]))]
-    derecha.markdown(f'<div class="reloj">✔</div><p style="text-align:center">{len(datos)} '
-                     f'respuestas</p>', unsafe_allow_html=True)
+    derecha.markdown('<div class="reloj">✔</div><p style="text-align:center">cerrada</p>',
+                     unsafe_allow_html=True)
     st.markdown(estilo.mosaico(pregunta["opciones"], conteos, pregunta.get("correcta"), revelada=True),
                 unsafe_allow_html=True)
-    if pregunta.get("explicacion"):
-        st.info(pregunta["explicacion"])
-    if not encuesta:
+    grafico, explicacion = st.columns([3, 2])
+    grafico.markdown(f"**Cuántos eligieron cada respuesta** ({len(datos)} respuestas)")
+    grafico.altair_chart(grafico_respuestas(pregunta["opciones"], conteos, pregunta.get("correcta")),
+                         width="stretch")
+    if encuesta:
+        explicacion.info("Encuesta: no tiene respuesta correcta y no da puntos. Es para conocernos.")
+    else:
+        texto = f"**✔ Respuesta correcta: {pregunta['opciones'][pregunta['correcta']]}**"
+        if pregunta.get("explicacion"):
+            texto += f"\n\n{pregunta['explicacion']}"
+        explicacion.success(texto)
         st.markdown("#### Top 5 del juego")
         st.dataframe(almacen.ranking(est["edicion"], est["banco"]).head(5), hide_index=True,
                      width="stretch")
-    fin_del_tiempo = est["inicio"] + pregunta.get("segundos", 20)
-    if st.session_state.get("automatico") and time.time() - fin_del_tiempo > almacen.PAUSA_REVELACION:
+    avanzar_solo(est, fase, restante)
+
+
+def participacion(est, respondieron):
+    """Cuántas personas están dentro y cuántas ya respondieron esta pregunta."""
+    dentro = len(almacen.participantes(est["edicion"]))
+    return (f'<div class="contador"><span>👥 {dentro} participando</span>'
+            f'<span>✍️ {respondieron} de {dentro} ya respondieron</span></div>')
+
+
+def avanzar_solo(est, fase, restante):
+    """Con "Avanzar solo": cierra al acabarse el tiempo y, tras la pausa, pasa a la siguiente."""
+    if not st.session_state.get("automatico"):
+        return
+    if fase == "pregunta" and restante <= 0:
+        almacen.revelar_ya(est)
+    elif fase == "revelada" and time.time() - est["inicio"] > almacen.PAUSA_REVELACION:
         almacen.siguiente(est)
 
 

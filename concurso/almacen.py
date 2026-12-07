@@ -10,6 +10,7 @@ Todo el histórico queda en la tabla `respuestas`.
 """
 
 import json
+import os
 import time
 from pathlib import Path
 
@@ -19,7 +20,9 @@ from sqlalchemy import create_engine, text
 
 CARPETA = Path(__file__).resolve().parent
 CARPETA_PREGUNTAS = CARPETA / "preguntas"
-PAUSA_REVELACION = 12  # segundos que se muestra el resultado antes de avanzar solo
+PAUSA_REVELACION = 12  # con "Avanzar solo": segundos que se muestra el resultado antes de pasar
+# El tiempo de cada pregunta es una referencia: la pregunta sigue abierta hasta que el presentador
+# la cierra (o, con "Avanzar solo", hasta que se acaba el tiempo).
 
 TABLAS = [
     """CREATE TABLE IF NOT EXISTS estado (
@@ -37,14 +40,18 @@ TABLAS = [
 
 
 def _secreto(*claves, defecto=None):
-    """Lee st.secrets[clave1][clave2]...; si no hay archivo de secretos, devuelve el defecto."""
+    """Lee st.secrets[clave1][clave2]...; si no está, la variable de entorno CLAVE1_CLAVE2.
+
+    En Azure no hay archivo de secretos: la clave y la base van en la configuración de la Web App
+    (CLAVE_PRESENTADOR y BASE_DE_DATOS_URL).
+    """
     try:
         valor = st.secrets
         for clave in claves:
             valor = valor[clave]
         return valor
     except Exception:
-        return defecto
+        return os.environ.get("_".join(claves).upper(), defecto)
 
 
 @st.cache_resource
@@ -89,12 +96,17 @@ def poner_estado(edicion: str, banco: str, indice: int, fase: str, inicio: float
 
 
 def situacion(est: dict) -> tuple[str, dict | None, float]:
-    """Fase real (espera, pregunta, revelada, fin), la pregunta en curso y los segundos que quedan."""
-    if est["fase"] != "pregunta":
+    """Fase (espera, pregunta, revelada, fin), la pregunta en curso y los segundos de referencia que quedan.
+
+    La pregunta queda abierta aunque el tiempo llegue a cero: solo el presentador la cierra.
+    """
+    if est["fase"] not in ("pregunta", "revelada"):
         return est["fase"], None, 0.0
     pregunta = bancos()[est["banco"]]["preguntas"][est["indice"]]
+    if est["fase"] == "revelada":
+        return "revelada", pregunta, 0.0
     restante = pregunta.get("segundos", 20) - (time.time() - est["inicio"])
-    return ("pregunta" if restante > 0 else "revelada"), pregunta, max(0.0, restante)
+    return "pregunta", pregunta, max(0.0, restante)
 
 
 def siguiente(est: dict):
@@ -107,7 +119,7 @@ def siguiente(est: dict):
 
 
 def anterior(est: dict):
-    """Vuelve a la pregunta anterior ya revelada: muestra su resultado sin volver a abrir el tiempo."""
+    """Vuelve a la pregunta anterior ya cerrada: muestra su resultado sin volver a abrirla."""
     if est["fase"] == "fin":
         indice = est["indice"]                      # desde el podio, a la última pregunta
     else:
@@ -115,16 +127,33 @@ def anterior(est: dict):
     if indice < 0:
         poner_estado(est["edicion"], est["banco"], -1, "espera")
         return
-    pregunta = bancos()[est["banco"]]["preguntas"][indice]
-    poner_estado(est["edicion"], est["banco"], indice, "pregunta",
-                 time.time() - pregunta.get("segundos", 20) - 0.1)
+    poner_estado(est["edicion"], est["banco"], indice, "revelada", time.time())
 
 
 def revelar_ya(est: dict):
-    """Termina el tiempo de la pregunta actual (corre el inicio hacia atrás)."""
-    pregunta = bancos()[est["banco"]]["preguntas"][est["indice"]]
-    poner_estado(est["edicion"], est["banco"], est["indice"], "pregunta",
-                 time.time() - pregunta.get("segundos", 20) - 0.1)
+    """Cierra la pregunta actual: ya no se aceptan respuestas y se muestra el resultado.
+
+    En la fase "revelada", "inicio" guarda el momento del cierre (para "Avanzar solo").
+    """
+    poner_estado(est["edicion"], est["banco"], est["indice"], "revelada", time.time())
+
+
+def borrar_edicion(edicion: str) -> None:
+    """Borra todo lo de una edición (participantes, respuestas, nubes y la partida en curso).
+
+    Para limpiar las pruebas antes del curso. No se puede deshacer.
+    """
+    with motor().begin() as c:
+        for tabla in ("respuestas", "palabras", "participantes", "estado"):
+            c.execute(text(f"DELETE FROM {tabla} WHERE edicion = :e"), {"e": edicion})
+
+
+def ediciones() -> list[str]:
+    """Todas las ediciones que tienen participantes, de la más nueva a la más antigua."""
+    with motor().connect() as c:
+        filas = c.execute(text("SELECT edicion, MAX(creado) FROM participantes GROUP BY edicion "
+                               "ORDER BY 2 DESC")).all()
+    return [f[0] for f in filas]
 
 
 # ------------------------------------------------------------------ participantes y respuestas
@@ -142,17 +171,19 @@ def participantes(edicion: str) -> list[str]:
 
 
 def responder(est: dict, apodo: str, opcion: int) -> bool:
-    """Guarda una respuesta. Puntos: hasta 1000 si acierta, más mientras más rápido; encuestas, 0."""
+    """Guarda una respuesta mientras la pregunta esté abierta. Puntos: de 1000 (al instante) a 500
+    (al final del tiempo de referencia o después) si acierta; las encuestas no dan puntos."""
+    actual = estado()
+    if not actual or actual["fase"] != "pregunta" or actual["indice"] != est["indice"]:
+        return False                                # el presentador ya cerró la pregunta
     pregunta = bancos()[est["banco"]]["preguntas"][est["indice"]]
     limite = pregunta.get("segundos", 20)
     segundos = time.time() - est["inicio"]
-    if segundos > limite:
-        return False
     if pregunta.get("correcta") is None:            # encuesta: no hay respuesta correcta
         correcta, puntos = -1, 0
     else:
         correcta = int(opcion == pregunta["correcta"])
-        puntos = round(1000 * (1 - 0.5 * segundos / limite)) if correcta else 0
+        puntos = round(1000 * (1 - 0.5 * min(segundos, limite) / limite)) if correcta else 0
     with motor().begin() as c:
         c.execute(text("INSERT INTO respuestas VALUES (:e, :b, :i, :a, :o, :s, :c, :p, :t) "
                        "ON CONFLICT DO NOTHING"),
@@ -163,9 +194,9 @@ def responder(est: dict, apodo: str, opcion: int) -> bool:
 
 def responder_texto(est: dict, apodo: str, texto: str) -> bool:
     """Guarda la respuesta abierta de una pregunta de nube de palabras (no da puntos)."""
-    pregunta = bancos()[est["banco"]]["preguntas"][est["indice"]]
-    if time.time() - est["inicio"] > pregunta.get("segundos", 20):
-        return False
+    actual = estado()
+    if not actual or actual["fase"] != "pregunta" or actual["indice"] != est["indice"]:
+        return False                                # el presentador ya cerró la pregunta
     limpio = " ".join(texto.split()).strip()[:40]
     if not limpio:
         return False

@@ -82,7 +82,8 @@
       ],
       "correcta": 1,
       "segundos": 20,
-      "tema": "Orden de las coordenadas"
+      "tema": "Orden de las coordenadas",
+      "explicacion": "Primero la longitud (este–oeste, la x) y después la latitud (norte–sur, la y): Point(-78.49, -0.21) es Quito. Al revés, cae en la Antártida."
     },
     {
       "texto": "¿Qué sistema de coordenadas sirve para medir en metros en Ecuador?",
@@ -94,7 +95,8 @@
       ],
       "correcta": 1,
       "segundos": 20,
-      "tema": "Medir en metros"
+      "tema": "Medir en metros",
+      "explicacion": "EPSG:32717 es UTM zona 17 Sur: está en metros y casi todo Ecuador continental cae en esa franja. EPSG:4326 está en grados y sirve para guardar."
     },
     {
       "texto": "¿Por qué Ecuador no cabe en un solo polígono?",
@@ -106,7 +108,8 @@
       ],
       "correcta": 1,
       "segundos": 20,
-      "tema": "Multipolígono"
+      "tema": "Multipolígono",
+      "explicacion": "Galápagos está separado del continente: Ecuador es un multipolígono, varias piezas en un solo objeto."
     },
     {
       "texto": "¿Cuántos tipos de geometría tiene el estándar de datos espaciales?",
@@ -118,7 +121,8 @@
       ],
       "correcta": 2,
       "segundos": 20,
-      "tema": "Tipos de geometría"
+      "tema": "Tipos de geometría",
+      "explicacion": "Siete (Simple Features): punto, multipunto, línea, multilínea, polígono, multipolígono y colección."
     },
     {
       "texto": "¿Por qué comparar robos por cada 100 000 habitantes y no el total?",
@@ -129,7 +133,8 @@
         "Da números más grandes"
       ],
       "correcta": 1,
-      "segundos": 20
+      "segundos": 20,
+      "explicacion": "Una parroquia grande siempre tendrá más robos solo por tener más gente. La tasa permite comparar zonas de distinto tamaño (módulo 02)."
     },
     {
       "texto": "¿Qué es geocodificar?",
@@ -140,7 +145,8 @@
         "Borrar duplicados"
       ],
       "correcta": 1,
-      "segundos": 20
+      "segundos": 20,
+      "explicacion": "Convertir una dirección escrita («Av. Amazonas y Naciones Unidas») en un punto con longitud y latitud (módulo 03)."
     },
     {
       "texto": "¿Qué es un tablero (dashboard)?",
@@ -151,7 +157,8 @@
         "Una base de datos"
       ],
       "correcta": 1,
-      "segundos": 20
+      "segundos": 20,
+      "explicacion": "Una página donde el usuario filtra y el mapa y los gráficos responden al instante, sin tocar código (módulo 04)."
     },
     {
       "texto": "¿Qué hace un agente de IA?",
@@ -162,7 +169,8 @@
         "Solo traduce"
       ],
       "correcta": 1,
-      "segundos": 20
+      "segundos": 20,
+      "explicacion": "Recibe una pregunta en español, elige la herramienta adecuada (una función del curso), la usa y responde con el resultado (módulo 05)."
     },
     {
       "texto": "¿Qué es una isócrona?",
@@ -173,7 +181,8 @@
         "Un mapa de calor"
       ],
       "correcta": 1,
-      "segundos": 20
+      "segundos": 20,
+      "explicacion": "La zona a la que se llega en X minutos desde un punto, por las calles: no es un círculo (módulo 06)."
     },
     {
       "texto": "¿Qué pregunta responde la estadística espacial?",
@@ -184,7 +193,8 @@
         "¿Qué color usar?"
       ],
       "correcta": 1,
-      "segundos": 20
+      "segundos": 20,
+      "explicacion": "Si los casos se agrupan en el mapa más de lo que daría el azar, y dónde están esos grupos (módulo 07)."
     },
     {
       "texto": "¿Qué es el kriging?",
@@ -195,7 +205,8 @@
         "Una proyección"
       ],
       "correcta": 1,
-      "segundos": 20
+      "segundos": 20,
+      "explicacion": "Una forma de estimar un valor donde no se midió (por ejemplo, la lluvia) usando las mediciones vecinas: lo cercano se parece más (módulo 08)."
     }
   ]
 }
