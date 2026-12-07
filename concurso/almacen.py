@@ -60,8 +60,10 @@ def motor():
     return m
 
 
-def clave_presentador() -> str:
-    return str(_secreto("clave_presentador", defecto="see2026"))
+def clave_presentador() -> str | None:
+    """La clave va en .streamlit/secrets.toml (no se sube a Git). Sin ella, nadie entra."""
+    clave = _secreto("clave_presentador")
+    return str(clave) if clave else None
 
 
 @st.cache_data

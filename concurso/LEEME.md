@@ -15,8 +15,9 @@ aplicación de Streamlit con tres páginas:
 streamlit run concurso/app.py
 ```
 
-1. Copie `concurso/.streamlit/secrets.toml.ejemplo` como `secrets.toml` y cambie la clave. Sin ese
-   archivo, la clave es `see2026`.
+1. Copie `concurso/.streamlit/secrets.toml.ejemplo` como `.streamlit/secrets.toml` (en la carpeta
+   desde donde corre `streamlit`) y ponga su clave. Sin ese archivo, las páginas del docente no
+   se abren.
 2. En **Presentador**: escriba la edición (por ejemplo "Curso 2026-12"), elija el juego y pulse
    **Abrir sala**. Cuando todos estén dentro, **Siguiente pregunta**.
 3. El tiempo corre solo; al terminar se revela la respuesta. **Siguiente pregunta** avanza, o active

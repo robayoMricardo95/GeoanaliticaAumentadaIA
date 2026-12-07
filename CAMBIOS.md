@@ -1233,3 +1233,16 @@ Formato: **fecha · módulo · qué cambió · por qué** (constitución, regla 
     orden de las coordenadas) y "por qué no medir en grados" (igual a la de medir en metros).
     Entraron "la laguna del parque es un hueco" y "qué es un GeoDataFrame".
   - Una revisión automática de similitud entre todos los textos no encontró pares repetidos.
+
+## 2026-12-07 · Todo el curso · README y página de las presentaciones
+
+- **Qué cambió**:
+  - se crea `README.md` en la raíz: qué es el curso, los 9 módulos con su pregunta del día, qué hay en cada carpeta, cómo empezar paso a paso (instalar Python, Git y VS Code; clonar; crear el entorno; bajar Data Points de Drive con la estructura exacta de carpetas; verificar; abrir el cuaderno; `git pull` antes de cada clase), datos y presentaciones;
+  - se crea `scripts/publicar_presentaciones.py`, que copia los `index.html` ya armados a un repositorio público aparte (`GeoanaliticaAumentadaIA-clases`) para servirlos con GitHub Pages.
+- **Por qué**: el repositorio del curso es privado y GitHub Pages gratis solo funciona con repositorios públicos; así los participantes siguen las clases desde la web sin ver el resto del proyecto.
+- **Publicado** el 2026-12-07: repositorio público `robayoMricardo95/GeoanaliticaAumentadaIA-clases` con GitHub Pages en https://robayomricardo95.github.io/GeoanaliticaAumentadaIA-clases/ (portada y 9 presentaciones). Para actualizar: `python scripts/publicar_presentaciones.py`.
+
+## 2026-12-07 · Concurso · La clave del presentador sale del código
+
+- **Qué cambió**: `almacen.clave_presentador()` ya no tiene clave por defecto; se lee solo de `.streamlit/secrets.toml` (ignorado por Git). Sin ese archivo, las páginas Presentador y Resultados no se abren. LEEME del concurso actualizado.
+- **Por qué**: el repositorio se hará público durante el curso y la clave quedaba a la vista.
