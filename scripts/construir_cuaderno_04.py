@@ -11,6 +11,11 @@ definiciones, los ejemplos y las notas del expositor están en presentaciones/04
 En la sección 2 el participante arma su primer tablero en seis archivos .py (paso_1.py a paso_6.py),
 cada uno con una función más de Streamlit. Se guardan en datos/generados/mi_tablero/, que no se sube
 al repositorio.
+
+Tres niveles de resumen (el resumen va siempre antes del código): 1 · acción corta; 2 · problemas
+numerados con su solución y el código marcado `# 1`, `# 2`…; 3 · problema y solución largos, con el
+código plegado (`oculto`). En cada paso del tablero, primero "qué agrega" y las líneas nuevas marcadas
+con `# ← nuevo`.
 """
 
 import sys
@@ -31,9 +36,27 @@ def py(codigo):
     celdas.append(nbf.v4.new_code_cell(codigo.strip("\n")))
 
 
-def manos_a_la_obra(titulo, consigna, codigo):
-    """Ejercicio para casa: la celda funciona tal como viene; se cambian los valores en MAYÚSCULAS."""
+def oculto(titulo, codigo):
+    """Nivel 3: la celda se ejecuta, pero su código queda plegado; se abre con un clic."""
+    celda = nbf.v4.new_code_cell(f"# 🔧 Por dentro: {titulo}\n" + codigo.strip("\n"))
+    celda.metadata["jupyter"] = {"source_hidden": True}
+    celdas.append(celda)
+
+
+def ver_funcion(*funciones):
+    """Aviso para las funciones principales: quien quiera, ve su código; quien no, sigue."""
+    lista = " · ".join(f"`ver_codigo({f})`" for f in funciones)
+    md(f"> 🔎 **Ver la función:** escriba {lista} en una celda nueva.")
+
+
+def manos_a_la_obra(titulo, consigna, codigo, ayuda=None):
+    """Ejercicio para casa: la celda funciona tal como viene; se cambian los valores en MAYÚSCULAS.
+
+    ayuda: (título, código) de una función auxiliar que queda plegada antes del ejercicio.
+    """
     md(f"### ✏️ Manos a la obra (en casa): {titulo}\n\n{consigna.strip()}")
+    if ayuda:
+        oculto(*ayuda)
     py(codigo)
 
 
@@ -79,6 +102,14 @@ con filtros, indicadores y mapas que leen los mismos datos de `geoia`.
 - **En clase** ejecutamos las celdas en orden (Mayús + Enter) junto con la presentación. **En casa
   (opcional)**, los ✏️ **Manos a la obra** y el 🧩 **taller**: cada celda funciona tal como viene;
   primero ejecútela y después cambie **solo los valores en MAYÚSCULAS**.
+- **Primero el resumen, después el código.** Antes de cada celda se dice qué queremos lograr. Si hay
+  varios problemas, van numerados y cada línea del código lleva su número (`# 1`, `# 2`…).
+- **🔧 Celdas plegadas.** Cuando el código es largo (gráficos, mapas con varias capas), la celda se
+  ejecuta igual, pero el código queda escondido: se abre con un clic en la barra de la celda.
+- **🔎 Ver la función.** Las funciones principales del curso traen el aviso; `ver_codigo(...)` muestra
+  su código, con colores, para quien quiera adentrarse.
+- **En cada paso del tablero,** primero la lista de lo que agrega y, en el código, las líneas nuevas
+  marcadas con `# ← nuevo`.
 
 Streamlit no corre dentro de un cuaderno: un tablero es un archivo `.py` que se abre con
 `streamlit run`. Aquí escribimos esos archivos y los comprobamos con **AppTest**, que ejecuta una
@@ -100,48 +131,79 @@ md("""
 | `tempfile` | Crear archivos de práctica en una carpeta temporal | Para no tocar la base real del tablero |
 | `geoia.tablero` (`gb`) | Las funciones oficiales del tablero: filtros, indicadores, mapa, vistas y revisión | `gb.indicadores(...)`, `gb.mostrar_revision(...)` |
 """)
+md("""
+**Qué hace la celda de abajo**
+
+1. Trae las librerías de la tabla.
+2. Oculta los avisos técnicos (también los de Streamlit) y muestra los números completos.
+3. Prepara `ver_codigo(...)`, que muestra con colores el código de cualquier función del curso.
+4. Revisa que esté la carpeta Data Points; si falta, se detiene con un mensaje claro.
+5. Define las tres carpetas de hoy: las páginas del tablero oficial, las de ejemplo y la suya
+   (`datos/generados/mi_tablero`).
+""")
 py("""
-import sqlite3                        # base de datos de un solo archivo (§4)
-import tempfile                       # carpeta temporal para las prácticas
-import warnings                       # para ocultar avisos técnicos
-from pathlib import Path              # rutas de archivos
+import sqlite3
+import tempfile
+import warnings
+from pathlib import Path
 
-import pandas as pd                   # tablas
-import streamlit.config               # opciones de Streamlit
-import streamlit.logger               # mensajes de Streamlit
-from IPython.display import display   # mostrar una tabla en medio de una celda
-from streamlit.testing.v1 import AppTest   # ejecuta una página sin abrir el navegador
+import pandas as pd
+import streamlit.config
+import streamlit.logger
+from IPython.display import display
+from streamlit.testing.v1 import AppTest
 
-from geoia import RAIZ                         # la carpeta del curso
-from geoia import introduccion as gi           # módulo 01: provincias
-from geoia import operaciones as go            # módulo 02: incidentes
-from geoia import tablero as gb                # este módulo: piezas del tablero
+from geoia import RAIZ
+from geoia import introduccion as gi
+from geoia import operaciones as go
+from geoia import tablero as gb
 
-warnings.filterwarnings("ignore")             # "ignore" = no mostrar los avisos
-# Números completos, sin notación científica: -7.85e+13 se ve como -78549370000000
+# 2 · Sin avisos técnicos y con números completos
+warnings.filterwarnings("ignore")
 pd.set_option("display.float_format", lambda x: f"{x:.6f}".rstrip("0").rstrip("."))
-streamlit.config.set_option("logger.level", "error")   # oculta avisos técnicos de Streamlit
-streamlit.logger.set_log_level("error")                 # que aparecen fuera del navegador
-# Los incidentes no son públicos: si falta la carpeta Data Points, paramos con un mensaje claro
+streamlit.config.set_option("logger.level", "error")
+streamlit.logger.set_log_level("error")
+
+
+# Ver el código de una función del curso, con colores
+def ver_codigo(funcion):
+    import inspect
+    from IPython.display import Markdown
+    salto = chr(10)
+    return Markdown("```python" + salto + inspect.getsource(funcion) + salto + "```")
+
+
+# 4 · Los incidentes no son públicos: sin Data Points no se puede seguir
 if not (go.CARPETA_DATA_POINTS / "Delitos ECU.xlsx").exists():
     raise SystemExit("Descargue Data Points desde el enlace de datos/LEEME.md y póngala en "
                      "datos/publicos/Data Points/")
-PAGINAS = RAIZ / "app" / "pages"                          # las páginas del tablero oficial
-EJEMPLOS = RAIZ / "app" / "ejemplos"                      # páginas de ejemplo para la clase
-MI_TABLERO = RAIZ / "datos" / "generados" / "mi_tablero"      # aquí se guardan sus archivos .py
-MI_TABLERO.mkdir(parents=True, exist_ok=True)                 # crea la carpeta si no existe
+# 5 · Las carpetas de hoy
+PAGINAS = RAIZ / "app" / "pages"
+EJEMPLOS = RAIZ / "app" / "ejemplos"
+MI_TABLERO = RAIZ / "datos" / "generados" / "mi_tablero"
+MI_TABLERO.mkdir(parents=True, exist_ok=True)
+print("Listo: datos del curso encontrados. Su tablero se guardará en", MI_TABLERO.relative_to(RAIZ))
+""")
+md("""
+**`mostrar_pagina(ruta)`**, la función que usaremos para comprobar cada página sin abrir el navegador:
 
-
+1. **Ejecuta** la página con AppTest (y, si se pide, simula elegir una provincia).
+2. **Si se cae,** muestra el mensaje de error.
+3. **Si funciona,** cuenta qué dibujó: títulos, filtros, indicadores, pestañas y textos.
+4. **Dice** el comando para verla de verdad en el navegador.
+""")
+oculto("mostrar_pagina: ejecutar una página y contar qué dibujó", """
 def mostrar_pagina(ruta, provincia=None):
-    \"\"\"Ejecuta una página con AppTest y cuenta qué dibujó: así se comprueba sin abrir el navegador.\"\"\"
-    pagina = AppTest.from_file(str(ruta), default_timeout=240).run()   # ejecuta la página una vez
-    if provincia:                                 # si se pide, simula elegir una provincia
+    # ── 1. Ejecutar la página (y elegir una provincia, si se pide) ──
+    pagina = AppTest.from_file(str(ruta), default_timeout=240).run()
+    if provincia:
         pagina.selectbox(key="provincia").set_value(provincia).run()
-    if pagina.exception:                          # la página se cayó: mostramos el mensaje
+    # ── 2. Si se cayó, el mensaje ──
+    if pagina.exception:
         print("✘ La página falló:", pagina.exception[0].message)
         return pagina
+    # ── 3. Lo que dibujó ──
     print("✔ La página se ejecutó sin errores. Dibujó:")
-    # Recorremos lo que dibujó: títulos, filtros, indicadores, pestañas y textos
     for titulo in pagina.title:
         print("   título     ·", titulo.value)
     for filtro in pagina.sidebar.selectbox:
@@ -152,11 +214,9 @@ def mostrar_pagina(ruta, provincia=None):
         print("   pestañas   ·", ", ".join(p.label for p in pagina.tabs))
     for texto in pagina.markdown:
         print("   texto      ·", texto.value[:90])
+    # ── 4. Cómo verla en el navegador ──
     print(f"Para verla en el navegador: streamlit run {ruta.relative_to(RAIZ).as_posix()}")
     return pagina
-
-
-print("Listo: datos del curso encontrados. Su tablero se guardará en", MI_TABLERO.relative_to(RAIZ))
 """)
 
 # ============================================================== §1
@@ -165,33 +225,36 @@ md("""
 
 ### 1.1 El menú del curso vive en un solo archivo: `app/main.py`
 
-Cada página del tablero es un archivo de `app/pages/`; el menú que las ordena está en `app/main.py`:
+Cada página del tablero es un archivo de `app/pages/`; el menú que las ordena está en `app/main.py`.
+Leemos el archivo y mostramos solo la parte del menú (lo que viene después de `SECCIONES = `):
 """)
 py("""
-# read_text lee el archivo · split("SECCIONES = ")[1] = lo que viene después de "SECCIONES = "
 print((RAIZ / "app" / "main.py").read_text(encoding="utf-8").split("SECCIONES = ")[1][:900])
 """)
 md("""
 ### 1.2 Medir la regla de oro
 
-La página de ejemplo `app/ejemplos/regla_de_oro.py` lee las parroquias del INEC. La ejecutamos tres
-veces **sin caché** y tres veces **con** `@st.cache_data`:
-""")
-py("""
-def medir(usar_cache, veces=3, capa="parroquias"):
-    \"\"\"Ejecuta la página de ejemplo varias veces y devuelve cuántos segundos tardó cada vez.
+La página de ejemplo `app/ejemplos/regla_de_oro.py` lee las parroquias del INEC. **Cómo medimos**
+(la función `medir`):
 
-    usar_cache: True = con @st.cache_data · veces: cuántas ejecuciones · capa: qué límites leer
-    \"\"\"
+1. **Ejecutamos** la página tres veces **sin caché** y tres veces **con** `@st.cache_data`.
+2. **Cada ejecución equivale a un clic** del usuario: toda la página otra vez.
+3. **Anotamos** cuántos segundos tardó cada una.
+""")
+oculto("medir: ejecutar la página de ejemplo varias veces y cronometrar", """
+def medir(usar_cache, veces=3, capa="parroquias"):
+    # ── 1. La página, con o sin caché y con la capa elegida (en el estado de la sesión) ──
     app = AppTest.from_file(str(EJEMPLOS / "regla_de_oro.py"), default_timeout=120)
-    app.session_state["usar_cache"] = usar_cache   # el estado de la sesión: lo que la página recuerda
+    app.session_state["usar_cache"] = usar_cache
     app.session_state["capa"] = capa
+    # ── 2 y 3. Cada run() es un clic; anotamos lo que tardó ──
     tiempos = []
-    for _ in range(veces):                         # "_" = no necesitamos el número de vuelta
-        app.run()                                  # cada run() = un clic: toda la página otra vez
+    for _ in range(veces):
+        app.run()
         tiempos.append(round(app.session_state["segundos"], 3))
     return tiempos, app.session_state["ejecuciones"]
-
+""")
+py("""
 sin_memoria, _ = medir(False)
 con_memoria, ejecuciones = medir(True)
 pd.DataFrame({"ejecución": [1, 2, 3], "sin caché (s)": sin_memoria, "con caché (s)": con_memoria})
@@ -246,8 +309,12 @@ qué dibujó. Para verlo de verdad, abra una terminal en la carpeta del curso y 
 Las cifras no se calculan en la página: las pide a `geoia`, igual que el tablero oficial.
 """)
 paso(1, "el título", """
-Lo mínimo: un título y un texto. Cada vez que algo cambie, este archivo se vuelve a ejecutar de
-arriba abajo (la regla de oro).
+**Qué tiene:** lo mínimo.
+
+1. Un título (`st.title`).
+2. Un texto (`st.write`).
+
+Cada vez que algo cambie, este archivo se vuelve a ejecutar de arriba abajo (la regla de oro).
 """, """
 import streamlit as st
 
@@ -255,41 +322,56 @@ st.title("Mi primer tablero")
 st.write("Incidentes simulados del curso, por provincia.")
 """)
 paso(2, "un filtro en la barra lateral", """
-`st.sidebar.selectbox` dibuja una lista desplegable a la izquierda y **devuelve lo que eligió** el
-usuario. Las opciones vienen de `gi.listar_provincias()` (módulo 01).
+**Qué agrega al paso 1:**
+
+1. Las provincias, de `gi.listar_provincias()` (módulo 01).
+2. Una lista desplegable a la izquierda (`st.sidebar.selectbox`), que **devuelve lo que eligió** el
+   usuario.
+3. Un texto que repite la elección.
 """, """
 import streamlit as st
 
-from geoia import introduccion as gi
+from geoia import introduccion as gi                    # ← nuevo
 
 st.title("Mi primer tablero")
-provincias = gi.listar_provincias()                     # código y nombre de cada provincia
-provincia = st.sidebar.selectbox("Provincia", provincias["provincia"], key="provincia")
-st.write("Usted eligió:", provincia)
+provincias = gi.listar_provincias()                     # ← nuevo (1)
+provincia = st.sidebar.selectbox("Provincia", provincias["provincia"], key="provincia")   # ← nuevo (2)
+st.write("Usted eligió:", provincia)                    # ← nuevo (3)
 """)
 paso(3, "los indicadores", """
-`st.metric` dibuja un número grande con su etiqueta. Los valores vienen de `gb.indicadores`, que
-junta lo de los módulos 02 y 03.
+**Qué agrega al paso 2:**
+
+1. Los datos de la provincia elegida, de `gb.indicadores` (junta lo de los módulos 02 y 03).
+2. Tres números grandes con su etiqueta (`st.metric`): incidentes, tasa y delito más frecuente.
+
+**Lo demás no cambia:** el título y el filtro. El texto "Usted eligió" ya no hace falta.
 """, """
 import streamlit as st
 
 from geoia import introduccion as gi
-from geoia import tablero as gb
+from geoia import tablero as gb                         # ← nuevo
 
 st.title("Mi primer tablero")
 provincias = gi.listar_provincias()
 provincia = st.sidebar.selectbox("Provincia", provincias["provincia"], key="provincia")
 
-datos = gb.indicadores(provincia)                       # incidentes, tasa, delito, cajeros
-st.metric("Incidentes (simulado)", f"{datos['incidentes']:,}".replace(",", " "))
+datos = gb.indicadores(provincia)                       # ← nuevo (1)
+st.metric("Incidentes (simulado)", f"{datos['incidentes']:,}".replace(",", " "))   # ← nuevo (2)
 st.metric("Tasa por 100 000 hab.", f"{datos['tasa']:.1f}")
 st.metric("Delito más frecuente", datos["delito_mas_frecuente"].capitalize())
 """)
 paso(4, "la caché, para no repetir lo que tarda", """
-Cada clic vuelve a ejecutar todo. Si una consulta tarda (por ejemplo, a una base de datos en otro
-servidor), el usuario espera en **cada** clic. Aquí la **simulamos** con una pausa de 2 segundos.
-Con `@st.cache_data` el resultado se guarda: la segunda vez que se pide la misma provincia, sale de
-la memoria al instante.
+**El problema:** cada clic vuelve a ejecutar todo. Si una consulta tarda (por ejemplo, a una base de
+datos en otro servidor), el usuario espera en **cada** clic.
+
+**Qué agrega al paso 3:**
+
+1. Una función `leer_indicadores` que **simula** una consulta lenta: una pausa de 2 segundos.
+2. La marca `@st.cache_data`: guarda el resultado de cada provincia; la segunda vez que se pide la
+   misma, sale de la memoria al instante.
+3. Un texto pequeño que dice cuánto tardó la lectura.
+
+**Lo demás no cambia:** el título, el filtro y los tres indicadores.
 """, """
 import time
 
@@ -299,9 +381,9 @@ from geoia import introduccion as gi
 from geoia import tablero as gb
 
 
-@st.cache_data                                          # guarda el resultado de cada provincia
-def leer_indicadores(provincia):
-    time.sleep(2)                                       # simulamos una consulta lenta (2 segundos)
+@st.cache_data                                          # ← nuevo (2)
+def leer_indicadores(provincia):                        # ← nuevo (1)
+    time.sleep(2)
     return gb.indicadores(provincia)
 
 
@@ -309,7 +391,7 @@ st.title("Mi primer tablero")
 provincias = gi.listar_provincias()
 provincia = st.sidebar.selectbox("Provincia", provincias["provincia"], key="provincia")
 
-inicio = time.perf_counter()
+inicio = time.perf_counter()                            # ← nuevo (3)
 datos = leer_indicadores(provincia)
 st.caption(f"Indicadores leídos en {time.perf_counter() - inicio:.3f} s")
 st.metric("Incidentes (simulado)", f"{datos['incidentes']:,}".replace(",", " "))
@@ -319,7 +401,7 @@ st.metric("Delito más frecuente", datos["delito_mas_frecuente"].capitalize())
 md("Lo comprobamos ejecutando la misma página dos veces: la primera espera los 2 segundos; la segunda sale de la memoria.")
 py("""
 import streamlit as st
-st.cache_data.clear()                     # empezamos con la memoria vacía
+st.cache_data.clear()                     # la memoria vacía, para empezar
 pagina = AppTest.from_file(str(MI_TABLERO / "paso_4.py"), default_timeout=240)
 pagina.run()
 print("Primera vez :", pagina.caption[0].value)
@@ -327,8 +409,12 @@ pagina.run()
 print("Segunda vez :", pagina.caption[0].value)
 """)
 paso(5, "el filtro en cadena y las columnas", """
-El segundo filtro depende del primero: sus opciones salen de `gb.opciones_cantones(provincia)`, que
-cruza por código DPA. `st.columns(3)` pone los tres indicadores uno al lado del otro.
+**Qué agrega al paso 4:**
+
+1. **Un segundo filtro que depende del primero:** los cantones de la provincia elegida, de
+   `gb.opciones_cantones(provincia)` (cruza por código DPA).
+2. **Los indicadores del cantón** (la caché ahora guarda por provincia y cantón; ya sin la pausa).
+3. **Tres columnas** (`st.columns(3)`): los indicadores uno al lado del otro.
 """, """
 import streamlit as st
 
@@ -344,20 +430,24 @@ def leer_indicadores(provincia, canton):
 st.title("Mi primer tablero")
 provincias = gi.listar_provincias()
 provincia = st.sidebar.selectbox("Provincia", provincias["provincia"], key="provincia")
-cantones = gb.opciones_cantones(provincia)              # solo los cantones de esa provincia
+cantones = gb.opciones_cantones(provincia)              # ← nuevo (1)
 nombre_canton = st.sidebar.selectbox("Cantón", cantones["nombre"], key="canton")
 canton = cantones.loc[cantones["nombre"] == nombre_canton, "codigo"].iloc[0]
 
-datos = leer_indicadores(provincia, canton)
-columna_1, columna_2, columna_3 = st.columns(3)        # tres indicadores en una fila
+datos = leer_indicadores(provincia, canton)             # ← nuevo (2)
+columna_1, columna_2, columna_3 = st.columns(3)        # ← nuevo (3)
 columna_1.metric("Incidentes (simulado)", f"{datos['incidentes']:,}".replace(",", " "))
 columna_2.metric("Tasa provincial", f"{datos['tasa']:.1f}")
 columna_3.metric("Delito más frecuente", datos["delito_mas_frecuente"].capitalize())
 """)
 paso(6, "el mapa con clic, las pestañas y la tabla", """
-`st_folium` dibuja el mapa del tablero y devuelve qué parroquia se tocó (solo eso, para que mover el
-mapa no vuelva a ejecutar la página). Con ese clic, la tabla muestra los delitos de esa parroquia.
-`st.tabs` separa el mapa y la tabla en dos pestañas.
+**Qué agrega al paso 5:**
+
+1. **Dos pestañas** (`st.tabs`): "Mapa" y "Delitos".
+2. **El mapa con clic** (`st_folium`): dibuja el mapa del tablero y devuelve **solo** qué parroquia se
+   tocó, para que mover el mapa no vuelva a ejecutar la página.
+3. **Los indicadores de la parroquia tocada** (hasta el primer clic, los del cantón).
+4. **La tabla** con los diez delitos más frecuentes de esa selección.
 """, """
 import streamlit as st
 from streamlit_folium import st_folium
@@ -378,18 +468,18 @@ cantones = gb.opciones_cantones(provincia)
 nombre_canton = st.sidebar.selectbox("Cantón", cantones["nombre"], key="canton")
 canton = cantones.loc[cantones["nombre"] == nombre_canton, "codigo"].iloc[0]
 
-pestana_mapa, pestana_tabla = st.tabs(["Mapa", "Delitos"])
-with pestana_mapa:
+pestana_mapa, pestana_tabla = st.tabs(["Mapa", "Delitos"])   # ← nuevo (1)
+with pestana_mapa:                                      # ← nuevo (2)
     respuesta = st_folium(gb.mapa_tablero(provincia, canton), height=420,
                           returned_objects=["last_active_drawing"], key="mapa")
-parroquia = gb.parroquia_desde_clic(respuesta)          # None hasta que se toque una parroquia
+parroquia = gb.parroquia_desde_clic(respuesta)          # ← nuevo (2): None hasta el primer clic
 
-datos = leer_indicadores(provincia, canton, parroquia)
+datos = leer_indicadores(provincia, canton, parroquia)  # ← nuevo (3)
 columna_1, columna_2, columna_3 = st.columns(3)
 columna_1.metric("Incidentes (simulado)", f"{datos['incidentes']:,}".replace(",", " "))
 columna_2.metric("Zona", datos["zona"])
 columna_3.metric("Delito más frecuente", datos["delito_mas_frecuente"].capitalize())
-with pestana_tabla:
+with pestana_tabla:                                     # ← nuevo (4)
     st.dataframe(gb.frecuencias_seleccion(provincia, canton, parroquia, cantidad=10))
 """)
 md("""
@@ -456,36 +546,40 @@ md("""
 ## 3. Del tablero de clase al tablero oficial
 
 El tablero del curso (`app/pages/04_resumen.py` y `04_mapa.py`) usa las mismas piezas, perfeccionadas
-con IA y revisadas. Así se ve la página Resumen, ejecutada con AppTest:
+con IA y revisadas. Así se ve la página Resumen, ejecutada con AppTest y con Guayas elegida en el
+filtro (una fila por indicador que dibujó):
 """)
 py("""
 resumen = AppTest.from_file(str(PAGINAS / "04_resumen.py"), default_timeout=240).run()
-resumen.selectbox(key="provincia").set_value("Guayas").run()   # simula elegir Guayas en el filtro
-# Una fila por indicador que dibujó la página
+resumen.selectbox(key="provincia").set_value("Guayas").run()
 pd.DataFrame([{"indicador": m.label, "valor": m.value} for m in resumen.metric])
 """)
 md("""
 ### 3.1 El clic de vuelta en la página Mapa
 
 AppTest no puede hacer clic dentro del mapa, pero sí poner la parroquia en el estado de la sesión,
-que es lo que hace el clic. Un clic llega así:
+que es lo que hace el clic.
+
+1. **Así llega un clic:** `st_folium` devuelve las propiedades de la parroquia tocada.
+2. **Una base de práctica** para las vistas (no la del tablero real).
+3. **Ejecutamos la página Mapa** y elegimos el cantón Quito.
+4. **"Hacemos clic":** ponemos la parroquia Quito en el estado de la sesión y volvemos a ejecutar.
+5. **Los indicadores** que muestra la página después del "clic".
 """)
 py("""
-# Lo que devuelve st_folium al tocar una parroquia: sus propiedades
-respuesta_de_un_clic = {"last_active_drawing": {"properties": {
+respuesta_de_un_clic = {"last_active_drawing": {"properties": {                       # 1
     "codigo_parroquia": "170150", "nombre_visible": "Quito", "incidentes": 29454}}}
 print("Parroquia tocada:", gb.parroquia_desde_clic(respuesta_de_un_clic))
 
-base = Path(tempfile.gettempdir()) / "vistas_clase.sqlite"   # base de práctica (no la del tablero)
+base = Path(tempfile.gettempdir()) / "vistas_clase.sqlite"                             # 2
 base.unlink(missing_ok=True)
-mapa = AppTest.from_file(str(PAGINAS / "04_mapa.py"), default_timeout=240)
-mapa.session_state["ruta_vistas"] = str(base)     # que guarde las vistas en la base de práctica
+mapa = AppTest.from_file(str(PAGINAS / "04_mapa.py"), default_timeout=240)             # 3
+mapa.session_state["ruta_vistas"] = str(base)
 mapa.run()
-mapa.selectbox(key="canton").set_value("Quito").run()   # elegir el cantón Quito
-mapa.session_state["parroquia_clic"] = "170150"         # lo que haría un clic en la parroquia Quito
+mapa.selectbox(key="canton").set_value("Quito").run()
+mapa.session_state["parroquia_clic"] = "170150"                                        # 4
 mapa.run()
-# Los indicadores que muestra la página después del "clic"
-[(m.label, m.value) for m in mapa.metric]
+[(m.label, m.value) for m in mapa.metric]                                              # 5
 """)
 manos_a_la_obra("el mapa de su cantón", """
 **Objetivo:** dibujar el mapa del tablero para un cantón y comparar el coroplético con el de calor.
@@ -544,20 +638,25 @@ md("""
 ## 4. Memoria que sobrevive: SQLite
 
 ### 4.1 A mano, en cuatro pasos
+
+1. **Abrir** (o crear) el archivo de la base.
+2. **Crear la tabla** `vistas`, si no existe.
+3. **Guardar** una vista (los valores van siempre con `?`, nunca pegados al texto).
+4. **Otro día: leer** la vista por su nombre.
 """)
 py("""
 a_mano = Path(tempfile.gettempdir()) / "ejemplo_a_mano.sqlite"
 a_mano.unlink(missing_ok=True)
 
-conexion = sqlite3.connect(a_mano)                                  # 1. abrir (o crear) el archivo
-conexion.execute("CREATE TABLE IF NOT EXISTS vistas "               # 2. crear la tabla
+conexion = sqlite3.connect(a_mano)                                  # 1
+conexion.execute("CREATE TABLE IF NOT EXISTS vistas "               # 2
                  "(nombre TEXT PRIMARY KEY, provincia TEXT, canton TEXT)")
-conexion.execute("INSERT INTO vistas VALUES (?, ?, ?)",             # 3. guardar (siempre con ?)
+conexion.execute("INSERT INTO vistas VALUES (?, ?, ?)",             # 3
                  ("Robos en Guayaquil", "09", "0901"))
 conexion.commit()
 conexion.close()
 
-conexion = sqlite3.connect(a_mano)                                  # 4. otro día: leer
+conexion = sqlite3.connect(a_mano)                                  # 4
 print(conexion.execute("SELECT * FROM vistas WHERE nombre = ?", ("Robos en Guayaquil",)).fetchall())
 conexion.close()
 """)
@@ -574,13 +673,13 @@ que hacen los mismos cuatro pasos de arriba con más cuidados:
 | Mismo nombre = actualizar, no repetir | ✘ da error | ✔ |
 | Revisar el nombre (1 a 60 letras) | ✘ | ✔ |
 """)
+md("Con la base de práctica de §3.1 (en el tablero real es `gb.RUTA_VISTAS`): guardamos una vista con sus filtros en un diccionario, listamos las vistas y cargamos la que guardamos.")
+ver_funcion("gb.guardar_vista", "gb.cargar_vista")
 py("""
-# La base de práctica de la sección 3; en el tablero real es gb.RUTA_VISTAS
-# guardar_vista(nombre, filtros, base): los filtros van en un diccionario
 gb.guardar_vista("Hurtos en Quito", {"provincia": "17", "canton": "1701",
                                      "tipo_delito": "HURTO", "nivel": "calor"}, base)
 display(gb.listar_vistas(base))
-gb.cargar_vista("Hurtos en Quito", base)          # devuelve los filtros guardados
+gb.cargar_vista("Hurtos en Quito", base)
 """)
 manos_a_la_obra("guarde y recupere su vista", """
 **Objetivo:** guardar una vista con su nombre y sus filtros, y recuperarla como si fuera otro día.
@@ -615,7 +714,6 @@ md("""
 ### 5.1 La lista de chequeo
 """)
 py("""
-# enumerate(..., start=1) = numera las preguntas desde 1
 for numero, pregunta in enumerate(gb.LISTA_DE_CHEQUEO, start=1):
     print(f"{numero}. {pregunta}")
 """)
@@ -623,10 +721,11 @@ md("""
 ### 5.2 Una página mala, una buena… y la suya
 
 Los puntos 1 a 5 se revisan **leyendo el código**; el 6 **ejecuta** la página con AppTest y cambia la
-provincia. La página mala trae una "clave" **falsa**:
+provincia. La página mala trae una "clave" **falsa**. `gb.mostrar_revision(página)` da los seis puntos
+con ✔ o ✘:
 """)
+ver_funcion("gb.mostrar_revision")
 py("""
-# mostrar_revision(página): los seis puntos con ✔ o ✘ · ";" = no repetir lo que devuelve
 gb.mostrar_revision(EJEMPLOS / "pagina_mala.py");
 """)
 py("""
@@ -638,7 +737,7 @@ gb.mostrar_revision(MI_TABLERO / "paso_6.py");
 """)
 md("### 5.3 La especificación de ejemplo (la del taller)")
 py("""
-from IPython.display import Markdown    # Markdown = texto con formato
+from IPython.display import Markdown
 Markdown((EJEMPLOS / "especificacion_taller.md").read_text(encoding="utf-8"))
 """)
 manos_a_la_obra("revise otra página del tablero", """
@@ -671,7 +770,6 @@ muestra el chat.
 """)
 py("""
 asistente = AppTest.from_file(str(PAGINAS / "05_asistente.py"), default_timeout=60).run()
-# Sin clave, la página muestra un aviso; con clave, ya muestra el chat (módulo 05).
 print(asistente.info[0].value if asistente.info else "Hay clave de Claude: la página ya muestra el chat.")
 """)
 

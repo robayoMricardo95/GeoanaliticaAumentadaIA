@@ -24,9 +24,27 @@ def py(codigo):
     celdas.append(nbf.v4.new_code_cell(codigo.strip("\n")))
 
 
-def manos_a_la_obra(titulo, consigna, codigo):
-    """Ejercicio para casa: la celda funciona tal como viene; se cambian los valores en MAYÚSCULAS."""
+def oculto(titulo, codigo):
+    """Nivel 3: la celda se ejecuta, pero su código queda plegado; se abre con un clic."""
+    celda = nbf.v4.new_code_cell(f"# 🔧 Por dentro: {titulo}\n" + codigo.strip("\n"))
+    celda.metadata["jupyter"] = {"source_hidden": True}
+    celdas.append(celda)
+
+
+def ver_funcion(*funciones):
+    """Aviso para las funciones principales: quien quiera, ve su código; quien no, sigue."""
+    lista = " · ".join(f"`ver_codigo({f})`" for f in funciones)
+    md(f"> 🔎 **Ver la función:** escriba {lista} en una celda nueva.")
+
+
+def manos_a_la_obra(titulo, consigna, codigo, ayuda=None):
+    """Ejercicio para casa: la celda funciona tal como viene; se cambian los valores en MAYÚSCULAS.
+
+    ayuda: (título, código) de una función auxiliar que queda plegada antes del ejercicio.
+    """
     md(f"### ✏️ Manos a la obra (en casa): {titulo}\n\n{consigna.strip()}")
+    if ayuda:
+        oculto(*ayuda)
     py(codigo)
 
 
@@ -53,6 +71,15 @@ lámina dice a qué sección venir (📓 **Cuaderno §N**).
 | 9 | La página del tablero | — |
 | 10 | Taller: ¿qué modelo gana de verdad? | 🧩 Taller con revisión automática |
 
+### Cómo leer este cuaderno
+
+- **Primero el resumen, después el código.** Antes de cada celda se dice qué queremos lograr. Si hay
+  varios problemas, van numerados y cada línea del código lleva su número (`# 1`, `# 2`…).
+- **🔧 Celdas plegadas.** Cuando el código es largo (gráficos, mapas con varias capas), la celda se
+  ejecuta igual, pero el código queda escondido: se abre con un clic en la barra de la celda.
+- **🔎 Ver la función.** Las funciones principales del curso traen el aviso; `ver_codigo(...)` muestra
+  su código, con colores, para quien quiera adentrarse.
+
 **Los datos son reales:** la tasa de emergencias del **ECU 911** por parroquia (2022, datos
 abiertos CC-BY) con la población del **Censo 2022**, y las ventas de licor de **2 243 tiendas de
 Iowa** (EE. UU., datos abiertos CC BY 4.0). Todo ya viene en el repositorio: nada se descarga en
@@ -78,6 +105,14 @@ md("""
 | `torch_geometric` | Redes neuronales de grafos | GraphSAGE y GCN sobre las parroquias (§6) |
 | `geoia.modelos` (`gm`) | Las funciones oficiales del módulo | `gm.competencia()`, `gm.explicar_zona(...)` |
 """)
+md("""
+**Qué hace la celda de abajo**
+
+1. Trae las librerías de la tabla.
+2. Oculta los avisos técnicos y muestra los números completos (sin `e+`).
+3. Prepara `ver_codigo(...)`, que muestra con colores el código de cualquier función del curso.
+4. Dice qué modelos compiten hoy.
+""")
 py("""
 import time
 import warnings
@@ -90,9 +125,20 @@ from geoia import agentes as ga
 from geoia import modelos as gm
 from geoia.tools import HERRAMIENTAS_MODELOS
 
+# 2 · Sin avisos técnicos y con números completos
 warnings.filterwarnings("ignore")
-# Números completos, sin notación científica: -7.85e+13 se ve como -78549370000000
 pd.set_option("display.float_format", lambda x: f"{x:.6f}".rstrip("0").rstrip("."))
+
+
+# Ver el código de una función del curso, con colores
+def ver_codigo(funcion):
+    import inspect
+    from IPython.display import Markdown
+    salto = chr(10)
+    return Markdown("```python" + salto + inspect.getsource(funcion) + salto + "```")
+
+
+# 4 · Los competidores
 print("Modelos que compiten:", ", ".join(gm.MODELOS.values()))
 """)
 
@@ -105,7 +151,11 @@ la **tasa real de emergencias del ECU 911** por 1 000 habitantes. Las columnas e
 país: población y densidad (censo), coordenadas, si es urbana, altura (módulo 08) y distancia a la
 cabecera del cantón. El **rezago** (la tasa de las vecinas) se calcula dentro de cada pliegue, solo
 con las parroquias de entrenamiento: así el modelo no hace trampa.
+
+Armamos la tabla para la categoría "seguridad" (lo cronometramos) y vemos las cinco parroquias con la
+tasa más alta, con todas sus columnas:
 """)
+ver_funcion("gm.tabla_parroquias")
 py("""
 inicio = time.perf_counter()
 tabla = gm.tabla_parroquias("seguridad")
@@ -139,8 +189,10 @@ Dos maneras de separar entrenamiento y prueba, con 5 pliegues:
   entrenamiento y el modelo "se copia".
 - **Espacial:** se separan **provincias enteras**. El modelo predice provincias que nunca vio.
 
-Compiten siete modelos con la misma partición.
+Compiten siete modelos con la misma partición. Lo cronometramos; como referencia, el error de
+predecir siempre el promedio. La tabla: el error de cada modelo con cada nota y cuánto empeora.
 """)
+ver_funcion("gm.competencia")
 py("""
 inicio = time.perf_counter()
 competencia = gm.competencia("seguridad")
@@ -175,8 +227,10 @@ md("""
 
 Optuna prueba combinaciones de ajustes y aprende de las pruebas anteriores. La nota que optimiza es
 la **espacial**: si se afinara con la aleatoria, se afinaría para hacer trampa. La primera prueba es
-la configuración por defecto, así que nunca empeora.
+la configuración por defecto, así que nunca empeora. Afinamos XGBoost con 20 pruebas: la nota antes
+y después, los mejores ajustes y la historia de las pruebas.
 """)
+ver_funcion("gm.afinar")
 py("""
 afinado = gm.afinar("xgboost", "seguridad", pruebas=20)
 print(f"XGBoost: {afinado['nota_defecto']:.2f} → {afinado['nota_afinada']:.2f} en {afinado['segundos']:.0f} s")
@@ -185,7 +239,8 @@ gm.grafico_optuna(afinado)
 """)
 md("""
 **Lea los ajustes:** Optuna suele preferir árboles **poco profundos** y hojas grandes. Con la nota
-honesta, lo simple generaliza mejor a provincias que el modelo no vio.
+honesta, lo simple generaliza mejor a provincias que el modelo no vio. Tres competidores, con su
+nota espacial por defecto y afinada:
 """)
 py("""
 gm.competencia("seguridad", ["xgboost", "bosque", "red_neuronal"], afinados=True)[["nombre", "espacial", "afinado"]].round(2)
@@ -217,22 +272,25 @@ SHAP reparte cada predicción entre las variables: cuánto la subió o la bajó 
 los aportes más el valor base da exactamente la predicción.
 
 ### 4.1 Lo que más pesa, en general
+
+Cuánto aporta cada variable, en promedio, a las predicciones de XGBoost:
 """)
+ver_funcion("gm.explicar", "gm.explicar_zona")
 py("""
 gm.explicar("xgboost").round(2)
 """)
-md("### 4.2 Una parroquia: Tababela, el aeropuerto de Quito")
+md("### 4.2 Una parroquia: Tababela, el aeropuerto de Quito\n\nLa explicación en español, la comprobación (valor base + aportes = predicción) y la cascada de aportes:")
 py("""
 explicacion = gm.explicar_zona("Tababela")
 print(explicacion["interpretacion"])
 print(f"Comprobación: {explicacion['valor_base']:.2f} + {explicacion['aportes']['aporte'].sum():.2f} = {explicacion['prediccion']:.2f}")
 gm.grafico_explicacion(explicacion)
 """)
-md("### 4.3 El mapa del aporte de una variable")
+md("### 4.3 El mapa del aporte de una variable\n\nCuánto sube o baja el rezago la predicción de cada parroquia:")
 py("""
 gm.mapa_shap("rezago")
 """)
-md("### 4.4 ¿Random forest y XGBoost explican lo mismo?")
+md("### 4.4 ¿Random forest y XGBoost explican lo mismo?\n\nLa importancia de cada variable según los dos modelos, lado a lado:")
 py("""
 gm.comparar_shap().round(2)
 """)
@@ -265,8 +323,10 @@ md("""
 
 Un perceptrón de dos capas (32 y 16 neuronas) con las mismas columnas y la misma validación. Sus
 perillas: capas y neuronas, tasa de aprendizaje, épocas (vueltas a los datos) y *dropout* (apagar
-neuronas al azar para que no memorice).
+neuronas al azar para que no memorice). La curva: el error de entrenamiento y el de prueba, época por
+época.
 """)
+ver_funcion("gm.curva_aprendizaje")
 py("""
 gm.curva_aprendizaje()
 """)
@@ -300,12 +360,21 @@ En cada capa, cada parroquia escucha a sus vecinas.
 
 - **GCN** promedia a la parroquia con sus vecinas: diluye sus propios datos.
 - **GraphSAGE** guarda aparte "yo" y "mis vecinas".
+
+Para cada tipo (GCN y GraphSAGE) y cada número de capas (1 y 2): 1. entrenamos la red y 2. anotamos
+su error espacial.
 """)
+ver_funcion("gm.red_de_grafos")
 py("""
-pd.DataFrame([{"red": f"{tipo.upper()} · {capas} capa(s)",
-               "error espacial": gm.red_de_grafos(capas, tipo).attrs["error_espacial"]}
-              for tipo in ("gcn", "sage") for capas in (1, 2)]).round(1)
+filas = []
+for tipo in ("gcn", "sage"):
+    for capas in (1, 2):
+        red = gm.red_de_grafos(capas, tipo)                                              # 1
+        filas.append({"red": f"{tipo.upper()} · {capas} capa(s)",
+                      "error espacial": red.attrs["error_espacial"]})                    # 2
+pd.DataFrame(filas).round(1)
 """)
+md("El mapa de GraphSAGE: la predicción honesta de cada parroquia (la que se hizo sin verla).")
 py("""
 sage = gm.red_de_grafos()
 gm.mapa_prediccion(sage, "prediccion_honesta")
@@ -315,7 +384,7 @@ md("""
 red de grafos. Cada capa de GraphSAGE es un rezago espacial con una transformación aprendida.
 
 **Sin la librería de grafos** (si no instala), la misma red escrita a mano en `torch` da el mismo
-resultado:
+resultado. Abajo, su error y, con ella, cómo está Tababela frente a sus vecinas:
 """)
 py("""
 manual = gm.red_de_grafos(manual=True)
@@ -348,7 +417,10 @@ El mismo método con **ventas reales**: las compras de licor de 2 243 tiendas al
 2025 (datos abiertos, CC BY 4.0), ubicadas con Nominatim como en el módulo 03. Variables:
 población del condado, competidores a menos de 5 km, si es de una cadena y cuántas tiendas hay en la
 ciudad. La validación espacial es por **condado**.
+
+Cuántas tiendas y cuánto venden en total, y las ocho cadenas que más venden; abajo, el mapa:
 """)
+ver_funcion("gm.tabla_tiendas")
 py("""
 tiendas = gm.tabla_tiendas()
 print(f"{len(tiendas)} tiendas · {tiendas['ventas_usd'].sum() / 1e6:,.1f} millones de dólares")
@@ -357,9 +429,11 @@ gm.ventas_por_cadena().head(8).round(0)
 py("""
 gm.mapa_tiendas()
 """)
+md("La competencia de modelos con las tiendas, con las dos notas:")
 py("""
 gm.competencia_tiendas()[["nombre", "aleatoria", "espacial", "diferencia"]].round(3)
 """)
+md("La tienda que más vende: por qué el modelo cree que vende lo que vende, sus ventas reales frente a las predichas y la cascada de aportes.")
 py("""
 mayor = tiendas.sort_values("ventas_usd").iloc[-1]["numero_tienda"]
 explicacion_tienda = gm.explicar_tienda(mayor)
@@ -388,8 +462,8 @@ md("""
 ## 8. El especialista y la demo final
 
 El equipo suma su quinto especialista, **modelos predictivos**. En la demo final, el coordinador
-encadena especialistas para responder preguntas que recorren el curso. Sin clave, un modelo de
-ensayo deja ver la delegación:
+encadena especialistas para responder preguntas que recorren el curso. Primero, los especialistas
+del registro y las herramientas nuevas:
 """)
 py("""
 for nombre in ga.ESPECIALISTAS:
@@ -397,7 +471,17 @@ for nombre in ga.ESPECIALISTAS:
 for herramienta in HERRAMIENTAS_MODELOS:
     print(f"🧰 {herramienta.name}: {herramienta.description.splitlines()[0]}")
 """)
-py("""
+md("""
+Sin clave, un modelo de ensayo deja ver la delegación, ahora con **dos** consultas encadenadas:
+
+1. **Quién pregunta:** la persona hace una pregunta con dos partes (qué modelo gana y cómo está
+   Tababela).
+2. **A quién se la pasa:** el coordinador consulta **dos veces** al especialista **modelos
+   predictivos**, una por parte.
+3. **Qué herramientas usa:** `competencia_modelos` y después `riesgo_por_vecindad`.
+4. **Qué devuelve:** los dos resúmenes, que el coordinador junta en una respuesta.
+""")
+oculto("el equipo con los dos guiones del modelo de ensayo", """
 pregunta = "¿Qué modelo predice mejor la tasa de seguridad y cómo está Tababela frente a sus vecinas?"
 equipo = ga.crear_coordinador(
     ga.ModeloEnsayo.con_guion([
@@ -407,6 +491,8 @@ equipo = ga.crear_coordinador(
     modelo_especialista=ga.ModeloEnsayo.con_guion([
         ("herramienta", "competencia_modelos", {"categoria": "seguridad"}), ("responder", "Listo."),
         ("herramienta", "riesgo_por_vecindad", {"parroquia": "Tababela"}), ("responder", "Listo.")]))
+""")
+py("""
 respuesta = ga.preguntar(equipo, pregunta, ga.nueva_conversacion(), registrar=False)
 for llamada in respuesta.llamadas:
     print(f"{llamada.especialista} → {llamada.herramienta}:\\n{llamada.resumen}\\n")
@@ -425,7 +511,7 @@ md("""
 ## 9. La página del tablero
 
 La página **09 · Modelos predictivos** (sección Análisis) tiene cinco pestañas: la nota honesta,
-Optuna, SHAP, redes neuronales e Iowa. Aquí la abrimos con AppTest:
+Optuna, SHAP, redes neuronales e Iowa. Aquí la abrimos con AppTest y vemos los indicadores que dibuja:
 """)
 py("""
 pagina = AppTest.from_file(str(RAIZ / "app" / "pages" / "09_modelos.py"), default_timeout=600).run()

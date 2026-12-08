@@ -8,8 +8,12 @@ Uso, desde la carpeta del curso:
 Reparto con la presentación (notebooks/COMO_EDITAR.md): aquí va el código y la práctica; las
 definiciones, los ejemplos y las notas del expositor están en presentaciones/02_operaciones.
 
-Reglas del cuaderno:
-- Todo el código va comentado (qué hace cada función y cada argumento).
+Reglas del cuaderno (tres niveles de resumen; el resumen va siempre antes del código):
+- Nivel 1 · acción corta: una introducción breve, el código mínimo y el resultado.
+- Nivel 2 · varios problemas: lista numerada "problema → cómo se resuelve" y el código con cada línea
+  marcada con su número.
+- Nivel 3 · problema y solución largos: el detalle y la estrategia en texto; el código queda plegado
+  (`oculto`), comentado por secciones. Las funciones principales llevan "🔎 Ver la función".
 - Primero se ve, después se guarda: antes de usar una tabla se mira; antes de usar una función
   del curso (`go.`) se hace a mano con pandas o geopandas, y se dice qué agrega la del curso.
 - Cada función del curso trae una caja plegable "🔧 Por dentro": de dónde salen los datos, qué
@@ -33,6 +37,19 @@ def py(codigo):
     celdas.append(nbf.v4.new_code_cell(codigo.strip("\n")))
 
 
+def oculto(titulo, codigo):
+    """Nivel 3: la celda se ejecuta, pero su código queda plegado; se abre con un clic."""
+    celda = nbf.v4.new_code_cell(f"# 🔧 Por dentro: {titulo}\n" + codigo.strip("\n"))
+    celda.metadata["jupyter"] = {"source_hidden": True}
+    celdas.append(celda)
+
+
+def ver_funcion(*funciones):
+    """Aviso para las funciones principales: quien quiera, ve su código; quien no, sigue."""
+    lista = " · ".join(f"`ver_codigo({f})`" for f in funciones)
+    md(f"> 🔎 **Ver la función:** escriba {lista} en una celda nueva.")
+
+
 SOLUCIONES = len(sys.argv) > 2 and sys.argv[2] == "soluciones"
 
 
@@ -40,12 +57,17 @@ def por_dentro(funcion, texto):
     """Caja plegable: se abre con un clic. Explica una función del curso sin llenar la pantalla."""
     md(f"<details><summary>🔧 <b>Por dentro de <code>{funcion}</code></b> · de dónde salen los "
        f"datos, qué hace y cómo hacerlo en su país (clic para abrir)</summary>\n\n{texto.strip()}\n\n"
-       f"Para ver el código completo, escriba `{funcion}??` en una celda nueva.\n\n</details>")
+       f"🔎 Para ver el código completo, escriba `ver_codigo({funcion})` en una celda nueva.\n\n</details>")
 
 
-def manos_a_la_obra(titulo, consigna, codigo):
-    """Ejercicio para casa: la celda funciona tal como viene; se cambian los valores en MAYÚSCULAS."""
+def manos_a_la_obra(titulo, consigna, codigo, ayuda=None):
+    """Ejercicio para casa: la celda funciona tal como viene; se cambian los valores en MAYÚSCULAS.
+
+    ayuda: (título, código) de una función auxiliar que queda plegada antes del ejercicio.
+    """
     md(f"### ✏️ Manos a la obra (en casa): {titulo}\n\n{consigna.strip()}")
+    if ayuda:
+        oculto(*ayuda)
     py(codigo)
 
 
@@ -95,9 +117,14 @@ ocurren los incidentes?** Cada sección deja lista una pieza para la siguiente:
 ### Cómo leer este cuaderno
 
 - **Cada dato, en cuatro pasos.** Antes de usar una base: **① cómo viene** (la tabla de origen,
-  tal cual), **② qué está mal** (lo vemos en una tabla o un gráfico), **③ dónde se corrige** (el
-  código real del paquete del curso, en `geoia/operaciones.py`, mostrado aquí con `ver_codigo`) y
-  **④ el resultado** (la función del curso, ya corregida).
+  tal cual), **② qué está mal** (lo vemos en una tabla o un gráfico), **③ dónde se corrige** (la función
+  del curso y sus tareas, en una lista) y **④ el resultado** (la capa ya corregida).
+- **Primero el resumen, después el código.** Antes de cada celda se dice qué queremos lograr. Si hay
+  varios problemas, van numerados y cada línea del código lleva su número (`# 1`, `# 2`…).
+- **🔧 Celdas plegadas.** Cuando el código es largo (gráficos, mapas con varias capas), la celda se
+  ejecuta igual, pero el código queda escondido: se abre con un clic en la barra de la celda.
+- **🔎 Ver la función.** Las funciones principales del curso traen el aviso; `ver_codigo(...)` muestra
+  su código, con colores, para quien quiera adentrarse.
 - **Primero se ve, después se usa.** En los cálculos (tasas, distancias, buffers), primero los
   hacemos a mano con pandas o geopandas y vemos qué agrega la función del curso.
 - **🔧 Por dentro (clic para abrir).** Cada función del curso trae una caja plegable con tres
@@ -127,43 +154,46 @@ md("""
 | `folium.plugins` | Extras de los mapas web: grupos de puntos y mapa de calor | `go.mapa_de_grupos(...)` y `go.mapa_de_calor(...)` la usan por dentro |
 | `openpyxl` y `rdata` | Leer bases en Excel (`.xlsx`) y en R (`.RData`) | `go.cargar_incidentes()` y `go.agregar_encuesta_por_canton()` las usan por dentro |
 """)
+md("""
+**Qué hace la celda de abajo**
+
+1. Trae las librerías de la tabla.
+2. Oculta los avisos técnicos y muestra los números completos (sin `e+`).
+3. Prepara `ver_codigo(...)`, que muestra con colores el código de cualquier función del curso.
+4. Revisa que esté la carpeta Data Points; si falta, se detiene con un mensaje claro.
+""")
 py("""
-import warnings                       # para ocultar los avisos técnicos de Python
+import warnings
 
-import folium                         # mapas web (lo usamos para el selector de capas)
-import geopandas as gpd               # tablas con geometría (GeoDataFrame)
-import matplotlib.pyplot as plt       # dibujos estáticos
-import numpy as np                    # cálculos con números (lo usamos para armar los hexágonos)
-import pandas as pd                   # tablas sin geometría
-import requests                       # conectarse a servicios de internet (OpenStreetMap en vivo)
-from IPython.display import display   # mostrar una tabla en medio de una celda, no solo al final
-from shapely import LineString, Point, Polygon   # formas sueltas: línea, punto y polígono
+import folium
+import geopandas as gpd
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+import requests
+from IPython.display import display
+from shapely import LineString, Point, Polygon
 
-import geoia                                     # el paquete del curso
-from geoia import introduccion as gi             # funciones del módulo 01 (límites del INEC, medir)
-from geoia import operaciones as go              # funciones de este módulo 02
-from geoia.tools import HERRAMIENTAS             # las herramientas que usará el agente (módulo 05)
+import geoia
+from geoia import introduccion as gi
+from geoia import operaciones as go
+from geoia.tools import HERRAMIENTAS
 
-warnings.filterwarnings("ignore")                # "ignore" = no mostrar los avisos
-# Números completos, sin notación científica: -7.85e+13 se ve como -78549370000000
+# 2 · Sin avisos técnicos y con números completos
+warnings.filterwarnings("ignore")
 pd.set_option("display.float_format", lambda x: f"{x:.6f}".rstrip("0").rstrip("."))
+herramienta = {h.name: h for h in HERRAMIENTAS}   # las herramientas del agente, por su nombre
 
 
+# 3 · Ver el código de una función del curso
 def ver_codigo(funcion):
-    \"\"\"Muestra, con colores, el código de una función del curso tal como está en geoia/.
-
-    funcion: la función (sin paréntesis), por ejemplo go.cargar_osm
-    \"\"\"
-    import inspect                               # inspect = leer el código de una función
-    from IPython.display import Markdown         # Markdown = texto con formato, que toma los colores del editor
-    # Entre ```python y ``` el código se pinta con los colores del tema (claro u oscuro)
-    salto = chr(10)                              # chr(10) = un salto de línea
+    import inspect
+    from IPython.display import Markdown
+    salto = chr(10)
     return Markdown("```python" + salto + inspect.getsource(funcion) + salto + "```")
 
 
-# Diccionario nombre → herramienta, para llamarlas por su nombre: herramienta["contar_por_zona"]
-herramienta = {h.name: h for h in HERRAMIENTAS}
-# Los incidentes no son públicos: si falta la carpeta Data Points, paramos con un mensaje claro
+# 4 · Los incidentes no son públicos: sin Data Points no se puede seguir
 if not (go.CARPETA_DATA_POINTS / "Delitos ECU.xlsx").exists():
     raise SystemExit("Descargue Data Points desde el enlace de datos/LEEME.md y póngala en "
                      "datos/publicos/Data Points/")
@@ -215,18 +245,16 @@ el módulo 08.
 
 ### 1.1 Un dato espacial en tres pisos
 
-Toda capa que carguemos hoy es un `GeoDataFrame`. Recordemos cómo se arma: la forma (`Point`) → la
-forma con su sistema de coordenadas (`GeoSeries`) → la ficha completa con atributos (`GeoDataFrame`):
+Toda capa que carguemos hoy es un `GeoDataFrame`. Recordemos cómo se arma, en tres pisos:
+
+1. **La forma sola** (`Point`): sabe su forma, pero no en qué sistema está.
+2. **La forma con dirección** (`GeoSeries`): la forma más su sistema de coordenadas (EPSG:4326).
+3. **La ficha completa** (`GeoDataFrame`): una tabla con atributos y esa geometría.
 """)
 py("""
-# Piso 1 · la forma sola: Point(longitud, latitud). Sabe su forma, pero no en qué sistema está
-forma = Point(-78.49, -0.21)
-# Piso 2 · la forma con dirección: una GeoSeries es una lista de formas + su sistema (crs)
-#   [forma] = lista con una sola forma · crs="EPSG:4326" = latitud y longitud en grados
-con_direccion = gpd.GeoSeries([forma], crs="EPSG:4326")
-# Piso 3 · la ficha completa: una tabla con atributos ("lugar") y la geometría del piso 2
-ficha = gpd.GeoDataFrame({"lugar": ["Quito"]}, geometry=con_direccion)
-# type(...).__name__ = el nombre del tipo de cada piso
+forma = Point(-78.49, -0.21)                                       # 1
+con_direccion = gpd.GeoSeries([forma], crs="EPSG:4326")            # 2
+ficha = gpd.GeoDataFrame({"lugar": ["Quito"]}, geometry=con_direccion)   # 3
 print(type(forma).__name__, "→", type(con_direccion).__name__, "→", type(ficha).__name__)
 ficha
 """)
@@ -240,11 +268,9 @@ Las provincias, cantones y parroquias del INEC ya las conocemos del módulo 01. 
 `gpd.read_file` y su ruta:
 """)
 py("""
-# go.RUTA_SUBCIRCUITOS = la ruta del archivo: datos/publicos/Shape File/Semplades/SUBCIRCUITOS.shp
-print(go.RUTA_SUBCIRCUITOS)
-sub_crudo = gpd.read_file(go.RUTA_SUBCIRCUITOS)  # read_file lee shapefile, GeoPackage o GeoJSON
+sub_crudo = gpd.read_file(go.RUTA_SUBCIRCUITOS)
 print(len(sub_crudo), "filas ·", len(sub_crudo.columns), "columnas · sistema: EPSG", sub_crudo.crs.to_epsg())
-sub_crudo.drop(columns="geometry").head(3)       # la tabla tal como viene, sin la geometría
+sub_crudo.drop(columns="geometry").head(3)
 """)
 md("""
 **② Qué está mal** (o no nos sirve así):
@@ -259,18 +285,23 @@ md("""
 Así se ven las coordenadas en metros: no se parecen a latitud y longitud.
 """)
 py("""
-# bounds = (x mínima, y mínima, x máxima, y máxima) del primer subcircuito: son metros, no grados
 print("Primer subcircuito, en metros:", [round(v) for v in sub_crudo.geometry.iloc[0].bounds])
-print("Geometrías inválidas:", (~sub_crudo.is_valid).sum())   # ~ = "no": las que NO son válidas
+print("Geometrías inválidas:", (~sub_crudo.is_valid).sum())
 """)
-md("**③ Dónde se corrige.** Este es el código del paquete del curso que hace los arreglos: renombra, se queda con las columnas útiles, repara las geometrías y pasa a EPSG:4326.")
-py("ver_codigo(go._subcircuitos)                     # el código real, en geoia/operaciones.py")
+md("""
+**③ Dónde se corrige.** `go.cargar_subcircuitos()` hace cuatro tareas:
+
+1. **Renombra** las columnas en palabras: `COD_SUBCIR` → `codigo_subcircuito`, `SUBCIRCUIT` → `subcircuito`…
+2. **Se queda** con las columnas útiles.
+3. **Repara** las geometrías inválidas.
+4. **Pasa** a EPSG:4326 (latitud y longitud).
+""")
+ver_funcion("go._subcircuitos")
 md("**④ El resultado.** La función del curso entrega la capa ya corregida:")
 py("""
-subcircuitos = go.cargar_subcircuitos()          # lee y corrige, con el código de arriba
+subcircuitos = go.cargar_subcircuitos()
 print("Sistema: EPSG", subcircuitos.crs.to_epsg(), "·", len(subcircuitos.columns), "columnas")
 display(subcircuitos.drop(columns="geometry").head(3))
-# Los de Quito: filtramos por la columna canton y los dibujamos con un borde blanco
 quito_sub = subcircuitos[subcircuitos["canton"] == "QUITO"]
 quito_sub.plot(figsize=(5, 6), color="#dde8f3", edgecolor="white", linewidth=0.5)
 plt.title(f"Los {len(quito_sub)} subcircuitos de Quito"); plt.axis("off"); plt.show()
@@ -285,10 +316,9 @@ md("""
 con un factor de simulación). La leemos tal cual con `pd.read_excel`:
 """)
 py("""
-# CARPETA_DATA_POINTS = datos/publicos/Data Points · read_excel lee la primera hoja del Excel
 crudo = pd.read_excel(go.CARPETA_DATA_POINTS / "Delitos ECU.xlsx")
 print(len(crudo), "incidentes ·", len(crudo.columns), "columnas")
-crudo.head()                                     # así viene: una fila por incidente
+crudo.head()
 """)
 md("""
 **② Qué está mal.** Hay tres problemas, y los vemos uno por uno.
@@ -296,22 +326,24 @@ md("""
 **Problema 1 · Las coordenadas perdieron el punto decimal.** En la primera fila, la longitud dice
 `-7.854937e+13`, es decir **−78 549 370 000 000**. Debería ser **−78.54937**: el punto se corrió 12
 lugares. Y no siempre se corrió lo mismo: contemos cuántas cifras tiene cada coordenada antes del
-punto. En el Ecuador, la longitud tiene **2** (−75 a −92) y la latitud **1** (−5 a 1,5):
+punto. En el Ecuador, la longitud tiene **2** (−75 a −92) y la latitud **1** (−5 a 1,5).
+
+El gráfico cuenta, para cada coordenada, cuántas cifras tiene antes del punto, y abajo dice cuántas ya
+caen dentro del rango del Ecuador:
 """)
-py("""
-# Cuántas cifras antes del punto: log10 de 78 549 370 000 000 es 13,9 → floor da 13 → + 1 = 14 cifras
-# abs() = sin el signo · clip(lower=1) = un valor como 0,35 cuenta como 1 cifra
+oculto("contar las cifras antes del punto y dibujar las barras", """
+# ── 1. Cifras antes del punto: log10 de 78 549 370 000 000 es 13,9 → 14 cifras ──
 cifras = pd.DataFrame({
     columna: (np.floor(np.log10(crudo[columna].abs())) + 1).clip(lower=1).value_counts().sort_index()
     for columna in ["longitud", "latitud"]
 }).fillna(0).astype(int)
-cifras.index = cifras.index.astype(int)          # 2.0 → 2, para que el eje se lea mejor
-# Dos gráficos de barras: cuántos incidentes tienen cada número de cifras
+cifras.index = cifras.index.astype(int)
+# ── 2. Dos gráficos de barras: cuántos incidentes tienen cada número de cifras ──
 cifras.plot.bar(subplots=True, layout=(1, 2), figsize=(13, 3.5), legend=False, color="#c0392b",
                 title=["Longitud: debería tener 2 cifras", "Latitud: debería tener 1 cifra"],
                 xlabel="cifras antes del punto", ylabel="incidentes")
 plt.tight_layout(); plt.show()
-# ¿Cuántos caen dentro del Ecuador tal como vienen? between = entre dos valores
+# ── 3. ¿Cuántos caen dentro del Ecuador tal como vienen? ──
 print("Longitudes que ya caen en el Ecuador:", crudo["longitud"].between(-92, -75).sum(), "de", len(crudo))
 print("Latitudes que ya caen en el Ecuador :", crudo["latitud"].between(-5.1, 1.7).sum(), "de", len(crudo))
 """)
@@ -323,8 +355,7 @@ planeta.
 leyó con otra: *CAÑAR* aparece como *CAÃ‘AR*:
 """)
 py("""
-# str.contains("Ã") = los nombres que traen el símbolo de una tilde rota · na=False: los vacíos no cuentan
-rotos = crudo["canton"].str.contains("Ã", na=False)
+rotos = crudo["canton"].str.contains("Ã", na=False)          # "Ã" delata una tilde rota
 print(rotos.sum(), "incidentes con el nombre del cantón roto")
 crudo.loc[rotos, "canton"].value_counts().head()
 """)
@@ -333,53 +364,55 @@ md("""
 mapas necesitamos el código DPA (`170150`), y el subcircuito muchas veces dice *S/D*:
 """)
 py("""
-# Las combinaciones de provincia, cantón y parroquia más frecuentes, tal como están escritas
 display(crudo[["Provincia", "canton", "parroquia"]].value_counts().head(3).to_frame("incidentes"))
-crudo["subcircuito"].value_counts().head(3)      # el valor más frecuente es "S/D" (sin dato)
+crudo["subcircuito"].value_counts().head(3)
 """)
 md("""
-**③ Dónde se corrige.** Tres funciones del paquete, una por problema. Primero, la que lee el Excel,
-pone nombres claros y **repara las tildes** (problema 2):
-""")
-py("ver_codigo(go._leer_delitos_ecu)                 # lee el Excel y repara las tildes")
-md("""
-Las otras dos correcciones son más largas y las abrimos con calma en el **módulo 03**. Por ahora
-basta con saber qué problema resuelve cada una:
+**③ Dónde se corrige.** Tres correcciones, una por problema. Las dos últimas las abrimos con calma
+en el **módulo 03**:
 
 | Corrección | Qué problema resuelve | Cómo lo hace, en general |
 | --- | --- | --- |
+| **Leer y reparar tildes** (`go._leer_delitos_ecu`) | Problema 2: *CAÃ‘AR* | Lee el Excel, pone nombres claros a las columnas y vuelve a leer el texto con la codificación correcta |
 | **Nombres → códigos** (`go.homologar_pertenencia`) | Problema 3: la zona viene por nombre | Quita tildes y pasa a mayúsculas; busca cada nombre en la tabla de parroquias del INEC y en la de subcircuitos, y le pone su código |
 | **Reparar coordenadas** (`go.reparar_coordenadas`) | Problema 1: el punto decimal se corrió | Mueve el punto decimal (divide para 10, 100, 1 000…) hasta que el punto caiga dentro de la **provincia que declara** el incidente. Ejemplo: −78 549 370 000 000 ÷ 10¹² = −78.54937 |
 
-**④ El resultado.** `go.cargar_incidentes()` hace las tres correcciones y convierte la tabla en una capa de puntos:
+> 🔎 **Ver la función:** escriba `ver_codigo(go._leer_delitos_ecu)` en una celda nueva.
+
+**④ El resultado.** `go.cargar_incidentes()` hace las tres correcciones y convierte la tabla en una
+capa de puntos. Con `reparados=False` hace solo las de texto y códigos (queda una tabla); sin
+argumentos, además repara las coordenadas y crea un punto por incidente. Abajo: el problema 1
+resuelto (coordenada original → punto) y el problema 3 (nombres → códigos):
 """)
 py("""
-# reparados=False = las correcciones de texto y códigos, pero sin coordenadas (una tabla)
 originales = go.cargar_incidentes(reparados=False)
-# Sin argumentos = además repara las coordenadas y crea un punto por incidente (un GeoDataFrame)
 incidentes = go.cargar_incidentes()
-# Problema 1 resuelto: la coordenada original, el estado y el punto que resultó
 display(incidentes[["latitud_original", "longitud_original", "estado_coordenadas", "geometry"]].head(3))
-# Problema 3 resuelto: los nombres y, al lado, sus códigos
 originales[["provincia", "canton", "parroquia", "codigo_provincia", "codigo_canton",
             "codigo_parroquia", "codigo_subcircuito"]].head(3)
 """)
-md("**¿Cuánto mejoró la calidad de los datos?** Al inicio y al final, en una sola tabla:")
-py("""
+md("""
+**¿Cuánto mejoró la calidad de los datos?** Una sola tabla, al inicio y al final:
+
+1. **Punto que cae en el Ecuador.** Al inicio: latitud y longitud dentro del rango del país. Al final:
+   el punto reparado cae dentro de **su** provincia.
+2. **Con código de parroquia y de subcircuito.** Al inicio no había ninguno; al final, los que cruzaron.
+3. **Porcentajes** sobre el total de incidentes.
+""")
+oculto("la tabla de calidad, al inicio y al final", """
 total = len(crudo)
-# Al inicio: latitud Y (&) longitud dentro del rango del Ecuador (between = entre dos valores)
+# ── 1. Puntos que caen en el Ecuador ──
 bien_al_inicio = crudo["latitud"].between(-5.1, 1.7) & crudo["longitud"].between(-92, -75)
-# Al final: el punto reparado cae dentro de la provincia que declara el incidente
 bien_al_final = incidentes["estado_coordenadas"] == "reparada"
+# ── 2. Conteos, con los códigos que se ganaron ──
 calidad = pd.DataFrame({
-    "al inicio": [bien_al_inicio.sum(), total - bien_al_inicio.sum(),   # los que no caen = el resto
-                  0, 0],                                               # al inicio no había ningún código
+    "al inicio": [bien_al_inicio.sum(), total - bien_al_inicio.sum(), 0, 0],
     "al final": [bien_al_final.sum(), total - bien_al_final.sum(),
-                 originales["codigo_parroquia"].notna().sum(),        # notna = tiene código
+                 originales["codigo_parroquia"].notna().sum(),
                  originales["codigo_subcircuito"].notna().sum()],
 }, index=["Punto que cae en el Ecuador", "Punto que no cae (o sin coordenada)",
           "Con código de parroquia", "Con código de subcircuito"])
-# Los mismos conteos como porcentaje del total de incidentes
+# ── 3. Porcentajes ──
 calidad["% al inicio"] = (calidad["al inicio"] / total * 100).round(1)
 calidad["% al final"] = (calidad["al final"] / total * 100).round(1)
 calidad[["al inicio", "% al inicio", "al final", "% al final"]]
@@ -390,11 +423,11 @@ subcircuito son, sobre todo, los que dicen *S/D*: por eso hoy contamos por provi
 usamos los subcircuitos solo en Quito. La prueba visual:
 """)
 py("""
-# Capa 1 · los bordes de las provincias · Capa 2 · una muestra de 5 000 incidentes (random_state = misma muestra siempre)
+# Los bordes de las provincias y, encima, una muestra fija de 5 000 incidentes
 eje = gi.cargar_limites("provincias").boundary.plot(figsize=(6, 6), color="#888888", linewidth=0.5)
 incidentes.dropna(subset=["geometry"]).sample(5000, random_state=0).plot(
     ax=eje, markersize=1, color="#c0392b")
-eje.set_xlim(-81.2, -75); eje.set_ylim(-5.1, 1.6)   # el Ecuador continental
+eje.set_xlim(-81.2, -75); eje.set_ylim(-5.1, 1.6)
 plt.title("5 000 incidentes simulados con la coordenada reparada"); plt.axis("off"); plt.show()
 """)
 md("""
@@ -437,35 +470,43 @@ La pregunta tiene tres partes:
 | Dónde | `(-0.215,-78.50,-0.195,-78.48)` | Un rectángulo: sur, oeste, norte, este (aquí, unas 20 cuadras del centro norte de Quito) |
 | Cómo responder | `[out:json]` … `out;` | En formato JSON, con su latitud y longitud |
 
-Pidamos los colegios de ese rectángulo. Si un servidor está ocupado, probamos el siguiente; si no hay
-internet, usamos la copia guardada:
+Pidamos los colegios de ese rectángulo. **Cómo lo hacemos:**
+
+1. **Enviamos la consulta** a un servidor de Overpass. Si está ocupado, probamos el siguiente (hay tres).
+2. **Convertimos la respuesta en una capa:** cada lugar trae su latitud, su longitud y sus etiquetas;
+   el nombre sale de la etiqueta `name` (si no tiene, "sin nombre").
+3. **Sin internet,** usamos la copia guardada de los colegios, recortada al mismo rectángulo.
+4. **Mostramos** cuántos colegios llegaron y el mapa.
 """)
 py("""
 consulta = '[out:json][timeout:25];node["amenity"="school"](-0.215,-78.50,-0.195,-78.48);out;'
-servidores = ["https://overpass-api.de/api/interpreter",               # el principal
-              "https://overpass.kumi.systems/api/interpreter",         # dos copias, por si está ocupado
+""")
+oculto("enviar la consulta a Overpass y armar la capa", """
+# ── 1. Probar los servidores en orden, hasta que uno responda ──
+servidores = ["https://overpass-api.de/api/interpreter",
+              "https://overpass.kumi.systems/api/interpreter",
               "https://maps.mail.ru/osm/tools/overpass/api/interpreter"]
 elementos = None
 for servidor in servidores:
     try:
-        # post = enviar la consulta · timeout = esperar como máximo 30 s · User-Agent = quién pregunta
         respuesta = requests.post(servidor, data={"data": consulta}, timeout=30,
                                   headers={"User-Agent": "curso-geoanalitica/1.0"})
-        elementos = respuesta.json()["elements"]     # la lista de lugares que devolvió
+        elementos = respuesta.json()["elements"]
         print("Respondió:", servidor)
-        break                                        # ya tenemos respuesta: no probamos más
+        break
     except Exception:
-        print("No respondió:", servidor)             # ocupado o sin internet: probamos el siguiente
+        print("No respondió:", servidor)
 
+# ── 2. La respuesta como capa de puntos (3. sin internet: la copia guardada) ──
 if elementos is not None:
-    # Cada elemento trae lat, lon y sus etiquetas ("tags"); el nombre está en tags["name"], si existe
     colegios_en_vivo = gpd.GeoDataFrame(
         {"nombre": [e.get("tags", {}).get("name", "sin nombre") for e in elementos]},
         geometry=[Point(e["lon"], e["lat"]) for e in elementos], crs=4326)
 else:
-    # Sin internet: los colegios guardados que caen en el mismo rectángulo (cx = recortar por coordenadas)
     colegios_en_vivo = go.cargar_osm("colegios").cx[-78.50:-78.48, -0.215:-0.195]
     print("Sin conexión: uso la copia guardada")
+
+# ── 4. Cuántos llegaron y el mapa ──
 print(len(colegios_en_vivo), "colegios en el rectángulo")
 colegios_en_vivo.explore(color="#c0392b", tooltip=["nombre"], marker_kwds={"radius": 5},
                          tiles="OpenStreetMap")
@@ -494,10 +535,9 @@ depender de internet. Las tareas de esa descarga (`scripts/descargar_osm.py`, un
 Las capas guardadas de Quito urbano:
 """)
 py("""
-# cargar_osm(capa): lee la capa guardada ("vias", "colegios", "hospitales" o "upc")
 vias, colegios, upc = (go.cargar_osm(nombre) for nombre in ["vias", "colegios", "upc"])
 print(len(colegios), "colegios ·", len(upc), "UPC ·", len(vias), "tramos de vía en Quito urbano")
-upc.head()                                       # así es la tabla de las UPC
+upc.head()
 """)
 md("""
 **Qué hay que saber.** OpenStreetMap lo llenan voluntarios: muchos lugares **no tienen nombre** (por
@@ -524,17 +564,15 @@ repartidas? ¿Por qué hay hospitales "sin nombre"? (Pista: OpenStreetMap lo lle
 CAPA = "hospitales"       # "hospitales", "upc" o "colegios"
 
 # --- de aquí para abajo no hace falta cambiar nada ---
+# 1 · La tabla y los sistemas: se guarda en grados, se mide en metros
 lugares = go.cargar_osm(CAPA)
-display(lugares.head())                          # primero se ve: la tabla
-# crs.to_epsg() = el número EPSG del sistema · to_crs(32717) = la misma capa pasada a metros
+display(lugares.head())
 print(f"{len(lugares)} {CAPA} · se guardan en EPSG:{lugares.crs.to_epsg()} "
       f"· para medir: EPSG:{lugares.to_crs(32717).crs.to_epsg()}")
-# Quito urbano: las parroquias de Pichincha ("17") y, con query, solo la de código 170150
+# 2 · El borde de Quito urbano y los lugares encima
 quito_urbano = gi.filtrar_provincias("17", "parroquias").query("codigo_parroquia == '170150'")
-# Capa 1 · el borde de Quito urbano. fillOpacity = relleno casi transparente · tooltip=False = sin cuadro al pasar el ratón
 mapa = quito_urbano.explore(color="#2c5d8a", style_kwds={"fillOpacity": 0.05},
                             tiles="OpenStreetMap", tooltip=False)
-# Capa 2 · los lugares encima (m=mapa). tooltip = columnas que se ven al pasar el ratón · radius = tamaño del punto
 lugares.explore(m=mapa, color="#c0392b", tooltip=["nombre", "tipo"], marker_kwds={"radius": 4})
 """)
 
@@ -551,7 +589,6 @@ encuesta. Viven en tablas sin geometría y se pegan al mapa **por código**.
 tablas**, una para la parte urbana y otra para la rural de cada provincia:
 """)
 py("""
-# _leer_rdata lee un archivo de R (.RData) como tablas de pandas (fíjese en CAÃAR: tildes rotas)
 bases = go._leer_rdata(go.CARPETA_DATA_POINTS / "Base_Delitos.RData")
 print("Tablas dentro del archivo:", list(bases))
 columnas = ["cod_provincias", "PROVINCIAS", "2017", "prop_pobreza", "tasa_desem"]
@@ -579,9 +616,9 @@ md("""
 6. **Avisa** en la columna `aviso` las provincias sin población en la base.
 """)
 md("**④ El resultado:**")
+ver_funcion("go.cargar_poblacion_provincias")
 py("""
-provincias = go.cargar_poblacion_provincias()    # provincias con su población 2017 (INEC)
-# Sin la geometría, para leer: código, nombre, población y los indicadores
+provincias = go.cargar_poblacion_provincias()
 provincias.drop(columns="geometry")[["codigo_provincia", "nombre_visible", "poblacion_urbana",
                                      "poblacion_rural", "poblacion", "pobreza_pct",
                                      "desempleo_pct", "region", "aviso"]].head()
@@ -592,19 +629,20 @@ md("""
 > Después, únala al mapa como en §2.2.
 """)
 md("""
-Un `GeoDataFrame` es una tabla de pandas: `query`, `assign` y `sort_values` funcionan igual y la
-geometría viaja con cada fila:
+Un `GeoDataFrame` es una tabla de pandas: las mismas operaciones funcionan igual y la geometría
+viaja con cada fila. Queremos las provincias de más de un millón de habitantes, ordenadas:
+
+1. **Filtrar** con `query`: más de un millón (`1_000_000`; el `_` solo ayuda a leer).
+2. **Crear una columna** con `assign`: la pobreza redondeada.
+3. **Ordenar** con `sort_values`, de mayor a menor.
+4. **Elegir columnas:** la geometría sigue ahí.
 """)
 py("""
 (provincias
- # query = quedarse con las filas que cumplen la condición (1_000_000 = un millón; el _ solo ayuda a leer)
- .query("poblacion > 1_000_000")
- # assign = crear una columna nueva; lambda d: ... = "con la tabla d, calcula esto"
- .assign(pobreza_redondeada=lambda d: d["pobreza_pct"].round())
- # sort_values = ordenar; ascending=False = de mayor a menor
- .sort_values("poblacion", ascending=False)
- # las columnas que queremos ver: la geometría sigue ahí
- [["codigo_provincia", "nombre_visible", "poblacion", "pobreza_redondeada", "geometry"]])
+ .query("poblacion > 1_000_000")                                   # 1
+ .assign(pobreza_redondeada=lambda d: d["pobreza_pct"].round())    # 2
+ .sort_values("poblacion", ascending=False)                        # 3
+ [["codigo_provincia", "nombre_visible", "poblacion", "pobreza_redondeada", "geometry"]])   # 4
 """)
 md("""
 ### 2.2 Unir por código, con el mapa a la izquierda
@@ -612,24 +650,22 @@ md("""
 Si el mapa va a la izquierda, el resultado sigue siendo un mapa; si va a la derecha, se pierde:
 """)
 py("""
-# Una tabla sin geometría: drop(columns="geometry") quita el mapa y dejamos solo código y población
-tabla_poblacion = provincias.drop(columns="geometry")[["codigo_provincia", "poblacion"]]
-# merge(tabla, on=columna) = unir dos tablas por la columna que comparten
+tabla_poblacion = provincias.drop(columns="geometry")[["codigo_provincia", "poblacion"]]   # sin mapa
 bien = gi.cargar_limites("provincias").merge(tabla_poblacion, on="codigo_provincia")   # mapa a la izquierda
 mal = tabla_poblacion.merge(gi.cargar_limites("provincias"), on="codigo_provincia")    # mapa a la derecha
 print("Mapa a la izquierda:", type(bien).__name__, "| mapa a la derecha:", type(mal).__name__)
 """)
-md("Y siempre **por código y como texto**. Si el código se lee como número, Azuay (`01`) se vuelve `1` y la unión falla:")
+md("""
+Y siempre **por código y como texto**. Si el código se lee como número, Azuay (`01`) se vuelve `1` y
+la unión falla. Lo probamos con `go.unir_por_codigo`: con el código como número avisa el error (✘);
+como texto, une y devuelve un reporte de lo que cruzó (✔):
+""")
 py("""
-# Una tabla de prueba con el código como NÚMERO: Azuay (01) quedó como 1
 como_numero = pd.DataFrame({"codigo_provincia": [1, 17], "dato": [10, 20]})
-# try / except = intentar; si sale un error, mostrarlo con ✘ en vez de detener el cuaderno
 try:
-    # unir_por_codigo(capa del mapa, tabla, columna del código): exige que el código sea texto
     go.unir_por_codigo(gi.cargar_limites("provincias"), como_numero, "codigo_provincia")
 except geoia.ErrorGeoIA as error:
     print("✘", error)
-# Con el código como texto sí funciona. Devuelve dos cosas: la capa unida y un reporte de lo que cruzó
 capa, reporte = go.unir_por_codigo(gi.cargar_limites("provincias"),
                                    tabla_poblacion, "codigo_provincia")
 print("✔", reporte)
@@ -646,27 +682,25 @@ por_dentro("go.unir_por_codigo", """
 **Para hacerlo en su país:** lo mismo con `merge`. Para saber qué no cruzó, use
 `mapa.merge(tabla, on="codigo", how="outer", indicator=True)` y mire la columna `_merge`.
 """)
-md("El código DPA es **jerárquico**: sus primeros dígitos dicen la provincia y el cantón.")
+md("El código DPA es **jerárquico**: los 2 primeros dígitos son la provincia, los 4 primeros el cantón y los 6 la parroquia.")
 py("""
-# dropna() = quitar los vacíos · iloc[0] = el primer código de parroquia que aparezca
 ejemplo = incidentes["codigo_parroquia"].dropna().iloc[0]
-# [:2] = los 2 primeros caracteres (provincia) · [:4] = cantón · [:6] = parroquia
 print(ejemplo, "→ provincia", ejemplo[:2], "· cantón", ejemplo[:4], "· parroquia", ejemplo[:6])
 """)
 md("""
 ### 2.3 La tabla de frecuencias
 
 Antes de mapear, contamos: ¿cuántos incidentes hay de cada tipo? (versión de clase)
+
+1. **Frecuencia absoluta:** cuántas veces aparece cada tipo, de mayor a menor (`value_counts`).
+2. **Frecuencia relativa:** cada conteo ÷ el total × 100.
+3. **Relativa acumulada:** se va sumando fila por fila hasta llegar a 100 (`cumsum`).
 """)
 py("""
-# value_counts() = cuántas veces aparece cada tipo de delito, de mayor a menor
-# to_frame("frec_abs") = lo vuelve tabla, con esa columna: la frecuencia absoluta
-frecuencias = incidentes["delito"].value_counts().to_frame("frec_abs")
-# Frecuencia relativa = cada conteo ÷ el total × 100 (un porcentaje)
-frecuencias["frec_rel"] = frecuencias["frec_abs"] / frecuencias["frec_abs"].sum() * 100
-# Relativa acumulada: cumsum() va sumando fila por fila (la última llega a 100)
-frecuencias["frec_rel_acum"] = frecuencias["frec_rel"].cumsum()
-frecuencias.head(8)                               # los 8 tipos más frecuentes
+frecuencias = incidentes["delito"].value_counts().to_frame("frec_abs")                    # 1
+frecuencias["frec_rel"] = frecuencias["frec_abs"] / frecuencias["frec_abs"].sum() * 100   # 2
+frecuencias["frec_rel_acum"] = frecuencias["frec_rel"].cumsum()                           # 3
+frecuencias.head(8)
 """)
 md("""
 ### 2.4 La encuesta del INEC por cantón
@@ -677,16 +711,14 @@ fila por persona**. Por eso **nunca mostramos sus filas**: solo sus columnas y c
 py("""
 encuesta_cruda = go._leer_rdata(go.CARPETA_DATA_POINTS / "Data_Sociodemografica.RData")["x"]
 print(len(encuesta_cruda), "personas ·", len(encuesta_cruda.columns), "columnas")
-# Las columnas y su tipo de dato (sin mostrar ninguna persona)
 pd.DataFrame({"tipo de dato": encuesta_cruda.dtypes.astype(str)}).T
 """)
 md("""
 **② Qué está mal** (o no nos sirve así). Miremos el nivel de educación:
 """)
 py("""
-# value_counts(dropna=False) = cuántas personas en cada nivel, incluidos los vacíos
-niveles = encuesta_cruda["NivelEducacion"].value_counts(dropna=False)
-niveles.index = [f'"{n}"' for n in niveles.index]  # entre comillas, para ver los espacios y los vacíos
+niveles = encuesta_cruda["NivelEducacion"].value_counts(dropna=False)   # con los vacíos
+niveles.index = [f'"{n}"' for n in niveles.index]   # entre comillas: así se ven los espacios
 niveles.sort_values().plot.barh(figsize=(7, 4), color="#5a5fa8")
 plt.title("Nivel de educación, tal como viene"); plt.xlabel("personas"); plt.show()
 """)
@@ -709,14 +741,12 @@ md("""
 5. **Une** la tabla al mapa de cantones **por código**.
 6. **Guarda** una copia en `datos/generados`, para no repetir el cálculo.
 """)
-md("**④ El resultado**, ya unido al mapa de cantones por código:")
+md("**④ El resultado**, ya unido al mapa de cantones por código, con el reporte de la unión:")
+ver_funcion("go.agregar_encuesta_por_canton")
 py("""
-# La encuesta ya resumida por cantón y unida al mapa de cantones por código
 encuesta = go.agregar_encuesta_por_canton()
-# attrs["reporte"] = el reporte de la unión: qué cantones de la encuesta no encontraron su pareja
 print("Cantones de la encuesta sin pareja en el mapa:", encuesta.attrs["reporte"]["sin_pareja"])
 print("Cantones sin ningún encuestado:", encuesta["encuestados"].isna().sum(), "de", len(encuesta))
-# dropna(subset=[...]) = quitar los cantones sin encuestados · sort_values = los de más encuestados primero
 encuesta.dropna(subset=["encuestados"]).sort_values("encuestados", ascending=False)[
     ["codigo_canton", "nombre_visible", "encuestados", "primaria", "secundaria", "universitario",
      "primaria_pct", "secundaria_pct", "universitario_pct", "hombre", "mujer"]].head()
@@ -767,27 +797,26 @@ PROVINCIA = "17"                # código de 2 dígitos, como texto ("09" es Gua
 VARIABLES = ["primaria_pct", "secundaria_pct", "universitario_pct"]   # la primera es la que se ve al abrir
 
 # --- de aquí para abajo no hace falta cambiar nada ---
-# Los cantones de la provincia elegida (el código es texto, por eso "17" y no 17)
+# 1 · Los cantones de la provincia (el código es texto: "17", no 17)
 cantones = encuesta[encuesta["codigo_provincia"] == PROVINCIA]
 print(f"{len(cantones)} cantones · sin datos de la encuesta: {cantones['encuestados'].isna().sum()}")
-cantones = cantones.dropna(subset=["encuestados"])       # solo los que tienen encuestados
-# Primero se ve: la tabla, de más a menos encuestados
+cantones = cantones.dropna(subset=["encuestados"])
+# 2 · Primero se ve la tabla; después, el mapa con una capa por variable
 display(cantones[["nombre_visible", "encuestados", *VARIABLES]]
         .sort_values("encuestados", ascending=False))
-# Una capa por variable, todas en el mismo mapa (m=mapa)
-mapa = None
-for variable in VARIABLES:
-    mapa = cantones.explore(
-        m=mapa, column=variable,                  # la columna que da el color
-        name=variable,                            # el nombre en el selector de capas
-        show=(variable == VARIABLES[0]),          # al abrir, solo se ve la primera
-        cmap="YlGnBu",                            # de amarillo (poco) a azul (mucho)
-        legend=True, legend_kwds={"caption": variable},          # barra de colores con su nombre
-        tooltip=["nombre_visible", "encuestados", *VARIABLES],   # lo que sale al pasar el ratón
-        tiles="OpenStreetMap")
-folium.LayerControl(collapsed=False).add_to(mapa)    # el selector de capas, siempre abierto
-mapa
-""")
+mapa_con_selector(cantones, VARIABLES)
+""", ayuda=("mapa_con_selector: una capa por variable y el selector de capas", """
+def mapa_con_selector(capa, variables):
+    \"\"\"Un mapa con una capa por variable; al abrir se ve la primera. Cada capa, su barra de colores.\"\"\"
+    mapa = None
+    for variable in variables:
+        mapa = capa.explore(m=mapa, column=variable, name=variable, show=(variable == variables[0]),
+                            cmap="YlGnBu", legend=True, legend_kwds={"caption": variable},
+                            tooltip=["nombre_visible", "encuestados", *variables],
+                            tiles="OpenStreetMap")
+    folium.LayerControl(collapsed=False).add_to(mapa)
+    return mapa
+"""))
 
 # ============================================================== §3
 md("""
@@ -804,35 +833,33 @@ Primero la tasa por 100 000 habitantes **en clase**, con el ejemplo de la presen
 """)
 py("""
 def calcular_tasa_clase(casos, poblacion, por=100_000):
-    \"\"\"Tasa por cada 100 000 habitantes (versión de clase).
-
-    casos: cuántos incidentes hubo · poblacion: cuántas personas viven en la zona
-    por: por cada cuántos habitantes se expresa (100 000 es lo usual)
-    \"\"\"
-    return round(casos / poblacion * por, 2)     # round(..., 2) = con 2 decimales
+    \"\"\"Tasa = casos ÷ población × 100 000, con 2 decimales (versión de clase).\"\"\"
+    return round(casos / poblacion * por, 2)
 
 print("Cantón grande :", calcular_tasa_clase(1_000, 2_000_000))
 print("Cantón pequeño:", calcular_tasa_clase(60, 40_000))
 """)
-md("Ahora con los datos, **a mano**, en tres pasos: contar por el código que declara cada incidente, unir al mapa con la población y dividir.")
+md("""
+Ahora con los datos, **a mano**, en tres pasos:
+
+1. **Contar** por el código de provincia que declara cada incidente (`groupby(...).size()`).
+2. **Unir** al mapa (a la izquierda) el conteo y la población.
+3. **Dividir** con la función de clase.
+""")
 py("""
-# Paso 1 · contar: groupby agrupa por código de provincia y size() cuenta las filas de cada grupo
-conteo = incidentes.groupby("codigo_provincia").size().rename("incidentes").reset_index()
-# Paso 2 · unir al mapa (a la izquierda), primero el conteo y después la población
-tasa_a_mano = (gi.cargar_limites("provincias")
+conteo = incidentes.groupby("codigo_provincia").size().rename("incidentes").reset_index()   # 1
+tasa_a_mano = (gi.cargar_limites("provincias")                                              # 2
                .merge(conteo, on="codigo_provincia", how="left")
                .merge(tabla_poblacion, on="codigo_provincia", how="left"))
-# Paso 3 · dividir: la tasa por 100 000 habitantes, con la función de clase
-tasa_a_mano["tasa"] = calcular_tasa_clase(tasa_a_mano["incidentes"], tasa_a_mano["poblacion"])
+tasa_a_mano["tasa"] = calcular_tasa_clase(tasa_a_mano["incidentes"], tasa_a_mano["poblacion"])   # 3
 tasa_a_mano.drop(columns="geometry").sort_values("tasa", ascending=False).head(5)
 """)
 md("""
 Lo mismo, con la función del curso. Debe dar las mismas tasas (se comprueba en §7):
 """)
+ver_funcion("go.contar_por_zona")
 py("""
-# contar_por_zona(nivel): cuenta por pertenencia declarada, une la población y calcula la tasa
 conteo_provincias = go.contar_por_zona("provincias")
-# Sin la geometría, ordenada por tasa de mayor a menor
 conteo_provincias.drop(columns="geometry").sort_values("tasa", ascending=False)[
     ["nombre_visible", "incidentes", "poblacion", "tasa", "aviso"]].head(5)
 """)
@@ -854,11 +881,11 @@ por provincia con cuantiles, intervalos iguales y cortes naturales. **A mano** e
 `scheme` (los cortes) y `k` (cuántos colores):
 """)
 py("""
-# explore(column=..., scheme=..., k=...): column = qué pintar · scheme = cómo cortar · k = cuántos colores
 conteo_provincias.explore(column="tasa", scheme="quantiles", k=5, cmap="YlOrRd",
                           tooltip=["nombre_visible", "tasa"], tiles="OpenStreetMap")
 """)
 md("La función del curso hace lo mismo y agrega la leyenda con el corte usado, el rótulo *simulado* y, si se pide, el nombre de cada zona escrito en el mapa:")
+ver_funcion("go.mapa_coropletico")
 py("""
 # "equalinterval" = tramos del mismo ancho
 go.mapa_coropletico(conteo_provincias, 'tasa', corte='equalinterval')""")
@@ -868,19 +895,18 @@ go.mapa_coropletico(conteo_provincias, 'tasa', corte='naturalbreaks', etiquetas=
 md("""
 ### 3.3 Juntar zonas: sumar, nunca promediar
 
-Otro nivel de agregación: provincias → regiones. Al juntarlas se **suman** incidentes y población, y la tasa se recalcula. La
-última columna muestra el error de promediar las tasas:
+Otro nivel de agregación: provincias → regiones.
+
+1. **A cada provincia, su región** (Costa, Sierra, Amazonía o Insular).
+2. ✔ **Juntar** las provincias de cada región **sumando** incidentes y población, y recalcular la tasa.
+3. ✘ **El error, para comparar:** promediar las tasas. Sale en la última columna.
 """)
 py("""
-# Solo las provincias con población en la base (dropna); copy() = una copia para modificarla
 con_poblacion = conteo_provincias.dropna(subset=["poblacion"]).copy()
-# map(diccionario) = a cada código de provincia le pone su región (Costa, Sierra, Amazonía o Insular)
-con_poblacion["region"] = con_poblacion["codigo_provincia"].map(go.REGION_POR_PROVINCIA)
-# ✔ disolver_por(capa, columna que agrupa, columnas a SUMAR): junta las zonas y recalcula la tasa
-regiones = go.disolver_por(con_poblacion, "region", ["incidentes", "poblacion"])
-# ✘ El error para comparar: el promedio simple de las tasas de cada región
+con_poblacion["region"] = con_poblacion["codigo_provincia"].map(go.REGION_POR_PROVINCIA)    # 1
+regiones = go.disolver_por(con_poblacion, "region", ["incidentes", "poblacion"])          # 2
 promedio_mal = con_poblacion.groupby("region")["tasa"].mean().round(2).rename("promedio_de_tasas")
-regiones.drop(columns="geometry").merge(promedio_mal, on="region")
+regiones.drop(columns="geometry").merge(promedio_mal, on="region")   # 3
 """)
 por_dentro("go.disolver_por", """
 **Qué hace, paso a paso:**
@@ -903,20 +929,21 @@ eso son las relaciones espaciales. Con ellas rehacemos el conteo, lo llevamos a 
 nosotros (hexágonos) y, al final, miramos los puntos sin ninguna zona.
 
 ### 4.1 Las relaciones: el polígono, la línea y los cuatro puntos
+
+El ejemplo de la presentación: un polígono, una línea y cuatro puntos numerados. Para cada punto
+preguntamos cuatro cosas frente al polígono: ¿lo intersecta?, ¿nada que ver (disjunto)?, ¿está
+dentro?, ¿solo lo toca en el borde?
 """)
-py("""
-# El ejemplo de la presentación: un diccionario con "poligono", "linea" y "puntos" (4 Point)
+oculto("dibujar el polígono, la línea y los cuatro puntos numerados", """
 e = go.ejemplo_relaciones()
-fig, ax = plt.subplots(figsize=(5, 5))           # un lienzo de 5 × 5 pulgadas
-# Capa 1 · el polígono (relleno celeste, borde azul) · Capa 2 · la línea en rojo
+fig, ax = plt.subplots(figsize=(5, 5))
 gpd.GeoSeries([e["poligono"]]).plot(ax=ax, color="#dde8f3", edgecolor="#2c5d8a")
 gpd.GeoSeries([e["linea"]]).plot(ax=ax, color="#c0392b")
-# Capa 3 · los 4 puntos, numerados. enumerate(..., start=1) los cuenta desde 1
 for i, p in enumerate(e["puntos"], start=1):
-    # "ko" = punto (o) negro (k) · annotate escribe el número un poco a la derecha y arriba
     ax.plot(p.x, p.y, "ko"); ax.annotate(str(i), (p.x + 0.05, p.y + 0.05))
 plt.show()
-# relaciones_espaciales(punto, polígono) responde intersecta, disjunto, dentro_de y toca con True/False
+""")
+py("""
 pd.DataFrame([go.relaciones_espaciales(p, e["poligono"]) for p in e["puntos"]],
              index=["punto 1", "punto 2", "punto 3", "punto 4"])
 """)
@@ -940,23 +967,22 @@ md("""
 Supongamos que los incidentes **no** trajeran su parroquia. Con la relación *dentro de*, a cada
 punto le pegamos la parroquia donde **cae**: eso es una **unión espacial** (`gpd.sjoin`). **A mano**,
 en las parroquias del cantón Quito:
+
+1. **El molde:** las parroquias del cantón Quito (código 1701), con su código renombrado.
+2. **Solo los incidentes con punto reparado:** sin punto no se puede preguntar dónde cae.
+3. **La unión espacial:** a cada punto, la parroquia que lo contiene.
+4. **Lado a lado:** la parroquia que declara el registro y la parroquia donde cae su punto.
 """)
 py("""
-# Las parroquias del cantón Quito (código 1701), con otro nombre para su código
-parroquias_quito = gi.cargar_limites("parroquias").query("codigo_canton == '1701'")
+parroquias_quito = gi.cargar_limites("parroquias").query("codigo_canton == '1701'")      # 1
 molde = parroquias_quito[["codigo_parroquia", "geometry"]].rename(
     columns={"codigo_parroquia": "parroquia_donde_cae"})
-# Solo los incidentes con su punto reparado (sin punto no se puede preguntar dónde cae)
-con_punto = incidentes[incidentes["estado_coordenadas"] == "reparada"]
-# sjoin(puntos, polígonos, predicate="within") = a cada punto le pega el polígono que lo contiene
-unidos = gpd.sjoin(con_punto, molde, predicate="within")
-# Lado a lado: la parroquia que declara el registro y la parroquia donde cae su punto
-unidos[["parroquia", "codigo_parroquia", "parroquia_donde_cae"]].head()
+con_punto = incidentes[incidentes["estado_coordenadas"] == "reparada"]                    # 2
+unidos = gpd.sjoin(con_punto, molde, predicate="within")                                  # 3
+unidos[["parroquia", "codigo_parroquia", "parroquia_donde_cae"]].head()                  # 4
 """)
-md("La función del curso cuenta de las dos formas en cada parroquia y dice cuántas coinciden:")
+md("La función del curso cuenta de las dos formas en cada parroquia del cantón y dice cuántas coinciden:")
 py("""
-# comparar_conteos(cantón): en cada parroquia del cantón 1701 (Quito) cuenta de dos formas:
-#   por la parroquia que declara el registro y por la parroquia donde cae su punto
 comparacion = go.comparar_conteos("1701")
 print("Parroquias de Quito con el mismo conteo:", comparacion.attrs["porcentaje_coinciden"], "%")
 comparacion.head(8)
@@ -975,15 +1001,14 @@ digitación, puntos mal reparados) se estudia en el módulo 03.
 """)
 md("""
 Ahora el mismo **coroplético** de §3, dos veces: con el conteo declarado y con el conteo por
-ubicación. Si la unión espacial funciona, los dos mapas deben contar la misma historia:
+ubicación, con los mismos cortes (cuantiles, 5 colores) para poder compararlos. Si la unión espacial
+funciona, los dos mapas deben contar la misma historia:
 """)
-py("""
-# El mapa a la izquierda: las parroquias de Quito con los dos conteos, unidas por código
+oculto("dos coropléticos lado a lado, con los mismos cortes", """
 dos_conteos = parroquias_quito.merge(comparacion, on="codigo_parroquia")
-fig, ejes = plt.subplots(1, 2, figsize=(12, 7))  # dos mapas, uno al lado del otro
+fig, ejes = plt.subplots(1, 2, figsize=(12, 7))
 for eje, columna, titulo in zip(ejes, ["por_pertenencia", "por_ubicacion"],
                                 ["Por la parroquia que declara", "Por la parroquia donde cae el punto"]):
-    # Los mismos cortes en los dos (cuantiles, 5 colores) para poder compararlos
     dos_conteos.plot(ax=eje, column=columna, cmap="YlOrRd", scheme="quantiles", k=5,
                      edgecolor="white", linewidth=0.3)
     eje.set_title(titulo)
@@ -1003,65 +1028,66 @@ nosotros queramos**. Los subcircuitos tienen tamaños muy distintos, así que co
 hexágonos** reparte la ciudad en celdas **iguales**: así, el conteo de cada celda ya se puede comparar.
 Además, permite ver el cuidado de la presentación: si cambian las zonas, cambia el resultado.
 
-Primero escribimos la función **en clase**. Trabaja en metros (EPSG:32717), como todo lo que mide.
-""")
-py("""
-def malla_hexagonos(zona, lado_m):
-    \"\"\"Hexágonos iguales, de lado `lado_m` metros, que cubren la zona (versión de clase).
+**La malla, en clase: `malla_hexagonos(zona, lado_m)`.** Queremos cubrir una zona con hexágonos
+iguales de un lado dado, en metros. Cómo lo hacemos:
 
-    zona: capa de polígonos a cubrir · lado_m: el lado de cada hexágono, en metros
-    \"\"\"
-    zona_m = zona.to_crs(32717)                      # a metros, para que el lado sea en metros
-    xmin, ymin, xmax, ymax = zona_m.total_bounds     # el rectángulo que encierra la zona
-    alto = np.sqrt(3) * lado_m                       # alto de un hexágono
-    angulos = np.radians(range(0, 360, 60))          # sus seis vértices: cada 60 grados
+1. **A metros** (EPSG:32717), para que el lado sea en metros.
+2. **El rectángulo** que encierra la zona.
+3. **Columnas de hexágonos**, de izquierda a derecha, cada 1,5 lados; las impares bajan medio
+   hexágono para encajar como un panal.
+4. **Cada hexágono** son 6 vértices alrededor de su centro, cada 60 grados.
+5. **Solo los que tocan la zona.**
+""")
+oculto("malla_hexagonos (versión de clase)", """
+def malla_hexagonos(zona, lado_m):
+    # ── 1 y 2. A metros y el rectángulo que encierra la zona ──
+    zona_m = zona.to_crs(32717)
+    xmin, ymin, xmax, ymax = zona_m.total_bounds
+    alto = np.sqrt(3) * lado_m
+    angulos = np.radians(range(0, 360, 60))
+    # ── 3 y 4. Columnas de hexágonos, cada uno con sus 6 vértices ──
     hexagonos = []
-    # Columna por columna, de izquierda a derecha: cada una avanza 1,5 lados
     for columna, x in enumerate(np.arange(xmin, xmax + 2 * lado_m, 1.5 * lado_m)):
-        desfase = alto / 2 if columna % 2 else 0     # las columnas impares bajan medio hexágono
-        # Fila por fila, de abajo hacia arriba: cada una sube un alto
+        desfase = alto / 2 if columna % 2 else 0
         for y in np.arange(ymin - alto, ymax + alto, alto):
-            # Los 6 vértices alrededor del centro (x, y + desfase): coseno da la x, seno da la y
             hexagonos.append(Polygon([(x + lado_m * np.cos(a), y + desfase + lado_m * np.sin(a))
                                       for a in angulos]))
+    # ── 5. Solo los que tocan la zona ──
     malla = gpd.GeoDataFrame(geometry=hexagonos, crs=32717)
-    # Solo los hexágonos que tocan la zona; reset_index numera de nuevo desde 0
     return malla[malla.intersects(zona_m.union_all())].reset_index(drop=True)
 """)
-md("Quito urbano: los subcircuitos cuyo centro cae en la parroquia urbana Quito (INEC 170150) y los incidentes que caen en ellos.")
-py("""
-# La parroquia urbana de Quito (código 170150), de los límites del INEC
-parroquia_urbana = gi.cargar_limites("parroquias").query("codigo_parroquia == '170150'")
-# representative_point() = un punto que siempre cae dentro de cada subcircuito (su "centro")
-centros = subcircuitos.representative_point()
-# Los subcircuitos cuyo centro está dentro de la parroquia urbana; to_crs(32717) = a metros
-urbanos = subcircuitos[centros.within(parroquia_urbana.union_all())].to_crs(32717)
+md("""
+**Quito urbano**, en metros:
 
-# Los incidentes con coordenada reparada, en metros
-puntos_quito = incidentes[incidentes["estado_coordenadas"] == "reparada"].to_crs(32717)
-# sjoin = unión espacial: a cada punto le pega el subcircuito donde cae (predicate="within" = dentro de)
+1. **La parroquia urbana** Quito (INEC 170150).
+2. **Sus subcircuitos:** los que tienen su centro dentro de esa parroquia.
+3. **Sus incidentes:** los de coordenada reparada que caen dentro de esos subcircuitos (unión espacial).
+""")
+py("""
+parroquia_urbana = gi.cargar_limites("parroquias").query("codigo_parroquia == '170150'")   # 1
+centros = subcircuitos.representative_point()                                              # 2
+urbanos = subcircuitos[centros.within(parroquia_urbana.union_all())].to_crs(32717)
+puntos_quito = incidentes[incidentes["estado_coordenadas"] == "reparada"].to_crs(32717)    # 3
 puntos_quito = gpd.sjoin(puntos_quito, urbanos[["subcircuito", "geometry"]], predicate="within")
 print(len(urbanos), "subcircuitos urbanos ·", len(puntos_quito), "incidentes")
 """)
-md("Contamos los mismos incidentes de tres formas: por subcircuito, en hexágonos de 1 km de lado y en hexágonos de 500 m.")
-py("""
+md("""
+Contamos los mismos incidentes de tres formas: por subcircuito, en hexágonos de 1 km de lado y en
+hexágonos de 500 m. Para contar usamos `contar_en(zonas, puntos)`: una unión espacial que dice cuántos
+puntos caen en cada zona, y pone 0 en las zonas vacías. La tabla resume cada forma: cuántas zonas, de
+qué tamaño y el conteo más alto.
+""")
+oculto("contar_en: cuántos puntos caen en cada zona", """
 def contar_en(zonas, puntos):
-    \"\"\"Cuántos puntos caen en cada zona (las zonas sin puntos quedan en 0).
-
-    zonas: capa de polígonos · puntos: capa de puntos, en el mismo sistema que las zonas
-    \"\"\"
-    # sjoin pega a cada punto el índice de su zona ("index_right"); groupby + size cuenta por zona
     conteo = gpd.sjoin(puntos[["geometry"]], zonas, predicate="within").groupby("index_right").size()
-    # reindex: pone el conteo en cada zona; fill_value=0 para las zonas sin ningún punto
     return zonas.assign(incidentes=conteo.reindex(zonas.index, fill_value=0))
-
-# Las tres formas de dividir Quito urbano, con su conteo
+""")
+py("""
 formas = {
     "Subcircuitos": contar_en(urbanos[["geometry"]], puntos_quito),
     "Hexágonos de 1 km": contar_en(malla_hexagonos(urbanos, 1000), puntos_quito),
     "Hexágonos de 500 m": contar_en(malla_hexagonos(urbanos, 500), puntos_quito),
 }
-# Una fila por forma: cuántas zonas, de qué tamaño (área en m² ÷ 1e6 = km²) y el conteo más alto
 pd.DataFrame({
     nombre: {"zonas": len(z),
              "área de cada zona (km²)": f"{z.area.min() / 1e6:.2f} a {z.area.max() / 1e6:.2f}",
@@ -1069,17 +1095,15 @@ pd.DataFrame({
     for nombre, z in formas.items()
 }).T
 """)
-py("""
-fig, ejes = plt.subplots(1, 3, figsize=(15, 6))  # tres mapas en fila
+md("Los tres mapas, con los mismos cortes de color; el borde negro marca la zona con más incidentes:")
+oculto("tres mapas en fila, con la zona de más incidentes resaltada", """
+fig, ejes = plt.subplots(1, 3, figsize=(15, 6))
 for eje, (nombre, z) in zip(ejes, formas.items()):
-    # column = la columna a pintar · cmap="YlOrRd" = de amarillo a rojo
-    # scheme="quantiles", k=5 = 5 colores con el mismo número de zonas cada uno
     z.plot(ax=eje, column="incidentes", cmap="YlOrRd", scheme="quantiles", k=5,
            edgecolor="white", linewidth=0.2)
-    # idxmax() = la zona con más incidentes; .boundary = solo su borde, en negro y grueso
     z.loc[[z["incidentes"].idxmax()]].boundary.plot(ax=eje, color="black", linewidth=2)
     eje.set_title(nombre)
-    eje.set_axis_off()                           # sin ejes de coordenadas
+    eje.set_axis_off()
 fig.suptitle("Los mismos incidentes simulados de Quito urbano, contados en tres tipos de zona "
              "(borde negro: la zona con más)")
 plt.show()
@@ -1116,12 +1140,11 @@ LADO_M = 300                 # lado del hexágono, en metros
 DELITO = "ROBO A PERSONAS"   # "HURTO", "ROBO DOMICILIOS"...
 
 # --- de aquí para abajo no hace falta cambiar nada ---
-puntos = puntos_quito[puntos_quito["delito"] == DELITO]      # solo el tipo de delito elegido
-malla = contar_en(malla_hexagonos(urbanos, LADO_M), puntos)  # la malla con su conteo
-# (== 0).mean() = proporción de hexágonos vacíos; :.0% = como porcentaje sin decimales
+# 1 · La malla con el conteo del delito elegido · 2 · el mapa de los hexágonos con algún incidente
+puntos = puntos_quito[puntos_quito["delito"] == DELITO]
+malla = contar_en(malla_hexagonos(urbanos, LADO_M), puntos)
 print(f"{len(malla)} hexágonos · {(malla['incidentes'] == 0).mean():.0%} sin incidentes · "
       f"el que más tiene: {malla['incidentes'].max()}")
-# Solo los hexágonos con algún incidente, de vuelta a latitud y longitud (4326) para el mapa web
 malla[malla["incidentes"] > 0].to_crs(4326).explore(
     column="incidentes", cmap="YlOrRd", scheme="quantiles", k=5, tiles="CartoDB positron")
 """)
@@ -1131,18 +1154,17 @@ md("""
 
 Y si no queremos ninguna zona, los puntos se dibujan tal cual. Tres mapas para el mismo patrón de
 puntos, en Iñaquito:
+
+1. **De puntos:** cada incidente en su lugar, un color por tipo de delito (aquí, dos tipos).
+2. **De grupos:** al alejarse, los puntos cercanos se juntan en un círculo con su número.
+3. **De calor:** una mancha más intensa donde hay más incidentes (todo el cantón Quito).
 """)
 py("""
-# Todos los incidentes de Iñaquito
 inaquito_todos = incidentes[incidentes["subcircuito"].str.startswith("IÑAQUITO", na=False)]
-# Mapa de puntos: cada incidente en su lugar, con un color por tipo de delito (solo dos tipos)
 go.mapa_de_puntos(inaquito_todos[inaquito_todos["delito"].isin(["ROBO A PERSONAS", "HURTO"])])
 """)
+py("go.mapa_de_grupos(inaquito_todos)")
 py("""
-# Mapa de grupos: al alejarse, los puntos cercanos se juntan en un círculo con su número
-go.mapa_de_grupos(inaquito_todos)""")
-py("""
-# Mapa de calor de todo el cantón Quito (código 1701): mancha más intensa donde hay más incidentes
 go.mapa_de_calor(incidentes[incidentes['codigo_canton'] == '1701'])""")
 por_dentro("go.mapa_de_puntos, go.mapa_de_grupos y go.mapa_de_calor", """
 Los tres arman un mapa de `folium` y le agregan una capa distinta. Ojo: `folium` recibe
@@ -1183,8 +1205,7 @@ TIPO_MAPA = "calor"              # "coropletico", "puntos", "grupos" o "calor"
 CORTE = "quantiles"              # "quantiles", "equalinterval" o "naturalbreaks"
 
 # --- de aquí para abajo no hace falta cambiar nada ---
-print("Tipos de delito:", ", ".join(go.tipos_de_delito()))   # las opciones de TIPO_DELITO
-# mapa_incidentes(provincia, tipo de delito, tipo de mapa, corte): la misma función que usa el agente
+print("Tipos de delito:", ", ".join(go.tipos_de_delito()))
 go.mapa_incidentes(PROVINCIA, TIPO_DELITO, TIPO_MAPA, CORTE)
 """)
 
@@ -1200,23 +1221,23 @@ siempre en metros.
 md("""
 ### 5.1 El lugar más cercano: la UPC de cada incidente de Iñaquito
 
-**A mano**, con `gpd.sjoin_nearest`, siempre **en metros**:
+**A mano**, con `gpd.sjoin_nearest`:
+
+1. **Los incidentes de Iñaquito** con punto reparado.
+2. **A cada uno, su UPC más cercana,** con las dos capas **en metros** y la distancia en una columna nueva.
 """)
 py("""
-# Los incidentes del subcircuito Iñaquito (na=False: los vacíos cuentan como "no") con punto reparado
-inaquito = incidentes[incidentes["subcircuito"].str.startswith("IÑAQUITO", na=False)
+inaquito = incidentes[incidentes["subcircuito"].str.startswith("IÑAQUITO", na=False)        # 1
                       & (incidentes["estado_coordenadas"] == "reparada")]
-# sjoin_nearest(puntos, lugares): a cada punto le pega su lugar más cercano
-#   to_crs(32717) = las dos capas en metros · distance_col = columna nueva con la distancia
 cercano_a_mano = gpd.sjoin_nearest(inaquito.to_crs(32717), upc[["nombre", "geometry"]].to_crs(32717),
-                                   distance_col="distancia_m")
+                                   distance_col="distancia_m")                               # 2
 print(len(cercano_a_mano), "incidentes de Iñaquito · distancia promedio a su UPC:",
       round(cercano_a_mano["distancia_m"].mean()), "m")
 cercano_a_mano[["delito", "nombre", "distancia_m"]].head()
 """)
-md("Con la función del curso:")
+md("Con la función del curso, que además devuelve la capa en latitud y longitud:")
+ver_funcion("go.mas_cercano")
 py("""
-# mas_cercano(puntos, lugares): lo mismo, y devuelve la capa en latitud y longitud
 go.mas_cercano(inaquito, upc)[["delito", "lugar_mas_cercano", "distancia_m"]].head()
 """)
 md("""
@@ -1252,55 +1273,56 @@ SUBCIRCUITO = "IÑAQUITO"  # por ejemplo "MARISCAL", "COTOCOLLAO", "CHILLOGALLO"
 LUGAR = "upc"             # "upc", "hospitales" o "colegios"
 
 # --- de aquí para abajo no hace falta cambiar nada ---
-# Los incidentes del subcircuito Y (&) con la coordenada reparada
+# 1 · Los incidentes del subcircuito, con su lugar más cercano (por osm_id: muchos no tienen nombre)
 zona = incidentes[incidentes["subcircuito"].str.startswith(SUBCIRCUITO, na=False)
                   & (incidentes["estado_coordenadas"] == "reparada")]
 lugares = go.cargar_osm(LUGAR)
-# Tercer argumento: la columna que identifica cada lugar (osm_id, porque muchos no tienen nombre)
 cerca = go.mas_cercano(zona, lugares, "osm_id")
-# :.0f = sin decimales
 print(f"{len(cerca)} incidentes · distancia promedio a {LUGAR}: {cerca['distancia_m'].mean():.0f} m "
       f"· la más lejana: {cerca['distancia_m'].max():.0f} m")
-# Para dibujar: osm_id → punto de cada lugar
-destino = lugares.set_index("osm_id").geometry
-# Una línea por incidente: desde su punto hasta su lugar más cercano (zip recorre las dos columnas a la vez)
-lineas = gpd.GeoDataFrame(
-    {"distancia_m": cerca["distancia_m"].to_numpy()},
-    geometry=[LineString([punto, destino[lugar]])
-              for punto, lugar in zip(cerca.geometry, cerca["lugar_mas_cercano"])],
-    crs=4326,
-)
-# Capa 1 · las líneas, coloreadas por distancia. cmap="viridis_r" = amarillo (cerca) a morado (lejos)
-mapa = lineas.explore(column="distancia_m", cmap="viridis_r", tiles="OpenStreetMap")
-# Capa 2 · solo los lugares que fueron "el más cercano" de algún incidente (isin = está en la lista)
-lugares[lugares["osm_id"].isin(cerca["lugar_mas_cercano"])].explore(
-    m=mapa, color="black", marker_kwds={"radius": 6}, tooltip=["nombre"])
-""")
+# 2 · El mapa: una línea por incidente hasta su lugar más cercano
+mapa_de_lineas(cerca, lugares)
+""", ayuda=("mapa_de_lineas: una línea de cada incidente a su lugar más cercano", """
+def mapa_de_lineas(cerca, lugares):
+    \"\"\"Líneas coloreadas por distancia (amarillo cerca, morado lejos) y los lugares usados, en negro.\"\"\"
+    destino = lugares.set_index("osm_id").geometry
+    lineas = gpd.GeoDataFrame(
+        {"distancia_m": cerca["distancia_m"].to_numpy()},
+        geometry=[LineString([punto, destino[lugar]])
+                  for punto, lugar in zip(cerca.geometry, cerca["lugar_mas_cercano"])],
+        crs=4326)
+    mapa = lineas.explore(column="distancia_m", cmap="viridis_r", tiles="OpenStreetMap")
+    return lugares[lugares["osm_id"].isin(cerca["lugar_mas_cercano"])].explore(
+        m=mapa, color="black", marker_kwds={"radius": 6}, tooltip=["nombre"])
+"""))
 md("""
 ### 5.2 El buffer, siempre en metros
 
-Con latitud y longitud, un buffer "de 300" mide 300 *grados*: casi el planeta entero. **A mano**,
-el arreglo es pasar a metros, dibujar el radio y volver:
+Con latitud y longitud, un buffer "de 300" mide 300 *grados*: casi el planeta entero.
+
+1. ✘ **El error:** `buffer(300)` sobre latitud y longitud. Su ancho sale en grados: ¡el planeta!
+2. ✔ **A mano:** pasar a metros (32717) → dibujar el radio de 300 m → volver a latitud y longitud.
+3. ✔ **Con la función del curso:** `go.zona_de_influencia(geometría, metros)` hace esos tres pasos. Su
+   área debe ser unos 0,28 km² (π × 300²).
 """)
 py("""
-# ✘ El error: buffer(300) sobre latitud y longitud dibuja 300 GRADOS alrededor del punto
-con_lat_lon = gpd.GeoSeries([Point(-78.49, -0.21)], crs=4326).buffer(300)
-# total_bounds = [xmin, ymin, xmax, ymax]; xmax − xmin = el ancho del "buffer"
+con_lat_lon = gpd.GeoSeries([Point(-78.49, -0.21)], crs=4326).buffer(300)                     # 1
 print("Buffer 'de 300' con latitud y longitud → ancho:",
       round(con_lat_lon.total_bounds[2] - con_lat_lon.total_bounds[0]), "unidades: ¡el planeta!")
-# ✔ A mano: a metros (32717) → buffer de 300 m → de vuelta a latitud y longitud (4326)
-a_mano = gpd.GeoSeries([Point(-78.49, -0.21)], crs=4326).to_crs(32717).buffer(300).to_crs(4326)
-# ✔ Con la función del curso: zona_de_influencia(geometría, metros) hace esos tres pasos
-en_metros = go.zona_de_influencia(Point(-78.49, -0.21), 300)
-gi.medir_area(en_metros)                         # el área del módulo 01: unos 0,28 km² (π × 300²)
+a_mano = gpd.GeoSeries([Point(-78.49, -0.21)], crs=4326).to_crs(32717).buffer(300).to_crs(4326)   # 2
+en_metros = go.zona_de_influencia(Point(-78.49, -0.21), 300)                                 # 3
+gi.medir_area(en_metros)
 """)
-md("### 5.3 ¿Cuántos incidentes simulados ocurren a menos de 300 m de un colegio en Quito urbano?")
+md("""
+### 5.3 ¿Cuántos incidentes simulados ocurren a menos de 300 m de un colegio en Quito urbano?
+
+`go.contar_cerca_de(lugar, metros)` dibuja los radios, cuenta los incidentes que caen dentro (cada uno
+una sola vez) y dice cuántos tiene cada colegio:
+""")
 py("""
-# contar_cerca_de(lugar, metros): dibuja los radios y cuenta los incidentes que caen dentro
-# Devuelve un diccionario: "incidentes_unicos", "lugares", "por_lugar" (tabla) y "zona" (los radios)
 cerca = go.contar_cerca_de("colegios", 300)
 print(cerca["incidentes_unicos"], "incidentes únicos cerca de", cerca["lugares"], "colegios")
-cerca["por_lugar"].head()                        # los colegios con más incidentes cerca
+cerca["por_lugar"].head()
 """)
 por_dentro("go.contar_cerca_de", """
 **Qué hace, paso a paso:**
@@ -1315,16 +1337,18 @@ por_dentro("go.contar_cerca_de", """
 
 **Para hacerlo en su país:** los mismos pasos con sus lugares y su sistema en metros.
 """)
-md("### 5.4 Intersección y recorte")
+md("""
+### 5.4 Intersección y recorte
+
+1. **Intersección:** los pedazos que comparten Quito urbano y los radios de 300 m de cada colegio.
+2. **Recorte:** las vías cortadas con la forma de un radio de 500 m alrededor de la EPN.
+""")
 py("""
-# Quito urbano (parroquia 170150) y un radio de 300 m alrededor de cada colegio
 parroquia = gi.filtrar_provincias("17", "parroquias").query("codigo_parroquia == '170150'")
 radios = go.zona_de_influencia(colegios, 300)
-# interseccion(capa a, capa b) = los pedazos que comparten: la parroquia dentro de cada radio
-parte = go.interseccion(parroquia[["codigo_parroquia", "geometry"]], radios[["nombre", "geometry"]])
+parte = go.interseccion(parroquia[["codigo_parroquia", "geometry"]], radios[["nombre", "geometry"]])   # 1
 print("Pedazos de Quito urbano a menos de 300 m de un colegio:", len(parte))
-# recortar(capa, molde) = cortar las vías con la forma de un radio de 500 m alrededor de la EPN
-vias_cerca = go.recortar(vias, go.zona_de_influencia(Point(-78.488945, -0.208713), 500))
+vias_cerca = go.recortar(vias, go.zona_de_influencia(Point(-78.488945, -0.208713), 500))      # 2
 vias_cerca.plot(figsize=(5, 5), color="#555555"); plt.title("Vías a 500 m de la EPN"); plt.axis("off"); plt.show()
 """)
 por_dentro("go.interseccion y go.recortar", """
@@ -1362,58 +1386,65 @@ LUGAR = "hospitales"           # "hospitales", "upc" o "colegios"
 DISTANCIAS = [300, 500, 1000]  # en metros, de menor a mayor (tres valores)
 
 # --- de aquí para abajo no hace falta cambiar nada ---
-# Un conteo por cada distancia
+# 1 · Un conteo por cada distancia · 2 · los radios en un mapa
 resultados = [go.contar_cerca_de(LUGAR, metros) for metros in DISTANCIAS]
 tabla = pd.DataFrame({"metros": DISTANCIAS,
                       "incidentes": [r["incidentes_unicos"] for r in resultados]})
-print(tabla.to_string(index=False))              # la tabla sin el número de fila
-mapa = None                                      # el primer explore crea el mapa
-# reversed = del radio más grande al más pequeño, para que el pequeño quede encima
-for resultado, color in zip(reversed(resultados), ["#fde725", "#21918c", "#440154"]):
-    mapa = resultado["zona"].explore(m=mapa, color=color, style_kwds={"fillOpacity": 0.35},
-                                     tiles="OpenStreetMap", tooltip=False)
-mapa
-""")
+print(tabla.to_string(index=False))
+mapa_de_radios(resultados)
+""", ayuda=("mapa_de_radios: los radios, del más grande al más pequeño", """
+def mapa_de_radios(resultados):
+    \"\"\"Dibuja primero el radio más grande (amarillo) para que el más pequeño (morado) quede encima.\"\"\"
+    mapa = None
+    for resultado, color in zip(reversed(resultados), ["#fde725", "#21918c", "#440154"]):
+        mapa = resultado["zona"].explore(m=mapa, color=color, style_kwds={"fillOpacity": 0.35},
+                                         tiles="OpenStreetMap", tooltip=False)
+    return mapa
+"""))
 
 md("""
 ### 5.5 Todo junto: un mapa con capas que se prenden y apagan
 
-Cada operación dejó una capa. Juntas responden el hilo: dónde se concentran los incidentes
-(hexágonos, §4.3), dónde están las UPC, qué cubren a 500 m (buffer + disolver) y qué queda fuera
-(relación *dentro de*). Use el selector de la esquina para prender y apagar cada capa.
+Cada operación dejó una capa. Juntas responden el hilo. El mapa tiene cuatro capas:
+
+1. **Dónde se concentran los incidentes:** los hexágonos de 500 m con su conteo (§4.3).
+2. **Qué cubren las UPC:** un radio de 500 m por UPC (buffer), juntados en una sola mancha (disolver).
+3. **Las UPC.**
+4. **Qué queda fuera:** los incidentes que no están *dentro de* esa mancha (una muestra fija de 2 000,
+   para que el mapa no se ponga lento). Arriba del mapa sale cuántos son.
+
+Use el selector de la esquina para prender y apagar cada capa.
 """)
-py("""
-# Capa 1 · los hexágonos de 500 m con su conteo (§4.3), de vuelta a latitud y longitud
+oculto("el mapa con las cuatro capas y el selector", """
+# ── 1. Hexágonos de 500 m con su conteo ──
 hexagonos = formas["Hexágonos de 500 m"].to_crs(4326)
 mapa = hexagonos[hexagonos["incidentes"] > 0].explore(
     column="incidentes", cmap="YlOrRd", scheme="quantiles", k=5, name="Incidentes por hexágono",
     tiles="CartoDB positron", style_kwds={"fillOpacity": 0.6})
-# Capa 2 · lo que cubren las UPC: un radio de 500 m por UPC, juntados en una sola mancha (dissolve)
+# ── 2. Lo que cubren las UPC: radios de 500 m juntados en una mancha ──
 cobertura = go.zona_de_influencia(upc, 500)[["geometry"]].dissolve()
 cobertura.explore(m=mapa, color="#2c5d8a", style_kwds={"fillOpacity": 0.15},
                   name="A 500 m de una UPC")
-# Capa 3 · las UPC
+# ── 3. Las UPC ──
 upc.explore(m=mapa, color="black", marker_kwds={"radius": 4}, tooltip=["nombre"], name="UPC")
-# Capa 4 · los incidentes de Quito urbano que quedan FUERA de los 500 m (~ = "no")
+# ── 4. Los incidentes que quedan fuera, y el selector de capas ──
 en_grados = puntos_quito[["delito", "geometry"]].to_crs(4326)
 fuera = en_grados[~en_grados.within(cobertura.union_all())]
 print(f"{len(fuera)} de {len(en_grados)} incidentes ({len(fuera) / len(en_grados):.0%}) "
       "quedan a más de 500 m de una UPC")
-# Una muestra fija de 2 000, para que el mapa no se ponga lento
 fuera.sample(min(2000, len(fuera)), random_state=0).explore(
     m=mapa, color="#c0392b", marker_kwds={"radius": 2}, tooltip=["delito"],
     name="Incidentes fuera (muestra)")
-folium.LayerControl(collapsed=False).add_to(mapa)   # el selector de capas
+folium.LayerControl(collapsed=False).add_to(mapa)
 mapa
 """)
 agente("Muéstrame el mapa de calor de Pichincha",
-       """# Esta herramienta devuelve dos cosas: un texto para el agente y el mapa para el tablero.
-# Argumentos que elige el agente: la provincia y el tipo de mapa
+       """# Devuelve dos cosas: un texto para el agente y el mapa para el tablero
 mensaje = herramienta["mostrar_mapa_incidentes"].invoke(
     {"type": "tool_call", "id": "2", "name": "mostrar_mapa_incidentes",
      "args": {"provincia": "Pichincha", "tipo_mapa": "calor"}})
-print(mensaje.content)                           # el texto que lee el agente
-mensaje.artifact                                 # el mapa que va al tablero""")
+print(mensaje.content)
+mensaje.artifact""")
 
 # ============================================================== §6 · Taller
 md("""
@@ -1429,7 +1460,7 @@ lo que guardó en la anterior.
 
 Ya tiene cargados `incidentes` (con `codigo_parroquia` y `estado_coordenadas`). Cargue las UPC:
 """)
-py('upc = go.cargar_osm("upc")                      # las UPC de Quito urbano (OpenStreetMap)\n'
+py('upc = go.cargar_osm("upc")\n'
    'print(len(upc), "UPC en Quito urbano")')
 if SOLUCIONES:
     md("> **Cuaderno de soluciones.** Las celdas de respuesta ya están resueltas.")
@@ -1491,33 +1522,30 @@ else:
 md("""
 ## 7. Comprobación: lo hecho a mano da lo mismo que `geoia`
 
-Todo lo que hicimos a mano en clase debe dar lo mismo que la función del curso.
+Todo lo que hicimos a mano en clase debe dar lo mismo que la función del curso. Se comparan seis
+cosas: la tasa del ejemplo, las tasas por provincia (§3.1), la tabla de frecuencias (§2.3), la unión
+por código (§2.2), la UPC más cercana de Iñaquito (§5.1, con menos de medio metro de diferencia) y el
+buffer de 300 m (§5.2, con menos del 0,5 % de diferencia en el área: el círculo oficial tiene más
+lados). Si alguna no coincide, el cuaderno se detiene y dice cuál.
 """)
-py("""
-# Las tasas por provincia: a mano (§3.1) y con la función del curso, una al lado de la otra por código
+oculto("comparar lo de clase con lo oficial", """
 tasas = pd.concat([tasa_a_mano.set_index("codigo_provincia")["tasa"].rename("a_mano"),
                    conteo_provincias.set_index("codigo_provincia")["tasa"].rename("oficial")],
                   axis=1).dropna()
-# El UPC más cercano de Iñaquito: a mano (§5.1) y con la función del curso
 distancias_oficiales = go.mas_cercano(inaquito, upc)["distancia_m"]
-# Cada línea compara lo de clase con lo oficial: True = dan lo mismo
 comprobaciones = {
     "tasa del ejemplo": calcular_tasa_clase(60, 40_000) == go.calcular_tasa(60, 40_000),
     "tasas por provincia": bool(np.allclose(tasas["a_mano"], tasas["oficial"])),
-    # tolist() = la columna como lista, para comparar valor por valor
     "frecuencias": frecuencias["frec_abs"].tolist()
         == go.tabla_frecuencias(incidentes, "delito")["frecuencia_absoluta"].tolist(),
-    # unir_por_codigo devuelve (capa, reporte): [0] = la capa
     "unión por código": bien["poblacion"].sum() == go.unir_por_codigo(
         gi.cargar_limites("provincias"), tabla_poblacion, "codigo_provincia")[0]["poblacion"].sum(),
-    # Distancia promedio: menos de medio metro de diferencia (la oficial redondea cada distancia a 0,1 m)
     "UPC más cercana": abs(cercano_a_mano["distancia_m"].mean() - distancias_oficiales.mean()) < 0.5,
-    # El círculo es un polígono de muchos lados; la oficial usa más lados: diferencia menor al 0,5 %
     "buffer de 300 m": abs(a_mano.to_crs(32717).area.iloc[0] / en_metros.to_crs(32717).area.iloc[0]
                            - 1) < 0.005,
 }
 for nombre, igual in comprobaciones.items():
-    assert igual, nombre                         # si alguna da False, el cuaderno se detiene aquí
+    assert igual, nombre
     print(f"✔ {nombre}: igual a la versión oficial")
 """)
 md("""

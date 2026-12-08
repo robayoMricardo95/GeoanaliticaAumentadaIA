@@ -1437,3 +1437,16 @@ Formato: **fecha · módulo · qué cambió · por qué** (constitución, regla 
 - **Módulo 05**: hilo «¿y si el jefe le pregunta directamente al tablero?», «Cómo leer» (conecta con las celdas de agente de los módulos anteriores), código comentado. Láminas sin «insumo» ni «el autor».
 - **Nombre del curso**: «GeoIA con Python» → «Geoanalítica aumentada con IA» en cuadernos y láminas 05 a 09.
 - Soluciones 03 y 04 ejecutadas completas; la 05 se ejecutó con el modelo de ensayo (sin gastar la clave) y se sube sin salidas, como antes.
+
+## 2026-12-08 · Módulos 02 a 09 · Tres niveles de resumen
+
+- **Por qué**: menos código a la vista y, antes de cada celda, qué hace y qué logra.
+- **Nivel 1** (acción corta): una frase de qué queremos, el código mínimo y el resultado; si el dato ya se mostró, se remite a la sección donde se vio.
+- **Nivel 2** (varios problemas): lista numerada «problema → cómo se resuelve» y cada línea del código marcada `# 1`, `# 2`…
+- **Nivel 3** (problema y solución largos): el problema y la estrategia en pasos; el código queda **plegado** («🔧 Por dentro: …», `source_hidden`) y comentado por secciones (`# ── 1. … ──`).
+- **«🔎 Ver la función»** después de cada función principal del curso; `ver_codigo(funcion)` se define en la celda de librerías y muestra su código con colores.
+- **Celda de librerías**: lista «Qué hace la celda de abajo» y comentarios por bloque. «Cómo leer» de cada portada explica los resúmenes, las celdas plegadas y «Ver la función».
+- **Manos a la obra**: las funciones de dibujo largas (mapas con selector, líneas, radios, divisores…) quedan plegadas antes del ejercicio.
+- **Agentes (05 a 09)**: el equipo con guion del modelo de ensayo queda plegado; se ve una lista de cuatro puntos (quién pregunta, a quién se la pasa, qué herramienta usa, qué devuelve) y la llamada a `ga.preguntar`.
+- **Bucles explicados**: 07 §6.2 (Moran por categoría), 08 §6 (tres modelos en la malla) y 09 §6 (cuatro redes de grafos) pasan de comprensiones a bucles numerados.
+- Soluciones 02, 03 y 04 ejecutadas completas; 05 a 09 se ejecutaron con el modelo de ensayo (sin gastar la clave) y se suben sin salidas, como antes.

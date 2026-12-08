@@ -24,9 +24,27 @@ def py(codigo):
     celdas.append(nbf.v4.new_code_cell(codigo.strip("\n")))
 
 
-def manos_a_la_obra(titulo, consigna, codigo):
-    """Ejercicio para casa: la celda funciona tal como viene; se cambian los valores en MAYÚSCULAS."""
+def oculto(titulo, codigo):
+    """Nivel 3: la celda se ejecuta, pero su código queda plegado; se abre con un clic."""
+    celda = nbf.v4.new_code_cell(f"# 🔧 Por dentro: {titulo}\n" + codigo.strip("\n"))
+    celda.metadata["jupyter"] = {"source_hidden": True}
+    celdas.append(celda)
+
+
+def ver_funcion(*funciones):
+    """Aviso para las funciones principales: quien quiera, ve su código; quien no, sigue."""
+    lista = " · ".join(f"`ver_codigo({f})`" for f in funciones)
+    md(f"> 🔎 **Ver la función:** escriba {lista} en una celda nueva.")
+
+
+def manos_a_la_obra(titulo, consigna, codigo, ayuda=None):
+    """Ejercicio para casa: la celda funciona tal como viene; se cambian los valores en MAYÚSCULAS.
+
+    ayuda: (título, código) de una función auxiliar que queda plegada antes del ejercicio.
+    """
     md(f"### ✏️ Manos a la obra (en casa): {titulo}\n\n{consigna.strip()}")
+    if ayuda:
+        oculto(*ayuda)
     py(codigo)
 
 
@@ -57,6 +75,15 @@ la presentación; aquí está el código.
 | 12 | Lo que corregimos del script de R | — |
 | 13 | Taller: ¿cuánto llueve donde no hay estación? | 🧩 Taller con revisión automática |
 
+### Cómo leer este cuaderno
+
+- **Primero el resumen, después el código.** Antes de cada celda se dice qué queremos lograr. Si hay
+  varios problemas, van numerados y cada línea del código lleva su número (`# 1`, `# 2`…).
+- **🔧 Celdas plegadas.** Cuando el código es largo (gráficos, mapas con varias capas), la celda se
+  ejecuta igual, pero el código queda escondido: se abre con un clic en la barra de la celda.
+- **🔎 Ver la función.** Las funciones principales del curso traen el aviso; `ver_codigo(...)` muestra
+  su código, con colores, para quien quiera adentrarse.
+
 **En clase va la versión corta del kriging (§3 y §4)**; la nube del variograma, los tres modelos de
 curva y el detalle de Quito quedan para casa. La segunda mitad del día es machine learning (§5 a §7).
 
@@ -86,11 +113,20 @@ md("""
 | `geopandas` / `folium` | Tablas con geometría y mapas interactivos | Mapas de predicción e incertidumbre |
 | `geoia.geoestadistica` (`gg`) | Las funciones oficiales del módulo | `gg.variograma(...)`, `gg.kriging(...)` |
 """)
+md("""
+**Qué hace la celda de abajo**
+
+1. Trae las librerías de la tabla.
+2. Oculta los avisos técnicos y muestra los números con dos decimales (sin `e+`).
+3. Prepara `ver_codigo(...)`, que muestra con colores el código de cualquier función del curso.
+4. Dice qué estaciones y qué malla hay en el disco.
+""")
 py("""
 import time
 import warnings
 
 import pandas as pd
+from IPython.display import display
 from streamlit.testing.v1 import AppTest
 
 from geoia import RAIZ
@@ -98,8 +134,20 @@ from geoia import agentes as ga
 from geoia import geoestadistica as gg
 from geoia.tools import HERRAMIENTAS_GEOESTADISTICA
 
+# 2 · Sin avisos técnicos y con dos decimales
 warnings.filterwarnings("ignore")
 pd.set_option("display.float_format", lambda x: f"{x:,.2f}")
+
+
+# Ver el código de una función del curso, con colores
+def ver_codigo(funcion):
+    import inspect
+    from IPython.display import Markdown
+    salto = chr(10)
+    return Markdown("```python" + salto + inspect.getsource(funcion) + salto + "```")
+
+
+# 4 · Lo que hay en el disco
 print("Estaciones:", gg.CARPETA_INAMHI.name, "· malla:", gg.ARCHIVO_MALLA.name)
 """)
 
@@ -110,8 +158,10 @@ md("""
 El INAMHI publica la lluvia y la temperatura de **cada mes** en cientos de estaciones, de 1960 a
 2019. Un script reutilizable (`scripts/descargar_inamhi.py`) las bajó y calculó la **normal
 1981–2010**: el promedio de los años con los 12 meses completos, solo en estaciones con al menos 10
-de esos años.
+de esos años. Cargamos la lluvia y la temperatura, vemos cuántas estaciones hay, de dónde salen y
+las cinco más lluviosas; abajo, el mapa:
 """)
+ver_funcion("gg.cargar_estaciones")
 py("""
 lluvia = gg.cargar_estaciones("lluvia")
 temperatura = gg.cargar_estaciones("temperatura")
@@ -153,8 +203,10 @@ md("""
 ## 2. Antes de interpolar: tendencia y estacionariedad
 
 Si la variable cambia de forma ordenada con la altura o la ubicación, hay **tendencia** y el
-promedio no es el mismo en toda la zona (no hay **estacionariedad**).
+promedio no es el mismo en toda la zona (no hay **estacionariedad**). La temperatura frente a la
+altura: una frase que la explica y el gráfico.
 """)
+ver_funcion("gg.tendencia")
 py("""
 resultado = gg.tendencia("temperatura", "altura")
 print(resultado["interpretacion"])
@@ -203,8 +255,10 @@ md("""
 ### 3.2 El variograma empírico y la curva ajustada
 
 Se agrupan los pares por distancia, como las barras de un histograma, y se promedian. A esos
-puntos se les ajusta una curva.
+puntos se les ajusta una curva. Cronometramos, leemos la frase que lo explica y el gráfico; abajo,
+los tres números de la curva: pepita, meseta y rango.
 """)
+ver_funcion("gg.variograma")
 py("""
 inicio = time.perf_counter()
 ajuste = gg.variograma("lluvia", "esferico")
@@ -222,6 +276,8 @@ md("""
 bastante cerca para ver el error de medición.
 
 ### 3.3 Tres modelos de curva
+
+Pepita, meseta y rango con el modelo esférico, el exponencial y el gaussiano:
 """)
 py("""
 gg.comparar_modelos("lluvia")
@@ -253,8 +309,11 @@ md("""
 ### 4.1 La malla: puntos, no una imagen
 
 El kriging estima la lluvia en **cada punto** de una malla cada 10 km sobre Ecuador continental. No
-es un raster: es una tabla de puntos (regla 10 del curso).
+es un raster: es una tabla de puntos (regla 10 del curso). Cronometramos y vemos las primeras filas:
+la predicción, su más o menos (`desviacion`), el mínimo y el máximo probables, y la distancia a la
+estación más cercana.
 """)
+ver_funcion("gg.kriging")
 py("""
 inicio = time.perf_counter()
 malla = gg.kriging("lluvia")
@@ -273,6 +332,7 @@ El kriging dice qué tan seguro está: poco error cerca de las estaciones y much
 py("""
 gg.mapa_kriging(malla, "incertidumbre")
 """)
+md("En números: el más o menos promedio cerca de una estación (menos de 5 km) y lejos de toda estación (más de 40 km).")
 py("""
 cerca = malla.loc[malla["distancia_estacion_km"] < 5, "desviacion"].mean()
 lejos = malla.loc[malla["distancia_estacion_km"] > 40, "desviacion"].mean()
@@ -282,15 +342,16 @@ md("""
 ### 4.4 ¿Funciona? Validación cruzada dejando una estación fuera
 
 Se quita cada estación, se predice con las demás y se compara con lo medido. Se compara con el
-método ingenuo: copiar el valor de la estación más cercana.
+método ingenuo: copiar el valor de la estación más cercana. El resultado: el error de cada método.
 """)
+ver_funcion("gg.validacion_cruzada")
 py("""
 inicio = time.perf_counter()
 validacion = gg.validacion_cruzada("lluvia")
 print(f"{time.perf_counter() - inicio:.1f} s")
 validacion.attrs["resumen"]
 """)
-md("### 4.5 Un punto: la EPN")
+md("### 4.5 Un punto: la EPN\n\nLa lluvia estimada en la EPN, con su más o menos y la estación más cercana:")
 py("""
 punto = gg.predecir_en_punto("lluvia", *gg.EPN)
 print(punto["interpretacion"])
@@ -329,7 +390,10 @@ estación a columnas que el modelo entienda:
 
 **Cuidado con la fuga de información:** el rezago de una estación **no** incluye su propio valor;
 y al validar, se calcula solo con las estaciones de entrenamiento. Si no, el modelo hace trampa.
+
+Las columnas de la temperatura y, abajo, cuánto se relaciona cada una con ella:
 """)
+ver_funcion("gg.variables_espaciales")
 py("""
 variables = gg.variables_espaciales("temperatura")
 variables.head()
@@ -368,20 +432,25 @@ md("""
 | XGBoost | Árboles en fila; cada uno corrige al anterior | La directiva: cada uno arregla lo que el anterior dejó mal |
 | Procesos gaussianos | El kriging con más variables | El kriging que fue a la universidad: también dice qué tan seguro está |
 
-Entrenamos cada uno con todas las estaciones de temperatura y predecimos en la malla, con la altura
-real de cada punto.
+1. **Entrenamos** cada modelo con todas las estaciones de temperatura y **predecimos** en la malla,
+   con la altura real de cada punto.
+2. **Una tabla** con la temperatura mínima y máxima que predijo cada uno.
 """)
+ver_funcion("gg.predecir_malla_ml")
 py("""
 inicio = time.perf_counter()
-mallas = {m: gg.predecir_malla_ml("temperatura", m) for m in gg.MODELOS_ML}
+mallas = {}
+for modelo in gg.MODELOS_ML:
+    mallas[modelo] = gg.predecir_malla_ml("temperatura", modelo)                         # 1
 print(f"Tres modelos en {time.perf_counter() - inicio:.1f} s")
-pd.DataFrame({gg.NOMBRES_METODOS[m]: {"mínimo (°C)": r["prediccion"].min(), "máximo (°C)": r["prediccion"].max()}
-              for m, r in mallas.items()}).round(1)
+pd.DataFrame({gg.NOMBRES_METODOS[m]: {"mínimo (°C)": r["prediccion"].min(),
+                                      "máximo (°C)": r["prediccion"].max()}
+              for m, r in mallas.items()}).round(1)                                        # 2
 """)
 md("""
 **Los árboles no extrapolan:** la estación más alta está a 3 510 m, pero la malla llega a 4 672 m.
 El random forest y XGBoost repiten lo más frío que vieron; los procesos gaussianos siguen la
-tendencia y bajan más.
+tendencia y bajan más. Los dos mapas de los procesos gaussianos: la predicción y la incertidumbre.
 """)
 py("""
 gg.mapa_kriging(mallas["procesos_gaussianos"], "prediccion")
@@ -418,8 +487,10 @@ md("""
 
 Misma nota para todos: validación cruzada de 10 grupos. Compiten el kriging, la estación más
 cercana, la **regresión kriging** (la regresión hace lo grueso con la altura; el kriging, los
-acabados con lo que sobra) y los tres modelos.
+acabados con lo que sobra) y los tres modelos. Se calcula para las dos variables (lo cronometramos);
+primero la tabla de la lluvia y abajo la de la temperatura.
 """)
+ver_funcion("gg.comparar_modelos_ml")
 py("""
 inicio = time.perf_counter()
 comparacion = {v: gg.comparar_modelos_ml(v) for v in ("lluvia", "temperatura")}
@@ -471,8 +542,10 @@ compara, estación por estación.
 
 NASA POWER es un **modelo** (reanálisis MERRA-2) con celdas de unos 50 km
 (`scripts/descargar_nasa_power.py`). El kriging se evalúa en validación cruzada, para que la
-comparación sea justa.
+comparación sea justa. El error de cada fuente y el gráfico de lo medido frente a lo estimado; abajo,
+cinco estaciones conocidas:
 """)
+ver_funcion("gg.comparar_modelo_global")
 py("""
 global_ = gg.comparar_modelo_global()
 print({k: round(v) for k, v in global_.attrs["errores"].items()})
@@ -491,7 +564,8 @@ frente a 1 486 medidos.
 
 En Quito la lluvia va del valle seco (El Quinche, unos 340 mm) a la ladera occidental (Chiriboga,
 unos 3 650 mm) en pocos kilómetros. Comparamos con **CHIRPS**, un satélite corregido con estaciones,
-con celdas de unos 5 km (`scripts/descargar_chirps.py`).
+con celdas de unos 5 km (`scripts/descargar_chirps.py`). Cuántas estaciones hay, quién gana y la
+tabla de errores; abajo, lo medido frente a lo estimado, estación por estación:
 """)
 py("""
 quito = gg.comparar_quito()
@@ -507,7 +581,7 @@ md("""
 **La lección honesta:** con tan pocas estaciones y microclimas tan fuertes, el kriging **no le
 gana** a la estación más cercana. El variograma no llega a aplanarse dentro de Quito. Y CHIRPS
 suaviza: se pasa en el norte seco y se queda corto en la ladera húmeda. **Hay que validar antes de
-creerle al mapa.**
+creerle al mapa.** La incertidumbre del kriging en Quito lo muestra:
 """)
 py("""
 gg.mapa_kriging(gg.kriging("lluvia", zona="quito"), "incertidumbre")
@@ -547,7 +621,7 @@ md("""
 ## 10. El agente gana un especialista
 
 El equipo suma un cuarto especialista, **geoestadística**, con 4 herramientas de solo lectura. El
-coordinador no se reescribe.
+coordinador no se reescribe. Los especialistas del registro y las herramientas nuevas:
 """)
 py("""
 for nombre in ga.ESPECIALISTAS:
@@ -555,8 +629,15 @@ for nombre in ga.ESPECIALISTAS:
 for herramienta in HERRAMIENTAS_GEOESTADISTICA:
     print(f"🧰 {herramienta.name}: {herramienta.description.splitlines()[0]}")
 """)
-md("Sin clave, un modelo de ensayo deja ver la delegación:")
-py("""
+md("""
+Sin clave, un modelo de ensayo deja ver la delegación:
+
+1. **Quién pregunta:** la persona le pregunta al coordinador cuánta lluvia se estima en la EPN.
+2. **A quién se la pasa:** al especialista **geoestadística**.
+3. **Qué herramienta usa:** `predecir_en_punto`, con la variable, la latitud y la longitud.
+4. **Qué devuelve:** la estimación con su más o menos, que el coordinador convierte en respuesta.
+""")
+oculto("el equipo con los dos guiones del modelo de ensayo", """
 pregunta = "¿Cuánta lluvia anual se estima en la EPN y qué tan segura es la estimación?"
 equipo = ga.crear_coordinador(
     ga.ModeloEnsayo.con_guion([("herramienta", "geoestadistica", {"pregunta": pregunta}),
@@ -565,6 +646,8 @@ equipo = ga.crear_coordinador(
         ("herramienta", "predecir_en_punto",
          {"variable": "lluvia", "latitud": -0.2105, "longitud": -78.4889}),
         ("responder", "Listo.")]))
+""")
+py("""
 respuesta = ga.preguntar(equipo, pregunta, ga.nueva_conversacion(), registrar=False)
 for llamada in respuesta.llamadas:
     print(f"{llamada.especialista} → {llamada.herramienta}:\\n{llamada.resumen}")
@@ -575,7 +658,8 @@ md("""
 ## 11. La página del tablero
 
 La página **08 · Geoestadística** (sección Análisis) tiene cinco pestañas: variograma, kriging e
-incertidumbre, un punto, machine learning y el dato real. Aquí la abrimos con AppTest:
+incertidumbre, un punto, machine learning y el dato real. Aquí la abrimos con AppTest y vemos los
+indicadores que dibuja:
 """)
 py("""
 pagina = AppTest.from_file(str(RAIZ / "app" / "pages" / "08_geoestadistica.py"), default_timeout=300).run()
@@ -601,13 +685,24 @@ El script `Estadistica espacial.R` (sección 4, variograma y kriging con *meuse*
 
 La regresión kriging del §7 es justo lo que el script intuía al comparar variogramas con y sin
 `dist`: cuando una variable explica parte de la variación, el variograma de los residuos baja.
+
+**Cómo lo comprobamos:**
+
+1. **Las estaciones de temperatura:** su ubicación, su valor y su altura.
+2. **Los residuos:** lo que queda de la temperatura después de quitarle lo que explica la altura (una
+   recta).
+3. **Dos variogramas** (esférico): el de la temperatura y el de los residuos, con su meseta y su
+   rango. Si la altura explica, la meseta de los residuos es mucho menor.
 """)
-py("""
+oculto("el variograma de la temperatura y el de sus residuos", """
 from geoia.geoestadistica import _ajustar, _xy_z, _regresor
 
+# ── 1. Ubicación, valor y altura de las estaciones ──
 xy, z = _xy_z("temperatura", "pais")
 altura = gg.cargar_estaciones("temperatura")[["altitud"]].to_numpy()
+# ── 2. Los residuos: la temperatura menos lo que explica la altura ──
 residuos = z - _regresor("recta").fit(altura, z).predict(altura)
+# ── 3. Los dos variogramas, lado a lado ──
 pd.DataFrame([{"variograma de": "la temperatura", **{k: _ajustar(xy, z, "esferico", 10)[k] for k in ("meseta_total", "rango_km")}},
               {"variograma de": "los residuos (sin la altura)", **{k: _ajustar(xy, residuos, "esferico", 10)[k] for k in ("meseta_total", "rango_km")}}]).round(2)
 """)

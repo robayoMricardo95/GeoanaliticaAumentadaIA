@@ -24,9 +24,27 @@ def py(codigo):
     celdas.append(nbf.v4.new_code_cell(codigo.strip("\n")))
 
 
-def manos_a_la_obra(titulo, consigna, codigo):
-    """Ejercicio para casa: la celda funciona tal como viene; se cambian los valores en MAYÚSCULAS."""
+def oculto(titulo, codigo):
+    """Nivel 3: la celda se ejecuta, pero su código queda plegado; se abre con un clic."""
+    celda = nbf.v4.new_code_cell(f"# 🔧 Por dentro: {titulo}\n" + codigo.strip("\n"))
+    celda.metadata["jupyter"] = {"source_hidden": True}
+    celdas.append(celda)
+
+
+def ver_funcion(*funciones):
+    """Aviso para las funciones principales: quien quiera, ve su código; quien no, sigue."""
+    lista = " · ".join(f"`ver_codigo({f})`" for f in funciones)
+    md(f"> 🔎 **Ver la función:** escriba {lista} en una celda nueva.")
+
+
+def manos_a_la_obra(titulo, consigna, codigo, ayuda=None):
+    """Ejercicio para casa: la celda funciona tal como viene; se cambian los valores en MAYÚSCULAS.
+
+    ayuda: (título, código) de una función auxiliar que queda plegada antes del ejercicio.
+    """
     md(f"### ✏️ Manos a la obra (en casa): {titulo}\n\n{consigna.strip()}")
+    if ayuda:
+        oculto(*ayuda)
     py(codigo)
 
 
@@ -52,6 +70,15 @@ la presentación; aquí está el código.
 | 7 | Sus propios insumos: otra ciudad, otra zona | ✏️ Prepare su zona |
 | 8 | Taller: ¿dónde pondría la próxima UPC? | 🧩 Taller con revisión automática |
 
+### Cómo leer este cuaderno
+
+- **Primero el resumen, después el código.** Antes de cada celda se dice qué queremos lograr. Si hay
+  varios problemas, van numerados y cada línea del código lleva su número (`# 1`, `# 2`…).
+- **🔧 Celdas plegadas.** Cuando el código es largo (gráficos, mapas con varias capas), la celda se
+  ejecuta igual, pero el código queda escondido: se abre con un clic en la barra de la celda.
+- **🔎 Ver la función.** Las funciones principales del curso traen el aviso; `ver_codigo(...)` muestra
+  su código, con colores, para quien quiera adentrarse.
+
 **Sin internet.** Las redes de calles de Quito urbano (OpenStreetMap) y la población del Censo
 2022 por sector censal (INEC) ya vienen en `datos/publicos/`. Nada se descarga en clase.
 
@@ -74,6 +101,14 @@ md("""
 | `geopandas` / `folium` | Tablas con geometría y mapas interactivos | Todos los mapas |
 | `geoia.accesibilidad` (`ga6`) | Las funciones oficiales del módulo | `ga6.ruta_mas_corta(...)`, `ga6.cobertura(...)` |
 """)
+md("""
+**Qué hace la celda de abajo**
+
+1. Trae las librerías de la tabla.
+2. Oculta los avisos técnicos y muestra los números completos (sin `e+`).
+3. Prepara `ver_codigo(...)`, que muestra con colores el código de cualquier función del curso.
+4. Dice qué redes de calles y qué capas de población hay en el disco.
+""")
 py("""
 import subprocess
 import sys
@@ -82,6 +117,7 @@ import warnings
 
 import osmnx as ox
 import pandas as pd
+from IPython.display import display
 from streamlit.testing.v1 import AppTest
 
 from geoia import RAIZ
@@ -89,9 +125,20 @@ from geoia import accesibilidad as ga6
 from geoia import agentes as ga
 from geoia.tools import HERRAMIENTAS_ACCESIBILIDAD
 
+# 2 · Sin avisos técnicos y con números completos
 warnings.filterwarnings("ignore")
-# Números completos, sin notación científica: -7.85e+13 se ve como -78549370000000
 pd.set_option("display.float_format", lambda x: f"{x:.6f}".rstrip("0").rstrip("."))
+
+
+# Ver el código de una función del curso, con colores
+def ver_codigo(funcion):
+    import inspect
+    from IPython.display import Markdown
+    salto = chr(10)
+    return Markdown("```python" + salto + inspect.getsource(funcion) + salto + "```")
+
+
+# 4 · Lo que hay en el disco
 print("Redes:", ", ".join(p.name for p in ga6.CARPETA_REDES.glob("red_*")))
 print("Población:", ", ".join(p.name for p in ga6.CARPETA_CENSO.glob("sectores_*.gpkg")))
 """)
@@ -105,8 +152,10 @@ por tramos (aristas), y cada tramo tiene un **peso**: metros o minutos.
 
 ### 1.1 Cargar las dos redes
 
-Se leen del disco (no se descargan) y quedan en memoria para todo el cuaderno.
+Se leen del disco (no se descargan) y quedan en memoria para todo el cuaderno. Cronometramos la
+carga y vemos el resumen de cada red: esquinas, tramos y kilómetros.
 """)
+ver_funcion("ga6.cargar_red")
 py("""
 inicio = time.perf_counter()
 red_a_pie = ga6.cargar_red("a_pie")
@@ -119,6 +168,8 @@ md("""
 
 Cada tramo sabe su largo (`length`, en metros) y su tiempo (`minutos`). A pie se camina a 4,5 km/h;
 en auto la velocidad sale del tipo de vía, **sin tráfico**: los tiempos en auto son optimistas.
+Tomamos el primer tramo de la red en auto y miramos cuatro de sus datos: tipo de vía, largo,
+velocidad y minutos.
 """)
 py("""
 u, v, datos = next(iter(red_auto.edges(data=True)))
@@ -127,14 +178,19 @@ u, v, datos = next(iter(red_auto.edges(data=True)))
 md("""
 ### 1.3 La red alrededor de la Plaza Grande
 
-Dibujamos solo los tramos cercanos (la red completa tiene casi 200 000).
+Dibujamos solo los tramos cercanos (la red completa tiene casi 200 000):
+
+1. **La red como tabla:** un tramo por fila, con su geometría.
+2. **Dónde está la Plaza Grande:** su latitud y longitud.
+3. **Recortamos** un cuadrado de unas cuatro cuadras por lado alrededor de ella.
+4. **El mapa** de esos tramos.
 """)
 py("""
-_, aristas = ox.graph_to_gdfs(red_a_pie)
-lat, lon, _ = ga6.ubicar(ga6.PLAZA_GRANDE)
-cerca = aristas.cx[lon - 0.004:lon + 0.004, lat - 0.004:lat + 0.004]
+_, aristas = ox.graph_to_gdfs(red_a_pie)                                     # 1
+lat, lon, _ = ga6.ubicar(ga6.PLAZA_GRANDE)                                    # 2
+cerca = aristas.cx[lon - 0.004:lon + 0.004, lat - 0.004:lat + 0.004]          # 3
 print(f"{len(cerca)} tramos a pie cerca de la Plaza Grande")
-cerca[["highway", "length", "minutos", "geometry"]].explore(color="#2c5d8a")
+cerca[["highway", "length", "minutos", "geometry"]].explore(color="#2c5d8a")  # 4
 """)
 manos_a_la_obra("compare las dos redes", """
 **Objetivo:** ver qué calles existen a pie y no en auto.
@@ -163,7 +219,11 @@ peso (algoritmo de Dijkstra). Los puntos pueden ser coordenadas, el nombre de un
 colegio, o una dirección de Quito.
 
 ### 2.1 De la Plaza Grande al parque La Carolina, a pie
+
+La ruta como tabla (metros por la red, minutos, metros en línea recta y su cociente) y, abajo, en el
+mapa:
 """)
+ver_funcion("ga6.ruta_mas_corta")
 py("""
 ruta = ga6.ruta_mas_corta(ga6.PLAZA_GRANDE, ga6.PARQUE_LA_CAROLINA, modo="a_pie")
 ruta.drop(columns="geometry").T
@@ -176,6 +236,8 @@ La ruta por las calles es más larga que la línea recta: el **cociente** red / 
 Ese es el argumento de todo el módulo: el círculo del buffer promete más de lo que se recorre.
 
 ### 2.2 En auto: ¿la más corta es la más rápida?
+
+La misma ruta, dos veces: buscando la de menos metros y la de menos minutos.
 """)
 py("""
 en_auto = pd.concat([ga6.ruta_mas_corta(ga6.PLAZA_GRANDE, ga6.PARQUE_LA_CAROLINA, "auto", criterio)
@@ -223,7 +285,11 @@ Una **isócrona** es la mancha de todo lo alcanzable en el mismo tiempo desde un
 calles: se estira por las avenidas y se corta en las quebradas.
 
 ### 3.1 Anillos de 5, 10 y 15 minutos a pie
+
+Desde el Hospital Eugenio Espejo: la tabla de los tres anillos (con su área y la del círculo del
+mismo tiempo) y, abajo, el mapa:
 """)
+ver_funcion("ga6.isocrona")
 py("""
 anillos = ga6.isocrona("Hospital Eugenio Espejo", [5, 10, 15])
 anillos.drop(columns="geometry")
@@ -241,6 +307,8 @@ que "promete" el buffer y que no se alcanza por las calles.
   que no se llega;
 - **cóncava:** se ajusta mejor a la forma (la del curso por defecto);
 - **calles:** las calles alcanzadas con un margen de 40 m: la más fiel.
+
+Las tres, para 15 minutos desde el mismo hospital: su área y el mapa.
 """)
 py("""
 formas = ga6.comparar_metodos_isocrona("Hospital Eugenio Espejo", 15)
@@ -288,7 +356,8 @@ sectores = ga6.cargar_poblacion_sectores()
 print(f"{len(sectores):,} sectores · {sectores['poblacion'].sum():,} habitantes".replace(",", " "))
 sectores.head()
 """)
-md("### 4.2 La cobertura de las UPC")
+md("### 4.2 La cobertura de las UPC\n\nLos tres pasos de arriba para las UPC, a 15 minutos a pie. Lo cronometramos y vemos el resultado: puntos de la rejilla, población total, cubierta, no cubierta y porcentaje.")
+ver_funcion("ga6.cobertura")
 py("""
 inicio = time.perf_counter()
 upc = ga6.cobertura("upc", 15, "a_pie")
@@ -296,7 +365,8 @@ print(f"Calculada en {time.perf_counter() - inicio:.1f} s")
 {clave: upc[clave] for clave in ("puntos", "poblacion_total", "poblacion_cubierta",
                                  "poblacion_no_cubierta", "porcentaje")}
 """)
-md("### 4.3 Las zonas desatendidas")
+md("### 4.3 Las zonas desatendidas\n\nLas 10 zonas censales con más gente fuera de los 15 minutos:")
+ver_funcion("ga6.zonas_desatendidas")
 py("""
 ga6.zonas_desatendidas("upc", 15, cantidad=10).drop(columns="geometry")
 """)
@@ -304,7 +374,7 @@ md("La zona `170150999` agrupa el área dispersa de la parroquia: pocas casas mu
 py("""
 ga6.mapa_cobertura("upc", 15)
 """)
-md("### 4.4 La cobertura nunca baja al dar más tiempo")
+md("### 4.4 La cobertura nunca baja al dar más tiempo\n\nLa misma cobertura con 5, 10, 15 y 20 minutos:")
 py("""
 pd.DataFrame([{"minutos": m, "porcentaje": ga6.cobertura("upc", m)["porcentaje"]}
               for m in (5, 10, 15, 20)])
@@ -334,7 +404,8 @@ md("""
 ## 5. El agente gana un especialista
 
 El equipo del módulo 05 suma un especialista, **accesibilidad**, con 4 herramientas de solo
-lectura. El coordinador no se reescribe: solo se agrega al registro `ESPECIALISTAS`.
+lectura. El coordinador no se reescribe: solo se agrega al registro `ESPECIALISTAS`. Primero, los
+especialistas del registro y las herramientas nuevas:
 """)
 py("""
 for nombre, (descripcion, _) in ga.ESPECIALISTAS.items():
@@ -343,8 +414,16 @@ print()
 for herramienta in HERRAMIENTAS_ACCESIBILIDAD:
     print(f"🧰 {herramienta.name}: {herramienta.description.splitlines()[0]}")
 """)
-md("Sin clave, un modelo de ensayo sigue un guion fijo y deja ver la delegación:")
-py("""
+md("""
+Sin clave, un modelo de ensayo sigue un guion fijo y deja ver la delegación:
+
+1. **Quién pregunta:** la persona le pregunta al coordinador cuánta gente vive a 15 minutos a pie de
+   una UPC.
+2. **A quién se la pasa:** al especialista **accesibilidad**.
+3. **Qué herramienta usa:** `poblacion_cubierta`, con el servicio y los minutos.
+4. **Qué devuelve:** el resumen de la herramienta, que el coordinador convierte en respuesta.
+""")
+oculto("el equipo con los dos guiones del modelo de ensayo", """
 equipo = ga.crear_coordinador(
     ga.ModeloEnsayo.con_guion([
         ("herramienta", "accesibilidad", {"pregunta": "¿Cuánta gente vive a 15 min a pie de una UPC?"}),
@@ -352,6 +431,8 @@ equipo = ga.crear_coordinador(
     modelo_especialista=ga.ModeloEnsayo.con_guion([
         ("herramienta", "poblacion_cubierta", {"servicio": "upc", "minutos": 15}),
         ("responder", "Listo.")]))
+""")
+py("""
 respuesta = ga.preguntar(equipo, "¿Cuánta gente vive a 15 min a pie de una UPC?",
                          ga.nueva_conversacion(), registrar=False)
 for llamada in respuesta.llamadas:
@@ -363,7 +444,8 @@ md("""
 ## 6. La página del tablero
 
 La página **06 · Accesibilidad** (sección Análisis) junta todo: servicio, modo y minutos en la
-barra lateral; cobertura y zonas desatendidas; y una pestaña de rutas. Aquí la abrimos con AppTest:
+barra lateral; cobertura y zonas desatendidas; y una pestaña de rutas. Aquí la abrimos con AppTest y
+vemos los indicadores que dibuja:
 """)
 py("""
 pagina = AppTest.from_file(str(RAIZ / "app" / "pages" / "06_accesibilidad.py"), default_timeout=240).run()
@@ -387,6 +469,8 @@ Cada script deja junto a los datos un `fuente.md` con el origen, la fecha, la li
 El catálogo completo de fuentes, con todos los enlaces, está en `datos/FUENTES.md`.
 
 ### 7.1 La ayuda de cada script
+
+Ejecutamos cada script con `--help` y mostramos lo que responde: sus opciones.
 """)
 py("""
 for script in ("descargar_redes.py", "preparar_censo.py"):
@@ -394,7 +478,7 @@ for script in ("descargar_redes.py", "preparar_censo.py"):
                            capture_output=True, text=True, encoding="utf-8", cwd=RAIZ)
     print(ayuda.stdout)
 """)
-md("### 7.2 De dónde salieron los datos de hoy")
+md("### 7.2 De dónde salieron los datos de hoy\n\nEl `fuente.md` de la red a pie y el de la población:")
 py("""
 print((ga6.CARPETA_REDES / "red_a_pie" / "fuente.md").read_text(encoding="utf-8"))
 print((ga6.CARPETA_CENSO / f"fuente_{ga6.ZONA}.md").read_text(encoding="utf-8"))

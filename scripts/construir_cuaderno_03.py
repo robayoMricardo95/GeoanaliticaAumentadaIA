@@ -10,6 +10,10 @@ definiciones, los ejemplos y las notas del expositor están en presentaciones/03
 
 Patrón de cada base (igual que en el módulo 02): ① cómo viene → ② qué está mal (a la vista) →
 ③ dónde se corrige (las tareas de la función del curso, en palabras) → ④ el resultado.
+
+Tres niveles de resumen (el resumen va siempre antes del código): 1 · acción corta; 2 · problemas
+numerados con su solución y el código marcado `# 1`, `# 2`…; 3 · problema y solución largos, con el
+código plegado (`oculto`). Las funciones principales llevan "🔎 Ver la función".
 """
 
 import sys
@@ -30,9 +34,27 @@ def py(codigo):
     celdas.append(nbf.v4.new_code_cell(codigo.strip("\n")))
 
 
-def manos_a_la_obra(titulo, consigna, codigo):
-    """Ejercicio para casa: la celda funciona tal como viene; se cambian los valores en MAYÚSCULAS."""
+def oculto(titulo, codigo):
+    """Nivel 3: la celda se ejecuta, pero su código queda plegado; se abre con un clic."""
+    celda = nbf.v4.new_code_cell(f"# 🔧 Por dentro: {titulo}\n" + codigo.strip("\n"))
+    celda.metadata["jupyter"] = {"source_hidden": True}
+    celdas.append(celda)
+
+
+def ver_funcion(*funciones):
+    """Aviso para las funciones principales: quien quiera, ve su código; quien no, sigue."""
+    lista = " · ".join(f"`ver_codigo({f})`" for f in funciones)
+    md(f"> 🔎 **Ver la función:** escriba {lista} en una celda nueva.")
+
+
+def manos_a_la_obra(titulo, consigna, codigo, ayuda=None):
+    """Ejercicio para casa: la celda funciona tal como viene; se cambian los valores en MAYÚSCULAS.
+
+    ayuda: (título, código) de una función auxiliar que queda plegada antes del ejercicio.
+    """
     md(f"### ✏️ Manos a la obra (en casa): {titulo}\n\n{consigna.strip()}")
+    if ayuda:
+        oculto(*ayuda)
     py(codigo)
 
 
@@ -81,6 +103,12 @@ punto?** Trabajamos con los cajeros de 2020 y, al final, abrimos la caja negra d
 - **Primero se ve, después se usa:** los pasos cortos los escribimos en clase (funciones que terminan
   en `_clase`); después usamos la función del curso, que hace lo mismo con más cuidados. En §8 se
   comprueba que dan igual.
+- **Primero el resumen, después el código.** Antes de cada celda se dice qué queremos lograr. Si hay
+  varios problemas, van numerados y cada línea del código lleva su número (`# 1`, `# 2`…).
+- **🔧 Celdas plegadas.** Cuando el código es largo (gráficos, mapas con varias capas), la celda se
+  ejecuta igual, pero el código queda escondido: se abre con un clic en la barra de la celda.
+- **🔎 Ver la función.** Las funciones principales del curso traen el aviso; `ver_codigo(...)` muestra
+  su código, con colores, para quien quiera adentrarse.
 - **En clase** ejecutamos las celdas en orden (Mayús + Enter). **En casa (opcional)**, los ✏️
   **Manos a la obra** y el 🧩 **taller**: cada celda funciona tal como viene; primero ejecútela y
   después cambie **solo los valores en MAYÚSCULAS**.
@@ -110,29 +138,47 @@ de otra forma:
 | `time` | Medir cuánto tarda una operación | Cronometrar el semáforo |
 | `geopy` y `python-dotenv` | Consultar geocodificadores (Nominatim, Google) y leer claves del archivo `.env` | §4 |
 """)
+md("""
+**Qué hace la celda de abajo**
+
+1. Trae las librerías de la tabla.
+2. Oculta los avisos técnicos y muestra los números completos (sin `e+`).
+3. Prepara `ver_codigo(...)`, que muestra con colores el código de cualquier función del curso.
+4. Revisa que esté la carpeta Data Points; si falta, se detiene con un mensaje claro.
+""")
 py("""
-import re                            # buscar y reemplazar patrones de texto
-import time                          # cronometrar
-import unicodedata                   # separar letras y tildes
-import warnings                      # para ocultar avisos técnicos
+import re
+import time
+import unicodedata
+import warnings
 
-import geopandas as gpd              # tablas con geometría
-import numpy as np                   # cálculos con números
-import pandas as pd                  # tablas sin geometría
-import shapely                       # operaciones geométricas con muchos puntos a la vez
-from IPython.display import display  # mostrar una tabla en medio de una celda
-from sklearn.feature_extraction.text import CountVectorizer   # texto → conteo de palabras
-from sklearn.metrics.pairwise import cosine_similarity         # cuánto se parecen dos conteos
+import geopandas as gpd
+import numpy as np
+import pandas as pd
+import shapely
+from IPython.display import display
+from sklearn.feature_extraction.text import CountVectorizer
+from sklearn.metrics.pairwise import cosine_similarity
 
-import geoia                                 # el paquete del curso
-from geoia import introduccion as gi         # módulo 01: límites del INEC
-from geoia import operaciones as go          # módulo 02: incidentes y subcircuitos
-from geoia import tratamiento as gt          # este módulo
+import geoia
+from geoia import introduccion as gi
+from geoia import operaciones as go
+from geoia import tratamiento as gt
 
-warnings.filterwarnings("ignore")            # "ignore" = no mostrar los avisos
-# Números completos, sin notación científica: -7.85e+13 se ve como -78549370000000
+# 2 · Sin avisos técnicos y con números completos
+warnings.filterwarnings("ignore")
 pd.set_option("display.float_format", lambda x: f"{x:.6f}".rstrip("0").rstrip("."))
-# Los cajeros no son públicos: si falta la carpeta Data Points, paramos con un mensaje claro
+
+
+# Ver el código de una función del curso, con colores
+def ver_codigo(funcion):
+    import inspect
+    from IPython.display import Markdown
+    salto = chr(10)
+    return Markdown("```python" + salto + inspect.getsource(funcion) + salto + "```")
+
+
+# 4 · Los cajeros no son públicos: sin Data Points no se puede seguir
 if not (go.CARPETA_DATA_POINTS / "Cajeros_2020.xlsx").exists():
     raise SystemExit("Descargue Data Points desde el enlace de datos/LEEME.md y póngala en "
                      "datos/publicos/Data Points/")
@@ -149,9 +195,8 @@ md("""
 texto** (`dtype=str`) para ver los errores tal como vienen, sin que pandas los "arregle" a su manera:
 """)
 py("""
-# CARPETA_DATA_POINTS = datos/publicos/Data Points · dtype=str = todas las columnas como texto
 crudo = pd.read_excel(go.CARPETA_DATA_POINTS / "Cajeros_2020.xlsx", dtype=str)
-print(crudo.shape[0], "registros ·", crudo.shape[1], "columnas")   # shape = (filas, columnas)
+print(crudo.shape[0], "registros ·", crudo.shape[1], "columnas")
 crudo.head()
 """)
 md("""
@@ -161,50 +206,48 @@ Las cinco preguntas de la presentación (completitud, validez, unicidad, consist
 una por una, mirando la base.
 
 **Validez: coordenadas que no son números.** Espacios invisibles (`\\xa0`), comas y el texto
-"NO DEFINIDO" (que además es un problema de **completitud**):
+"NO DEFINIDO" (que además es un problema de **completitud**). Intentamos pasar cada latitud a número;
+las que no se dejan, con sus formas más repetidas:
 """)
 py("""
 latitud = crudo["Latitud"]
-# to_numeric(..., errors="coerce") = intenta pasar a número; lo que no puede queda vacío (NaN)
 no_numericas = latitud[pd.to_numeric(latitud, errors="coerce").isna()]
 print("Latitudes que no son número:", len(no_numericas))
-no_numericas.value_counts().head(8)           # las formas más repetidas
+no_numericas.value_counts().head(8)
 """)
 md("""
-**Convertir sin adivinar (versión de clase).** Se quitan los espacios (también el invisible), la coma
-final y la coma decimal. Lo que siga sin ser número queda vacío: **no se inventa nada**.
+**Convertir sin adivinar (versión de clase).** Queremos pasar la latitud de texto a número **sin
+inventar nada**:
+
+1. Trae espacios, también el invisible (`\\xa0`) → se quitan.
+2. Trae coma al final o coma decimal → la final se quita y la decimal pasa a punto.
+3. Dice "NO DEFINIDO" o está vacía → queda vacía.
+4. Sigue sin ser número → queda vacía.
+
+Después contamos cuántas quedaron sin número y cuántas son "enormes": una latitud del Ecuador nunca
+pasa de 5; si pasa de 1 000, perdió el punto decimal.
 """)
 py("""
 def convertir_coordenada_clase(serie):
-    \"\"\"Pasa una columna de coordenadas escritas como texto a número, sin adivinar (versión de clase).
-
-    serie: la columna de texto, por ejemplo crudo["Latitud"]
-    \"\"\"
     texto = serie.astype("string")
-    # Quitar el espacio invisible (\\xa0) y cualquier espacio (\\s+ = uno o más espacios)
-    texto = texto.str.replace("\\xa0", "", regex=False).str.replace(r"\\s+", "", regex=True)
-    # Quitar comas al final (,+$) y cambiar la coma decimal por punto
-    texto = texto.str.replace(r",+$", "", regex=True).str.replace(",", ".", regex=False)
-    # mask = dejar vacío donde se cumple la condición: "NO DEFINIDO" o texto vacío
-    texto = texto.mask(texto.str.upper().isin(["NODEFINIDO", ""]))
-    return pd.to_numeric(texto, errors="coerce")  # lo que no sea número queda vacío
+    texto = texto.str.replace("\\xa0", "", regex=False).str.replace(r"\\s+", "", regex=True)   # 1
+    texto = texto.str.replace(r",+$", "", regex=True).str.replace(",", ".", regex=False)       # 2
+    texto = texto.mask(texto.str.upper().isin(["NODEFINIDO", ""]))                             # 3
+    return pd.to_numeric(texto, errors="coerce")                                               # 4
 
 leida = convertir_coordenada_clase(crudo["Latitud"])
 print("Después de convertir quedan sin número:", leida.isna().sum())
-# abs() = valor absoluto: una latitud del Ecuador nunca pasa de 5; más de 1 000 perdió el punto
 print("Y hay latitudes 'enormes' (perdieron el punto decimal):", (leida.abs() > 1000).sum())
 """)
 md("""
 **Consistencia: nombres que deberían ser iguales.** La misma institución escrita de varias formas
 (con y sin tilde, con y sin "S.A."). Se unifican con **una tabla visible**
-(`gt.REEMPLAZOS_INSTITUCION`) y se informa cuántos registros cambió cada reemplazo:
+(`gt.REEMPLAZOS_INSTITUCION`) y se informa cuántos registros cambió cada reemplazo. Cargamos la base
+ya ordenada (todavía sin el semáforo de §5) y miramos el reporte:
 """)
 py("""
-# cargar_cajeros(validados=False) = la base leída y ordenada, todavía sin el semáforo (§5)
 cajeros = gt.cargar_cajeros(validados=False)
-# unificar_instituciones devuelve (tabla, reporte); "_" = la tabla no la necesitamos aquí
 _, reporte = gt.unificar_instituciones(crudo.rename(columns={"Institución": "institucion_escrita"}))
-# nunique() = cuántos valores distintos
 print(crudo["Institución"].nunique(), "formas escritas →", cajeros["institucion"].nunique(),
       "instituciones")
 reporte.head(8)
@@ -215,27 +258,27 @@ cantones y parroquias del INEC, **por código DPA**. Fíjese en La Concordia: la
 Santo Domingo, pero es un cantón de Esmeraldas (`08`).
 """)
 py("""
-# revisar_provincia_ciudad: una fila por cada combinación provincia–ciudad que no cuadra
-gt.revisar_provincia_ciudad(cajeros).head(10)
+gt.revisar_provincia_ciudad(cajeros).head(10)      # una fila por combinación que no cuadra
 """)
 md("""
 **Unicidad: duplicados que no son error.** El mismo cajero aparece **cada mes** y no se borra (sirve
 para heredar coordenadas en §5). Lo que importa es la clave: *institución + nombre* se repite dentro
 de un mismo mes; *institución + número de cajero*, no.
+
+1. **Repetidos con la clave institución + nombre**, dentro del mismo mes.
+2. **Repetidos con la clave institución + número.**
+3. **En cuántos meses aparece cada cajero**, y cuántos cajeros hay de cada caso.
 """)
 py("""
-# duplicated(columnas) = True en las filas repetidas según esas columnas · keep=False marca todas
-por_nombre = cajeros.duplicated(["institucion", "nombre_cajero", "mes"], keep=False).sum()
-por_numero = cajeros.duplicated(["id_cajero", "mes"]).sum()
-# En cuántos meses aparece cada cajero (nunique = meses distintos), y cuántos cajeros hay de cada caso
-meses_por_cajero = cajeros.groupby("id_cajero")["mes"].nunique().value_counts().sort_index()
+por_nombre = cajeros.duplicated(["institucion", "nombre_cajero", "mes"], keep=False).sum()   # 1
+por_numero = cajeros.duplicated(["id_cajero", "mes"]).sum()                                  # 2
+meses_por_cajero = cajeros.groupby("id_cajero")["mes"].nunique().value_counts().sort_index()   # 3
 print("Repetidos con la clave institución + nombre:", por_nombre)
 print("Repetidos con la clave institución + número:", por_numero)
 meses_por_cajero.rename("cajeros").rename_axis("meses en la base").to_frame()
 """)
 md("Y las fechas, como **fechas**: así un filtro por mes no depende de cómo se escribió el texto.")
 py("""
-# "mes" ya es una fecha: "<" compara fechas, no letras
 primer_bimestre = cajeros[cajeros["mes"] < "2020-03-01"]
 print(len(primer_bimestre), "registros de enero y febrero")
 """)
@@ -256,15 +299,18 @@ La función `gt.cargar_cajeros()` hace estas tareas, en este orden:
 **En su país:** cambie la tabla de reemplazos por sus nombres y la tabla oficial por la división
 administrativa de su país (con sus códigos).
 
+> 🔎 **Ver la función:** escriba `ver_codigo(gt.cargar_cajeros)` en una celda nueva.
+
 ### 1.4 ④ El resultado: las cinco preguntas, de una vez
 
 `gt.diagnosticar_calidad` **solo cuenta**: no modifica la base. Así queda el diagnóstico de los
 cajeros leídos:
 """)
 py("""
-diagnostico = gt.diagnosticar_calidad(cajeros)   # una fila por dimensión, con cuántos registros fallan
+diagnostico = gt.diagnosticar_calidad(cajeros)
 diagnostico
 """)
+ver_funcion("gt.diagnosticar_calidad")
 manos_a_la_obra("el diagnóstico de su provincia", """
 **Objetivo:** revisar qué tan limpia viene la base de cajeros en una provincia y mirar los registros
 con problemas de una dimensión.
@@ -290,22 +336,23 @@ PROVINCIA = "Manabí"      # nombre o código entre comillas
 DIMENSION = "validez"     # "completitud", "validez", "unicidad" o "consistencia"
 
 # --- de aquí para abajo no hace falta cambiar nada ---
-codigo = gi._resolver_provincia(PROVINCIA)               # nombre o código → código de 2 dígitos
-mi_provincia = cajeros[cajeros["codigo_provincia"] == codigo]
+# 1 · Los registros de la provincia y su diagnóstico · 2 · los que tienen el problema elegido
+mi_provincia = cajeros[cajeros["codigo_provincia"] == gi._resolver_provincia(PROVINCIA)]
 print(len(mi_provincia), "registros en", PROVINCIA)
 display(gt.diagnosticar_calidad(mi_provincia))
-
-# Una condición (True/False por registro) para cada dimensión
-problemas = {
-    "completitud": mi_provincia["latitud_original"].str.upper().eq("NO DEFINIDO"),
-    "validez": mi_provincia["latitud_leida"].isna() | (mi_provincia["latitud_leida"].abs() > 1000),
-    "unicidad": mi_provincia.duplicated(["institucion", "nombre_cajero", "mes"], keep=False),
-    "consistencia": mi_provincia["consistencia"] != "ok",
-}
-# loc[filas, columnas]: los registros con el problema elegido, con sus columnas principales
-mi_provincia.loc[problemas[DIMENSION], ["institucion", "ciudad_escrita", "nombre_cajero",
-                                        "latitud_original", "longitud_original"]].head()
-""")
+registros_con_problema(mi_provincia, DIMENSION)
+""", ayuda=("registros_con_problema: una condición por dimensión", """
+def registros_con_problema(tabla, dimension):
+    \"\"\"Hasta cinco registros con el problema de la dimensión elegida, con sus columnas principales.\"\"\"
+    problemas = {
+        "completitud": tabla["latitud_original"].str.upper().eq("NO DEFINIDO"),
+        "validez": tabla["latitud_leida"].isna() | (tabla["latitud_leida"].abs() > 1000),
+        "unicidad": tabla.duplicated(["institucion", "nombre_cajero", "mes"], keep=False),
+        "consistencia": tabla["consistencia"] != "ok",
+    }
+    return tabla.loc[problemas[dimension], ["institucion", "ciudad_escrita", "nombre_cajero",
+                                            "latitud_original", "longitud_original"]].head()
+"""))
 
 # ============================================================== §2
 md("""
@@ -316,25 +363,27 @@ N36 Y NACIONES UNIDAS"…), así que la computadora no sabe que es el mismo luga
 la presentación, primero en clase.
 
 ### 2.1 Paso 1: limpiar el formato, conservando la Ñ (versión de clase)
+
+Queremos una sola forma de escribir cada dirección:
+
+1. Minúsculas y mayúsculas mezcladas → todo en **mayúsculas**.
+2. Tildes → se quitan, **salvo la de la Ñ** (se separa cada letra de su tilde y se vuelve a juntar la Ñ).
+3. "S/N" (sin número) → se borra.
+4. Signos sueltos (puntos, comas, guiones…) → espacio.
+5. Espacios dobles → uno.
 """)
 py("""
 def limpiar_direccion_clase(texto):
-    \"\"\"Mayúsculas, sin tildes (pero con Ñ), sin "S/N", sin signos y sin espacios dobles (versión de clase).
-
-    texto: una dirección escrita por una persona
-    \"\"\"
-    texto = str(texto).upper()
-    # NFD separa cada letra de su tilde; se quitan las tildes ("Mn") salvo la de la Ñ (\\u0303)
-    texto = "".join(c for c in unicodedata.normalize("NFD", texto)
+    texto = str(texto).upper()                                                        # 1
+    texto = "".join(c for c in unicodedata.normalize("NFD", texto)                    # 2
                     if unicodedata.category(c) != "Mn" or c == "\\u0303")
-    texto = unicodedata.normalize("NFC", texto)          # vuelve a juntar la N con su tilde: Ñ
-    texto = re.sub(r"\\bS\\s*/\\s*N\\b", " ", texto)       # "S/N" = sin número
-    texto = re.sub(r"[.,;:#\\-/()\\"'`]", " ", texto)     # signos sueltos → espacio
-    return re.sub(r"\\s+", " ", texto).strip()           # espacios dobles → uno
+    texto = unicodedata.normalize("NFC", texto)
+    texto = re.sub(r"\\bS\\s*/\\s*N\\b", " ", texto)                                    # 3
+    texto = re.sub(r"[.,;:#\\-/()\\"'`]", " ", texto)                                  # 4
+    return re.sub(r"\\s+", " ", texto).strip()                                        # 5
 
 for ejemplo in ["Av. Amazonas N36-152 y NNUU, s/n", "Av. Rumiñahui s/n, sector El Inca",
                 "amazonas  y naciones unidas"]:
-    # !r = muestra el texto con comillas · :40 = ocupa 40 espacios, para alinear
     print(f"{ejemplo!r:40} → {limpiar_direccion_clase(ejemplo)!r}")
 """)
 md("""
@@ -344,7 +393,7 @@ Una lista de palabras vacías (`datos/publicos/StopWords`) más una corta propia
 las palabras con dígitos, para **no borrar números de casa**.
 """)
 py("""
-vacias = gt.palabras_vacias()                    # el conjunto de palabras que no ayudan a ubicar
+vacias = gt.palabras_vacias()
 print(len(vacias), "palabras vacías; algunas:", sorted(vacias)[:12])
 
 def palabras_clase(texto):
@@ -358,19 +407,20 @@ md("""
 
 Cada dirección se vuelve un **vector de conteos** de palabras; la similitud va de 0 (nada en común)
 a 1 (iguales).
+
+1. **Las palabras útiles** de cada dirección (pasos 1 a 3).
+2. **Contar** cuántas veces aparece cada palabra en cada dirección: una tabla, una fila por dirección.
+3. **La similitud del coseno** entre las dos filas.
 """)
 py("""
 a = "Av. Amazonas y Naciones Unidas"
 b = "AMAZONAS N36 Y NNUU"
-documentos = [" ".join(palabras_clase(a)), " ".join(palabras_clase(b))]
-# CountVectorizer cuenta cuántas veces aparece cada palabra en cada dirección
-vectorizador = CountVectorizer(analyzer=str.split, lowercase=False)
+documentos = [" ".join(palabras_clase(a)), " ".join(palabras_clase(b))]          # 1
+vectorizador = CountVectorizer(analyzer=str.split, lowercase=False)              # 2
 conteos = vectorizador.fit_transform(documentos)
-# La tabla de conteos: una fila por dirección, una columna por palabra
 display(pd.DataFrame(conteos.toarray(), columns=vectorizador.get_feature_names_out(),
                      index=["a", "b"]))
-# cosine_similarity da la matriz de similitudes; [0, 1] = la de a con b
-print("Similitud:", round(cosine_similarity(conteos)[0, 1], 3))
+print("Similitud:", round(cosine_similarity(conteos)[0, 1], 3))                  # 3
 """)
 md("### 2.4 La escala de aprobación (el límite cuenta para el nivel de arriba)")
 py("""
@@ -378,7 +428,7 @@ def clasificar_clase(valor):
     \"\"\"Pasa una similitud (0 a 1) a una decisión, con la escala de la presentación (versión de clase).\"\"\"
     for limite, decision in [(0.50, "aprueba"), (0.40, "semi aprueba"), (0.30, "revisar"),
                              (0.20, "existen problemas")]:
-        if valor >= limite:                      # el primer límite que alcanza decide
+        if valor >= limite:                      # decide el primer límite que alcanza
             return decision
     return "problemas"
 
@@ -394,14 +444,15 @@ md("""
 3. **Busca**, para cada cajero, la dirección más parecida de **otro** cajero de su grupo (paso 4).
 4. **Decide** con la escala: aprueba, semi aprueba, revisar…
 
-Para cada cajero de abril:
+Para cada cajero de abril (ya con semáforo y subcircuito, §5): cuántos hay en cada decisión y seis
+pares de la mitad de la tabla, donde ya hay de todo tipo:
 """)
+ver_funcion("gt.estandarizar_direcciones")
 py("""
-validados = gt.cargar_cajeros()            # con semáforo y subcircuito (§5)
+validados = gt.cargar_cajeros()
 abril = validados[validados["mes"] == "2020-04-01"]
 pares = gt.estandarizar_direcciones(abril)
-print(pares["decision"].value_counts())   # cuántos cajeros hay en cada decisión
-# iloc[200:206] = seis filas de la mitad de la tabla, donde ya hay pares de todo tipo
+print(pares["decision"].value_counts())
 pares.sort_values("similitud", ascending=False).iloc[200:206]
 """)
 md("""
@@ -412,7 +463,6 @@ conserva.
 py("""
 agencias = pd.read_excel(go.CARPETA_DATA_POINTS / "Agencias_competencia.xlsx", dtype=str)
 comparacion = agencias[["dir_man_dep", "dir_clean"]].head(5).copy()
-# map(función) = aplica la limpieza del curso a cada dirección original
 comparacion["limpia_en_python"] = comparacion["dir_man_dep"].map(gt.limpiar_direccion)
 comparacion
 """)
@@ -445,7 +495,6 @@ similitud = gt.similitud_direcciones(DIRECCION_1, DIRECCION_2)
 print(gt.palabras_direccion(DIRECCION_1), "\\n", gt.palabras_direccion(DIRECCION_2))
 print(f"Similitud: {similitud:.2f} → {gt.clasificar_similitud(similitud)}")
 
-# contains(..., case=False) = el nombre contiene el texto, sin importar mayúsculas
 zona = abril[abril["nombre_subcircuito"].str.contains(SUBCIRCUITO, case=False, na=False)]
 gt.estandarizar_direcciones(zona)[["direccion_limpia", "par_mas_parecido", "similitud",
                                     "decision"]].sort_values("similitud", ascending=False).head(10)
@@ -464,13 +513,12 @@ Direcciones **simuladas** a partir de cruces reales de calles de Quito (OpenStre
 "desordenadas" como las escribiría una persona. Como sabemos la respuesta, podemos **medir**.
 """)
 py("""
-muestra = gt.muestra_direcciones(30)        # 30 direcciones con sus partes correctas
+muestra = gt.muestra_direcciones(30)
 muestra[["direccion_desordenada", "calle_principal", "numero", "interseccion", "referencia",
          "canton"]].head(8)
 """)
-md("### 3.2 Primero, las reglas")
+md("### 3.2 Primero, las reglas\n\n`gt.separar_campos` parte cada dirección en calle, número, intersección, referencia y cantón, solo con reglas:")
 py("""
-# separar_campos: con reglas, parte una dirección en calle, número, intersección, referencia y cantón
 reglas = pd.DataFrame([gt.separar_campos(t) for t in muestra["direccion_desordenada"]])
 reglas[["calle_principal", "numero", "interseccion", "referencia", "canton"]].head(8)
 """)
@@ -481,14 +529,13 @@ Se valida en Python: si la respuesta trae una palabra que no está en el texto o
 queda **para revisión**. Sin clave en `.env`, esta parte se salta con un aviso.
 """)
 py("""
-if gt.hay_clave_ia():                        # ¿hay clave de Claude en .env?
+if gt.hay_clave_ia():
     print(gt.estandarizar_direccion_ia(muestra["direccion_desordenada"].iloc[0]))
 else:
     print("ℹ️ Sin clave de Claude (.env): se salta la IA. Todo lo demás funciona igual.")
 """)
-md("### 3.4 Medir, no creer: ¿cuánto acierta cada método?")
+md("### 3.4 Medir, no creer: ¿cuánto acierta cada método?\n\nEl porcentaje de campos bien separados por las reglas y, con clave, por la IA:")
 py("""
-# comparar_metodos: el porcentaje de campos bien separados por las reglas y (con clave) por la IA
 aciertos = gt.comparar_metodos(muestra)
 print("Segundos por método:", aciertos.attrs["segundos"])
 aciertos
@@ -517,7 +564,6 @@ if gt.hay_clave_ia():
     lado_a_lado["IA"] = gt.estandarizar_direccion_ia(DIRECCION)
 else:
     print("ℹ️ Sin clave de Claude: solo reglas.")
-# Una columna por método, una fila por campo
 pd.DataFrame(lado_a_lado).loc[["calle_principal", "numero", "interseccion", "referencia",
                                "canton", "estado"]]
 """)
@@ -538,8 +584,9 @@ controlada a la más potente.
 3. **Decide:** si la similitud llega a 0,50, usa ese punto; si no, **"sin resultado"** con el
    motivo. Nunca el centro del cantón.
 """)
+ver_funcion("gt.geocodificar")
 py("""
-catalogo = gt.catalogo_geocodificacion(validados)   # una fila por cajero en verde
+catalogo = gt.catalogo_geocodificacion(validados)
 print(len(catalogo), "direcciones con punto confiable en el catálogo")
 gt.geocodificar(["Av. 10 de Agosto y Cuero y Caicedo", "Amazonas y Naciones Unidas",
                  "la casa de mi tía"], "Quito", catalogo=catalogo)[
@@ -551,20 +598,19 @@ md("""
 Se consultó una sola vez (15 cruces, una consulta por segundo, como pide su política) y se guardó,
 para que en clase no haga falta internet. Primero se pidió el **cruce**; después, **solo la calle**.
 """)
+md("Cuántos encontró y cuántos no, en cada intento:")
 py("""
-nominatim = gt.geocodificar_nominatim()      # lee los resultados guardados
-# Cuántos encontró y cuántos no, en cada intento (unstack = un intento por fila)
+nominatim = gt.geocodificar_nominatim()
 nominatim.groupby("intento")["resultado"].value_counts().unstack(fill_value=0)
 """)
+md("Con **solo la calle**: qué encontró y a cuántos metros quedó de la esquina real.")
 py("""
-# Con "solo la calle": qué encontró y a cuántos metros quedó de la esquina real
 nominatim[nominatim["intento"] == "solo la calle"][
     ["direccion", "direccion_encontrada", "distancia_al_real_m"]].sort_values("distancia_al_real_m")
 """)
 md("En el mapa: el cruce real (verde) y lo que respondió Nominatim (rojo).")
 py("""
 encontrados = nominatim[nominatim["intento"] == "solo la calle"].copy()
-# set_geometry("punto_real") = dibujar con la columna del cruce real
 reales = muestra.head(len(encontrados)).set_geometry("punto_real")
 mapa = reales.explore(color="#1a9850", marker_kwds={"radius": 7}, tiles="OpenStreetMap",
                       tooltip=["consulta"], name="cruce real")
@@ -579,30 +625,39 @@ geocodificación de Google. Necesita una clave propia en el archivo `.env`, en l
 `GOOGLE_MAPS_API_KEY`. Google da **10 000 consultas gratis al mes**, y esta celda usa 15. Sin clave,
 la celda se salta con un aviso. Los resultados solo se muestran; no se guardan, como piden los
 términos de Google.
+
+**Cómo lo hacemos:**
+
+1. **Leemos la clave** del archivo `.env`. Si no hay, avisamos y seguimos.
+2. **Preguntamos a Google** por cada uno de los 15 cruces, prefiriendo resultados del Ecuador.
+3. **Medimos en metros** cuánto quedó cada respuesta del cruce real.
+4. **Comparamos** la mediana de Google con la de Nominatim (solo la calle).
 """)
-py("""
+oculto("Google con su clave: 15 cruces y su distancia al real", """
 import os
 
 from dotenv import load_dotenv
 
-load_dotenv(geoia.RAIZ / ".env")                  # lee las claves del archivo .env
+# ── 1. La clave, del archivo .env ──
+load_dotenv(geoia.RAIZ / ".env")
 clave_google = os.getenv("GOOGLE_MAPS_API_KEY")
 if not clave_google:
     print("ℹ️ Sin GOOGLE_MAPS_API_KEY en .env: se salta Google. Todo lo demás funciona igual.")
 else:
     from geopy.geocoders import GoogleV3
 
+    # ── 2 y 3. Cada cruce a Google, y su distancia al real en metros ──
     google = GoogleV3(api_key=clave_google, timeout=10)
     cruces = muestra.head(15)
     filas = []
     for consulta, real in zip(cruces["consulta"], cruces["punto_real"]):
-        lugar = google.geocode(consulta, region="ec")   # region="ec" = preferir Ecuador
+        lugar = google.geocode(consulta, region="ec")
         if lugar is None:
             filas.append({"consulta": consulta, "distancia_al_real_m": None})
             continue
-        # Los dos puntos a metros (32717) para medir la distancia
         par = gpd.GeoSeries([real, shapely.Point(lugar.longitude, lugar.latitude)], crs=4326).to_crs(32717)
         filas.append({"consulta": consulta, "distancia_al_real_m": round(par.iloc[0].distance(par.iloc[1]))})
+    # ── 4. Google frente a Nominatim ──
     resultado_google = pd.DataFrame(filas)
     mediana_nominatim = encontrados["distancia_al_real_m"].median()
     print(f"Google encontró {resultado_google['distancia_al_real_m'].notna().sum()} de 15 cruces · "
@@ -640,66 +695,70 @@ DIRECCION = "Av. 9 de Octubre y Malecón"
 CANTON = "Guayaquil"            # el nombre del cantón
 
 # --- de aquí para abajo no hace falta cambiar nada ---
-import os
+comparar_tres_herramientas(DIRECCION, CANTON)
+""", ayuda=("comparar_tres_herramientas: catálogo local, Nominatim y Google", """
+def comparar_tres_herramientas(DIRECCION, CANTON):
+    \"\"\"Busca la dirección con las tres herramientas, mide la distancia entre ellas y las pone en un mapa.\"\"\"
+    import os
 
-from dotenv import load_dotenv
-from geopy.geocoders import GoogleV3, Nominatim
+    from dotenv import load_dotenv
+    from geopy.geocoders import GoogleV3, Nominatim
 
-load_dotenv(geoia.RAIZ / ".env")
-texto = f"{DIRECCION}, {CANTON}, Ecuador"
-puntos = []
+    load_dotenv(geoia.RAIZ / ".env")
+    texto = f"{DIRECCION}, {CANTON}, Ecuador"
+    puntos = []
 
-# 1. Catálogo local: los cajeros en verde
-del_catalogo = gt.geocodificar(DIRECCION, CANTON, catalogo=catalogo).iloc[0]
-if del_catalogo["resultado"] == "encontrado":
-    puntos.append({"herramienta": "catálogo local", "encontro": del_catalogo["direccion_encontrada"],
-                   "geometry": del_catalogo.geometry})
-else:
-    print("Catálogo local: sin resultado ·", del_catalogo["motivo"])
-
-# 2. Nominatim (OpenStreetMap), en vivo
-try:
-    nominatim_vivo = Nominatim(user_agent="curso-geoanalitica", timeout=10)
-    lugar = nominatim_vivo.geocode(texto, country_codes="ec")
-    # Si no entiende la esquina ("calle X y calle Y"), se busca solo la primera calle
-    if lugar is None and re.search(r"\\s+(y|esq\\.?|esquina)\\s+", DIRECCION, flags=re.I):
-        solo_calle = re.split(r"\\s+(?:y|esq\\.?|esquina)\\s+", DIRECCION, flags=re.I)[0]
-        print(f"Nominatim no entiende la esquina: se busca solo «{solo_calle}» (un punto cualquiera de la calle).")
-        time.sleep(1)                                   # su política: máximo una consulta por segundo
-        lugar = nominatim_vivo.geocode(f"{solo_calle}, {CANTON}, Ecuador", country_codes="ec")
-    if lugar:
-        puntos.append({"herramienta": "Nominatim", "encontro": lugar.address,
-                       "geometry": shapely.Point(lugar.longitude, lugar.latitude)})
+    # ── 1. Catálogo local: los cajeros en verde ──
+    del_catalogo = gt.geocodificar(DIRECCION, CANTON, catalogo=catalogo).iloc[0]
+    if del_catalogo["resultado"] == "encontrado":
+        puntos.append({"herramienta": "catálogo local", "encontro": del_catalogo["direccion_encontrada"],
+                       "geometry": del_catalogo.geometry})
     else:
-        print("Nominatim: sin resultado")
-except Exception as error:
-    print("Nominatim no respondió (¿sin internet?):", type(error).__name__)
+        print("Catálogo local: sin resultado ·", del_catalogo["motivo"])
 
-# 3. Google, solo con clave
-clave_google = os.getenv("GOOGLE_MAPS_API_KEY")
-if clave_google:
-    lugar = GoogleV3(api_key=clave_google, timeout=10).geocode(texto, region="ec")
-    if lugar:
-        puntos.append({"herramienta": "Google", "encontro": lugar.address,
-                       "geometry": shapely.Point(lugar.longitude, lugar.latitude)})
+    # ── 2. Nominatim en vivo; si no entiende la esquina, solo la primera calle (1 consulta por segundo) ──
+    try:
+        nominatim_vivo = Nominatim(user_agent="curso-geoanalitica", timeout=10)
+        lugar = nominatim_vivo.geocode(texto, country_codes="ec")
+        if lugar is None and re.search(r"\\s+(y|esq\\.?|esquina)\\s+", DIRECCION, flags=re.I):
+            solo_calle = re.split(r"\\s+(?:y|esq\\.?|esquina)\\s+", DIRECCION, flags=re.I)[0]
+            print(f"Nominatim no entiende la esquina: se busca solo «{solo_calle}» (un punto cualquiera de la calle).")
+            time.sleep(1)
+            lugar = nominatim_vivo.geocode(f"{solo_calle}, {CANTON}, Ecuador", country_codes="ec")
+        if lugar:
+            puntos.append({"herramienta": "Nominatim", "encontro": lugar.address,
+                           "geometry": shapely.Point(lugar.longitude, lugar.latitude)})
+        else:
+            print("Nominatim: sin resultado")
+    except Exception as error:
+        print("Nominatim no respondió (¿sin internet?):", type(error).__name__)
+
+    # ── 3. Google, solo con clave ──
+    clave_google = os.getenv("GOOGLE_MAPS_API_KEY")
+    if clave_google:
+        lugar = GoogleV3(api_key=clave_google, timeout=10).geocode(texto, region="ec")
+        if lugar:
+            puntos.append({"herramienta": "Google", "encontro": lugar.address,
+                           "geometry": shapely.Point(lugar.longitude, lugar.latitude)})
+        else:
+            print("Google: sin resultado")
     else:
-        print("Google: sin resultado")
-else:
-    print("ℹ️ Sin GOOGLE_MAPS_API_KEY en .env: se salta Google.")
+        print("ℹ️ Sin GOOGLE_MAPS_API_KEY en .env: se salta Google.")
 
-if puntos:
-    resultados = gpd.GeoDataFrame(puntos, crs=4326)
-    en_metros = resultados.to_crs(32717).geometry     # a metros, para medir distancias
-    # Cada par de herramientas, una sola vez (j empieza después de i)
-    for i in range(len(resultados)):
-        for j in range(i + 1, len(resultados)):
-            print(f"Distancia {resultados['herramienta'][i]} ↔ {resultados['herramienta'][j]}: "
-                  f"{en_metros.iloc[i].distance(en_metros.iloc[j]):,.0f} m".replace(",", " "))
-    display(resultados.drop(columns="geometry"))
-    display(resultados.explore(column="herramienta", cmap=["#1a9850", "#d73027", "#2c5d8a"][:len(resultados)],
-                               marker_kwds={"radius": 9}, tiles="OpenStreetMap",
-                               tooltip=["herramienta", "encontro"]))
-""")
+    # ── 4. Distancia entre cada par de herramientas, la tabla y el mapa ──
+    if puntos:
+        resultados = gpd.GeoDataFrame(puntos, crs=4326)
+        en_metros = resultados.to_crs(32717).geometry
+        for i in range(len(resultados)):
+            for j in range(i + 1, len(resultados)):
+                print(f"Distancia {resultados['herramienta'][i]} ↔ {resultados['herramienta'][j]}: "
+                      f"{en_metros.iloc[i].distance(en_metros.iloc[j]):,.0f} m".replace(",", " "))
+        display(resultados.drop(columns="geometry"))
+        display(resultados.explore(column="herramienta",
+                                   cmap=["#1a9850", "#d73027", "#2c5d8a"][:len(resultados)],
+                                   marker_kwds={"radius": 9}, tiles="OpenStreetMap",
+                                   tooltip=["herramienta", "encontro"]))
+"""))
 
 # ============================================================== §5
 md("""
@@ -709,41 +768,46 @@ md("""
 provincia o sin punto decimal. Los peldaños de la escalera de la presentación, en código.
 
 ### 5.1 Peldaño 1: ¿en Ecuador continental y en su provincia? Todos a la vez
+
+1. **¿En el rango continental?** Latitud y longitud entre los límites del continente.
+2. **A cada cajero, el polígono de la provincia que declara**, buscado por código.
+3. **Todos los puntos de una vez.**
+4. **¿Cada punto está en su polígono?** Todos a la vez, sin bucles.
 """)
 py("""
-print(gt.RANGO_CONTINENTAL)                     # los límites de latitud y longitud del continente
+print(gt.RANGO_CONTINENTAL)
 lat, lon = cajeros["latitud_leida"], cajeros["longitud_leida"]
-en_rango = lat.between(-5.016, 1.682) & lon.between(-81.084, -75.187)
-
-provincias = go._poligonos_provincias()                          # código → polígono
-# A cada cajero, el polígono de la provincia que declara (reindex = buscar por código)
-poligono_declarado = provincias.reindex(cajeros["codigo_provincia"]).to_numpy()
-puntos = shapely.points(lon.to_numpy(), lat.to_numpy())          # todos los puntos de una vez
-en_su_provincia = shapely.contains(poligono_declarado, puntos)   # todos a la vez, sin bucles
+en_rango = lat.between(-5.016, 1.682) & lon.between(-81.084, -75.187)                 # 1
+provincias = go._poligonos_provincias()
+poligono_declarado = provincias.reindex(cajeros["codigo_provincia"]).to_numpy()       # 2
+puntos = shapely.points(lon.to_numpy(), lat.to_numpy())                               # 3
+en_su_provincia = shapely.contains(poligono_declarado, puntos)                        # 4
 print(f"En rango: {en_rango.mean():.1%} · en su provincia declarada: {en_su_provincia.mean():.1%}")
 """)
-md("### 5.2 Peldaño 2: heredar de otro mes con la mediana, no con el promedio")
+md("### 5.2 Peldaño 2: heredar de otro mes con la mediana, no con el promedio\n\nTres meses bien y uno muy mal: el promedio se va hacia el valor malo; la mediana (el del medio), no.")
 py("""
 coordenadas = pd.Series([-0.2001, -0.2003, -0.2002, -2.19])   # tres meses bien y uno muy mal
-# El promedio se va hacia el valor malo; la mediana (el del medio) no
 print("Promedio:", round(coordenadas.mean(), 4), " · Mediana:", round(coordenadas.median(), 4))
 """)
 md("""
 ### 5.3 Peldaño 3: distancia al borde, en metros
 
 `shapely` mide en el plano: antes de medir se pasa a EPSG:32717.
+
+1. **Los que están en el país, pero no en su provincia.**
+2. **A metros:** sus puntos y el polígono de la provincia que declara cada uno.
+3. **La distancia** de cada punto a su provincia.
+4. **Cuántos caen en cada tramo** de distancia (100, 150, 200 m…).
 """)
 py("""
-# ~ = "no": los que están en el país pero NO en su provincia
-afuera = cajeros[(en_rango & ~en_su_provincia).to_numpy()].copy()
+afuera = cajeros[(en_rango & ~en_su_provincia).to_numpy()].copy()                         # 1
 puntos_m = gpd.GeoSeries(gpd.points_from_xy(afuera["longitud_leida"], afuera["latitud_leida"]),
-                         crs=4326).to_crs(32717).to_numpy()
+                         crs=4326).to_crs(32717).to_numpy()                               # 2
 provincias_m = gpd.GeoSeries(provincias, crs=4326).to_crs(32717)
 bordes_m = provincias_m.reindex(afuera["codigo_provincia"]).to_numpy()
-afuera["distancia_m"] = shapely.distance(bordes_m, puntos_m)       # en metros
+afuera["distancia_m"] = shapely.distance(bordes_m, puntos_m)                              # 3
 print(len(afuera), "puntos dentro del país pero fuera de su provincia declarada")
-# pd.cut = contar cuántos caen en cada tramo de distancia
-pd.cut(afuera["distancia_m"], [0, 100, 150, 200, 1_000, 10_000, np.inf]).value_counts().sort_index()
+pd.cut(afuera["distancia_m"], [0, 100, 150, 200, 1_000, 10_000, np.inf]).value_counts().sort_index()   # 4
 """)
 md("""
 ### 5.4 Peldaño 4: todas las versiones a la vez
@@ -752,7 +816,7 @@ Una latitud que perdió el punto decimal puede leerse de varias formas; se gener
 La regla de la longitud (−7X / −8X) **no sirve para Galápagos**.
 """)
 py("""
-gt.corregir_latitud(["-1226826", "-0.87346"])          # cada fila: las versiones posibles
+gt.corregir_latitud(["-1226826", "-0.87346"])          # cada fila: sus versiones posibles
 """)
 py("""
 gt.corregir_longitud(["-7.989504", "78.492602", "-90.31"])
@@ -770,30 +834,31 @@ md("""
    **naranja**; dos o más → **morado** (revisión).
 6. Nada funcionó → **rojo**.
 
-Todo para todos los puntos a la vez, sin bucles.
+Todo para todos los puntos a la vez, sin bucles. Lo cronometramos y vemos cuántos y qué porcentaje
+quedan de cada color:
 """)
+ver_funcion("gt.validar_coordenadas")
 py("""
-inicio = time.perf_counter()                     # el cronómetro
+inicio = time.perf_counter()
 semaforo = gt.validar_coordenadas(cajeros)
 print(f"{len(semaforo)} puntos validados en {time.perf_counter() - inicio:.1f} s")
-gt.resumen_semaforo(semaforo)                    # cuántos y qué porcentaje de cada color
+gt.resumen_semaforo(semaforo)
 """)
+md("El detalle: qué peldaño le dio su color a cada punto.")
 py("""
-semaforo["calidad"].value_counts()               # el detalle: qué peldaño le dio su color
+semaforo["calidad"].value_counts()
 """)
-md("Algunos ejemplos de cada peldaño:")
+md("Dos ejemplos de cada peldaño:")
 py("""
 columnas = ["provincia_escrita", "latitud_original", "longitud_original", "calidad",
             "version_elegida", "distancia_borde_m", "nota"]
-# Dos ejemplos de cada calidad, uno debajo del otro (concat)
 pd.concat([semaforo[semaforo["calidad"] == c].head(2) for c in
            ["baja", "media (herencia)", "media (distancia 100)", "ambigua", "sin corregir"]]
           )[columnas]
 """)
-md("### 5.6 Imputar al centroide: con marca, y fuera del análisis de puntos")
+md("### 5.6 Imputar al centroide: con marca, y fuera del análisis de puntos\n\nCon `imputar=True`, los que no se pudieron reparar van al centroide, marcados como *imputada*. `gt.puntos_para_analisis` deja solo los que se pueden usar: los imputados nunca entran.")
 py("""
 con_imputados = gt.validar_coordenadas(cajeros, imputar=True)
-# puntos_para_analisis = solo los que se pueden usar; los imputados nunca entran
 print("Imputados:", (con_imputados["calidad"] == "imputada").sum(),
       "· entran al análisis de puntos:", (gt.puntos_para_analisis(con_imputados)["calidad"]
                                           == "imputada").sum())
@@ -803,10 +868,10 @@ md("""
 
 La misma unión espacial del módulo 02 (§4.2): a cada punto confiable, el subcircuito donde **cae**.
 """)
+ver_funcion("gt.asignar_subcircuito")
 py("""
-validados = gt.asignar_subcircuito(semaforo)     # gpd.sjoin(..., predicate="within") por dentro
+validados = gt.asignar_subcircuito(semaforo)
 confiables = gt.puntos_para_analisis(validados)
-# notna().mean() = la proporción que sí tiene subcircuito
 print(f"{confiables['codigo_subcircuito'].notna().mean():.1%} de los puntos confiables tienen subcircuito")
 """)
 md("### 5.8 ④ El resultado: el semáforo en el mapa, Guayas en abril")
@@ -860,13 +925,13 @@ Para unir por código hay que traducir cada nombre al código oficial. La funci�
    muchas "San José"); el subcircuito, dentro de su cantón y, si no, dentro de su provincia.
 4. **Informa** por nivel cuántos quedaron sin código, cuántos decían "S/D" y qué nombres no cruzaron.
 
-El reporte, con los datos tal como vienen:
+El reporte, con los datos tal como vienen (el Excel leído con las tildes reparadas, todavía sin
+códigos), una fila por nivel:
 """)
+ver_funcion("go.homologar_pertenencia")
 py("""
-# _leer_delitos_ecu = el Excel leído, con las tildes reparadas, todavía sin códigos
 tabla_leida = go._leer_delitos_ecu()
-_, reporte = go.homologar_pertenencia(tabla_leida)        # devuelve (tabla, reporte)
-# El reporte es un diccionario por nivel; .T = una fila por nivel
+_, reporte = go.homologar_pertenencia(tabla_leida)
 pd.DataFrame(reporte).T[["total", "sin_codigo", "sin_dato", "porcentaje_con_codigo"]]
 """)
 md("Los nombres de parroquia que **no** cruzaron con la tabla del INEC, y cuántos incidentes tienen:")
@@ -883,10 +948,13 @@ nivel de arriba.
 Es el **peldaño 4** del semáforo (§5.4), con menos cuidados: para cada coordenada se probó dividir
 entre 1, 10, 100… (20 versiones) y se quedó con la **primera** longitud dentro del país y la
 **primera** latitud que cae en la provincia declarada.
+
+`gt.explicar_reparacion()` repite la misma reparación, paso a paso, y guarda el divisor que se usó en
+cada coordenada:
 """)
+ver_funcion("go.reparar_coordenadas", "gt.explicar_reparacion")
 py("""
-caja = gt.explicar_reparacion()          # la misma reparación, paso a paso, con sus divisores
-# :.2% = como porcentaje con dos decimales
+caja = gt.explicar_reparacion()
 print(f"Reparadas: {(caja['estado_coordenadas'] == 'reparada').mean():.2%} "
       "(el mismo resultado del módulo 02)")
 caja[["provincia", "latitud_original", "longitud_original", "divisor_longitud",
@@ -901,31 +969,36 @@ md("""
 avisa cuando hay **más de una** versión en la provincia:
 """)
 py("""
-ambiguos = caja[caja["seria_ambiguo"]]       # más de una versión caía en su provincia
+ambiguos = caja[caja["seria_ambiguo"]]
 print(len(ambiguos), "incidentes reparados tenían más de una versión en su provincia")
 ambiguos["provincia"].value_counts().head()
 """)
 md("""
 ### 6.3 Incidentes sin subcircuito: se recuperan por ubicación
 
-En Quito, miles de incidentes declaran el subcircuito como **"S/D"** (sin dato). Su punto, en
-cambio, sí cae dentro de algún subcircuito: una unión espacial los asigna.
+**Cómo viene:** en Quito, miles de incidentes declaran el subcircuito como **"S/D"** (sin dato).
+**Qué queremos:** asignarles el subcircuito donde cae su punto.
+
+1. **Contamos por qué** no tienen subcircuito: "S/D" en la base o un nombre que no cruza.
+2. **A los que tienen la coordenada reparada,** el subcircuito donde cae su punto: la unión espacial
+   del módulo 02 (§4.2), con los subcircuitos de los distritos de Quito (por código, no por nombre).
 """)
 py("""
 incidentes = go.cargar_incidentes()
 quito = incidentes[incidentes["codigo_canton"] == "1701"]
 sin_sub = quito["codigo_subcircuito"].isna()
-# np.where(condición, si sí, si no): el motivo de no tener subcircuito
-motivo = np.where(quito["subcircuito"].str.upper().eq("S/D"), "S/D en la base", "nombre que no cruza")
-display(pd.Series(motivo[sin_sub.to_numpy()]).value_counts().rename("incidentes de Quito").to_frame())
-
-distritos_quito = [f"17D0{i}" for i in range(1, 10)]          # por código, no por nombre
+motivo = np.where(quito["subcircuito"].str.upper().eq("S/D"), "S/D en la base", "nombre que no cruza")   # 1
+pd.Series(motivo[sin_sub.to_numpy()]).value_counts().rename("incidentes de Quito").to_frame()
+""")
+oculto("los subcircuitos de Quito y los incidentes sin subcircuito con punto reparado", """
+distritos_quito = [f"17D0{i}" for i in range(1, 10)]
 subcircuitos_quito = go.cargar_subcircuitos().query("codigo_distrito in @distritos_quito")
 sin_dato = quito[sin_sub & (quito["estado_coordenadas"] == "reparada")]
-# La unión espacial: a cada incidente sin subcircuito, el subcircuito donde cae
+""")
+py("""
 recuperados = gpd.sjoin(sin_dato[["delito", "geometry"]],
                         subcircuitos_quito[["codigo_subcircuito", "subcircuito", "geometry"]],
-                        predicate="within")
+                        predicate="within")                                                  # 2
 print(f"De {len(sin_dato)} incidentes sin subcircuito, {len(recuperados)} caen dentro de uno.")
 recuperados["subcircuito"].value_counts().head()
 """)
@@ -933,13 +1006,13 @@ md("""
 ### 6.4 Las parroquias donde la pertenencia y la ubicación no coinciden
 
 En el módulo 02 (§4.2) vimos que los dos coropléticos se parecen. Aquí miramos solo las parroquias
-donde **no** coinciden: ahí están los puntos mal reparados o los nombres mal escritos.
+donde **no** coinciden (de la mayor diferencia a la menor): ahí están los puntos mal reparados o los
+nombres mal escritos.
 """)
 py("""
 conteos = go.comparar_conteos("1701")
 conteos["diferencia"] = conteos["por_ubicacion"] - conteos["por_pertenencia"]
 print(f"Parroquias de Quito donde los dos conteos coinciden: {conteos.attrs['porcentaje_coinciden']} %")
-# ~ = "no": las que no coinciden, de la mayor diferencia (en valor absoluto) a la menor
 conteos[~conteos["coinciden"]].sort_values("diferencia", key=abs, ascending=False).head(8)
 """)
 manos_a_la_obra("la caja negra en su parroquia", """
@@ -965,16 +1038,20 @@ la parroquia que declaran.
 PARROQUIA = "IÑAQUITO"   # por ejemplo "CHILLOGALLO", "COTOCOLLAO", "LA MAGDALENA"
 
 # --- de aquí para abajo no hace falta cambiar nada ---
+# 1 · Cuántos incidentes usó cada divisor · 2 · el mapa de la parroquia con sus puntos
 zona = caja[caja["parroquia"].str.upper().eq(PARROQUIA) & caja["latitud"].notna()]
 display(zona["divisor_latitud"].value_counts().rename("incidentes").to_frame())
-puntos = gpd.GeoDataFrame(zona, geometry=gpd.points_from_xy(zona["longitud"], zona["latitud"]),
-                          crs=4326)
-# El borde de la parroquia (en azul, casi transparente) y encima los puntos por divisor
-limite = gi.cargar_limites("parroquias").query("codigo_parroquia in @zona.codigo_parroquia")
-mapa = limite.explore(color="#2c5d8a", style_kwds={"fillOpacity": 0.05}, tiles="OpenStreetMap")
-puntos.head(2000).explore(m=mapa, column="divisor_latitud", categorical=True,
-                          marker_kwds={"radius": 3}, tooltip=["delito", "divisor_latitud"])
-""")
+mapa_de_divisores(zona)
+""", ayuda=("mapa_de_divisores: el borde de la parroquia y los puntos por divisor", """
+def mapa_de_divisores(zona):
+    \"\"\"El borde de la parroquia en azul y encima hasta 2 000 puntos, un color por divisor.\"\"\"
+    puntos = gpd.GeoDataFrame(zona, geometry=gpd.points_from_xy(zona["longitud"], zona["latitud"]),
+                              crs=4326)
+    limite = gi.cargar_limites("parroquias").query("codigo_parroquia in @zona.codigo_parroquia")
+    mapa = limite.explore(color="#2c5d8a", style_kwds={"fillOpacity": 0.05}, tiles="OpenStreetMap")
+    return puntos.head(2000).explore(m=mapa, column="divisor_latitud", categorical=True,
+                                     marker_kwds={"radius": 3}, tooltip=["delito", "divisor_latitud"])
+"""))
 
 # ============================================================== §7 · Taller
 md("""
@@ -1051,12 +1128,14 @@ else:
 md("""
 ## 8. Comprobación con `geoia`
 
-Las funciones escritas en clase deben dar lo mismo que la versión oficial del paquete.
+Las funciones escritas en clase deben dar lo mismo que la versión oficial del paquete. Se comparan
+cinco: convertir coordenadas (§1.2), limpiar direcciones (§2.1), las palabras útiles (§2.2), la escala
+de similitud (§2.4) y el punto en su provincia (§5.1). Si alguna no coincide, el cuaderno se detiene
+y dice cuál.
 """)
-py("""
+oculto("comparar lo de clase con lo oficial", """
 direcciones = ["Av. Amazonas N36-152 y NNUU, s/n", "Rumiñahui S/N", "amazonas  y colón"]
 comprobaciones = {
-    # array_equal(..., equal_nan=True) = iguales, contando los vacíos como iguales
     "convertir coordenadas": np.array_equal(
         convertir_coordenada_clase(crudo["Latitud"]).to_numpy(dtype=float),
         gt.convertir_coordenada(crudo["Latitud"]).to_numpy(dtype=float), equal_nan=True),
@@ -1069,7 +1148,7 @@ comprobaciones = {
         == (semaforo["paso"] == 2).sum(),
 }
 for nombre, igual in comprobaciones.items():
-    assert igual, nombre                         # si no son iguales, se detiene con el nombre
+    assert igual, nombre
     print(f"✔ {nombre}: igual a la versión oficial")
 """)
 md("""

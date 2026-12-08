@@ -24,9 +24,27 @@ def py(codigo):
     celdas.append(nbf.v4.new_code_cell(codigo.strip("\n")))
 
 
-def manos_a_la_obra(titulo, consigna, codigo):
-    """Ejercicio para casa: la celda funciona tal como viene; se cambian los valores en MAYÚSCULAS."""
+def oculto(titulo, codigo):
+    """Nivel 3: la celda se ejecuta, pero su código queda plegado; se abre con un clic."""
+    celda = nbf.v4.new_code_cell(f"# 🔧 Por dentro: {titulo}\n" + codigo.strip("\n"))
+    celda.metadata["jupyter"] = {"source_hidden": True}
+    celdas.append(celda)
+
+
+def ver_funcion(*funciones):
+    """Aviso para las funciones principales: quien quiera, ve su código; quien no, sigue."""
+    lista = " · ".join(f"`ver_codigo({f})`" for f in funciones)
+    md(f"> 🔎 **Ver la función:** escriba {lista} en una celda nueva.")
+
+
+def manos_a_la_obra(titulo, consigna, codigo, ayuda=None):
+    """Ejercicio para casa: la celda funciona tal como viene; se cambian los valores en MAYÚSCULAS.
+
+    ayuda: (título, código) de una función auxiliar que queda plegada antes del ejercicio.
+    """
     md(f"### ✏️ Manos a la obra (en casa): {titulo}\n\n{consigna.strip()}")
+    if ayuda:
+        oculto(*ayuda)
     py(codigo)
 
 
@@ -54,6 +72,15 @@ la presentación; aquí está el código.
 | 9 | Lo que corregimos del script de R | — |
 | 10 | Taller: ¿se agrupan los delitos de verdad? | 🧩 Taller con revisión automática |
 
+### Cómo leer este cuaderno
+
+- **Primero el resumen, después el código.** Antes de cada celda se dice qué queremos lograr. Si hay
+  varios problemas, van numerados y cada línea del código lleva su número (`# 1`, `# 2`…).
+- **🔧 Celdas plegadas.** Cuando el código es largo (gráficos, mapas con varias capas), la celda se
+  ejecuta igual, pero el código queda escondido: se abre con un clic en la barra de la celda.
+- **🔎 Ver la función.** Las funciones principales del curso traen el aviso; `ver_codigo(...)` muestra
+  su código, con colores, para quien quiera adentrarse.
+
 **Los datos:** incidentes **simulados** (módulo 02), con la población del **Censo 2022** del INEC por
 parroquia, para aprender el método sin riesgos. Y datos **reales**: la densidad de población de
 Quito (módulo 06) y, en el §6, las **3,6 millones de emergencias que atendió el ECU 911 en 2022**
@@ -79,11 +106,21 @@ md("""
 | `geopandas` / `folium` | Tablas con geometría y mapas interactivos | Todos los mapas |
 | `geoia.estadistica` (`ge`) | Las funciones oficiales del módulo | `ge.moran_global(...)`, `ge.lisa(...)` |
 """)
+md("""
+**Qué hace la celda de abajo**
+
+1. Trae las librerías de la tabla.
+2. Oculta los avisos técnicos y muestra los números completos (sin `e+`).
+3. Prepara `ver_codigo(...)`, que muestra con colores el código de cualquier función del curso.
+4. Revisa que esté la carpeta Data Points; si falta, se detiene con un mensaje claro.
+""")
 py("""
 import time
 import warnings
 
+import matplotlib.pyplot as plt
 import pandas as pd
+from IPython.display import display
 from streamlit.testing.v1 import AppTest
 
 from geoia import RAIZ
@@ -92,9 +129,20 @@ from geoia import estadistica as ge
 from geoia import operaciones as go
 from geoia.tools import HERRAMIENTAS_ESTADISTICA
 
+# 2 · Sin avisos técnicos y con números completos
 warnings.filterwarnings("ignore")
-# Números completos, sin notación científica: -7.85e+13 se ve como -78549370000000
 pd.set_option("display.float_format", lambda x: f"{x:.6f}".rstrip("0").rstrip("."))
+
+
+# Ver el código de una función del curso, con colores
+def ver_codigo(funcion):
+    import inspect
+    from IPython.display import Markdown
+    salto = chr(10)
+    return Markdown("```python" + salto + inspect.getsource(funcion) + salto + "```")
+
+
+# 4 · Los incidentes no son públicos: sin Data Points no se puede seguir
 if not (go.CARPETA_DATA_POINTS / "Delitos ECU.xlsx").exists():
     raise SystemExit("Descargue Data Points desde el enlace de datos/LEEME.md y póngala en "
                      "datos/publicos/Data Points/")
@@ -109,15 +157,14 @@ md("""
 
 Una malla de 10 × 10 celdas (no es un lugar real) con tres patrones simulados. El I de Moran (§3)
 dice si los vecinos se parecen: positivo si se agrupan, negativo si alternan, cerca de 0 si es azar.
+Una fila por patrón con su I y, abajo, los tres dibujos:
 """)
 py("""
 patrones = {patron: ge.malla_ejemplo(patron) for patron in ("agrupado", "ajedrez", "azar")}
 pd.DataFrame([{"patrón": nombre, "I de Moran": ge.moran_global(malla, "valor", "torre")["I"]}
               for nombre, malla in patrones.items()])
 """)
-py("""
-import matplotlib.pyplot as plt
-
+oculto("las tres mallas, una al lado de la otra", """
 figura, ejes = plt.subplots(1, 3, figsize=(12, 4))
 for eje, (nombre, malla) in zip(ejes, patrones.items()):
     malla.plot(column="valor", cmap="RdYlBu_r", ax=eje)
@@ -128,7 +175,7 @@ md("""
 ### 1.2 Un dato real: la densidad de población de Quito
 
 Mismo fenómeno, dos escalas: por **sector censal** (4 758) y por **zona censal** (504). La escala se
-elige y se dice.
+elige y se dice. Para cada escala: cuántas zonas hay y su I de Moran; abajo, el mapa por zona.
 """)
 py("""
 pd.DataFrame([{"escala": nivel, "zonas": len(datos := ge.densidad_quito(nivel)),
@@ -162,7 +209,8 @@ md("""
 
 ### 2.1 En la malla: torre, alfil y reina
 
-La celda del centro (4) y la de una esquina (0) en una malla de 3 × 3:
+La celda del centro (4) y la de una esquina (0) en una malla de 3 × 3: para cada criterio, cuántos
+vecinos tiene cada una.
 """)
 py("""
 malla = ge.malla_ejemplo(lado=3)
@@ -175,15 +223,17 @@ md("""
 ### 2.2 En las parroquias: la tasa de incidentes
 
 Primero, la **tasa** por 100 000 habitantes por parroquia (población del Censo 2022). Galápagos
-queda fuera: no tiene vecinos por contigüidad.
+queda fuera: no tiene vecinos por contigüidad. Lo cronometramos y vemos las cinco parroquias con la
+tasa más alta:
 """)
+ver_funcion("ge.tasa_por_parroquia")
 py("""
 inicio = time.perf_counter()
 zonas = ge.tasa_por_parroquia()
 print(f"{len(zonas)} parroquias en {time.perf_counter() - inicio:.1f} s · sin unir: {zonas.attrs['sin_unir']}")
 zonas.sort_values("tasa", ascending=False).head()
 """)
-md("### 2.3 Cinco criterios, cinco historias")
+md("### 2.3 Cinco criterios, cinco historias\n\nPara cada criterio: cuántos vecinos tiene una parroquia en promedio, el mínimo, el máximo y cuántas quedan sin vecinos (islas).")
 py("""
 ge.comparar_criterios(zonas)
 """)
@@ -215,7 +265,10 @@ md("""
 ## 3. El I de Moran: ¿los vecinos se parecen?
 
 ### 3.1 La tasa de todos los incidentes
+
+El I, su p-valor y una frase que lo explica:
 """)
+ver_funcion("ge.moran_global")
 py("""
 resultado = ge.moran_global()
 print(resultado["interpretacion"])
@@ -224,7 +277,8 @@ resultado
 md("""
 ### 3.2 Tasa, no conteo
 
-El script de R aplicaba Moran a **conteos**. Con conteos, Moran mide dónde vive la gente:
+El script de R aplicaba Moran a **conteos**. Con conteos, Moran mide dónde vive la gente. La misma
+prueba, con la tasa y con el conteo:
 """)
 py("""
 pd.DataFrame([{"variable": v, "I de Moran": ge.moran_global(variable=v)["I"],
@@ -256,7 +310,11 @@ md("""
 ## 4. Zonas calientes: LISA y Getis-Ord
 
 ### 4.1 LISA: los cuatro grupos
+
+Una prueba por parroquia. La cronometramos, vemos cuántas parroquias caen en cada grupo y, abajo, el
+mapa:
 """)
+ver_funcion("ge.lisa")
 py("""
 inicio = time.perf_counter()
 locales = ge.lisa()
@@ -270,7 +328,8 @@ md("""
 ### 4.2 Muchas pruebas a la vez: la tasa de falsos descubrimientos
 
 Se hizo **una prueba por parroquia**. Al 5 %, unas 50 de 1 000 salen "significativas" por puro
-azar. La corrección por **tasa de falsos descubrimientos** exige más:
+azar. La corrección por **tasa de falsos descubrimientos** exige más. Cuántas son significativas sin
+corregir y corregidas, y los grupos que quedan:
 """)
 py("""
 corregido = ge.lisa(corregir=True)
@@ -283,7 +342,10 @@ Por eso usamos **9 999 permutaciones**: con 999, el p más chico posible es 0,00
 deja ninguna parroquia.
 
 ### 4.3 Getis-Ord Gi*: calientes y frías
+
+Cuántas parroquias calientes y frías, y el mapa:
 """)
+ver_funcion("ge.getis_ord")
 py("""
 getis = ge.getis_ord()
 display(getis.attrs["conteo"])
@@ -316,8 +378,10 @@ md("""
 ## 5. Grupos de puntos con HDBSCAN
 
 Sin agregar por zonas: los incidentes de **Quito urbano**, en metros (EPSG:32717). HDBSCAN decide
-cuántos grupos hay y deja fuera el **ruido** (grupo -1).
+cuántos grupos hay y deja fuera el **ruido** (grupo -1). Cronometramos, vemos el resumen de los
+grupos más grandes y, abajo, el mapa:
 """)
+ver_funcion("ge.clusters_puntos")
 py("""
 inicio = time.perf_counter()
 puntos = ge.clusters_puntos(tamano_minimo=100)
@@ -365,7 +429,11 @@ parroquia donde se generaron, no delitos denunciados. Dependen de quién llama, 
 dónde pasa la gente (no solo de dónde vive).
 
 ### 6.1 Lo que trae la base
+
+Cuántas emergencias hubo en 2022 y cuántas de cada servicio; abajo, qué incluye cada categoría que
+usaremos:
 """)
+ver_funcion("ge.cargar_emergencias_ecu911")
 py("""
 emergencias = ge.cargar_emergencias_ecu911()
 print(f"{emergencias['emergencias'].sum():,} emergencias en 2022".replace(",", " "))
@@ -378,20 +446,32 @@ md("""
 ### 6.2 ¿Se agrupan? Moran con datos reales
 
 La tasa es por **1 000 habitantes** (las emergencias son muchas más que los incidentes simulados).
+Para cada categoría:
+
+1. **La tasa por parroquia.**
+2. **El I de Moran** y su p-valor.
+3. **Una tabla,** de la categoría más agrupada a la menos.
 """)
 py("""
 inicio = time.perf_counter()
-reales = pd.DataFrame([{"categoría": c, "emergencias": int(z["emergencias"].sum()),
-                        **{k: v for k, v in ge.moran_global(z, "tasa").items() if k in ("I", "p_valor")}}
-                       for c in ge.CATEGORIAS_ECU911 for z in [ge.tasa_ecu911(c)]])
+filas = []
+for categoria in ge.CATEGORIAS_ECU911:
+    tasas = ge.tasa_ecu911(categoria)                                              # 1
+    prueba = ge.moran_global(tasas, "tasa")                                        # 2
+    filas.append({"categoría": categoria, "emergencias": int(tasas["emergencias"].sum()),
+                  "I": prueba["I"], "p_valor": prueba["p_valor"]})
 print(f"{time.perf_counter() - inicio:.0f} s")
-reales.sort_values("I", ascending=False)
+reales = pd.DataFrame(filas).sort_values("I", ascending=False)                     # 3
+reales
 """)
 md("""
 **Lea la tabla:** todas las categorías se agrupan (p = 0,001), pero no por igual. La **violencia
 intrafamiliar y contra la mujer** es la más agrupada: no está repartida al azar en el territorio.
 
 ### 6.3 ¿Dónde? Las zonas calientes de la violencia reportada
+
+LISA sobre la tasa de violencia: cuántas parroquias en cada grupo, en qué provincias están las
+calientes (Alto-Alto) y el mapa.
 """)
 py("""
 violencia = ge.lisa(ge.tasa_ecu911("violencia"), "tasa")
@@ -403,7 +483,8 @@ ge.mapa_local(violencia)
 md("""
 ### 6.4 Simulado frente a real
 
-Con el mismo método, ¿el robo simulado del curso se parece al robo real?
+Con el mismo método, ¿el robo simulado del curso se parece al robo real? La tabla pone lado a lado
+el resultado con los dos datos:
 """)
 py("""
 ge.comparar_simulado_real("robos")
@@ -449,7 +530,7 @@ md("""
 ## 7. El agente gana un especialista
 
 El equipo suma un tercer especialista, **estadística espacial**, con 3 herramientas de solo
-lectura. El coordinador no se reescribe.
+lectura. El coordinador no se reescribe. Los especialistas del registro y las herramientas nuevas:
 """)
 py("""
 for nombre in ga.ESPECIALISTAS:
@@ -457,8 +538,15 @@ for nombre in ga.ESPECIALISTAS:
 for herramienta in HERRAMIENTAS_ESTADISTICA:
     print(f"🧰 {herramienta.name}: {herramienta.description.splitlines()[0]}")
 """)
-md("Sin clave, un modelo de ensayo deja ver la delegación:")
-py("""
+md("""
+Sin clave, un modelo de ensayo deja ver la delegación:
+
+1. **Quién pregunta:** la persona le pregunta al coordinador si los robos se agrupan.
+2. **A quién se la pasa:** al especialista **estadística espacial**.
+3. **Qué herramienta usa:** `moran_global`, con el tipo de delito.
+4. **Qué devuelve:** el resumen de la prueba, que el coordinador convierte en respuesta.
+""")
+oculto("el equipo con los dos guiones del modelo de ensayo", """
 pregunta = "¿Los robos a personas se agrupan en parroquias vecinas?"
 equipo = ga.crear_coordinador(
     ga.ModeloEnsayo.con_guion([("herramienta", "estadistica_espacial", {"pregunta": pregunta}),
@@ -466,6 +554,8 @@ equipo = ga.crear_coordinador(
     modelo_especialista=ga.ModeloEnsayo.con_guion([
         ("herramienta", "moran_global", {"tipo_delito": "ROBO A PERSONAS"}),
         ("responder", "Listo.")]))
+""")
+py("""
 respuesta = ga.preguntar(equipo, pregunta, ga.nueva_conversacion(), registrar=False)
 for llamada in respuesta.llamadas:
     print(f"{llamada.especialista} → {llamada.herramienta}:\\n{llamada.resumen}")
@@ -476,7 +566,7 @@ md("""
 ## 8. La página del tablero
 
 La página **07 · Estadística espacial** (sección Análisis) tiene tres pestañas: Moran, LISA y
-Getis-Ord, y HDBSCAN. Aquí la abrimos con AppTest:
+Getis-Ord, y HDBSCAN. Aquí la abrimos con AppTest y vemos los indicadores que dibuja:
 """)
 py("""
 pagina = AppTest.from_file(str(RAIZ / "app" / "pages" / "07_estadistica.py"), default_timeout=300).run()
@@ -496,7 +586,8 @@ md("""
 | Variable | Conteos de delitos | **Tasas** por 100 000 habitantes (§3.2) |
 | Paquetes | `sp`, `rgdal`, `+init=epsg` | Obsoletos; aquí `libpysal` y `esda` |
 
-La diferencia de k vecinos frente a la torre, en una malla y en las parroquias:
+La diferencia de k vecinos frente a la torre, en las parroquias: cuántos vecinos en promedio, el
+mínimo y el máximo con cada criterio.
 """)
 py("""
 _, torre = ge.pesos_espaciales(zonas, "torre")
