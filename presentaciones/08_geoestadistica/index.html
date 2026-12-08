@@ -777,7 +777,7 @@
   </table>
   <div class="dos" style="margin-top:0.5em">
     <div class="caja"><h3>¿Por qué la pepita es cero?</h3><p>Las estaciones están separadas por kilómetros: no hay pares lo bastante cerca para ver el error de medición. La pepita existe, pero no la vemos.</p></div>
-    <div class="caja bien"><h3>El modelo importa poco</h3><p>Esférico y gaussiano cuentan la misma historia. El esférico ajusta mejor y es el del script de R. Las distancias, siempre en metros (EPSG:32717).</p></div>
+    <div class="caja bien"><h3>El modelo importa poco</h3><p>Esférico y gaussiano cuentan la misma historia. El esférico ajusta mejor. Las distancias, siempre en metros (EPSG:32717).</p></div>
   </div>
   <p class="fuente">Fuente: INAMHI, normal 1981–2010 (CC-BY). Cálculo con scikit-gstat 1.0.27.</p>
   <aside class="notes">La meseta de unos 800 000 mm² equivale a una desviación de unos 890 mm: la variación total de la lluvia del país. El ajuste no es lineal: hay que darle valores iniciales, como en el script con vgm(1, "Sph", 700, 1).</aside>
@@ -799,7 +799,7 @@
   </div>
   <p class="intro" style="margin-top:0.4em">En la EPN: <b>1 165 mm al año, más o menos 196 mm</b> (entre 780 y 1 549 con 95 % de confianza). La estación más cercana, Quito-Iñaquito, a 3,6 km, midió 1 099 mm.</p>
   <p class="fuente">En Python: <code>pykrige.OrdinaryKriging</code> en modo puntos, coordenadas en EPSG:32717.</p>
-  <aside class="notes">El script de R lo decía bien: "la varianza tiene que ser mínima donde tenemos información". El mapa de incertidumbre dice dónde falta una estación: para un gerente del INAMHI, es el mapa de dónde invertir.</aside>
+  <aside class="notes">La idea clave: la varianza es mínima donde tenemos información. El mapa de incertidumbre dice dónde falta una estación: para un gerente del INAMHI, es el mapa de dónde invertir.</aside>
 </section>
 
 <!-- ================================================================== 10 · VALIDACIÓN CRUZADA -->
@@ -820,7 +820,7 @@
     <tr><td>Promedio nacional</td><td>617 mm</td></tr>
   </table>
   <p class="frase">El kriging gana al método ingenuo. Sin validar, el mapa es solo bonito.</p>
-  <aside class="notes">5 s para las 312 estaciones. El script de R lo dejó como pendiente ("existe una forma más precisa... cross validation"): aquí se hace. Siempre comparar con un método ingenuo; ganarle al promedio es fácil.</aside>
+  <aside class="notes">5 s para las 312 estaciones. La validación cruzada no se deja para después: aquí se hace. Siempre comparar con un método ingenuo; ganarle al promedio es fácil.</aside>
 </section>
 
 <!-- ================================================================== 11 · AL CUADERNO §3–§4 -->
@@ -902,7 +902,7 @@
     <div class="caja bien"><h3>Cuando hay una variable que explica</h3><p>La altura manda: los modelos que la usan bajan el error <b>a menos de la mitad</b>.</p></div>
   </div>
   <p class="gancho">"Es trabajo en equipo: la regresión hace lo grueso y el kriging los acabados."</p>
-  <aside class="notes">Validación cruzada de 10 grupos al azar, la misma para todos. Mañana (módulo 09) la validación espacial da la nota honesta, Optuna afina a todos y SHAP explica a los árboles. La regresión kriging es la idea que el script de R intuía al comparar variogramas con ~ dist: Hengl (2009).</aside>
+  <aside class="notes">Validación cruzada de 10 grupos al azar, la misma para todos. Mañana (módulo 09) la validación espacial da la nota honesta, Optuna afina a todos y SHAP explica a los árboles. La regresión kriging: si una variable explica parte de la variación, el variograma de los residuos baja. Hengl (2009).</aside>
 </section>
 
 <!-- ================================================================== 15 · EL DATO REAL FRENTE AL MODELO GLOBAL -->
@@ -966,7 +966,7 @@
 
 <!-- ================================================================== 18 · AGENTE Y CORRECCIONES -->
 <section>
-  <div class="cabecera"><span class="chip e2">Agente</span><span class="donde">El agente, el tablero y el script de R</span><span class="cuaderno">📓 Cuaderno §10–§12</span></div>
+  <div class="cabecera"><span class="chip e2">Agente</span><span class="donde">El agente, el tablero y errores frecuentes</span><span class="cuaderno">📓 Cuaderno §10–§12</span></div>
   <h2>El equipo suma un cuarto especialista</h2>
   <div class="dos">
     <div>
@@ -974,17 +974,17 @@
       <div class="caja"><h3>Página 08 del tablero</h3><p>Zona, variable y modelo; pestañas variograma, kriging e incertidumbre, un punto, machine learning y el dato real.</p></div>
     </div>
     <table class="compacta">
-      <tr><th>El script de R</th><th>En el curso</th></tr>
+      <tr><th>Error frecuente</th><th>Lo correcto</th></tr>
       <tr><td>Pepita = lo que pasa después del rango</td><td>Es la variación a distancia casi cero</td></tr>
-      <tr><td><code>~ x + y</code> "ordinary kriging"</td><td>Es kriging universal</td></tr>
-      <tr><td><code>dist</code> "euclidiana"</td><td>Es la distancia al río</td></tr>
-      <tr><td>Código <code>"Exp"</code>, resultado de <code>Sph</code></td><td>Se comparan los tres modelos</td></tr>
+      <tr><td>Tendencia en x e y llamada "ordinario"</td><td>Es kriging universal</td></tr>
+      <tr><td><code>dist</code> (<i>meuse</i>) como distancia entre puntos</td><td>Es la distancia al río</td></tr>
+      <tr><td>Ajustar un modelo y reportar otro</td><td>Se comparan los tres modelos</td></tr>
       <tr><td>Validación cruzada pendiente</td><td>Hecha (§4.4)</td></tr>
-      <tr><td>epsg:28992 "de Bélgica"</td><td>Es de los Países Bajos</td></tr>
+      <tr><td>EPSG copiado de otro país</td><td>El de la zona: 32717</td></tr>
     </table>
   </div>
   <p class="frase">El coordinador no se reescribe: el especialista se agrega al registro.</p>
-  <aside class="notes">Cuatro especialistas: datos y mapas (11 herramientas), accesibilidad (4), estadística espacial (3) y geoestadística (4). El agente único ve las 22. Más correcciones en el cuaderno §10: rworldxtra no hace kriging (son mapas del mundo); sp y +init=epsg son obsoletos.</aside>
+  <aside class="notes">Cuatro especialistas: datos y mapas (11 herramientas), accesibilidad (4), estadística espacial (3) y geoestadística (4). El agente único ve las 22.</aside>
 </section>
 
 <!-- ================================================================== 19 · AL CUADERNO §5–§13 -->
@@ -995,7 +995,7 @@
   <div class="ruta-nb">
     <div><b>§5–§7</b>Variables espaciales; random forest, XGBoost y procesos gaussianos; la gran comparación</div>
     <div><b>§8</b>NASA POWER en el país y CHIRPS en Quito</div>
-    <div><b>§9–§12</b>Cuándo no krigear, el especialista, el tablero y el script de R</div>
+    <div><b>§9–§12</b>Cuándo no krigear, el especialista, el tablero y los errores frecuentes</div>
     <div><b>§13</b>🧩 Taller (en casa): ¿cuánto llueve donde no hay estación?</div>
   </div>
   <span class="vuelta">Volvemos a la presentación en la lámina 20 · Cierre</span>
@@ -1027,7 +1027,7 @@
     <tr><td>7–10</td><td>Variograma, kriging y validación cruzada</td><td class="nb">§3 y §4</td><td>§3 · Otro modelo, otras clases · §4 · Su propio punto</td></tr>
     <tr><td>12–14</td><td><b>Machine learning: variables, tres modelos y la gran comparación</b></td><td class="nb">§5 a §7</td><td>§5 · Las variables de la lluvia · §6 · Otro modelo · §7 · Bosque o recta</td></tr>
     <tr><td>15–16</td><td><b>El dato real: NASA POWER y Quito con CHIRPS</b></td><td class="nb">§8</td><td>§8 · Su estación</td></tr>
-    <tr><td>17–18</td><td>Cuándo no krigear, el agente, el tablero y el script de R</td><td class="nb">§9 a §12</td><td></td></tr>
+    <tr><td>17–18</td><td>Cuándo no krigear, el agente, el tablero y errores frecuentes</td><td class="nb">§9 a §12</td><td></td></tr>
     <tr><td>—</td><td>🧩 Taller: ¿cuánto llueve donde no hay estación?</td><td>—</td><td>§13 · Taller con revisión automática</td></tr>
     <tr class="solo"><td>20</td><td>Cierre</td><td>— solo presentación</td><td></td></tr>
   </table>
@@ -1081,7 +1081,7 @@
       <li>NASA POWER, climatología 1981–2010 · power.larc.nasa.gov</li>
       <li>Funk, C. et al. (2015). CHIRPS. <i>Scientific Data</i>, 2 · vía ClimateSERV (NASA SERVIR)</li>
       <li>SRTM 90 m (NASA) vía OpenTopoData · altura en puntos</li>
-      <li>Blog del autor: "Funciones de dependencia espacial"; script de R con <i>meuse</i>.</li>
+      <li>Blog: "Funciones de dependencia espacial"; datos <i>meuse</i> (Pebesma).</li>
       <li>Catálogo de fuentes con enlaces: <code>datos/FUENTES.md</code>.</li>
     </ul></div>
   </div>

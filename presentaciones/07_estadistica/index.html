@@ -784,7 +784,7 @@
     <tr><td>Conteo (no tasa) de todos los incidentes</td><td>0,008</td><td>no significativo</td></tr>
   </table>
   <div class="dos" style="margin-top:0.4em">
-    <div class="caja mal"><h3>Tasa, no conteo</h3><p>Con conteos, Moran detecta dónde vive la gente. El script de R usaba conteos.</p></div>
+    <div class="caja mal"><h3>Tasa, no conteo</h3><p>Con conteos, Moran detecta dónde vive la gente. Error frecuente: usar conteos.</p></div>
     <div class="caja"><h3>Una cola</h3><p>Solo buscamos <b>agrupamiento</b>. El script lo comentaba como "dos colas": era una.</p></div>
   </div>
   <p class="fuente">Fuente: Moran, P. A. P. (1950). Notes on continuous stochastic phenomena. <i>Biometrika</i>, 37. Incidentes simulados; población INEC, Censo 2022.</p>
@@ -921,7 +921,7 @@
 
 <!-- ================================================================== 16 · AGENTE Y CORRECCIONES -->
 <section>
-  <div class="cabecera"><span class="chip e2">4 · ¿Dónde?</span><span class="donde">El agente, el tablero y el script de R</span><span class="cuaderno">📓 Cuaderno §7–§9</span></div>
+  <div class="cabecera"><span class="chip e2">4 · ¿Dónde?</span><span class="donde">El agente, el tablero y errores frecuentes</span><span class="cuaderno">📓 Cuaderno §7–§9</span></div>
   <h2>El equipo suma un tercer especialista</h2>
   <div class="dos">
     <div>
@@ -929,12 +929,11 @@
       <div class="caja"><h3>Página 07 del tablero</h3><p>Delito y criterio de vecinos; pestañas Moran, LISA y Getis-Ord, y HDBSCAN.</p></div>
     </div>
     <table class="compacta">
-      <tr><th>El script de R</th><th>En el curso</th></tr>
+      <tr><th>Error frecuente</th><th>Lo correcto</th></tr>
       <tr><td>Torre y reina con k vecinos</td><td>Por fronteras compartidas</td></tr>
-      <tr><td>Distancia "en km" (0,0007)</td><td>Eran grados; ahora metros</td></tr>
+      <tr><td>Distancia en grados creyendo que son km</td><td>Metros</td></tr>
       <tr><td>"Dos colas"</td><td>Una cola</td></tr>
       <tr><td>Conteos</td><td>Tasas por 100 000 hab.</td></tr>
-      <tr><td><code>sp</code>, <code>rgdal</code></td><td>Obsoletos; <code>libpysal</code> y <code>esda</code></td></tr>
     </table>
   </div>
   <p class="frase">El coordinador no se reescribe: el especialista se agrega al registro.</p>
@@ -949,7 +948,7 @@
   <div class="ruta-nb">
     <div><b>§5</b>HDBSCAN en Quito urbano y el tamaño mínimo</div>
     <div><b>§6</b>El Ecuador real: Moran, LISA y simulado frente a real</div>
-    <div><b>§7–§9</b>El especialista, la página del tablero y las correcciones al script de R</div>
+    <div><b>§7–§9</b>El especialista, la página del tablero y los errores frecuentes</div>
     <div><b>§10</b>🧩 Taller (en casa): ¿se agrupan los delitos de verdad?</div>
   </div>
   <span class="vuelta">Volvemos a la presentación en la lámina 18 · Cierre</span>
@@ -981,7 +980,7 @@
     <tr><td>8–10</td><td>Moran, LISA, Getis-Ord y falsos descubrimientos</td><td class="nb">§3 y §4</td><td>§3 · Moran de su delito · §4 · Las zonas calientes de su delito</td></tr>
     <tr><td>12</td><td>HDBSCAN</td><td class="nb">§5</td><td>§5 · Cambie el tamaño mínimo</td></tr>
     <tr><td>13–15</td><td><b>El Ecuador real: ECU 911</b></td><td class="nb">§6</td><td>§6 · Su propia categoría real</td></tr>
-    <tr><td>16</td><td>El agente, el tablero y el script de R</td><td class="nb">§7 a §9</td><td></td></tr>
+    <tr><td>16</td><td>El agente, el tablero y errores frecuentes</td><td class="nb">§7 a §9</td><td></td></tr>
     <tr><td>—</td><td>🧩 Taller: ¿se agrupan los delitos de verdad?</td><td>—</td><td>§10 · Taller con revisión automática</td></tr>
     <tr class="solo"><td>18</td><td>Cierre</td><td>— solo presentación</td><td></td></tr>
   </table>
@@ -1028,7 +1027,7 @@
     <div class="caja"><h3>Datos y material</h3><ul style="font-size:0.82em">
       <li>INEC (2024). Censo de Población y Vivienda 2022, base por sector · censoecuador.gob.ec</li>
       <li>ECU 911 (2023). Base de Emergencias 2022 · datosabiertos.gob.ec (CC-BY)</li>
-      <li>Límites del INEC 2012; incidentes del curso anterior, modificados por el autor (<b>simulados</b>).</li>
+      <li>Límites del INEC 2012; incidentes <b>simulados</b> para el curso.</li>
       <li>Blogs del autor: "Análisis exploratorio" y "Autocorrelación espacial" (RPubs 875554 y 875556).</li>
       <li>Documentación de libpysal, esda y scikit-learn (HDBSCAN).</li>
       <li>Catálogo de fuentes con enlaces: <code>datos/FUENTES.md</code>.</li>

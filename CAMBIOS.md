@@ -1450,3 +1450,10 @@ Formato: **fecha · módulo · qué cambió · por qué** (constitución, regla 
 - **Agentes (05 a 09)**: el equipo con guion del modelo de ensayo queda plegado; se ve una lista de cuatro puntos (quién pregunta, a quién se la pasa, qué herramienta usa, qué devuelve) y la llamada a `ga.preguntar`.
 - **Bucles explicados**: 07 §6.2 (Moran por categoría), 08 §6 (tres modelos en la malla) y 09 §6 (cuatro redes de grafos) pasan de comprensiones a bucles numerados.
 - Soluciones 02, 03 y 04 ejecutadas completas; 05 a 09 se ejecutaron con el modelo de ensayo (sin gastar la clave) y se suben sin salidas, como antes.
+
+## 2026-12-08 · Módulos 02, 07 y 08 · Sin menciones a R
+
+- **Por qué**: el curso no se presenta como corrección de un material anterior en R.
+- **07**: §9 «Lo que corregimos del script de R» → **«Errores frecuentes con la autocorrelación»** (tabla error frecuente / lo correcto, sin paquetes de R); §3.2 «Un error frecuente es aplicar Moran a conteos». Láminas: tabla «Error frecuente / Lo correcto», cabecera y mapa de la clase; fuente de los incidentes «simulados para el curso».
+- **08**: §12 → **«Errores frecuentes con el kriging»** (pepita, ordinario frente a universal, `dist` en *meuse*, modelo ajustado frente a reportado, validación cruzada, EPSG); sin `rworldxtra`, `sp` ni `+init`. Láminas y notas sin «el script de R»; bibliografía: datos *meuse* (Pebesma).
+- **02**: el archivo de delitos se nombra como `.RData` (su formato), sin «de R»; nota de la lámina de los tres pisos sin la equivalencia con R.

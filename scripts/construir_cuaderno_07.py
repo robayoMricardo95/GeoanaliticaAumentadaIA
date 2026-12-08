@@ -69,7 +69,7 @@ la presentación; aquí está el código.
 | 6 | **El Ecuador real: emergencias del ECU 911** | ✏️ Su propia categoría real |
 | 7 | El agente gana un especialista | — |
 | 8 | La página del tablero | — |
-| 9 | Lo que corregimos del script de R | — |
+| 9 | Errores frecuentes con la autocorrelación | — |
 | 10 | Taller: ¿se agrupan los delitos de verdad? | 🧩 Taller con revisión automática |
 
 ### Cómo leer este cuaderno
@@ -277,7 +277,7 @@ resultado
 md("""
 ### 3.2 Tasa, no conteo
 
-El script de R aplicaba Moran a **conteos**. Con conteos, Moran mide dónde vive la gente. La misma
+Un error frecuente es aplicar Moran a **conteos**. Con conteos, Moran mide dónde vive la gente. La misma
 prueba, con la tasa y con el conteo:
 """)
 py("""
@@ -576,15 +576,14 @@ md("Para usarla de verdad: `streamlit run app/main.py` → **Análisis** → **0
 
 # ============================================================== §9
 md("""
-## 9. Lo que corregimos del script de R
+## 9. Errores frecuentes con la autocorrelación
 
-| Tema | El script `Estadistica espacial.R` | En el curso |
+| Tema | El error frecuente | Lo correcto |
 | --- | --- | --- |
-| Torre y reina | Las armaba con k vecinos (`knearneigh`) | Por fronteras compartidas (`pesos_espaciales(..., "torre")`); con k = 4 solo sale la torre en una malla perfecta |
-| Distancia | `dnearneigh(..., 0.0007)` comentado como km | Estaba en **grados**; aquí todo en metros (EPSG:32717) |
-| Prueba de Moran | `alternative = "greater"` comentado como "dos colas" | Es de **una cola**: solo busca agrupamiento |
+| Torre y reina | Armarlas con k vecinos | Por fronteras compartidas (`pesos_espaciales(..., "torre")`); con k = 4 solo sale la torre en una malla perfecta |
+| Distancia | Dar la distancia en grados creyendo que son kilómetros | Todo en metros (EPSG:32717) |
+| Prueba de Moran | Llamar "de dos colas" a la prueba que solo busca agrupamiento | Es de **una cola** |
 | Variable | Conteos de delitos | **Tasas** por 100 000 habitantes (§3.2) |
-| Paquetes | `sp`, `rgdal`, `+init=epsg` | Obsoletos; aquí `libpysal` y `esda` |
 
 La diferencia de k vecinos frente a la torre, en las parroquias: cuántos vecinos en promedio, el
 mínimo y el máximo con cada criterio.

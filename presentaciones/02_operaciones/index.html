@@ -700,9 +700,8 @@
   <p class="frase">Cada capa de la lasaña es un <b>piso 3</b>: una tabla donde cada fila trae su geometría.</p>
   <p class="fuente">Fuentes: Dorman et al. (2025), <i>Geocomputation with Python</i>; OGC, <i>Simple Feature Access</i>.</p>
   <aside class="notes">
-    Equivalencia con el blog (R): sfg → shapely; sfc → GeoSeries; sf → GeoDataFrame. Corrección del blog: sfg
-    significa simple feature geometry, no "sf objects". Corrección del blog: el texto decía EPSG 4236; es 4326.
-    La comparación con sp, rgdal y rgeos ya no aplica: esos paquetes se retiraron.
+    Los tres pisos: geometría suelta (shapely), columna de geometrías (GeoSeries) y tabla con geometría
+    (GeoDataFrame). Ojo con el código del sistema geográfico: es EPSG 4326 (no 4236).
   </aside>
 </section>
 
@@ -1005,7 +1004,7 @@
   <p class="fuente">Fuentes: OGC, <i>Simple Feature Access</i> (modelo de las nueve intersecciones); Dorman et al. (2025).</p>
   <aside class="notes">
     Las relaciones salen del estándar Simple Features con el modelo de las nueve intersecciones (interior, borde y
-    exterior de cada objeto): iguales en R, Python, QGIS y PostGIS. El ejemplo del blog (polígono, línea y cuatro
+    exterior de cada objeto): iguales en Python, QGIS y PostGIS. El ejemplo del blog (polígono, línea y cuatro
     puntos) se rehace en el cuaderno §4.1: el punto 1 está dentro; el punto 2 toca el borde pero no está dentro.
     Trampa al contar: un punto en el borde "intersecta" a dos zonas y se cuenta dos veces; por eso se usa "dentro
     de". Distancias siempre en EPSG:32717 (metros). En §4.2, con "dentro de", se rehace el conteo por parroquia de

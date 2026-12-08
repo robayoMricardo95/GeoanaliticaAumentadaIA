@@ -72,7 +72,7 @@ la presentación; aquí está el código.
 | 9 | Cuándo NO usar kriging | — |
 | 10 | El agente gana un especialista | — |
 | 11 | La página del tablero | — |
-| 12 | Lo que corregimos del script de R | — |
+| 12 | Errores frecuentes con el kriging | — |
 | 13 | Taller: ¿cuánto llueve donde no hay estación? | 🧩 Taller con revisión automática |
 
 ### Cómo leer este cuaderno
@@ -669,22 +669,19 @@ md("Para usarla de verdad: `streamlit run app/main.py` → **Análisis** → **0
 
 # ============================================================== §12
 md("""
-## 12. Lo que corregimos del script de R
+## 12. Errores frecuentes con el kriging
 
-El script `Estadistica espacial.R` (sección 4, variograma y kriging con *meuse*):
-
-| Tema | El script | En el curso |
+| Tema | El error frecuente | Lo correcto |
 | --- | --- | --- |
-| Pepita (*nugget*) | El comentario la describe como lo que pasa **después del rango** (puntos independientes) | La pepita es la variación a distancia **casi cero**; lo de después del rango es la meseta |
-| Tipo de kriging | `krige(log(lead) ~ x + y, ...)` rotulado "[using ordinary kriging]" | Con `~ x + y` es **kriging universal** (tendencia en las coordenadas); el ordinario es `~ 1` |
-| `dist` en *meuse* | "Modelo distancia # euclidiana" | Es la **distancia al río**, una variable explicativa, no la distancia entre puntos: esa idea es la regresión kriging (§7) |
-| Modelo ajustado | El código usa `"Exp"` y el comentario muestra el resultado del esférico (`Sph`) | Se ajustan y comparan los tres modelos (§3.3) |
-| Validación cruzada | Mencionada como pendiente | Hecha: dejando una estación fuera (§4.4) |
-| Sistema de coordenadas | `epsg:28992` rotulado "crs de Bélgica" | Es el de los **Países Bajos** (el río Mosa, *meuse*); aquí, EPSG:32717 |
-| Paquetes | `rworldxtra` comentado como "kriging"; `sp`, `+init=epsg` | `rworldxtra` son mapas del mundo; `sp` y `+init` son obsoletos; aquí `scikit-gstat` y `pykrige` |
+| Pepita (*nugget*) | Describirla como lo que pasa **después del rango** (puntos independientes) | La pepita es la variación a distancia **casi cero**; lo de después del rango es la meseta |
+| Tipo de kriging | Llamar "ordinario" a un kriging con tendencia en las coordenadas | Con tendencia en x e y es **kriging universal**; el ordinario no tiene tendencia |
+| Variables como `dist` (ejemplo *meuse*) | Leerla como la distancia entre puntos | Es la **distancia al río**, una variable explicativa: esa idea es la regresión kriging (§7) |
+| Modelo ajustado | Ajustar un modelo y reportar el resultado de otro | Se ajustan y comparan los tres modelos (§3.3) |
+| Validación cruzada | Dejarla para después | Hecha: dejando una estación fuera (§4.4) |
+| Sistema de coordenadas | Copiar el EPSG de un ejemplo de otro país | Usar el de la zona; aquí, EPSG:32717 |
 
-La regresión kriging del §7 es justo lo que el script intuía al comparar variogramas con y sin
-`dist`: cuando una variable explica parte de la variación, el variograma de los residuos baja.
+La regresión kriging del §7 se ve en los variogramas: si se compara el variograma con y sin una
+variable explicativa, cuando una variable explica parte de la variación, el variograma de los residuos baja.
 
 **Cómo lo comprobamos:**
 

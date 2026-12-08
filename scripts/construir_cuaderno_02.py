@@ -152,7 +152,7 @@ md("""
 | `requests` | Conectarse a un servicio de internet y pedirle datos | Consultar OpenStreetMap en vivo (§1.4) |
 | `mapclassify` | Decide dónde termina cada color de un mapa coroplético (los "cortes") | `explore(..., scheme="quantiles")` la usa por dentro |
 | `folium.plugins` | Extras de los mapas web: grupos de puntos y mapa de calor | `go.mapa_de_grupos(...)` y `go.mapa_de_calor(...)` la usan por dentro |
-| `openpyxl` y `rdata` | Leer bases en Excel (`.xlsx`) y en R (`.RData`) | `go.cargar_incidentes()` y `go.agregar_encuesta_por_canton()` las usan por dentro |
+| `openpyxl` y `rdata` | Leer bases en Excel (`.xlsx`) y en `.RData` | `go.cargar_incidentes()` y `go.agregar_encuesta_por_canton()` las usan por dentro |
 """)
 md("""
 **Qué hace la celda de abajo**
@@ -585,7 +585,7 @@ encuesta. Viven en tablas sin geometría y se pegan al mapa **por código**.
 
 ### 2.1 La población por provincia
 
-**① Cómo viene.** `Base_Delitos.RData`, de la carpeta Data Points: un archivo de R con **dos
+**① Cómo viene.** `Base_Delitos.RData`, de la carpeta Data Points: un archivo `.RData` con **dos
 tablas**, una para la parte urbana y otra para la rural de cada provincia:
 """)
 py("""
@@ -608,7 +608,7 @@ md("""
 
 **③ Dónde se corrige.** La función `go.cargar_poblacion_provincias()` hace estas tareas:
 
-1. **Lee** las dos tablas del archivo de R.
+1. **Lee** las dos tablas del archivo `.RData`.
 2. **Suma** la población urbana y la rural de cada provincia (la columna `2017`).
 3. **Pondera** los indicadores: la pobreza de la provincia = la de cada parte, pesada por su población.
 4. **Renombra** las columnas en palabras: `prop_pobreza` → `pobreza_pct`, `tasa_desem` → `desempleo_pct`.
