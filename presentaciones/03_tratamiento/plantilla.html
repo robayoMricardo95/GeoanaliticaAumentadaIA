@@ -22,14 +22,12 @@
   <div class="objetivo">
     <b>Objetivo:</b> <b>diagnosticar</b> una base con cinco preguntas, <b>estandarizar direcciones</b> con reglas
     y con IA, <b>geocodificar</b> y ponerle a cada punto un <b>semáforo</b> que diga cuánto se le puede creer.
-    Al final abrimos la caja negra del módulo 02. Cuaderno: <code>03_tratamiento.ipynb</code>.
+    Al final abrimos las dos cajas negras del módulo 02. Cuaderno: <code>03_tratamiento.ipynb</code>.
   </div>
   <p class="teclas">← → para avanzar · S abre las notas del expositor · cada lámina dice a qué sección del cuaderno ir</p>
   <aside class="notes">
-    Base: scripts 3.1 (direcciones y geocodificación), 3.2 (limpieza de coordenadas de cajeros) y 3.3 (corrección
-    final con subcircuitos y similitud), más la validación de los scripts 2.1 y 2.2, reescritos en Python con sus
-    correcciones. Datos: Cajeros_2020.xlsx (25 028 registros, enero a abril de 2020) e incidentes del módulo 02,
-    modificados por el autor (simulados). Los cajeros se usan sin anonimizar, por decisión del autor.
+    Datos: Cajeros_2020.xlsx (25 028 registros, enero a abril de 2020) e incidentes del módulo 02,
+    modificados con un factor de simulación (simulados). Los cajeros se usan sin anonimizar.
   </aside>
 </section>
 
@@ -61,7 +59,7 @@
 
 <!-- ================================================================== 3 · LA CLASE DE HOY -->
 <section>
-  <div class="cabecera"><span class="chip">La clase de hoy</span><span class="donde">Cuatro pasos, de la base sucia al punto confiable</span></div>
+  <div class="cabecera"><span class="chip">La clase de hoy</span><span class="donde">Una pregunta guía la clase: ¿cuánto le creemos a cada punto?</span></div>
   <h2>De la ropa arrugada al punto en que se puede confiar</h2>
   <div class="ruta">
     <div class="etapa e1 fragment">
@@ -92,13 +90,15 @@
       <div class="tope"><span class="num">4</span>
         <svg viewBox="0 0 60 60"><rect x="8" y="20" width="44" height="32" rx="3" fill="#1e2a3b"/><path d="M8 20 L20 6 H52 L52 20" fill="#3d7d5e"/><text x="30" y="43" text-anchor="middle" font-family="Inter" font-size="18" font-weight="800" fill="#fff">?</text></svg></div>
       <h4>Abrir la caja negra</h4>
-      <div class="bloque"><span class="rotulo">¿Qué es?</span>Cómo se repararon los incidentes del <b>módulo 02</b>.</div>
-      <div class="bloque"><span class="rotulo">Veremos</span>Los divisores, los casos ambiguos y los incidentes sin subcircuito.</div>
+      <div class="bloque"><span class="rotulo">¿Qué es?</span>Cómo se corrigieron los incidentes del <b>módulo 02</b>.</div>
+      <div class="bloque"><span class="rotulo">Veremos</span>De nombres a códigos, los divisores, los ambiguos y los incidentes sin subcircuito.</div>
       <div class="pie-etapa">📓 Cuaderno §6</div>
     </div>
   </div>
   <p class="frase fragment">Al final, cada punto del mapa dirá <b>de dónde salió</b> y <b>cuánto se le puede creer</b>.</p>
-  <aside class="notes">Contar la clase en un minuto, una tarjeta por clic. Cada bloque de láminas tiene el color de su tarjeta.</aside>
+  <aside class="notes">Contar la clase en un minuto, una tarjeta por clic. Puente con el módulo 02: allí usamos los datos ya
+    corregidos y cerramos preguntando si la zona que declara cada registro coincide con donde cae su punto; hoy
+    vemos cómo se corrigen y cuánto les creemos. Cada bloque de láminas tiene el color de su tarjeta.</aside>
 </section>
 
 <!-- ================================================================== 4 · CINCO PREGUNTAS -->
@@ -133,10 +133,9 @@
     </div>
   </div>
   <aside class="notes">
-    Unicidad: el script en R identificaba al cajero por institución + nombre, y ese par se repite 1 534 veces en
-    un mismo mes. Con institución + número de cajero hay 0 repetidos. Los duplicados entre meses sirven para heredar
-    coordenadas (paso 3 del semáforo). Fechas: el script filtraba meses convirtiendo la fecha a texto; en Python se
-    comparan fechas.
+    Unicidad: si se identifica al cajero por institución + nombre, ese par se repite 1 534 veces en un
+    mismo mes. Con institución + número de cajero hay 0 repetidos. Los duplicados entre meses sirven para heredar
+    coordenadas (paso 3 del semáforo). Fechas: los meses se filtran comparando fechas, no textos.
   </aside>
 </section>
 
@@ -145,7 +144,7 @@
   <div class="cabecera"><span class="chip e1">1 · Diagnosticar</span><span class="donde">Corregir sin crear errores nuevos</span><span class="cuaderno">📓 Cuaderno §1.3 y §1.4</span></div>
   <h2>Corregir con una tabla, no a mano</h2>
   <div class="dos">
-    <div class="caja mal con-codigo"><h3>✘ Lo que hacía el script 3.2</h3>
+    <div class="caja mal con-codigo"><h3>✘ Corregir a mano, caso por caso</h3>
       <p>Siete correcciones escritas a mano, caso por caso:</p>
       <pre><code>Provincia == "SANTO DOMINGO…" &amp;
   Ciudad == "LA CONCORDIA" ~ "EMESRALDAS"</code></pre>
@@ -157,7 +156,7 @@
   </div>
   <p class="frase">Una corrección escrita a mano es un error esperando su turno.</p>
   <aside class="notes">
-    Nombres de institución: tabla gt.REEMPLAZOS_INSTITUCION (el fct_recode del script) más quitar tildes; se
+    Nombres de institución: tabla gt.REEMPLAZOS_INSTITUCION más quitar tildes; se
     informa cuántos registros cambió cada reemplazo. Solo un cantón homónimo justifica cambiar la provincia: hay
     muchas parroquias "San José" o "Baños". Las ciudades que no son cantón ni parroquia del INEC 2012 (Pascuales,
     Montañita) quedan como "ciudad sin cruzar": se informan, no se inventan.
@@ -197,8 +196,8 @@
   <p class="gancho">"En Quito nadie da direcciones: da referencias. <i>Donde era el Supermaxi viejo, dos cuadras arriba, la casa del portón verde.</i> Y luego queremos que la computadora lo entienda."</p>
   <aside class="notes">
     Palabras vacías: lista del curso (datos/publicos/StopWords) más una propia corta; se sacan de la lista las que
-    tienen dígitos, para no borrar números de casa. La Ñ importa: el script 3.2 convertía "RUMIÑAHUI" en
-    "RUMINAHUI", y en R el dir_clean dejó "BOLÍVAR" como "BOLVAR" (borró la letra con tilde).
+    tienen dígitos, para no borrar números de casa. La Ñ importa: quitar tildes a lo bruto convierte "RUMIÑAHUI" en
+    "RUMINAHUI"; la columna dir_clean de las agencias dejó "BOLÍVAR" como "BOLVAR" (borró la letra con tilde).
   </aside>
 </section>
 
@@ -223,10 +222,7 @@
   </div>
   <p class="fuente">Fuentes: Silge y Robinson (2017), <i>Text Mining with R</i>; scikit-learn (<code>CountVectorizer</code>, <code>cosine_similarity</code>).</p>
   <aside class="notes">
-    La escala es la del script 3.3; el límite cuenta para el nivel de arriba (0,20 es "existen problemas").
-    Correcciones al script 3.3: doble chartr (la segunda línea pisa a la primera y las tildes nunca se quitaban);
-    valores fijos de prueba dentro de los bucles (i = 122, j = 1…): se comparaba siempre el mismo par;
-    2:nrow(...)-1 se lee (2:n) - 1; which(valor &lt; 0.30, valor &gt;= 0.20) no combina las condiciones.
+    El límite cuenta para el nivel de arriba (0,20 es "existen problemas").
     rapidfuzz (más tolerante a errores de tipeo) se descartó porque sería una librería nueva.
     Similitud 1 entre dos cajeros distintos: misma dirección (un centro comercial); en el módulo 07 eso es un
     grupo real de puntos.
@@ -308,8 +304,7 @@
     "TÍA" es un supermercado: por eso hay umbral. Google: desde marzo de 2025 cada servicio tiene su cupo gratis
     mensual (la geocodificación, 10 000) en lugar del crédito de USD 200; luego unos USD 5 por cada 1 000 consultas,
     con descuentos por volumen. Para el §4.3 el participante crea su clave en Google Cloud (pide tarjeta) y la pone en
-    .env como GOOGLE_MAPS_API_KEY; nunca en el código. La clave de Google que estaba escrita en el script 3.1 se borró
-    del repositorio y se revocó. Las columnas lon y lat de Agencias_competencia.xlsx salieron de Google: no se usan
+    .env como GOOGLE_MAPS_API_KEY; nunca en el código. Las columnas lon y lat de Agencias_competencia.xlsx salieron de Google: no se usan
     como verdad.
   </aside>
 </section>
@@ -329,7 +324,7 @@
     </div>
   </div>
   <aside class="notes">
-    El autor consultó Nominatim una sola vez (scripts/demo_nominatim.py): 15 cruces simulados, una consulta por
+    Nominatim se consultó una sola vez (scripts/demo_nominatim.py): 15 cruces simulados, una consulta por
     segundo, con un nombre de cliente genérico. En clase se usan los resultados guardados en datos/publicos/Nominatim
     (licencia ODbL). Si alguien tiene clave de Google, el §4.3 muestra la diferencia con un servicio de pago.
   </aside>
@@ -351,10 +346,10 @@
   <aside class="notes">
     Mostrar un peldaño por clic. Ejemplo para contar: un cajero de Guayas con latitud -219000. Peldaño 1: no, no cae
     en Guayas. Peldaño 2: ¿tiene otro mes bueno? Si no, peldaño 3: no está cerca del borde. Peldaño 4: poniendo el
-    punto decimal (-2,19) cae en Guayas → naranja. Detalles: rango de Ecuador continental de los scripts (latitud −5,016
+    punto decimal (-2,19) cae en Guayas → naranja. Detalles: rango de Ecuador continental (latitud −5,016
     a 1,682; longitud −81,084 a −75,187; Galápagos fuera a propósito). Herencia con la mediana, no el promedio.
     Distancia en metros (EPSG:32717), en tres anillos: 100, 150 y 200 m. Revisión = ambiguo: dos versiones igual de
-    sencillas caen en la provincia; el script lo avisaba con "PELIGRO: existen cruces". Fuente: DAMA (2017),
+    sencillas caen en la provincia. Fuente: DAMA (2017),
     dimensión de exactitud y linaje.
   </aside>
 </section>
@@ -376,7 +371,7 @@
     </table>
     <figure><img src="figuras/versiones_latitud.jpg" alt="Las versiones de la latitud en el mapa" style="max-height:430px;border:none"></figure>
   </div>
-  <p class="frase">Antes eran diez bloques de código repetidos; ahora se prueban todas a la vez.</p>
+  <p class="frase">Se prueban todas a la vez, para miles de puntos, sin bucles.</p>
   <aside class="notes">
     Si dos versiones igual de sencillas cayeran en Guayas, el punto sería ambiguo y va a revisión (morado). Se prefiere
     la corrección más pequeña: primero cambiar un signo, después mover el punto. La longitud se corrige con otra regla:
@@ -405,10 +400,9 @@
     </div>
   </div>
   <aside class="notes">
-    El script 3.2 ponía a los cajeros sin coordenadas en el centroide de su provincia: en el módulo 07 parecerían
-    clusters. Subcircuito: una sola unión espacial predicate="within" (el script 3.3 recorría subcircuito por
-    subcircuito); el 99,9 % de los puntos confiables lo tienen. La dispersión entre meses (dispersion_m, en metros)
-    es otra medida de calidad que sugería el propio script.
+    Poner a los cajeros sin coordenadas en el centroide de su provincia los haría parecer
+    clusters en el módulo 07. Subcircuito: una sola unión espacial predicate="within"; el 99,9 % de los puntos confiables lo tienen. La dispersión entre meses (dispersion_m, en metros)
+    es otra medida de calidad.
   </aside>
 </section>
 
@@ -431,19 +425,21 @@
 <section>
   <div class="cabecera"><span class="chip e2">4 · Abrir la caja negra</span><span class="donde">Puente con el módulo 02</span><span class="cuaderno">📓 Cuaderno §6</span></div>
   <h2>¿Cómo se arreglaron los incidentes del módulo 02?</h2>
-  <p class="regla"><b>Caja negra:</b> un proceso que usamos sin ver cómo funciona por dentro. En el módulo 02 reparamos las coordenadas de los incidentes así; hoy la abrimos.</p>
+  <p class="regla"><b>Caja negra:</b> un proceso que usamos sin ver cómo funciona por dentro. En el módulo 02 usamos dos: <b>de nombres a códigos</b> y <b>reparar coordenadas</b>. Hoy las abrimos.</p>
   <p class="intro"><b>Un incidente de Guayas.</b> La base dice latitud <code>-2109168</code>: perdió el punto decimal. La caja negra divide entre 10, 100, 1 000… hasta que el punto cae en Guayas:</p>
   <div class="divisiones">
     <span class="no">÷ 10 → −210 916,8</span><span class="no">÷ 100 → −21 091,68</span><span class="no">÷ 1 000 → −2 109,168</span>
     <span class="no">÷ 10 000 → −210,9168</span><span class="no">÷ 100 000 → −21,09168</span><span class="ok">÷ 1 000 000 → <b>−2,109168</b> ✔ Guayas</span>
   </div>
-  <div class="tres" style="margin-top:0.5em">
-    <div class="def e2"><div class="num">99,65 %</div><h4>Funcionó</h4><p class="pregunta">Así se repararon casi todos los incidentes del módulo 02.</p></div>
+  <div class="cuatro" style="margin-top:0.5em">
+    <div class="def e2"><div class="num">99,79 %</div><h4>De nombres a códigos</h4><p class="pregunta">Cada nombre, normalizado, se busca en la tabla del INEC <b>dentro de su cantón</b>: hay muchas "San José".</p></div>
+    <div class="def e2"><div class="num">99,65 %</div><h4>Coordenadas reparadas</h4><p class="pregunta">Dividir entre 10, 100… hasta caer en su provincia funcionó en casi todos.</p></div>
     <div class="def e2"><div class="num">421</div><h4>Pudo equivocarse</h4><p class="pregunta">Tenían <b>dos</b> divisiones que caían en su provincia; la caja tomó la primera sin avisar. El semáforo los habría mandado a revisión.</p></div>
     <div class="def e2"><div class="num">6 003</div><h4>Sin subcircuito</h4><p class="pregunta">En Quito declaran "S/D" (sin dato)… pero su punto <b>sí</b> cae dentro de uno: se asignan por ubicación.</p></div>
   </div>
   <aside class="notes">
-    gt.explicar_reparacion() reproduce el 99,65 % del módulo 02 fila por fila. Cada divisor es un "tipo" de error de
+    De nombres a códigos: go.homologar_pertenencia; el 99,79 % de los incidentes tiene código de parroquia
+    (299 sin código). gt.explicar_reparacion() reproduce el 99,65 % del módulo 02 fila por fila. Cada divisor es un "tipo" de error de
     digitación. Los incidentes S/D: la pertenencia declarada falta, pero la coordenada reparada sí cae dentro de un
     subcircuito del cantón Quito, filtrado por código de distrito (17D01–17D09), no por nombre ("QUITO" también
     aparece en Puerto Quito). Con una unión espacial se recuperan los 6 003. Idea para cerrar: una caja negra que
@@ -454,10 +450,10 @@
 <!-- ================================================================== 19 · AL CUADERNO §6–§8 -->
 <section class="separador" data-background-gradient="linear-gradient(135deg, #0f1e33 0%, #1c3557 100%)">
   <p class="numero">Ahora, al cuaderno</p>
-  <h1>📓 Cuaderno §6 y §8 · La caja negra</h1>
+  <h1>📓 Cuaderno §6 y §8 · Las cajas negras</h1>
   <p class="que">Abrimos la reparación del módulo 02 y cerramos con la comprobación.</p>
   <div class="ruta-nb">
-    <div><b>§6</b>Divisores, ambiguos, incidentes "S/D" recuperados por ubicación y pertenencia frente a ubicación</div>
+    <div><b>§6</b>De nombres a códigos (el reporte y los nombres que no cruzaron), divisores, ambiguos, incidentes "S/D" recuperados por ubicación y las parroquias donde pertenencia y ubicación no coinciden</div>
     <div><b>§8</b>Comprobar que lo escrito en clase da lo mismo que <code>geoia</code></div>
   </div>
   <span class="vuelta">Volvemos a la presentación en la lámina 20 · Cierre</span>
@@ -477,12 +473,7 @@
   <aside class="notes">
     Herramientas nuevas del agente: contar_calidad_coordenadas, estandarizar_direccion y geocodificar_direccion (ya
     son 11). En el módulo 07, los puntos verdes y amarillos se usan para buscar grupos reales, sin los grupos falsos
-    del centroide. Del material en R: 3.1 aporta la limpieza de direcciones y la geocodificación (se quitó la clave
-    de Google del código); 3.2 el diagnóstico, la unificación, la corrección de coordenadas, la herencia, la
-    distancia al borde y el semáforo (se corrigieron los diez bloques repetidos, el promedio, el centroide sin marca,
-    "EMESRALDAS", las fechas como texto y la Ñ perdida); 3.3 el subcircuito, las palabras vacías y la similitud
-    (se corrigieron los valores fijos en los bucles, el doble chartr, 2:n-1 y el which mal combinado); 2.1 y 2.2 la
-    validación de coordenadas, unificada con el semáforo.
+    del centroide.
   </aside>
 </section>
 
@@ -508,7 +499,7 @@
   <aside class="notes">
     Láminas 7, 11, 17 y 19 son los separadores "Ahora, al cuaderno". Taller: cajeros de Guayas. Referencia: 40 ·
     1 524 · 1,34 % · Banco del Pacífico · 1 093. Soluciones en notebooks/03_tratamiento_soluciones.ipynb. La base
-    fue modificada por el autor: se evalúa el método, no a ninguna institución. La pregunta 6 se comenta al inicio
+    está modificada con un factor de simulación: se evalúa el método, no a ninguna institución. La pregunta 6 se comenta al inicio
     de la próxima clase.
   </aside>
 </section>
@@ -552,7 +543,7 @@
       <li>Anthropic. Documentación de Claude (salida estructurada).</li>
     </ul></div>
   </div>
-  <p class="nota">Datos: cajeros e incidentes del curso anterior, modificados por el autor (<b>simulados</b>); capas: INEC y SEMPLADES; palabras vacías: stopwords-iso y countwordsfree; Nominatim: © colaboradores de OpenStreetMap.</p>
+  <p class="nota">Datos: cajeros e incidentes modificados con un factor de simulación (<b>simulados</b>); capas: INEC y SEMPLADES; palabras vacías: stopwords-iso y countwordsfree; Nominatim: © colaboradores de OpenStreetMap.</p>
 </section>
 
 </div></div>
