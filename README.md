@@ -141,6 +141,17 @@ siempre es el nombre de la carpeta o una subcarpeta de más.
    **.venv**.
 3. Ejecute las celdas de arriba abajo (`Shift+Enter`).
 
+**¿Un mapa dice «Make this Notebook Trusted to load map»?** Pasa en Jupyter del navegador con
+los cuadernos que traen resultados guardados (los de soluciones): Jupyter no muestra mapas de un
+cuaderno que usted no ejecutó. Vuelva a ejecutar la celda, o use **File → Trust Notebook**, o en
+la terminal (después de cada `git pull`):
+
+```powershell
+Get-ChildItem notebooks\*.ipynb | ForEach-Object { .venv\Scripts\jupyter.exe trust $_.FullName }
+```
+
+En VS Code no pasa.
+
 ### Paso 7 (opcional). La clave de Claude para el agente
 
 Solo hace falta para el chat con el agente de IA (desde el módulo 05). En el Explorador, copie
