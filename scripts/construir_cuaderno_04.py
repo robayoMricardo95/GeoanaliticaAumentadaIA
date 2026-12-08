@@ -54,23 +54,31 @@ Este es el **cuaderno de práctica** del módulo 04. Va de la mano con la presen
 dice a qué sección venir (📓 **Cuaderno §N**). Las definiciones, los ejemplos y las fuentes están en
 la presentación; aquí está el código.
 
-| § | Sección | ✏️ Para practicar en casa |
-| --- | --- | --- |
-| 0 | Preparar el entorno | — |
-| 1 | La regla de oro y la caché | ✏️ ¿Cuánto ahorra la caché con otra capa? |
-| 2 | **Su primer tablero, paso a paso** (seis archivos `.py`) | ✏️ Su propio tablero |
-| 3 | Del tablero de clase al tablero oficial | ✏️ El mapa de su cantón · ✏️ Simule un clic |
-| 4 | Memoria que sobrevive: SQLite | ✏️ Guarde y recupere su vista |
-| 5 | Crear con IA y revisar con la lista de chequeo | ✏️ Revise otra página del tablero |
-| 6 | La página del Asistente | — |
-| 7 | Taller: pídale una página a Claude Code y revísela | 🧩 Taller completo, con revisión automática |
-| 8 | Cómo abrir y compartir el tablero | — |
+### El hilo del cuaderno
 
-**En clase** ejecutamos las celdas en orden (Mayús + Enter) junto con la presentación.
+En los módulos 02 y 03 contamos, medimos y limpiamos. Hoy la pregunta es: **¿cómo le entrego eso al
+jefe, para que lo use sin pedirnos un Excel cada semana?** La respuesta es un tablero: una página web
+con filtros, indicadores y mapas que leen los mismos datos de `geoia`.
 
-**En casa (opcional):** los ✏️ **Manos a la obra** y el 🧩 **taller** son para practicar. Cada celda
-de ejercicio funciona tal como viene: primero ejecútela, mire el resultado y después cambie **solo
-los valores en MAYÚSCULAS**. Cada ejercicio trae el paso a paso.
+| § | Paso | Qué deja listo | ✏️ Para practicar en casa |
+| --- | --- | --- | --- |
+| 0 | Preparar el entorno | Las librerías y una función para probar páginas | — |
+| 1 | **La regla de oro**: cada clic ejecuta todo | Medir cuánto ahorra la caché | ✏️ ¿Cuánto ahorra la caché con otra capa? |
+| 2 | **Su primer tablero**, pieza por pieza (seis archivos `.py`) | Título, filtros, indicadores, caché, mapa con clic y tabla | ✏️ Su propio tablero |
+| 3 | Del tablero de clase al **tablero oficial** | Las mismas piezas, perfeccionadas | ✏️ El mapa de su cantón · ✏️ Simule un clic |
+| 4 | **Memoria** que sobrevive: SQLite | Guardar y recuperar vistas | ✏️ Guarde y recupere su vista |
+| 5 | **Crear con IA y revisar** con la lista de chequeo | Seis preguntas antes de mostrarle una página al jefe | ✏️ Revise otra página del tablero |
+| 6 | La página del Asistente | Lista para el módulo 05 | — |
+| 7 | 🧩 **Taller**: pídale una página a Claude Code y revísela | Junta todo | 🧩 Con revisión automática |
+| 8 | Cómo abrir y compartir el tablero | — | — |
+
+### Cómo leer este cuaderno
+
+- **Primero se ve, después se usa:** el tablero de clase se arma de a una pieza (pasos 1 a 6); después
+  vemos el oficial, que usa las mismas piezas con más cuidados.
+- **En clase** ejecutamos las celdas en orden (Mayús + Enter) junto con la presentación. **En casa
+  (opcional)**, los ✏️ **Manos a la obra** y el 🧩 **taller**: cada celda funciona tal como viene;
+  primero ejecútela y después cambie **solo los valores en MAYÚSCULAS**.
 
 Streamlit no corre dentro de un cuaderno: un tablero es un archivo `.py` que se abre con
 `streamlit run`. Aquí escribimos esos archivos y los comprobamos con **AppTest**, que ejecuta una
@@ -93,44 +101,47 @@ md("""
 | `geoia.tablero` (`gb`) | Las funciones oficiales del tablero: filtros, indicadores, mapa, vistas y revisión | `gb.indicadores(...)`, `gb.mostrar_revision(...)` |
 """)
 py("""
-import sqlite3
-import tempfile
-import warnings
-from pathlib import Path
+import sqlite3                        # base de datos de un solo archivo (§4)
+import tempfile                       # carpeta temporal para las prácticas
+import warnings                       # para ocultar avisos técnicos
+from pathlib import Path              # rutas de archivos
 
-import pandas as pd
-import streamlit.config
-import streamlit.logger
-from streamlit.testing.v1 import AppTest
+import pandas as pd                   # tablas
+import streamlit.config               # opciones de Streamlit
+import streamlit.logger               # mensajes de Streamlit
+from IPython.display import display   # mostrar una tabla en medio de una celda
+from streamlit.testing.v1 import AppTest   # ejecuta una página sin abrir el navegador
 
-from geoia import RAIZ
-from geoia import introduccion as gi
-from geoia import operaciones as go
-from geoia import tablero as gb
+from geoia import RAIZ                         # la carpeta del curso
+from geoia import introduccion as gi           # módulo 01: provincias
+from geoia import operaciones as go            # módulo 02: incidentes
+from geoia import tablero as gb                # este módulo: piezas del tablero
 
-warnings.filterwarnings("ignore")
+warnings.filterwarnings("ignore")             # "ignore" = no mostrar los avisos
 # Números completos, sin notación científica: -7.85e+13 se ve como -78549370000000
 pd.set_option("display.float_format", lambda x: f"{x:.6f}".rstrip("0").rstrip("."))
 streamlit.config.set_option("logger.level", "error")   # oculta avisos técnicos de Streamlit
 streamlit.logger.set_log_level("error")                 # que aparecen fuera del navegador
+# Los incidentes no son públicos: si falta la carpeta Data Points, paramos con un mensaje claro
 if not (go.CARPETA_DATA_POINTS / "Delitos ECU.xlsx").exists():
     raise SystemExit("Descargue Data Points desde el enlace de datos/LEEME.md y póngala en "
                      "datos/publicos/Data Points/")
-PAGINAS = RAIZ / "app" / "pages"
-EJEMPLOS = RAIZ / "app" / "ejemplos"
+PAGINAS = RAIZ / "app" / "pages"                          # las páginas del tablero oficial
+EJEMPLOS = RAIZ / "app" / "ejemplos"                      # páginas de ejemplo para la clase
 MI_TABLERO = RAIZ / "datos" / "generados" / "mi_tablero"      # aquí se guardan sus archivos .py
-MI_TABLERO.mkdir(parents=True, exist_ok=True)
+MI_TABLERO.mkdir(parents=True, exist_ok=True)                 # crea la carpeta si no existe
 
 
 def mostrar_pagina(ruta, provincia=None):
     \"\"\"Ejecuta una página con AppTest y cuenta qué dibujó: así se comprueba sin abrir el navegador.\"\"\"
-    pagina = AppTest.from_file(str(ruta), default_timeout=240).run()
-    if provincia:
+    pagina = AppTest.from_file(str(ruta), default_timeout=240).run()   # ejecuta la página una vez
+    if provincia:                                 # si se pide, simula elegir una provincia
         pagina.selectbox(key="provincia").set_value(provincia).run()
-    if pagina.exception:
+    if pagina.exception:                          # la página se cayó: mostramos el mensaje
         print("✘ La página falló:", pagina.exception[0].message)
         return pagina
     print("✔ La página se ejecutó sin errores. Dibujó:")
+    # Recorremos lo que dibujó: títulos, filtros, indicadores, pestañas y textos
     for titulo in pagina.title:
         print("   título     ·", titulo.value)
     for filtro in pagina.sidebar.selectbox:
@@ -153,8 +164,11 @@ md("""
 ## 1. La regla de oro y la caché
 
 ### 1.1 El menú del curso vive en un solo archivo: `app/main.py`
+
+Cada página del tablero es un archivo de `app/pages/`; el menú que las ordena está en `app/main.py`:
 """)
 py("""
+# read_text lee el archivo · split("SECCIONES = ")[1] = lo que viene después de "SECCIONES = "
 print((RAIZ / "app" / "main.py").read_text(encoding="utf-8").split("SECCIONES = ")[1][:900])
 """)
 md("""
@@ -165,12 +179,16 @@ veces **sin caché** y tres veces **con** `@st.cache_data`:
 """)
 py("""
 def medir(usar_cache, veces=3, capa="parroquias"):
+    \"\"\"Ejecuta la página de ejemplo varias veces y devuelve cuántos segundos tardó cada vez.
+
+    usar_cache: True = con @st.cache_data · veces: cuántas ejecuciones · capa: qué límites leer
+    \"\"\"
     app = AppTest.from_file(str(EJEMPLOS / "regla_de_oro.py"), default_timeout=120)
-    app.session_state["usar_cache"] = usar_cache
+    app.session_state["usar_cache"] = usar_cache   # el estado de la sesión: lo que la página recuerda
     app.session_state["capa"] = capa
     tiempos = []
-    for _ in range(veces):
-        app.run()
+    for _ in range(veces):                         # "_" = no necesitamos el número de vuelta
+        app.run()                                  # cada run() = un clic: toda la página otra vez
         tiempos.append(round(app.session_state["segundos"], 3))
     return tiempos, app.session_state["ejecuciones"]
 
@@ -385,7 +403,7 @@ tipo de mapa, y abrirla en el navegador.
 
 **Paso a paso**
 
-1. Ejecute la celda tal como está: escribe `paso_7.py` con el título "Tablero de Ricardo".
+1. Ejecute la celda tal como está: escribe `paso_7.py` con el título "Mi tablero de incidentes".
 2. Cambie `TITULO` por el suyo, `PROVINCIA_INICIAL` por su provincia (tal como aparece en la
    lista: `"Azuay"`, `"Manabí"`…) y `NIVEL_MAPA` por `"subcircuitos"` o `"calor"`.
 3. Ejecute esta celda y la de abajo, que comprueba el archivo.
@@ -400,7 +418,7 @@ provincia mal escrito en `PROVINCIA_INICIAL`.
 """, """
 %%writefile ../datos/generados/mi_tablero/paso_7.py
 # ✏️ Cambie los valores en MAYÚSCULAS
-TITULO = "Tablero de Ricardo"
+TITULO = "Mi tablero de incidentes"
 PROVINCIA_INICIAL = "Pichincha"          # tal como aparece en la lista de provincias
 NIVEL_MAPA = "parroquias"                # "parroquias", "subcircuitos" o "calor"
 
@@ -442,7 +460,8 @@ con IA y revisadas. Así se ve la página Resumen, ejecutada con AppTest:
 """)
 py("""
 resumen = AppTest.from_file(str(PAGINAS / "04_resumen.py"), default_timeout=240).run()
-resumen.selectbox(key="provincia").set_value("Guayas").run()
+resumen.selectbox(key="provincia").set_value("Guayas").run()   # simula elegir Guayas en el filtro
+# Una fila por indicador que dibujó la página
 pd.DataFrame([{"indicador": m.label, "valor": m.value} for m in resumen.metric])
 """)
 md("""
@@ -452,6 +471,7 @@ AppTest no puede hacer clic dentro del mapa, pero sí poner la parroquia en el e
 que es lo que hace el clic. Un clic llega así:
 """)
 py("""
+# Lo que devuelve st_folium al tocar una parroquia: sus propiedades
 respuesta_de_un_clic = {"last_active_drawing": {"properties": {
     "codigo_parroquia": "170150", "nombre_visible": "Quito", "incidentes": 29454}}}
 print("Parroquia tocada:", gb.parroquia_desde_clic(respuesta_de_un_clic))
@@ -459,11 +479,12 @@ print("Parroquia tocada:", gb.parroquia_desde_clic(respuesta_de_un_clic))
 base = Path(tempfile.gettempdir()) / "vistas_clase.sqlite"   # base de práctica (no la del tablero)
 base.unlink(missing_ok=True)
 mapa = AppTest.from_file(str(PAGINAS / "04_mapa.py"), default_timeout=240)
-mapa.session_state["ruta_vistas"] = str(base)
+mapa.session_state["ruta_vistas"] = str(base)     # que guarde las vistas en la base de práctica
 mapa.run()
-mapa.selectbox(key="canton").set_value("Quito").run()
-mapa.session_state["parroquia_clic"] = "170150"
+mapa.selectbox(key="canton").set_value("Quito").run()   # elegir el cantón Quito
+mapa.session_state["parroquia_clic"] = "170150"         # lo que haría un clic en la parroquia Quito
 mapa.run()
+# Los indicadores que muestra la página después del "clic"
 [(m.label, m.value) for m in mapa.metric]
 """)
 manos_a_la_obra("el mapa de su cantón", """
@@ -543,14 +564,23 @@ conexion.close()
 md("""
 ### 4.2 Las vistas del tablero
 
-La página Mapa tiene "Guardar esta vista" y "Mis vistas". Por dentro usa tres funciones de `geoia`:
+La página Mapa tiene "Guardar esta vista" y "Mis vistas". Por dentro usa tres funciones de `geoia`,
+que hacen los mismos cuatro pasos de arriba con más cuidados:
+
+| | A mano (§4.1) | `gb.guardar_vista`, `gb.listar_vistas`, `gb.cargar_vista` |
+| --- | --- | --- |
+| Abrir, crear la tabla, guardar y leer | ✔ | ✔ |
+| Guardar todos los filtros juntos (provincia, cantón, delito, nivel…) | una columna por filtro | ✔ en una sola columna, como texto JSON |
+| Mismo nombre = actualizar, no repetir | ✘ da error | ✔ |
+| Revisar el nombre (1 a 60 letras) | ✘ | ✔ |
 """)
 py("""
 # La base de práctica de la sección 3; en el tablero real es gb.RUTA_VISTAS
+# guardar_vista(nombre, filtros, base): los filtros van en un diccionario
 gb.guardar_vista("Hurtos en Quito", {"provincia": "17", "canton": "1701",
                                      "tipo_delito": "HURTO", "nivel": "calor"}, base)
 display(gb.listar_vistas(base))
-gb.cargar_vista("Hurtos en Quito", base)
+gb.cargar_vista("Hurtos en Quito", base)          # devuelve los filtros guardados
 """)
 manos_a_la_obra("guarde y recupere su vista", """
 **Objetivo:** guardar una vista con su nombre y sus filtros, y recuperarla como si fuera otro día.
@@ -585,6 +615,7 @@ md("""
 ### 5.1 La lista de chequeo
 """)
 py("""
+# enumerate(..., start=1) = numera las preguntas desde 1
 for numero, pregunta in enumerate(gb.LISTA_DE_CHEQUEO, start=1):
     print(f"{numero}. {pregunta}")
 """)
@@ -595,6 +626,7 @@ Los puntos 1 a 5 se revisan **leyendo el código**; el 6 **ejecuta** la página 
 provincia. La página mala trae una "clave" **falsa**:
 """)
 py("""
+# mostrar_revision(página): los seis puntos con ✔ o ✘ · ";" = no repetir lo que devuelve
 gb.mostrar_revision(EJEMPLOS / "pagina_mala.py");
 """)
 py("""
@@ -606,7 +638,7 @@ gb.mostrar_revision(MI_TABLERO / "paso_6.py");
 """)
 md("### 5.3 La especificación de ejemplo (la del taller)")
 py("""
-from IPython.display import Markdown
+from IPython.display import Markdown    # Markdown = texto con formato
 Markdown((EJEMPLOS / "especificacion_taller.md").read_text(encoding="utf-8"))
 """)
 manos_a_la_obra("revise otra página del tablero", """

@@ -34,7 +34,7 @@ def manos_a_la_obra(titulo, consigna, codigo):
 md("""
 # Módulo 09 · Machine learning, deep learning y cierre
 
-**GeoIA con Python** · Sociedad Ecuatoriana de Estadística · Ricardo Robayo Martínez
+**Geoanalítica aumentada con IA** · Sociedad Ecuatoriana de Estadística · Ricardo Robayo Martínez
 
 Este es el **cuaderno de práctica** del último módulo. Va de la mano con la presentación: cada
 lámina dice a qué sección venir (📓 **Cuaderno §N**).

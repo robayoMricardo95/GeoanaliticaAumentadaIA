@@ -26,8 +26,8 @@
   </div>
   <p class="teclas">← → para avanzar · S abre las notas del expositor · cada lámina dice a qué sección del cuaderno ir</p>
   <aside class="notes">
-    Base: insumo "Módulos 4 y 5", sección 4. No hay material en R (Shiny) para este módulo. Datos: los de los
-    módulos 02 y 03 (incidentes simulados, población INEC 2017, cajeros modificados por el autor). Este módulo no
+    Datos: los de los
+    módulos 02 y 03 (incidentes simulados, población INEC 2017, cajeros modificados con un factor de simulación). Este módulo no
     agrega herramientas al agente (siguen siendo 11): deja lista la página del Asistente para el módulo 05.
   </aside>
 </section>
@@ -272,7 +272,7 @@
     <tr><td>Incidentes</td><td class="num">35 648</td><td>módulo 02 · simulado</td></tr>
     <tr><td>Tasa por 100 000</td><td class="num">847,2 (puesto 6 de 23)</td><td>módulo 02 · simulado · INEC 2017</td></tr>
     <tr><td>Delito más frecuente</td><td>Robo a personas</td><td>módulo 02 · simulado</td></tr>
-    <tr><td>Cajeros en verde</td><td class="num">97,5 %</td><td>módulo 03 · modificado por el autor</td></tr>
+    <tr><td>Cajeros en verde</td><td class="num">97,5 %</td><td>módulo 03 · simulado</td></tr>
   </table>
   <aside class="notes">Siempre por código DPA leído como texto, igual que en el módulo 02. La tasa es solo por provincia: la población del INEC 2017 es provincial. El tablero no calcula nada: pide todo a geoia (gb.opciones_cantones, gb.indicadores).</aside>
 </section>
@@ -389,7 +389,7 @@ zona = pichincha.to_crs(32717)         # 4
     Es app/ejemplos/pagina_mala.py; la "clave" es falsa. La revisión automática (gb.mostrar_revision) revisa los puntos
     1 a 5 leyendo el código y el 6 ejecutando la página con AppTest. La página oficial Mapa pasa los seis, y el
     tablero que los participantes arman en el paso 6 también. La revisión nunca muestra una clave completa; una clave
-    real encontrada se revoca, no solo se borra (pasó en el script 3.1 del curso anterior).
+    real encontrada se revoca, no solo se borra.
   </aside>
 </section>
 
@@ -499,7 +499,7 @@ zona = pichincha.to_crs(32717)         # 4
       <li>OWASP: inyección SQL, qué es y cómo evitarla.</li>
     </ul></div>
   </div>
-  <p class="nota">Datos: incidentes simulados; población INEC 2017; cajeros modificados por el autor; capas del INEC y SEMPLADES.</p>
+  <p class="nota">Datos: incidentes simulados; población INEC 2017; cajeros modificados con un factor de simulación; capas del INEC y SEMPLADES.</p>
 </section>
 
 </div></div>

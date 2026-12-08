@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/theme/white.css">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
   <style>
-/* GeoIA con Python · estilo común de las presentaciones (reveal.js 5.1, tema white).
+/* Geoanalítica aumentada con IA · estilo común de las presentaciones (reveal.js 5.1, tema white).
    Basado en el estilo de las charlas del autor ("Del agente al producto", IA Week 2026).
    construir.py lo incrusta dentro de cada index.html. */
 
@@ -372,6 +372,238 @@
 .reveal table.tabla-vistas td { font-family: "JetBrains Mono", monospace; }
 .reveal table.revision { font-size: 0.47em; }
 .reveal table.revision td:first-child { white-space: nowrap; }
+
+/* ------------------------------------------------------------- módulo 01: apertura con evolución */
+.ejemplos-apertura { display: flex; flex-direction: column; gap: 8px; }
+.ejemplos-apertura .def { font-size: 0.5em; padding: 8px 14px; }
+.ejemplos-apertura .def .pregunta { margin: 0; }
+.ejemplos-apertura .gancho { font-size: 0.55em; }
+.regla .suave { display: block; margin-top: 0.3em; color: var(--suave); font-weight: 400; }
+.evolucion { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.evolucion .ev {
+  display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; border-radius: 10px; font-size: 0.42em;
+  background: var(--caja); border: 1px solid var(--linea); border-top: 5px solid var(--e4);
+}
+.evolucion .ev .anio { font-weight: 800; color: var(--e4); }
+.evolucion .ev span:last-child { color: var(--suave); }
+.evolucion .ev.hoy { border-top-color: var(--bien); background: #f2f8f4; }
+.evolucion .ev.hoy .anio { color: var(--bien); }
+.piezas-mapa { display: flex; flex-direction: column; gap: 6px; }
+.piezas-mapa .def { font-size: 0.43em; padding: 7px 12px; }
+.piezas-mapa .def h4 { font-size: 1.2em; margin: 0 0 0.1em; }
+.piezas-mapa .def .pregunta { margin: 0; }
+.piezas-mapa .def .ejemplo { margin-top: 0.3em; padding: 4px 10px; }
+.modulos-curso { margin-top: 0.4em; }
+.modulos-curso .titulo-mc { font-size: 0.55em; margin: 0 0 0.25em; color: var(--tinta); }
+.modulos-curso .titulo-mc .ia { float: right; color: var(--suave); font-size: 0.85em; }
+.mc-grid { display: grid; grid-template-columns: repeat(9, 1fr); gap: 5px; }
+.mc-grid .mc {
+  display: flex; flex-direction: column; gap: 2px; padding: 6px 8px; border-radius: 10px; font-size: 0.36em;
+  background: var(--caja); border: 1px solid var(--linea); border-top: 5px solid var(--e1);
+}
+.mc-grid .mc b { color: var(--e1); }
+.mc-grid .mc span { font-weight: 700; }
+.mc-grid .mc i { color: var(--suave); }
+.mc-grid .mc.ia { border-top-color: var(--bien); background: #f2f8f4; }
+.mc-grid .mc.ia b { color: var(--bien); }
+.fuentes-curso h3 { margin-bottom: 0.2em; }
+.fc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; font-size: 0.78em; }
+.fc-grid > div { display: flex; flex-direction: column; gap: 1px; }
+.fc-grid > div:last-child { grid-column: 1 / -1; }
+.fc-grid b { font-size: 1.02em; color: var(--tinta); }
+.fc-grid span { color: var(--suave); line-height: 1.25; }
+.fc-grid i { font-style: normal; font-size: 0.82em; font-weight: 700; padding: 0 6px; border-radius: 999px; }
+.fc-grid i.r { background: #ebf3ee; color: var(--bien); }
+.fc-grid i.s { background: #f7f0e5; color: #b9802f; }
+.fc-grid i.m { background: #eef2f7; color: #2f5d8a; }
+
+/* ------------------------------------------------------------- tipos de dato espacial (módulos 01 y 02) */
+.tres-preguntas .def { font-size: 0.42em; }
+.reveal table.tipos-dato { font-size: 0.45em; }
+.reveal table.tipos-dato th:first-child { background: var(--fondo); white-space: nowrap; }
+.reveal table.tipos-dato td { vertical-align: top; }
+.si { display: inline-block; font-size: 0.85em; font-weight: 700; color: var(--bien); background: #ebf3ee; border-radius: 999px; padding: 0 8px; }
+.no { display: inline-block; font-size: 0.85em; font-weight: 700; color: #a23b2c; background: #f8ecea; border-radius: 999px; padding: 0 8px; }
+.caja .suave { color: var(--suave); }
+.hub { display: grid; grid-template-columns: 1fr 1.25fr 1fr; grid-template-rows: repeat(3, auto); gap: 6px 10px; align-items: center; }
+.hub .origen { grid-column: 1; font-size: 0.45em; padding: 7px 12px; }
+.hub .origen .pregunta, .hub .destino .pregunta { margin: 0; }
+.hub .op { grid-column: 2; display: flex; align-items: center; gap: 8px; font-size: 0.46em; color: var(--suave); }
+.hub .op span:first-child { flex: 1; text-align: right; }
+.hub .op b { font-size: 1.8em; color: var(--tinta); }
+.hub .destino { grid-column: 3; grid-row: 1 / 4; font-size: 0.5em; }
+.otras-conversiones { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.otras-conversiones > div { display: flex; flex-direction: column; gap: 3px; padding: 7px 10px; border-radius: 10px; font-size: 0.42em;
+  background: var(--caja); border: 1px solid var(--linea); }
+.otras-conversiones > div > span:not(.si):not(.no) { color: var(--suave); }
+.otras-conversiones .si, .otras-conversiones .no { align-self: flex-start; }
+.metodos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; }
+.metodos .def { font-size: 0.4em; padding: 8px 14px; }
+.metodos .def h4 { font-size: 1.25em; margin: 0 0 0.2em; }
+.metodos ul { margin: 0; padding-left: 1.1em; }
+.metodos li { margin: 0.1em 0; color: var(--suave); }
+.metodos li b { color: var(--tinta); }
+
+/* ------------------------------------------------------------- de un punto a un polígono (módulo 01) */
+.secuencia-g { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr auto 1fr auto 1fr; gap: 4px; align-items: stretch; }
+.paso-g { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 2px;
+  background: var(--caja); border: 1px solid var(--linea); border-top: 5px solid var(--e3); border-radius: 12px; padding: 6px 6px 8px; }
+.paso-g .n { position: absolute; top: 4px; left: 8px; font-size: 0.5em; font-weight: 800; color: var(--e3); }
+.paso-g svg { width: 100%; max-width: 130px; height: 90px; }
+.paso-g h4 { font-size: 0.6em; margin: 0; }
+.paso-g code { font-size: 0.34em; white-space: nowrap; color: var(--e3); background: #eef0f8; border-radius: 6px; padding: 1px 5px; }
+.paso-g p { font-size: 0.45em; margin: 2px 0 0; color: var(--suave); line-height: 1.25; }
+.flecha-g { align-self: center; font-size: 0.8em; color: var(--suave); }
+.desvios-g { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 10px; }
+.desvios-g .caja { display: flex; gap: 10px; align-items: center; padding: 8px 12px; }
+.desvios-g svg { flex: 0 0 96px; height: 72px; }
+.desvios-g h3 { font-size: 1em; margin: 0 0 0.2em; color: var(--tinta); }
+.desvios-g p { font-size: 0.85em; margin: 0; }
+
+/* ------------------------------------------------------------- 01: del SIG a la geocomputación (cadena de 5) */
+.cadena.cinco { grid-template-columns: 1fr auto 1fr auto 1.1fr auto 1.1fr auto 1fr; gap: 6px; }
+.cadena.cinco .eslabon .def { font-size: 0.43em; padding: 8px 12px; }
+.cadena.cinco .anio-cadena { display: inline-block; font-weight: 800; color: var(--acento); font-size: 0.9em; }
+.cadena.cinco .habilita .def { padding: 6px 12px; }
+.cadena.cinco .habilita .def h4 { font-size: 1.1em; margin: 0; }
+.cadena.cinco .habilita .def p { margin: 0; }
+.motores.simple .motor { font-size: 0.48em; padding: 8px 14px; }
+.motores.simple .motor b { font-size: 1.35em; }
+.frase .suave { display: block; font-size: 0.85em; opacity: 0.8; font-weight: 400; }
+
+/* ------------------------------------------------------------- 01: fuentes del curso, solo nombres */
+.fuentes-chips h3 { margin: 0 0 0.35em; }
+.fch-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.fch { background: var(--caja); border: 1px solid var(--linea); border-left: 8px solid var(--e1);
+  border-radius: 14px; padding: 10px 14px; font-size: 0.5em; }
+.fch.e2 { border-left-color: var(--e2); } .fch.e3 { border-left-color: var(--e3); } .fch.e4 { border-left-color: var(--e4); }
+.fch.e5 { border-left-color: var(--acento); grid-column: span 2; }
+.fch b { display: block; font-size: 1.15em; margin-bottom: 6px; }
+.fch p { margin: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.fch span { background: var(--fondo); border-radius: 999px; padding: 4px 12px; font-weight: 600; }
+.fch span i { font-style: normal; font-size: 0.8em; color: #b4443c; margin-left: 4px; }
+
+/* ------------------------------------------------------------- 01: línea de tiempo en dos filas */
+.linea-tiempo.cuatro-hitos { grid-template-columns: repeat(4, 1fr); margin-top: 0.15em; }
+.linea-tiempo.cuatro-hitos .hito { padding: 9px 14px; }
+.linea-tiempo.ia .hito { border-top-color: var(--e2); }
+.linea-tiempo.ia .hito .anio { color: var(--e2); }
+.fila-tiempo { font-size: 0.5em; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em;
+  color: var(--suave); margin: 0.5em 0 0; }
+
+/* ------------------------------------------------------------- 01: regla de oro con rangos de coordenadas */
+.oro-rangos { display: grid; grid-template-columns: 1.15fr 1fr; gap: 6px 22px; align-items: center; font-size: 0.5em; }
+.oro-rangos p { margin: 0; }
+.oro-rangos table { grid-row: span 2; font-size: 0.95em; margin: 0; width: 100%; }
+.oro-rangos th, .oro-rangos td { padding: 3px 10px; }
+.oro-rangos .pista { color: var(--tinta); }
+
+/* ------------------------------------------------------------- 01: franja de los 7 tipos de geometría */
+.siete-tipos { display: flex; gap: 14px; align-items: center; margin-top: 10px; padding: 6px 16px;
+  background: var(--caja); border: 1px solid var(--linea); border-radius: 14px; font-size: 0.46em; }
+.siete-tipos svg { height: 46px; flex: none; }
+.siete-tipos p { margin: 0; line-height: 1.4; }
+.siete-tipos code { font-size: 0.9em; }
+
+/* ------------------------------------------------------------- 01: el sistema de coordenadas en una lámina */
+.cuatro-src { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 0.3em; }
+.cuatro-src .def { font-size: 0.44em; padding: 10px 14px; text-align: center; }
+.cuatro-src .def svg { height: 56px; margin-bottom: 2px; }
+.cuatro-src .def h4 { margin: 0 0 0.2em; }
+.cuatro-src .tipo-src { font-size: 0.85em; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--suave); }
+.pie-src { display: grid; grid-template-columns: 1.35fr 1fr; gap: 14px; align-items: center; margin-top: 0.45em; }
+.pie-src table { font-size: 0.44em; margin: 0; }
+.pie-src .curioso { font-size: 0.48em; margin: 0; }
+
+/* Lámina de franjas UTM: mapa a la izquierda, pasos a la derecha */
+.utm-gajos { display: grid; grid-template-columns: 1.75fr 1fr; gap: 22px; align-items: center; margin-top: 0.2em; }
+.utm-gajos figure { margin: 0; }
+.utm-gajos img { width: 100%; max-height: 430px; object-fit: contain; border: none; }
+.utm-pasos { display: flex; flex-direction: column; gap: 2px; }
+.utm-paso { display: flex; gap: 12px; align-items: center; background: var(--caja); border-radius: 12px;
+  border-left: 6px solid var(--e4); padding: 8px 14px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); font-size: 0.55em; }
+.utm-paso .ico { font-size: 1.5em; }
+.utm-paso b { display: block; color: var(--tinta); }
+.utm-paso small { display: block; color: var(--suave); font-size: 0.85em; line-height: 1.25; }
+.utm-paso.fin { border-left-color: var(--bien); background: #f2f8f4; }
+.utm-flecha { text-align: center; color: var(--suave); font-size: 0.5em; line-height: 1; }
+/* Lámina de formatos: shapefile frente a GeoPackage, fila por fila */
+.duelo { display: grid; grid-template-columns: 1fr auto 1fr; gap: 6px 12px; align-items: stretch; margin-top: 0.5em; font-size: 0.5em; }
+.duelo-cab { font-weight: 800; font-size: 1.1em; padding: 2px 4px; }
+.duelo-cab small { font-weight: 500; color: var(--suave); font-size: 0.75em; margin-left: 6px; }
+.duelo-cab.mal { color: var(--mal); } .duelo-cab.bien { color: var(--bien); }
+.duelo-c { background: var(--caja); border-radius: 10px; padding: 7px 14px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+.duelo-c.mal { border-left: 6px solid var(--mal); }
+.duelo-c.bien { border-left: 6px solid var(--bien); background: #f2f8f4; }
+.duelo-f { align-self: center; color: var(--suave); font-weight: 800; }
+.duelo-pie { font-size: 0.5em; color: var(--suave); margin-top: 0.5em; }
+
+/* Lámina de las Poliburgers: pregunta para la sala */
+.voto { margin-top: 0.6em; background: var(--caja); border-radius: 14px; padding: 14px 20px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.06); border-left: 7px solid var(--e3); }
+.voto-preg { font-size: 0.58em; margin: 0 0 0.5em; }
+.voto-cod { display: inline-block; font-size: 1.05em; background: #eef0f8; border-radius: 8px; padding: 2px 10px; margin: 0 4px; }
+.voto-ops { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.voto-op { font-size: 0.55em; font-weight: 700; text-align: center; border: 2px solid #dde1ec; border-radius: 12px;
+  padding: 12px 8px; background: #fbfcfe; }
+.voto-op.ok.visible { border-color: var(--bien); background: #e9f5ee; color: var(--bien); }
+.voto-op.ok:not(.visible) { opacity: 1 !important; visibility: visible !important; }
+.voto-resp { font-size: 0.52em; margin-top: 0.6em; padding: 10px 14px; border-radius: 10px; background: #f2f8f4; }
+.voto-resp .suave { display: block; margin-top: 4px; }
+.voto-op .letra { display: inline-block; width: 1.6em; height: 1.6em; line-height: 1.6em; border-radius: 50%; background: var(--e3); color: #fff; margin-right: 6px; }
+.voto-op.ok.visible .letra { background: var(--bien); }
+
+/* Lámina del INEC: los tres niveles y el chequeo */
+.dpa { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; gap: 10px; align-items: center; margin-top: 0.3em; }
+.dpa-c { background: var(--caja); border-radius: 12px; border-top: 6px solid var(--e2); padding: 8px 14px; text-align: center;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.06); font-size: 0.55em; }
+.dpa-n { font-size: 1.7em; font-weight: 800; color: var(--e2); line-height: 1.1; }
+.dpa-c h4 { margin: 0 0 4px; font-size: 1.05em; }
+.dpa-c code { font-size: 1.15em; background: #eef4f1; border-radius: 6px; padding: 1px 8px; }
+.dpa-c code b { color: var(--acento); }
+.dpa-c small { display: block; color: var(--suave); margin-top: 4px; }
+.dpa-f { color: var(--suave); font-weight: 800; font-size: 0.8em; }
+.chequeo-titulo { font-size: 0.55em; font-weight: 800; margin: 0.55em 0 0.3em; }
+.chequeo { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+.chq { position: relative; display: flex; flex-direction: column; background: var(--caja); border-radius: 12px;
+  border-top: 5px solid var(--e4); padding: 8px 11px 8px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); font-size: 0.4em; }
+.chq-n { position: absolute; top: 7px; right: 9px; width: 1.7em; height: 1.7em; line-height: 1.7em; border-radius: 50%;
+  background: var(--e4); color: #fff; text-align: center; font-weight: 800; }
+.chq .ico { font-size: 1.5em; line-height: 1.1; }
+.chq h4 { margin: 3px 0 4px; font-size: 1.12em; line-height: 1.2; }
+.chq p { margin: 0 0 6px; color: var(--suave); line-height: 1.3; flex: 1; }
+.chq-ok { background: #e9f5ee; color: var(--bien); font-weight: 700; border-radius: 6px; padding: 3px 7px; margin-bottom: 5px; }
+.chq code { align-self: flex-start; font-size: 0.95em; background: #eef0f8; border-radius: 6px; padding: 1px 6px; }
+.ciclo { display: flex; gap: 14px; align-items: center; margin-top: 0.5em; background: #fdf6ea; border: 2px dashed var(--e4);
+  border-radius: 12px; padding: 6px 14px; font-size: 0.46em; }
+.ciclo-ico { font-size: 2.4em; color: var(--e4); font-weight: 800; line-height: 1; }
+.ciclo p { margin: 0; }
+.ciclo .suave { color: var(--suave); }
+
+/* Módulo 02 · los tres tipos de datos, cada uno con su figura */
+.tipos-fig .def img, .tipos-fig .def svg { display: block; width: 100%; height: 175px; object-fit: contain; margin: 4px auto 8px; }
+.tipos-fig .def .pregunta { font-size: 0.92em; }
+/* Módulo 02 · las tres reglas para unir tablas, una debajo de otra */
+.reglas-union { display: grid; gap: 10px; }
+.reglas-union .caja h3 { margin-bottom: 0.15em; }
+.reglas-union .caja p { margin: 0; }
+
+/* Módulo 02 · guía "Cada dato, su mapa" (seis tarjetas) y el puente con el módulo 01 */
+.guia-mapas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px 16px; }
+.guia-mapas .def { font-size: 0.46em; padding: 10px 16px; }
+.guia-mapas .def svg { height: 50px; margin-bottom: 2px; }
+.guia-mapas .def h4 { margin: 0 0 0.15em; }
+.guia-mapas .def .pregunta { margin: 0 0 0.3em; }
+.guia-mapas .tipo { display: inline-block; margin-left: 4px; padding: 0 8px; border-radius: 8px;
+  background: var(--fondo); color: var(--tinta); font-size: 0.85em; font-weight: 700; }
+.guia-mapas .usar, .guia-mapas .cuidado { margin: 0.15em 0 0; padding: 3px 10px; border-radius: 8px;
+  background: var(--fondo); line-height: 1.3; }
+.guia-mapas .usar { border-left: 5px solid var(--bien); }
+.guia-mapas .cuidado { border-left: 5px solid var(--mal); }
+.guia .gancho { margin-top: 0.4em; }
+.reveal p.tipos-puente { font-size: 0.5em; margin: -0.2em 0 0.4em; color: var(--suave); }
+.tipos-fig .def img, .tipos-fig .def svg { height: 140px; }
+.def .viene-de { margin: 0.45em 0 0; font-size: 0.92em; color: var(--suave); }
 </style>
 </head>
 <body>
@@ -379,7 +611,7 @@
 
 <!-- ================================================================== 1 · PORTADA -->
 <section class="portada centrada" data-background-gradient="linear-gradient(135deg, #0f1e33 0%, #1c3557 100%)">
-  <p class="quien">GeoIA con Python · Módulo 05</p>
+  <p class="quien">Geoanalítica aumentada con IA · Módulo 05</p>
   <h1>Agentes de IA para geoanalítica</h1>
   <p class="sub">Preguntar en español y recibir un mapa</p>
   <p class="autor">Ricardo Robayo Martínez</p>
@@ -391,7 +623,7 @@
   </div>
   <p class="teclas">← → para avanzar · S abre las notas del expositor · cada lámina dice a qué sección del cuaderno ir</p>
   <aside class="notes">
-    Base: insumo "Módulos 4 y 5", sección 5, y constitución (reglas 17 a 22.1). Stack: create_agent de LangChain sobre
+    Stack: create_agent de LangChain sobre
     LangGraph, Claude como modelo (clave de cada participante en .env), LangSmith opcional. Sin clave, todo funciona
     con un modelo de ensayo que sigue un guion. El módulo no agrega herramientas de análisis: usa las 11 de los
     módulos 01 a 03.
@@ -755,7 +987,7 @@
       <li>Streamlit: <code>st.chat_input</code>, <code>st.chat_message</code> y <code>st.status</code>.</li>
     </ul></div>
   </div>
-  <p class="nota">Datos: incidentes simulados; población INEC 2017; cajeros modificados por el autor; capas del INEC y SEMPLADES.</p>
+  <p class="nota">Datos: incidentes simulados; población INEC 2017; cajeros modificados con un factor de simulación; capas del INEC y SEMPLADES.</p>
 </section>
 
 </div></div>
