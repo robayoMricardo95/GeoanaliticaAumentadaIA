@@ -9,6 +9,10 @@ import estilo
 
 estilo.cabeza("🏆 Concurso")
 
+# El apodo queda en la dirección (?apodo=...): si recarga la página, sigue dentro con el mismo apodo
+if "apodo" not in st.session_state and st.query_params.get("apodo"):
+    st.session_state["apodo"] = st.query_params["apodo"]
+
 if "apodo" not in st.session_state:
     with st.form("entrar"):
         st.markdown("**Escriba su apodo.** Use **el mismo** en la apertura y en el cierre: el premio "
@@ -16,6 +20,7 @@ if "apodo" not in st.session_state:
         apodo = st.text_input("Apodo", max_chars=20, placeholder="Por ejemplo: GeoAna")
         if st.form_submit_button("Entrar", type="primary", width="stretch") and apodo.strip():
             st.session_state["apodo"] = apodo.strip()
+            st.query_params["apodo"] = apodo.strip()
             st.rerun()
     st.stop()
 

@@ -73,6 +73,31 @@ def clave_presentador() -> str | None:
     return str(clave) if clave else None
 
 
+def sello_presentador() -> str | None:
+    """Huella de la clave (no la clave): va en la dirección para no pedirla de nuevo al recargar."""
+    import hashlib
+    clave = clave_presentador()
+    return hashlib.sha256(f"concurso:{clave}".encode()).hexdigest()[:16] if clave else None
+
+
+def entrar_presentador() -> bool:
+    """Pide la clave una vez; después la recuerda en la dirección (?p=...) aunque se recargue."""
+    if st.session_state.get("presentador"):
+        return True
+    sello = sello_presentador()
+    if sello and st.query_params.get("p") == sello:
+        st.session_state["presentador"] = True
+        return True
+    clave = st.text_input("Clave del presentador", type="password")
+    if clave and clave == clave_presentador():
+        st.session_state["presentador"] = True
+        st.query_params["p"] = sello
+        st.rerun()
+    elif clave:
+        st.error("Clave incorrecta.")
+    return False
+
+
 @st.cache_data
 def bancos() -> dict:
     """Los juegos disponibles: un archivo JSON por juego en concurso/preguntas/."""

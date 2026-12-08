@@ -1368,3 +1368,4 @@ Formato: **fecha · módulo · qué cambió · por qué** (constitución, regla 
 ## 2026-12-07 · Concurso · Corrección: precisión de la hora en PostgreSQL
 
 - En Azure, el participante veía `StreamlitValueOutOfRangeError` en la barra de tiempo y el reloj del presentador marcaba más segundos de los que tenía la pregunta. Causa: las columnas de tiempo se crearon como `REAL`, que en PostgreSQL guarda solo unos 7 dígitos; la hora en segundos (10 dígitos) se redondeaba hasta en un minuto. En SQLite no pasaba. Se cambiaron a `DOUBLE PRECISION` en la base de Azure y en `almacen.py`, y la barra del participante queda siempre entre 0 y 1. Redesplegado.
+- **Recargar ya no saca a nadie**: el apodo del participante queda en la dirección (`?apodo=…`) y el presentador queda recordado con una huella de la clave (`?p=…`, no la clave), en Presentador y Resultados. Probado y redesplegado.

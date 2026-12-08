@@ -9,13 +9,7 @@ import estilo
 
 estilo.cabeza("📊 Resultados")
 
-if not st.session_state.get("presentador"):
-    clave = st.text_input("Clave del presentador", type="password")
-    if clave and clave == almacen.clave_presentador():
-        st.session_state["presentador"] = True
-        st.rerun()
-    elif clave:
-        st.error("Clave incorrecta.")
+if not almacen.entrar_presentador():
     st.stop()
 
 bancos = almacen.bancos()
