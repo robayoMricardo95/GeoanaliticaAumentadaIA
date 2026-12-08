@@ -660,46 +660,52 @@
   <div class="cabecera"><span class="chip">Para repasar en casa</span><span class="donde">Con esto empieza el módulo 02</span></div>
   <h2>¿Qué tipo de dato espacial tengo? Tres preguntas antes de elegir el método</h2>
   <div class="cadena tres-preguntas" style="grid-template-columns: 1fr auto 1fr auto 1fr">
-    <div class="eslabon"><span class="paso-cadena">Pregunta 1</span>
-      <div class="def e1"><h4>¿Qué es el fenómeno?</h4><p class="pregunta"><b>Objeto discreto</b>: tiene borde, está o no está (un cajero, un robo).
-        <b>Campo continuo</b>: tiene un valor en todas partes; se mide en algunos puntos y se estima el resto (la lluvia).</p></div></div>
+    <div class="eslabon"><span class="paso-cadena">Pregunta 1 · las columnas de la tabla</span>
+      <div class="def e1"><h4>¿Qué es el fenómeno?</h4><p class="pregunta"><b>Objeto discreto</b>: tiene borde, está o no está (un robo, un cajero).
+        <b>Campo continuo</b>: tiene un valor en todas partes (la lluvia, la altura).</p></div></div>
     <div class="flecha fragment" data-fragment-index="0">→</div>
-    <div class="eslabon fragment" data-fragment-index="0"><span class="paso-cadena">Pregunta 2</span>
-      <div class="def e3"><h4>¿Dónde ocurre y cómo me llegó?</h4><p class="pregunta">En el <b>plano</b> o sobre una <b>red</b> (calles, ríos).
-        Como <b>eventos sueltos</b>, <b>mediciones</b> o un <b>resumen por zona</b>.</p></div></div>
+    <div class="eslabon fragment" data-fragment-index="0"><span class="paso-cadena">Pregunta 2 · las filas de la tabla</span>
+      <div class="def e3"><h4>¿Cómo me llegó el dato?</h4><p class="pregunta">Como <b>eventos sueltos</b>, cada uno con su coordenada;
+        como <b>mediciones</b> en algunos puntos; o como un <b>resumen por zona</b> (conteo o promedio por parroquia).</p></div></div>
     <div class="flecha fragment" data-fragment-index="1">→</div>
-    <div class="eslabon fragment" data-fragment-index="1"><span class="paso-cadena">Pregunta 3</span>
-      <div class="def e4"><h4>¿Con qué forma se midió?</h4><p class="pregunta"><b>Puntos, líneas o polígonos</b> (datos vectoriales): lo que vimos hoy.</p></div></div>
+    <div class="eslabon fragment" data-fragment-index="1"><span class="paso-cadena">Pregunta 3 · el espacio</span>
+      <div class="def e4"><h4>¿Dónde ocurre?</h4><p class="pregunta">En el <b>plano</b>: puede pasar en cualquier lugar.
+        Sobre una <b>red</b>: solo en calles o ríos, y las distancias se miden por la red.</p></div></div>
   </div>
-  <div class="dos fragment" data-fragment-index="2" style="grid-template-columns: 1.35fr 1fr; align-items:start; margin-top:0.4em">
+  <div class="dos fragment" data-fragment-index="2" style="grid-template-columns: 1.4fr 1fr; align-items:start; margin-top:0.4em">
     <table class="tipos-dato">
-      <tr><th></th><th>Objeto discreto</th><th>Campo continuo</th></tr>
-      <tr><th>En el plano</th>
-        <td><b>Delitos en la ciudad</b><br>→ <b>patrón de puntos</b> <span class="si">✔ 02 y 07</span></td>
-        <td><b>Lluvia medida en estaciones</b><br>→ <b>dato geoestadístico</b> <span class="si">✔ 08</span></td></tr>
-      <tr><th>Sobre una red</th>
-        <td><b>Accidentes en las vías</b><br>→ puntos sobre la red <span class="no">✘ sin datos en el curso</span></td>
-        <td><b>Caudal a lo largo de un río</b><br>→ campo sobre la red <span class="no">✘ sin datos en el curso</span></td></tr>
-      <tr><th>Resumido por zona</th>
-        <td colspan="2"><b>Cualquiera de los anteriores</b>, contado o promediado por parroquia → <b>datos de área</b> <span class="si">✔ 02 y 07</span></td></tr>
+      <tr><th>Cómo me llegó ↓ · Qué es →</th><th>Objeto discreto</th><th>Campo continuo</th></tr>
+      <tr><th>Eventos sueltos</th>
+        <td><b>Robos con su coordenada</b><br>→ <span class="n-tipo">1</span><b>Patrón de puntos</b> <span class="si">✔ 02 y 07</span></td>
+        <td class="vacia">— Un campo no llega como eventos</td></tr>
+      <tr><th>Mediciones en puntos</th>
+        <td class="vacia">— Un objeto está o no está: no se mide</td>
+        <td><b>Lluvia en estaciones</b><br>→ <span class="n-tipo">2</span><b>Geoestadístico</b> <span class="si">✔ 08</span></td></tr>
+      <tr><th>Resumen por zona</th>
+        <td colspan="2"><b>Cualquiera de los dos</b>, contado o promediado por parroquia<br>→ <span class="n-tipo">3</span><b>Datos de área</b> <span class="si">✔ 02, 07 y 09</span></td></tr>
     </table>
-    <div class="caja bien"><h3>El mismo fenómeno, otro método</h3>
-      <p>Robos con su coordenada → <b>patrón de puntos</b> → zonas calientes y grupos.</p>
-      <p>Tasa de robos por parroquia → <b>datos de área</b> → ¿las parroquias vecinas se parecen?</p>
-      <p class="suave">¿El robo es continuo? No: está o no está. Lo continuo es el <b>riesgo</b> de robo, y eso es el mapa de calor del módulo 02.</p></div>
+    <div class="tipos-lado">
+      <div class="caja"><h3>¿Y la pregunta 3?</h3>
+        <p>No cambia el tipo: cambia cómo se mide la distancia. Accidentes en las vías o el caudal de un río son los mismos tipos, sobre una red <span class="no">✘ sin datos en el curso</span>. La red de calles sí llega en el <b>06</b>: rutas e isócronas.</p></div>
+      <div class="caja bien"><h3>El mismo fenómeno, otro tipo</h3>
+        <p>Robos con coordenada → <span class="n-tipo">1</span>. Robos por parroquia → <span class="n-tipo">3</span>. Lo continuo no es el robo: es el <b>riesgo</b>, y eso es el mapa de calor del 02.</p></div>
+    </div>
   </div>
-  <p class="frase fragment" data-fragment-index="3">La calle como red sí aparece en el módulo 06: rutas y lo que se alcanza en X minutos.</p>
+  <p class="frase fragment" data-fragment-index="3">Tres casillas con ✔ = tres tipos de datos. El módulo 02 empieza juntando las preguntas en <b>una ficha por tipo</b>.</p>
   <p class="fuente">Fuentes: Cressie (1993), <i>Statistics for Spatial Data</i>; Longley et al. (2005); Okabe y Sugihara (2012), <i>Spatial Analysis Along Networks</i>.</p>
   <aside class="notes">
-    Reemplaza a las antiguas láminas "Objetos discretos y fenómenos continuos" y "Adelanto del módulo 02": ahora que
-    saben qué son puntos, polígonos y sistemas de coordenadas, se les dice qué tipos de datos existen. Es para
-    repasar en casa; el módulo 02 empieza con esta misma idea. La red no es un tercer tipo de fenómeno: es el
-    espacio donde ocurre. En el curso no tenemos eventos sobre la red (accidentes ubicados en las vías) ni ríos;
-    sí tenemos la red de calles de OpenStreetMap para rutas e isócronas (módulo 06). Los tres tipos de Cressie
-    (1993) responden la pregunta 2: eventos sueltos = patrón de puntos; mediciones de un campo = geoestadístico;
-    resumen por zona = datos de área. Corrección del blog: decía que los fenómenos continuos tienen "límites
-    naturales"; es al revés, no tienen límites definidos. Decisión del curso: solo puntos, líneas y polígonos; un
-    campo continuo se representa con una malla de puntos (módulo 08).
+    Ahora que saben qué son puntos, polígonos y sistemas de coordenadas, se les dice qué tipos de datos existen.
+    Es para repasar en casa: el módulo 02 empieza con esta misma tabla. Cómo leerla: la pregunta 1 da la columna
+    y la pregunta 2 da la fila; las tres casillas con ✔ son los tres tipos del curso, con su número (① patrón
+    de puntos, ② geoestadístico, ③ datos de área), y ese número se repite en el 02. Las casillas grises no
+    existen: un campo no llega como eventos sueltos, y un objeto discreto no se mide en todas partes. La
+    pregunta 3 no crea un tipo nuevo: la red es el espacio donde ocurre, y cambia cómo se miden las distancias.
+    En el curso no tenemos eventos sobre la red (accidentes ubicados en las vías) ni ríos; sí la red de calles
+    de OpenStreetMap para rutas e isócronas (módulo 06). Puntos, líneas y polígonos (lo de hoy) son cómo se
+    guarda cualquiera de los tres: no deciden el tipo (las estaciones de lluvia son puntos y no son un patrón de
+    puntos). Corrección del blog: decía que los fenómenos continuos tienen "límites naturales"; es al revés, no
+    tienen límites definidos. Decisión del curso: solo puntos, líneas y polígonos; un campo continuo se
+    representa con una malla de puntos (módulo 08).
   </aside>
 </section>
 

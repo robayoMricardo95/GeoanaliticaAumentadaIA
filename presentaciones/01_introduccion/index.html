@@ -579,6 +579,54 @@
 .ciclo-ico { font-size: 2.4em; color: var(--e4); font-weight: 800; line-height: 1; }
 .ciclo p { margin: 0; }
 .ciclo .suave { color: var(--suave); }
+
+/* Módulo 02 · los tres tipos de datos, cada uno con su figura */
+.tipos-fig .def img, .tipos-fig .def svg { display: block; width: 100%; height: 175px; object-fit: contain; margin: 4px auto 8px; }
+.tipos-fig .def .pregunta { font-size: 0.92em; }
+/* Módulo 02 · las tres reglas para unir tablas, una debajo de otra */
+.reglas-union { display: grid; gap: 10px; }
+.reglas-union .caja h3 { margin-bottom: 0.15em; }
+.reglas-union .caja p { margin: 0; }
+
+/* Módulo 02 · guía "Cada dato, su mapa" (seis tarjetas) y el puente con el módulo 01 */
+.guia-mapas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px 16px; }
+.guia-mapas .def { font-size: 0.46em; padding: 10px 16px; }
+.guia-mapas .def svg { height: 50px; margin-bottom: 2px; }
+.guia-mapas .def h4 { margin: 0 0 0.15em; }
+.guia-mapas .def .pregunta { margin: 0 0 0.3em; }
+.guia-mapas .tipo { display: inline-block; margin-left: 4px; padding: 0 8px; border-radius: 8px;
+  background: var(--fondo); color: var(--tinta); font-size: 0.85em; font-weight: 700; }
+.guia-mapas .usar, .guia-mapas .cuidado { margin: 0.15em 0 0; padding: 3px 10px; border-radius: 8px;
+  background: var(--fondo); line-height: 1.3; }
+.guia-mapas .usar { border-left: 5px solid var(--bien); }
+.guia-mapas .cuidado { border-left: 5px solid var(--mal); }
+.guia .gancho { margin-top: 0.4em; }
+.reveal p.tipos-puente { font-size: 0.5em; margin: -0.2em 0 0.4em; color: var(--suave); }
+.tipos-fig .def img, .tipos-fig .def svg { height: 140px; }
+.def .viene-de { margin: 0.45em 0 0; font-size: 0.92em; color: var(--suave); }
+
+/* Módulos 01 y 02 · los tres tipos con su número (①②③), la tabla del 01 y la ficha que los funde en el 02 */
+.n-tipo { display: inline-block; width: 1.4em; height: 1.4em; line-height: 1.4em; border-radius: 50%; background: var(--acento);
+  color: #fff; text-align: center; font-weight: 800; font-size: 0.85em; margin-right: 5px; vertical-align: 0.05em; }
+.reveal table.tipos-dato td.vacia { color: var(--suave); background: var(--fondo); font-style: italic; }
+.reveal table.tipos-dato th { white-space: nowrap; }
+.tipos-lado { display: grid; gap: 8px; }
+.tipos-lado .caja { font-size: 0.44em; padding: 8px 14px; }
+.tipos-lado .caja h3 { margin: 0 0 0.2em; }
+.tipos-lado .caja p { margin: 0; }
+.puente-01 { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; font-size: 0.44em; margin: -0.1em 0 0.45em; color: var(--suave); }
+.puente-01 .p01 { background: var(--fondo); border: 1px solid var(--linea); border-radius: 10px; padding: 4px 12px; color: var(--tinta); }
+.puente-01 .p01 b { color: var(--acento); }
+.puente-01 .signo { font-weight: 800; font-size: 1.2em; }
+.reveal table.ficha-tipos { font-size: 0.46em; }
+.reveal table.ficha-tipos th { font-size: 1.12em; background: #eef2f7; }
+.reveal table.ficha-tipos th:first-child { background: transparent; border: none; }
+.reveal table.ficha-tipos td:first-child { background: var(--fondo); font-weight: 700; white-space: nowrap; width: 19%; }
+.reveal table.ficha-tipos .de01 { display: block; font-weight: 600; font-size: 0.82em; color: var(--suave); }
+.reveal table.ficha-tipos tr.clave td { background: #fdf6ea; }
+.reveal table.ficha-tipos tr.clave td:first-child { background: #f7ead3; color: #8a5c1c; }
+.reveal table.ficha-tipos tr.clave .de01 { color: #8a5c1c; }
+.reveal p.frase-pie { font-size: 0.44em; color: var(--suave); margin: 0.35em 0 0; line-height: 1.35; }
 </style>
 </head>
 <body>
@@ -1232,46 +1280,52 @@
   <div class="cabecera"><span class="chip">Para repasar en casa</span><span class="donde">Con esto empieza el módulo 02</span></div>
   <h2>¿Qué tipo de dato espacial tengo? Tres preguntas antes de elegir el método</h2>
   <div class="cadena tres-preguntas" style="grid-template-columns: 1fr auto 1fr auto 1fr">
-    <div class="eslabon"><span class="paso-cadena">Pregunta 1</span>
-      <div class="def e1"><h4>¿Qué es el fenómeno?</h4><p class="pregunta"><b>Objeto discreto</b>: tiene borde, está o no está (un cajero, un robo).
-        <b>Campo continuo</b>: tiene un valor en todas partes; se mide en algunos puntos y se estima el resto (la lluvia).</p></div></div>
+    <div class="eslabon"><span class="paso-cadena">Pregunta 1 · las columnas de la tabla</span>
+      <div class="def e1"><h4>¿Qué es el fenómeno?</h4><p class="pregunta"><b>Objeto discreto</b>: tiene borde, está o no está (un robo, un cajero).
+        <b>Campo continuo</b>: tiene un valor en todas partes (la lluvia, la altura).</p></div></div>
     <div class="flecha fragment" data-fragment-index="0">→</div>
-    <div class="eslabon fragment" data-fragment-index="0"><span class="paso-cadena">Pregunta 2</span>
-      <div class="def e3"><h4>¿Dónde ocurre y cómo me llegó?</h4><p class="pregunta">En el <b>plano</b> o sobre una <b>red</b> (calles, ríos).
-        Como <b>eventos sueltos</b>, <b>mediciones</b> o un <b>resumen por zona</b>.</p></div></div>
+    <div class="eslabon fragment" data-fragment-index="0"><span class="paso-cadena">Pregunta 2 · las filas de la tabla</span>
+      <div class="def e3"><h4>¿Cómo me llegó el dato?</h4><p class="pregunta">Como <b>eventos sueltos</b>, cada uno con su coordenada;
+        como <b>mediciones</b> en algunos puntos; o como un <b>resumen por zona</b> (conteo o promedio por parroquia).</p></div></div>
     <div class="flecha fragment" data-fragment-index="1">→</div>
-    <div class="eslabon fragment" data-fragment-index="1"><span class="paso-cadena">Pregunta 3</span>
-      <div class="def e4"><h4>¿Con qué forma se midió?</h4><p class="pregunta"><b>Puntos, líneas o polígonos</b> (datos vectoriales): lo que vimos hoy.</p></div></div>
+    <div class="eslabon fragment" data-fragment-index="1"><span class="paso-cadena">Pregunta 3 · el espacio</span>
+      <div class="def e4"><h4>¿Dónde ocurre?</h4><p class="pregunta">En el <b>plano</b>: puede pasar en cualquier lugar.
+        Sobre una <b>red</b>: solo en calles o ríos, y las distancias se miden por la red.</p></div></div>
   </div>
-  <div class="dos fragment" data-fragment-index="2" style="grid-template-columns: 1.35fr 1fr; align-items:start; margin-top:0.4em">
+  <div class="dos fragment" data-fragment-index="2" style="grid-template-columns: 1.4fr 1fr; align-items:start; margin-top:0.4em">
     <table class="tipos-dato">
-      <tr><th></th><th>Objeto discreto</th><th>Campo continuo</th></tr>
-      <tr><th>En el plano</th>
-        <td><b>Delitos en la ciudad</b><br>→ <b>patrón de puntos</b> <span class="si">✔ 02 y 07</span></td>
-        <td><b>Lluvia medida en estaciones</b><br>→ <b>dato geoestadístico</b> <span class="si">✔ 08</span></td></tr>
-      <tr><th>Sobre una red</th>
-        <td><b>Accidentes en las vías</b><br>→ puntos sobre la red <span class="no">✘ sin datos en el curso</span></td>
-        <td><b>Caudal a lo largo de un río</b><br>→ campo sobre la red <span class="no">✘ sin datos en el curso</span></td></tr>
-      <tr><th>Resumido por zona</th>
-        <td colspan="2"><b>Cualquiera de los anteriores</b>, contado o promediado por parroquia → <b>datos de área</b> <span class="si">✔ 02 y 07</span></td></tr>
+      <tr><th>Cómo me llegó ↓ · Qué es →</th><th>Objeto discreto</th><th>Campo continuo</th></tr>
+      <tr><th>Eventos sueltos</th>
+        <td><b>Robos con su coordenada</b><br>→ <span class="n-tipo">1</span><b>Patrón de puntos</b> <span class="si">✔ 02 y 07</span></td>
+        <td class="vacia">— Un campo no llega como eventos</td></tr>
+      <tr><th>Mediciones en puntos</th>
+        <td class="vacia">— Un objeto está o no está: no se mide</td>
+        <td><b>Lluvia en estaciones</b><br>→ <span class="n-tipo">2</span><b>Geoestadístico</b> <span class="si">✔ 08</span></td></tr>
+      <tr><th>Resumen por zona</th>
+        <td colspan="2"><b>Cualquiera de los dos</b>, contado o promediado por parroquia<br>→ <span class="n-tipo">3</span><b>Datos de área</b> <span class="si">✔ 02, 07 y 09</span></td></tr>
     </table>
-    <div class="caja bien"><h3>El mismo fenómeno, otro método</h3>
-      <p>Robos con su coordenada → <b>patrón de puntos</b> → zonas calientes y grupos.</p>
-      <p>Tasa de robos por parroquia → <b>datos de área</b> → ¿las parroquias vecinas se parecen?</p>
-      <p class="suave">¿El robo es continuo? No: está o no está. Lo continuo es el <b>riesgo</b> de robo, y eso es el mapa de calor del módulo 02.</p></div>
+    <div class="tipos-lado">
+      <div class="caja"><h3>¿Y la pregunta 3?</h3>
+        <p>No cambia el tipo: cambia cómo se mide la distancia. Accidentes en las vías o el caudal de un río son los mismos tipos, sobre una red <span class="no">✘ sin datos en el curso</span>. La red de calles sí llega en el <b>06</b>: rutas e isócronas.</p></div>
+      <div class="caja bien"><h3>El mismo fenómeno, otro tipo</h3>
+        <p>Robos con coordenada → <span class="n-tipo">1</span>. Robos por parroquia → <span class="n-tipo">3</span>. Lo continuo no es el robo: es el <b>riesgo</b>, y eso es el mapa de calor del 02.</p></div>
+    </div>
   </div>
-  <p class="frase fragment" data-fragment-index="3">La calle como red sí aparece en el módulo 06: rutas y lo que se alcanza en X minutos.</p>
+  <p class="frase fragment" data-fragment-index="3">Tres casillas con ✔ = tres tipos de datos. El módulo 02 empieza juntando las preguntas en <b>una ficha por tipo</b>.</p>
   <p class="fuente">Fuentes: Cressie (1993), <i>Statistics for Spatial Data</i>; Longley et al. (2005); Okabe y Sugihara (2012), <i>Spatial Analysis Along Networks</i>.</p>
   <aside class="notes">
-    Reemplaza a las antiguas láminas "Objetos discretos y fenómenos continuos" y "Adelanto del módulo 02": ahora que
-    saben qué son puntos, polígonos y sistemas de coordenadas, se les dice qué tipos de datos existen. Es para
-    repasar en casa; el módulo 02 empieza con esta misma idea. La red no es un tercer tipo de fenómeno: es el
-    espacio donde ocurre. En el curso no tenemos eventos sobre la red (accidentes ubicados en las vías) ni ríos;
-    sí tenemos la red de calles de OpenStreetMap para rutas e isócronas (módulo 06). Los tres tipos de Cressie
-    (1993) responden la pregunta 2: eventos sueltos = patrón de puntos; mediciones de un campo = geoestadístico;
-    resumen por zona = datos de área. Corrección del blog: decía que los fenómenos continuos tienen "límites
-    naturales"; es al revés, no tienen límites definidos. Decisión del curso: solo puntos, líneas y polígonos; un
-    campo continuo se representa con una malla de puntos (módulo 08).
+    Ahora que saben qué son puntos, polígonos y sistemas de coordenadas, se les dice qué tipos de datos existen.
+    Es para repasar en casa: el módulo 02 empieza con esta misma tabla. Cómo leerla: la pregunta 1 da la columna
+    y la pregunta 2 da la fila; las tres casillas con ✔ son los tres tipos del curso, con su número (① patrón
+    de puntos, ② geoestadístico, ③ datos de área), y ese número se repite en el 02. Las casillas grises no
+    existen: un campo no llega como eventos sueltos, y un objeto discreto no se mide en todas partes. La
+    pregunta 3 no crea un tipo nuevo: la red es el espacio donde ocurre, y cambia cómo se miden las distancias.
+    En el curso no tenemos eventos sobre la red (accidentes ubicados en las vías) ni ríos; sí la red de calles
+    de OpenStreetMap para rutas e isócronas (módulo 06). Puntos, líneas y polígonos (lo de hoy) son cómo se
+    guarda cualquiera de los tres: no deciden el tipo (las estaciones de lluvia son puntos y no son un patrón de
+    puntos). Corrección del blog: decía que los fenómenos continuos tienen "límites naturales"; es al revés, no
+    tienen límites definidos. Decisión del curso: solo puntos, líneas y polígonos; un campo continuo se
+    representa con una malla de puntos (módulo 08).
   </aside>
 </section>
 

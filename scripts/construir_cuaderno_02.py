@@ -231,17 +231,19 @@ md("""
 ## 1. Conseguir las capas: de dónde sale cada una
 
 Para responder la pregunta del hilo necesitamos cuatro capas. Antes de usarlas, sepamos de dónde
-vienen y **qué tipo de dato** es cada una (la pregunta con la que cerró el módulo 01):
+vienen y **qué tipo de dato** es cada una, con la **ficha de los tres tipos** de la presentación (lámina 5):
+① patrón de puntos, ② geoestadístico y ③ datos de área.
 
 | Capa | Geometría | Tipo de dato | Fuente | Función |
 | --- | --- | --- | --- | --- |
-| Provincias, cantones y parroquias | Polígonos | Las **zonas** donde resumimos: con un valor por zona son **datos de área** | INEC (división político administrativa) | `gi.cargar_limites(...)` |
+| Provincias, cantones y parroquias | Polígonos | Las **zonas** donde resumimos: con un valor por zona son ③ **datos de área** (varía el valor de cada zona) | INEC (división político administrativa) | `gi.cargar_limites(...)` |
 | Subcircuitos de policía | Polígonos | Zonas, como las anteriores | SEMPLADES | `go.cargar_subcircuitos()` |
-| Incidentes | Puntos | **Patrón de puntos**: varía *dónde* ocurre cada evento | Base **simulada** (Data Points, no es pública) | `go.cargar_incidentes()` |
+| Incidentes | Puntos | ① **Patrón de puntos**: objeto discreto que llega como eventos sueltos; varía *dónde* ocurre cada evento | Base **simulada** (Data Points, no es pública) | `go.cargar_incidentes()` |
 | Colegios, hospitales, UPC y vías | Puntos y líneas | Objetos fijos y la **red** de calles: el contexto | OpenStreetMap | `go.cargar_osm(...)` |
 
-El tercer tipo, el **geoestadístico** (algo continuo medido en estaciones, como la lluvia), llega en
-el módulo 08.
+El tipo que falta, el ② **geoestadístico** (algo continuo medido en estaciones, como la lluvia), llega
+en el módulo 08. Ojo: la **geometría** no decide el tipo; los incidentes y las estaciones de lluvia son
+puntos, y solo los incidentes son un patrón de puntos.
 
 ### 1.1 Un dato espacial en tres pisos
 

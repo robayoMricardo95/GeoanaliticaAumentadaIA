@@ -117,8 +117,8 @@
       <div class="tope"><span class="num">1</span>
         <svg viewBox="0 0 90 60"><circle cx="15" cy="30" r="10" fill="#2b7a8b"/><rect x="34" y="18" width="24" height="24" fill="#e6f1f3" stroke="#2b7a8b" stroke-width="3"/><g fill="#2b7a8b"><circle cx="70" cy="22" r="3"/><circle cx="78" cy="30" r="3"/><circle cx="72" cy="40" r="3"/></g></svg></div>
       <h4>¿Qué tipo de dato tengo?</h4>
-      <div class="bloque"><span class="rotulo">¿Qué es?</span>La pregunta con la que cerró el módulo 01: cada tipo se analiza y se dibuja distinto.</div>
-      <div class="bloque"><span class="rotulo">Veremos</span>Mediciones, zonas y eventos, y qué mapa va con cada uno.</div>
+      <div class="bloque"><span class="rotulo">¿Qué es?</span>Las preguntas con las que cerró el módulo 01, juntas en una ficha: cada tipo se analiza y se dibuja distinto.</div>
+      <div class="bloque"><span class="rotulo">Veremos</span>Eventos, mediciones y zonas, y qué mapa va con cada uno.</div>
       <div class="pie-etapa">📓 Cuaderno §0–§1</div>
     </div>
     <div class="etapa e3 fragment">
@@ -150,18 +150,57 @@
   <aside class="notes">Contar la clase en un minuto, una tarjeta por clic. Cada bloque de láminas tiene el color de su tarjeta. Cada paso responde una pregunta y cada operación aparece cuando el mapa la necesita.</aside>
 </section>
 
-<!-- ================================================================== 5 · TRES TIPOS -->
+<!-- ================================================================== 5 · LA FICHA DE LOS TRES TIPOS -->
 <section>
-  <div class="cabecera"><span class="chip e1">1 · ¿Qué tipo de dato tengo?</span><span class="donde">Venimos del módulo 01: ¿cómo me llegó el dato?</span></div>
-  <h2>¿Qué es lo que varía por azar? <span class="simulado">simulado</span></h2>
-  <p class="tipos-puente">El módulo 01 cerró con una pregunta: <b>¿cómo me llegó el dato?</b> Hay tres respuestas, y cada una es un tipo de dato que se analiza distinto.</p>
+  <div class="cabecera"><span class="chip e1">1 · ¿Qué tipo de dato tengo?</span><span class="donde">Venimos del módulo 01: tres preguntas y una tabla</span></div>
+  <h2>De las tres preguntas del módulo 01 a una ficha por tipo</h2>
+  <div class="puente-01">
+    <span class="p01">Módulo 01 · <b>P1</b> ¿Qué es el fenómeno? <i>(columnas)</i></span><span class="signo">+</span>
+    <span class="p01"><b>P2</b> ¿Cómo me llegó? <i>(filas)</i></span><span class="signo">=</span>
+    <span class="p01">las tres casillas ✔ de la tabla: <span class="n-tipo">1</span><span class="n-tipo">2</span><span class="n-tipo">3</span></span>
+    <span class="p01"><b>P3</b> ¿Dónde ocurre? → al pie</span>
+  </div>
+  <table class="ficha-tipos">
+    <tr><th></th><th><span class="n-tipo">1</span>Patrón de puntos</th><th><span class="n-tipo">2</span>Geoestadístico</th><th><span class="n-tipo">3</span>Datos de área</th></tr>
+    <tr><td>P1 · Qué es <span class="de01">viene del módulo 01</span></td><td>Objeto discreto</td><td>Campo continuo</td><td>Cualquiera de los dos</td></tr>
+    <tr class="fragment"><td>P2 · Cómo me llegó <span class="de01">viene del módulo 01</span></td><td>Eventos sueltos, cada uno con su coordenada</td><td>Mediciones en algunos puntos</td><td>Un resumen (conteo o promedio) por zona ya dada</td></tr>
+    <tr class="fragment clave"><td>Qué varía por azar <span class="de01">lo nuevo de hoy: la clave</span></td><td><b>Dónde</b> ocurre cada evento</td><td>El <b>valor</b> medido</td><td>El <b>valor de cada zona</b></td></tr>
+    <tr class="fragment"><td>La pregunta que responde</td><td>¿Se agrupan o están al azar?</td><td>¿Cuánto hay donde no se midió?</td><td>¿Las zonas vecinas se parecen?</td></tr>
+    <tr class="fragment"><td>En el curso</td><td>Incidentes · hoy y 07</td><td>Lluvia del INAMHI · 08</td><td>Tasa por parroquia · hoy, 07 y 09</td></tr>
+  </table>
+  <p class="frase fragment">El <b>tipo</b> lo dan qué es el fenómeno y cómo me llegó; lo que <b>varía por azar</b> dice qué método usar.</p>
+  <p class="frase-pie fragment"><b>P3 · ¿Dónde ocurre?</b> Hoy, todo en el plano; la red de calles llega en el 06.
+    <b>Puntos, líneas y polígonos</b> son cómo se guarda cualquiera de los tres (los tres pisos): no deciden el tipo.
+    Las estaciones de lluvia son puntos, y no son un patrón de puntos.</p>
+  <p class="fuente">Fuente: Cressie (1993), <i>Statistics for Spatial Data</i>.</p>
+  <aside class="notes">
+    Es la lámina puente: la última del módulo 01 (lámina 21, "¿Qué tipo de dato espacial tengo?") terminó en una
+    tabla con tres casillas marcadas ✔ y su número. Aquí cada casilla se vuelve una columna y las preguntas se
+    funden fila por fila, un clic por fila: las dos primeras filas son las preguntas 1 y 2 del 01, ya
+    respondidas; la tercera es lo nuevo de hoy, el criterio formal de Cressie (1993): qué es fijo y qué es
+    aleatorio. "Fijo" significa dado de antemano, no "elegido por el investigador". Las dos últimas dicen para
+    qué sirve cada tipo y dónde lo vemos. La pregunta 3 del 01 no crea un tipo: va al pie. Esta ficha es la
+    definición del curso; el resto del curso la usa con estos nombres y este orden (①②③).
+  </aside>
+</section>
+
+<!-- ================================================================== 6 · TRES TIPOS, EN IMÁGENES -->
+<section>
+  <div class="cabecera"><span class="chip e1">1 · ¿Qué tipo de dato tengo?</span><span class="donde">La misma ficha, con un dibujo</span></div>
+  <h2>Los tres tipos, en imágenes <span class="simulado">simulado</span></h2>
+  <p class="tipos-puente">Para reconocerlos, la fila clave de la ficha: <b>¿qué varía por azar?</b></p>
   <div class="tres tipos-fig">
-    <div class="def e1"><div class="num">1</div><h4>Geoestadístico</h4>
+    <div class="def e1"><div class="num">1</div><h4>Patrón de puntos</h4>
+      <img src="figuras/patrones.jpg" alt="Patrones de puntos aleatorio, agrupado y regular">
+      <p class="pregunta">Dónde ocurrió cada evento. <b>Varía la ubicación misma.</b></p>
+      <div class="ejemplo">Al azar, <b>agrupados</b> (robos junto a un centro comercial) o <b>regulares</b> (gasolineras a lo largo de una carretera).</div>
+      <p class="viene-de">Objeto discreto · eventos sueltos · <span class="si">✔ hoy y 07</span></p></div>
+    <div class="def e1 fragment"><div class="num">2</div><h4>Geoestadístico</h4>
       <img src="figuras/geoestadistico.jpg" alt="Estaciones de lluvia y la superficie estimada entre ellas">
       <p class="pregunta">Algo que existe en todas partes, medido en algunos puntos. <b>Varía el valor medido.</b></p>
       <div class="ejemplo">La lluvia: ¿cuánto llovió en mi casa, donde no hay estación? Estimarlo se llama <b>interpolar</b>.</div>
-      <p class="viene-de">Módulo 01: <b>campo continuo</b>, como <b>mediciones</b> · <span class="si">✔ 08</span></p></div>
-    <div class="def e1 fragment"><div class="num">2</div><h4>De áreas</h4>
+      <p class="viene-de">Campo continuo · mediciones · <span class="si">✔ 08</span></p></div>
+    <div class="def e1 fragment"><div class="num">3</div><h4>Datos de área</h4>
       <svg viewBox="0 0 200 200" role="img" aria-label="Cuatro zonas pintadas según su valor">
         <polygon points="0,0 110,0 90,95 0,110" fill="#d6e8dd" stroke="#fff" stroke-width="4"/>
         <polygon points="110,0 200,0 200,90 90,95" fill="#1f5c3f" stroke="#fff" stroke-width="4"/>
@@ -171,46 +210,38 @@
       </svg>
       <p class="pregunta">Un valor por cada zona; las zonas ya vienen dadas. <b>Varía el valor de cada zona.</b></p>
       <div class="ejemplo">Robos por parroquia: ¿las parroquias con más robos están juntas?</div>
-      <p class="viene-de">Módulo 01: <b>resumido por zona</b> · <span class="si">✔ hoy y 07</span></p></div>
-    <div class="def e1 fragment"><div class="num">3</div><h4>Patrón de puntos</h4>
-      <img src="figuras/patrones.jpg" alt="Patrones de puntos aleatorio, agrupado y regular">
-      <p class="pregunta">Dónde ocurrió cada evento. <b>Varía la ubicación misma.</b></p>
-      <div class="ejemplo">Al azar, <b>agrupados</b> (robos junto a un centro comercial) o <b>regulares</b> (gasolineras a lo largo de una carretera).</div>
-      <p class="viene-de">Módulo 01: <b>objeto discreto</b>, como <b>eventos sueltos</b> · <span class="si">✔ hoy y 07</span></p></div>
+      <p class="viene-de">Cualquiera de los dos · resumen por zona · <span class="si">✔ hoy, 07 y 09</span></p></div>
   </div>
-  <p class="gancho fragment">"Es como el clima, la libreta de calificaciones y los mosquitos. El clima está en todas partes y solo lo medimos en algunos puntos. Las notas vienen por materia, ya agrupadas. Y los mosquitos… aparecen donde les da la gana."</p>
+  <p class="gancho fragment">"Es como los mosquitos, el clima y la libreta de calificaciones. Los mosquitos aparecen donde les da la gana. El clima está en todas partes y solo lo medimos en algunos puntos. Y las notas vienen por materia, ya agrupadas."</p>
   <p class="fuente">Fuente: Cressie (1993), <i>Statistics for Spatial Data</i>.</p>
   <aside class="notes">
-    Continúa la última lámina del módulo 01 (tres preguntas antes de elegir el método): la segunda, ¿cómo me
-    llegó el dato?, tiene estas tres respuestas. La línea de abajo de cada tarjeta dice de qué casilla de esa
-    tabla viene y en qué módulo se trabaja. Cressie (1993) organiza
-    su libro en estos tres tipos; la diferencia formal es qué es fijo y qué es aleatorio. "Fijo" significa dado de
-    antemano, no "elegido por el investigador". Tipo 1: el investigador elige los puntos de muestreo; interpolar
-    es lo que hacen las abuelas ("si en la casa de la vecina llovió, aquí también"), pero con matemáticas y
-    diciendo qué tan segura está; se ve en el módulo 08 (kriging). Tipo 2: las zonas vienen de la división
-    administrativa; se compara con tasas (lámina 10). Tipo 3: la primera pregunta es si el patrón es aleatorio
-    (la referencia teórica, como arroz lanzado al piso), agrupado o regular; un patrón marcado trae un dato extra
-    por evento (el tipo de delito); se mide en el módulo 07. Las figuras son simuladas.
+    La ficha de la lámina anterior, con un dibujo y un ejemplo; la línea gris de cada tarjeta repite sus dos
+    primeras filas. Tipo 1: la primera pregunta es si el patrón es aleatorio (la referencia teórica, como arroz
+    lanzado al piso), agrupado o regular; un patrón marcado trae un dato extra por evento (el tipo de delito); se
+    mide en el módulo 07. Tipo 2: el investigador elige los puntos de muestreo; interpolar es lo que hacen las
+    abuelas ("si en la casa de la vecina llovió, aquí también"), pero con matemáticas y diciendo qué tan segura
+    está; se ve en el módulo 08 (kriging). Tipo 3: las zonas vienen de la división administrativa; se compara
+    con tasas (lámina 11). Las figuras son simuladas.
   </aside>
 </section>
 
-<!-- ================================================================== 6 · QUIZ -->
+<!-- ================================================================== 7 · QUIZ -->
 <section>
   <div class="cabecera"><span class="chip e1">1 · ¿Qué tipo de dato tengo?</span><span class="donde">A ver quién acierta</span></div>
   <h2>¿Qué tipo es?</h2>
-  <p class="intro">Piénselo antes del clic: geoestadístico, de áreas o patrón de puntos.</p>
+  <p class="intro">Piénselo antes del clic: ① patrón de puntos, ② geoestadístico o ③ datos de área.</p>
   <div class="quiz">
     <div class="caja"><p>1 · Contaminación medida en 12 estaciones de Quito</p><span class="fragment respuesta">Geoestadístico</span></div>
-    <div class="caja"><p>2 · Matrículas escolares por parroquia</p><span class="fragment respuesta">De áreas</span></div>
+    <div class="caja"><p>2 · Matrículas escolares por parroquia</p><span class="fragment respuesta">Datos de área</span></div>
     <div class="caja"><p>3 · Nidos de cóndor en el Antisana</p><span class="fragment respuesta">Patrón de puntos</span></div>
-    <div class="caja"><p>4 · Pobreza por cantón</p><span class="fragment respuesta">De áreas</span></div>
+    <div class="caja"><p>4 · Pobreza por cantón</p><span class="fragment respuesta">Datos de área</span></div>
     <div class="caja"><p>5 · Baches reportados este mes</p><span class="fragment respuesta">Patrón de puntos</span></div>
     <div class="caja"><p>6 · Altura del terreno medida con GPS en 40 puntos de una finca</p><span class="fragment respuesta">Geoestadístico</span></div>
   </div>
-  <aside class="notes">Preguntar al público antes de cada clic. La pista: ¿qué varía por azar, el valor medido (1, 6), el valor de cada zona (2, 4) o el lugar donde ocurre el evento (3, 5)? En el 3 y el 5 nadie elige dónde aparecen.</aside>
+  <aside class="notes">Preguntar al público antes de cada clic. La pista es la fila clave de la ficha: ¿qué varía por azar, el lugar donde ocurre el evento (3, 5), el valor medido (1, 6) o el valor de cada zona (2, 4)? En el 3 y el 5 nadie elige dónde aparecen.</aside>
 </section>
 
-<!-- ================================================================== 7 · CADA DATO, SU MAPA -->
+<!-- ================================================================== 8 · CADA DATO, SU MAPA -->
 
 <section class="guia">
   <div class="cabecera"><span class="chip e1">1 · ¿Qué tipo de dato tengo?</span><span class="donde">Y entonces, ¿qué mapa uso?</span><span class="cuaderno">📓 Cuaderno §3.2, §4.3 y §4.4</span></div>
@@ -253,7 +284,7 @@
   </aside>
 </section>
 
-<!-- ================================================================== 8 · AL CUADERNO §0–§1 -->
+<!-- ================================================================== 9 · AL CUADERNO §0–§1 -->
 
 <section class="separador" data-background-gradient="linear-gradient(135deg, #0f1e33 0%, #1c3557 100%)">
   <p class="numero">Ahora, al cuaderno</p>
@@ -263,10 +294,10 @@
     <div><b>§0</b>Las librerías nuevas y el mapa de funciones del módulo</div>
     <div><b>§1</b>Los tres pisos; subcircuitos, incidentes (de nombres a códigos y la calidad antes y después) y OpenStreetMap en vivo</div>
   </div>
-  <span class="vuelta">Volvemos a la presentación en la lámina 9 · Lo que sabemos de tablas</span>
+  <span class="vuelta">Volvemos a la presentación en la lámina 10 · Lo que sabemos de tablas</span>
 </section>
 
-<!-- ================================================================== 9 · LA TABLA Y EL CÓDIGO -->
+<!-- ================================================================== 10 · LA TABLA Y EL CÓDIGO -->
 <section>
   <div class="cabecera"><span class="chip e3">2 · Contar por zona</span><span class="donde">Filtrar, calcular y unir: la base de toda tasa</span><span class="cuaderno">📓 Cuaderno §2</span></div>
   <h2>Lo que sabemos de tablas, funciona con mapas</h2>
@@ -299,7 +330,7 @@
   </aside>
 </section>
 
-<!-- ================================================================== 10 · DE PUNTOS A ZONAS: TASAS -->
+<!-- ================================================================== 11 · DE PUNTOS A ZONAS: TASAS -->
 <section>
   <div class="cabecera"><span class="chip e3">2 · Contar por zona</span><span class="donde">Contar y comparar zonas</span><span class="cuaderno">📓 Cuaderno §3.1</span></div>
   <h2>De puntos a zonas: tasas, no conteos <span class="simulado">simulado</span></h2>
@@ -330,7 +361,7 @@
   </aside>
 </section>
 
-<!-- ================================================================== 11 · TRES CORTES -->
+<!-- ================================================================== 12 · TRES CORTES -->
 <section class="lamina-cortes">
   <div class="cabecera"><span class="chip e3">2 · Contar por zona</span><span class="donde">Dónde termina cada color, y cuándo usar cada corte</span><span class="cuaderno">📓 Cuaderno §3.2</span></div>
   <h2>Un mismo dato, tres cortes, tres historias <span class="simulado">simulado</span></h2>
@@ -358,7 +389,7 @@
   </aside>
 </section>
 
-<!-- ================================================================== 12 · DISOLVER -->
+<!-- ================================================================== 13 · DISOLVER -->
 <section>
   <div class="cabecera"><span class="chip e3">2 · Contar por zona</span><span class="donde">Otro nivel de agregación: un error clásico</span><span class="cuaderno">📓 Cuaderno §3.3</span></div>
   <h2>Al juntar zonas: sumar, nunca promediar tasas</h2>
@@ -378,7 +409,7 @@
   </aside>
 </section>
 
-<!-- ================================================================== 13 · AL CUADERNO §2–§3 -->
+<!-- ================================================================== 14 · AL CUADERNO §2–§3 -->
 
 <section class="separador" data-background-gradient="linear-gradient(135deg, #0f1e33 0%, #1c3557 100%)">
   <p class="numero">Ahora, al cuaderno</p>
@@ -388,10 +419,10 @@
     <div><b>§2</b>La población y la encuesta: mirar la tabla, unir por código y la encuesta con selector de capas</div>
     <div><b>§3</b>La tasa a mano y con la función del curso, tres cortes de color y regiones sin promediar</div>
   </div>
-  <span class="vuelta">Volvemos a la presentación en la lámina 14 · ¿Qué relación tienen dos geometrías?</span>
+  <span class="vuelta">Volvemos a la presentación en la lámina 15 · ¿Qué relación tienen dos geometrías?</span>
 </section>
 
-<!-- ================================================================== 14 · RELACIONES -->
+<!-- ================================================================== 15 · RELACIONES -->
 <section>
   <div class="cabecera"><span class="chip e4">3 · ¿Y si los puntos no traen su zona?</span><span class="donde">Preguntarle al mapa: relaciones espaciales</span><span class="cuaderno">📓 Cuaderno §4.1 y §4.2</span></div>
   <h2>¿Qué relación tienen dos geometrías?</h2>
@@ -415,7 +446,7 @@
   </aside>
 </section>
 
-<!-- ================================================================== 15 · OTRAS ZONAS -->
+<!-- ================================================================== 16 · OTRAS ZONAS -->
 <section>
   <div class="cabecera"><span class="chip e4">3 · ¿Y si los puntos no traen su zona?</span><span class="donde">Zonas fabricadas por nosotros: dos cuidados</span><span class="cuaderno">📓 Cuaderno §4.3</span></div>
   <h2>El mismo dato, otras zonas, otro resultado <span class="simulado">simulado</span></h2>
@@ -436,7 +467,7 @@
   </aside>
 </section>
 
-<!-- ================================================================== 16 · AL CUADERNO §4 -->
+<!-- ================================================================== 17 · AL CUADERNO §4 -->
 
 <section class="separador" data-background-gradient="linear-gradient(135deg, #0f1e33 0%, #1c3557 100%)">
   <p class="numero">Ahora, al cuaderno</p>
@@ -445,10 +476,10 @@
   <div class="ruta-nb">
     <div><b>§4</b>Las relaciones con el polígono y los cuatro puntos, el conteo por ubicación (dos coropléticos lado a lado), los hexágonos y los mapas de puntos, grupos y calor</div>
   </div>
-  <span class="vuelta">Volvemos a la presentación en la lámina 17 · Geoprocesos</span>
+  <span class="vuelta">Volvemos a la presentación en la lámina 18 · Geoprocesos</span>
 </section>
 
-<!-- ================================================================== 17 · GEOPROCESOS -->
+<!-- ================================================================== 18 · GEOPROCESOS -->
 <section>
   <div class="cabecera"><span class="chip e2">4 · ¿Qué tan lejos está la ayuda?</span><span class="donde">Medir y fabricar geometrías nuevas</span><span class="cuaderno">📓 Cuaderno §5</span></div>
   <h2>Geoprocesos: fabricar geometrías nuevas</h2>
@@ -472,7 +503,7 @@
   </aside>
 </section>
 
-<!-- ================================================================== 18 · AL CUADERNO §5 Y §7 -->
+<!-- ================================================================== 19 · AL CUADERNO §5 Y §7 -->
 
 <section class="separador" data-background-gradient="linear-gradient(135deg, #0f1e33 0%, #1c3557 100%)">
   <p class="numero">Ahora, al cuaderno</p>
@@ -482,10 +513,10 @@
     <div><b>§5</b>La UPC más cercana, el buffer, los incidentes cerca de colegios, intersección y recorte, y el mapa con todas las capas</div>
     <div><b>§7</b>Comprobar que lo escrito en clase da lo mismo que <code>geoia</code></div>
   </div>
-  <span class="vuelta">Volvemos a la presentación en la lámina 19 · Cierre</span>
+  <span class="vuelta">Volvemos a la presentación en la lámina 20 · Cierre</span>
 </section>
 
-<!-- ================================================================== 19 · CIERRE -->
+<!-- ================================================================== 20 · CIERRE -->
 <section class="portada cierre" data-background-gradient="linear-gradient(135deg, #0f1e33 0%, #1c3557 100%)">
   <h1>De puntos sueltos a zonas que se comparan</h1>
   <div class="valor-grid">
@@ -503,26 +534,26 @@
   </aside>
 </section>
 
-<!-- ================================================================== 20 · MAPA DE LA CLASE -->
+<!-- ================================================================== 21 · MAPA DE LA CLASE -->
 <section>
   <div class="cabecera"><span class="chip">Cierre</span><span class="donde">Cómo usar juntas la presentación y el cuaderno</span></div>
   <h2>Mapa de la clase</h2>
   <table class="mapa-clase">
     <tr><th>Láminas</th><th>Tema</th><th>En clase: cuaderno</th><th>✏️ En casa: Manos a la obra</th></tr>
     <tr class="solo"><td>2–4</td><td>Apertura: la lasaña, los tres pisos y la clase de hoy</td><td>— solo presentación</td><td></td></tr>
-    <tr><td>5–7</td><td>1 · ¿Qué tipo de dato tengo? Y qué mapa va con cada uno</td><td class="nb">§0 y §1</td><td>§1 · Su capa sobre Quito</td></tr>
-    <tr><td>9–12</td><td>2 · Contar por zona: tablas, tasas, cortes y sumar sin promediar</td><td class="nb">§2 y §3</td><td>§2 · La encuesta en el mapa</td></tr>
-    <tr><td>14–15</td><td>3 · ¿Y si los puntos no traen su zona? Relaciones y hexágonos</td><td class="nb">§4</td><td>§4 · ¿Cambia la zona más peligrosa? · El mismo dato, cuatro mapas</td></tr>
-    <tr><td>17</td><td>4 · ¿Qué tan lejos está la ayuda? Geoprocesos</td><td class="nb">§5 y §7</td><td>§5 · Su lugar más cercano · ¿Cuántos caen cerca?</td></tr>
+    <tr><td>5–8</td><td>1 · ¿Qué tipo de dato tengo? La ficha de los tres tipos y qué mapa va con cada uno</td><td class="nb">§0 y §1</td><td>§1 · Su capa sobre Quito</td></tr>
+    <tr><td>10–13</td><td>2 · Contar por zona: tablas, tasas, cortes y sumar sin promediar</td><td class="nb">§2 y §3</td><td>§2 · La encuesta en el mapa</td></tr>
+    <tr><td>15–16</td><td>3 · ¿Y si los puntos no traen su zona? Relaciones y hexágonos</td><td class="nb">§4</td><td>§4 · ¿Cambia la zona más peligrosa? · El mismo dato, cuatro mapas</td></tr>
+    <tr><td>18</td><td>4 · ¿Qué tan lejos está la ayuda? Geoprocesos</td><td class="nb">§5 y §7</td><td>§5 · Su lugar más cercano · ¿Cuántos caen cerca?</td></tr>
     <tr><td>—</td><td>🧩 Taller: ¿están las UPC donde ocurren los incidentes?</td><td>—</td><td>§6 · Taller con revisión automática</td></tr>
-    <tr class="solo"><td>19</td><td>Cierre y puente al módulo 03</td><td>— solo presentación</td><td></td></tr>
-    <tr class="solo"><td>23</td><td>Anexo: qué método va con cada tipo de dato</td><td>— para consultar</td><td></td></tr>
+    <tr class="solo"><td>20</td><td>Cierre y puente al módulo 03</td><td>— solo presentación</td><td></td></tr>
+    <tr class="solo"><td>24</td><td>Anexo: qué método va con cada tipo de dato</td><td>— para consultar</td><td></td></tr>
   </table>
   <p class="intro" style="margin-top:0.4em"><b>✏️ Para practicar en casa</b> (opcional): cada ejercicio trae el paso a paso. En el <b>taller</b>,
     <code>go.revisar</code> dice ✔, ✘ o "pendiente" sin revelar la respuesta.</p>
   <p class="frase">La presentación explica el porqué; el cuaderno, el cómo.</p>
   <aside class="notes">
-    Láminas 8, 13, 16 y 18 son los separadores "Ahora, al cuaderno". El taller trabaja con Quito urbano y las UPC de
+    Láminas 9, 14, 17 y 19 son los separadores "Ahora, al cuaderno". El taller trabaja con Quito urbano y las UPC de
     OpenStreetMap; las soluciones están en notebooks/02_operaciones_soluciones.ipynb. Valores de referencia: unos
     29 450 incidentes, robo a personas el más frecuente, ≈ 413 m de distancia promedio y unos 840 incidentes a más
     de 1 km. Los incidentes son simulados y OpenStreetMap no tiene todas las UPC: se evalúa el método, no a la
@@ -530,13 +561,13 @@
   </aside>
 </section>
 
-<!-- ================================================================== 21 · GLOSARIO -->
+<!-- ================================================================== 22 · GLOSARIO -->
 <section>
   <div class="cabecera"><span class="chip">Glosario</span><span class="donde">Módulo 02</span></div>
   <h2>Glosario</h2>
   <table class="compacta">
     <tr><th>Término</th><th>Definición sencilla</th></tr>
-    <tr><td>Geoestadístico · de áreas · patrón de puntos</td><td>Mediciones de algo continuo · un valor por zona dada · ubicaciones de eventos</td></tr>
+    <tr><td>Patrón de puntos · geoestadístico · datos de área</td><td>Ubicaciones de eventos · mediciones de algo continuo · un valor por zona dada</td></tr>
     <tr><td>Interpolar</td><td>Estimar un valor donde no se midió, usando los puntos cercanos</td></tr>
     <tr><td>Tasa por 100 000 hab.</td><td>Casos divididos para la población, por 100 000</td></tr>
     <tr><td>Patrón aleatorio / agrupado / regular</td><td>Al azar / amontonado / espaciado</td></tr>
@@ -557,7 +588,7 @@
   </table>
 </section>
 
-<!-- ================================================================== 22 · BIBLIOGRAFÍA -->
+<!-- ================================================================== 23 · BIBLIOGRAFÍA -->
 <section>
   <div class="cabecera"><span class="chip">Bibliografía</span><span class="donde">Para seguir aprendiendo</span></div>
   <h2>Bibliografía</h2>
@@ -578,26 +609,26 @@
   <p class="nota">Datos: incidentes y conteos modificados con un factor de simulación (<b>simulados</b>); población 2017 y encuesta: INEC; capas: INEC y SEMPLADES; vías y lugares: © colaboradores de OpenStreetMap.</p>
 </section>
 
-<!-- ================================================================== 23 · ANEXO · QUÉ MÉTODO VA CON CADA TIPO -->
+<!-- ================================================================== 24 · ANEXO · QUÉ MÉTODO VA CON CADA TIPO -->
 <section>
   <div class="cabecera"><span class="chip">Anexo</span><span class="donde">El mapa del curso, para consultar</span></div>
   <h2>Qué método va con cada tipo, y dónde lo vemos</h2>
   <div class="metodos">
-    <div class="def e1 fragment"><h4>Patrón de puntos</h4><ul>
+    <div class="def e1 fragment"><h4><span class="n-tipo">1</span>Patrón de puntos</h4><ul>
       <li><b>Mapa de calor</b> <span class="si">✔ 02</span><br>Mancha más intensa donde hay más eventos cerca.</li>
       <li><b>Grupos con HDBSCAN</b> <span class="si">✔ 07</span><br>Encuentra montones de puntos y deja aparte los sueltos.</li>
       <li><b>Función K de Ripley</b> <span class="no">✘</span><br>Mide si los puntos están más juntos que por azar, a varias distancias.</li></ul></div>
-    <div class="def e2 fragment"><h4>Datos de área</h4><ul>
+    <div class="def e4 fragment"><h4><span class="n-tipo">2</span>Geoestadístico (campo continuo)</h4><ul>
+      <li><b>Variograma</b> <span class="si">✔ 08</span><br>Hasta qué distancia se parecen dos mediciones.</li>
+      <li><b>Kriging</b> <span class="si">✔ 08</span><br>Estima donde no se midió y dice cuánto se puede equivocar.</li>
+      <li><b>Bosques aleatorios, XGBoost, procesos gaussianos</b> <span class="si">✔ 08 y 09</span><br>Aprendizaje automático que usa la ubicación y la altura como pistas.</li>
+      <li><b>Distancia inversa</b> <span class="no">✘</span><br>Promedio de los vecinos, pesando más a los cercanos.</li></ul></div>
+    <div class="def e2 fragment"><h4><span class="n-tipo">3</span>Datos de área</h4><ul>
       <li><b>Tasas y mapas coropléticos</b> <span class="si">✔ 02</span><br>Comparar zonas por cada 100 000 habitantes, pintadas por color.</li>
       <li><b>I de Moran</b> <span class="si">✔ 07</span><br>¿Las zonas vecinas se parecen más que por azar?</li>
       <li><b>LISA y Getis-Ord</b> <span class="si">✔ 07</span><br>Dónde están las zonas calientes y las frías.</li>
       <li><b>Red neuronal de grafos</b> <span class="si">✔ 09</span><br>Aprende de cada zona y de sus vecinas.</li>
       <li><b>Regresión espacial</b> <span class="no">✘</span><br>Explica una variable con otras, contando con las vecinas.</li></ul></div>
-    <div class="def e4 fragment"><h4>Campo continuo (geoestadístico)</h4><ul>
-      <li><b>Variograma</b> <span class="si">✔ 08</span><br>Hasta qué distancia se parecen dos mediciones.</li>
-      <li><b>Kriging</b> <span class="si">✔ 08</span><br>Estima donde no se midió y dice cuánto se puede equivocar.</li>
-      <li><b>Bosques aleatorios, XGBoost, procesos gaussianos</b> <span class="si">✔ 08 y 09</span><br>Aprendizaje automático que usa la ubicación y la altura como pistas.</li>
-      <li><b>Distancia inversa</b> <span class="no">✘</span><br>Promedio de los vecinos, pesando más a los cercanos.</li></ul></div>
     <div class="def e3 fragment"><h4>Sobre una red</h4><ul>
       <li><b>Ruta más corta y más rápida</b> <span class="si">✔ 06</span><br>El mejor camino por las calles, no en línea recta.</li>
       <li><b>Isócronas</b> <span class="si">✔ 06</span><br>Todo lo que se alcanza en X minutos.</li>
@@ -606,7 +637,7 @@
   <p class="intro" style="margin-top:0.35em"><span class="si">✔</span> se ve en el curso, con el número del módulo · <span class="no">✘</span> existe, pero no lo vemos en el curso</p>
   <p class="fuente">Fuentes: Cressie (1993); Okabe y Sugihara (2012); Anselin (1995), LISA; Campello, Moulavi y Sander (2013), HDBSCAN.</p>
   <aside class="notes">
-    Mapa de todo el curso según el tipo de dato. No hace falta memorizarlo hoy: es para volver a esta lámina
+    Mapa de todo el curso según el tipo de dato, en el orden y con los números de la ficha (lámina 5); la red es el espacio de la pregunta 3. No hace falta memorizarlo hoy: es para volver a esta lámina
     cuando aparezca cada método. Los ✘ están fuera de alcance: la función K de Ripley (patrón de puntos), la
     regresión espacial (el módulo 07 la nombra como fuera de alcance), la distancia inversa (IDW) y los métodos
     sobre redes de eventos, para los que el curso no tiene datos (accidentes ubicados en las vías, ríos).

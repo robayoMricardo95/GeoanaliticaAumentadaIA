@@ -1457,3 +1457,12 @@ Formato: **fecha · módulo · qué cambió · por qué** (constitución, regla 
 - **07**: §9 «Lo que corregimos del script de R» → **«Errores frecuentes con la autocorrelación»** (tabla error frecuente / lo correcto, sin paquetes de R); §3.2 «Un error frecuente es aplicar Moran a conteos». Láminas: tabla «Error frecuente / Lo correcto», cabecera y mapa de la clase; fuente de los incidentes «simulados para el curso».
 - **08**: §12 → **«Errores frecuentes con el kriging»** (pepita, ordinario frente a universal, `dist` en *meuse*, modelo ajustado frente a reportado, validación cruzada, EPSG); sin `rworldxtra`, `sp` ni `+init`. Láminas y notas sin «el script de R»; bibliografía: datos *meuse* (Pebesma).
 - **02**: el archivo de delitos se nombra como `.RData` (su formato), sin «de R»; nota de la lámina de los tres pisos sin la equivalencia con R.
+
+## 2026-12-08 · Módulos 01 y 02 · La transición de los tipos de datos
+
+- **Por qué**: la última lámina del 01 y la de los tipos del 02 usaban criterios distintos sin puente: el 01 cerraba con tres preguntas y una tabla que mezclaba en sus filas «dónde ocurre» (plano, red) con «cómo me llegó» (resumen por zona); el 02 decía que el 01 había cerrado con *una* pregunta y presentaba un tercer criterio («¿qué varía por azar?») como título, en otro orden.
+- **Lámina 21 del 01**: pregunta 1 = columnas (objeto discreto / campo continuo), pregunta 2 = filas (eventos sueltos / mediciones / resumen por zona), pregunta 3 = el espacio (plano o red), que no crea un tipo. Las tres casillas ✔ llevan su número: ① patrón de puntos, ② geoestadístico, ③ datos de área. Cierra anunciando «una ficha por tipo» en el 02.
+- **Lámina 5 del 02 (nueva), la ficha**: funde las preguntas fila por fila (P1 y P2 vienen del 01; «qué varía por azar» es lo nuevo y la clave; la pregunta que responde; dónde se ve en el curso). Al pie, la pregunta 3 y que la geometría no decide el tipo. Es la definición del curso.
+- **Lámina 6 del 02**: las tarjetas con imágenes en el mismo orden ①②③ y con el nombre «Datos de área» (antes «De áreas»). Quiz, glosario, «La clase de hoy» y anexo con el mismo orden y números. La presentación pasa a 24 láminas; separadores y mapa de la clase renumerados.
+- **Cuaderno 02 §1**: la tabla de capas usa la ficha (lámina 5) y los números ①②③.
+- `comun/estilos.css`: `.n-tipo`, `.tipos-lado`, `.puente-01`, `.ficha-tipos`, `.frase-pie`, `td.vacia`.
