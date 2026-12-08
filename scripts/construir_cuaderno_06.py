@@ -90,6 +90,8 @@ from geoia import agentes as ga
 from geoia.tools import HERRAMIENTAS_ACCESIBILIDAD
 
 warnings.filterwarnings("ignore")
+# Números completos, sin notación científica: -7.85e+13 se ve como -78549370000000
+pd.set_option("display.float_format", lambda x: f"{x:.6f}".rstrip("0").rstrip("."))
 print("Redes:", ", ".join(p.name for p in ga6.CARPETA_REDES.glob("red_*")))
 print("Población:", ", ".join(p.name for p in ga6.CARPETA_CENSO.glob("sectores_*.gpkg")))
 """)

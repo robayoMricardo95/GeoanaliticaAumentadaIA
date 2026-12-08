@@ -71,8 +71,8 @@ la presentación; aquí está el código.
 de ejercicio funciona tal como viene: primero ejecútela, mire el resultado y después cambie **solo
 los valores en MAYÚSCULAS**. Cada ejercicio trae el paso a paso.
 
-La base de cajeros (`Cajeros_2020.xlsx`, enero a abril de 2020) y la de incidentes vienen del curso
-anterior, **modificadas por el autor**: se rotulan *simulado*.
+La base de cajeros (`Cajeros_2020.xlsx`, enero a abril de 2020) y la de incidentes están
+**modificadas con un factor de simulación**: se rotulan *simulado*.
 """)
 
 # ============================================================== §0
@@ -114,6 +114,8 @@ from geoia import operaciones as go
 from geoia import tratamiento as gt
 
 warnings.filterwarnings("ignore")
+# Números completos, sin notación científica: -7.85e+13 se ve como -78549370000000
+pd.set_option("display.float_format", lambda x: f"{x:.6f}".rstrip("0").rstrip("."))
 if not (go.CARPETA_DATA_POINTS / "Cajeros_2020.xlsx").exists():
     raise SystemExit("Descargue Data Points desde el enlace de datos/LEEME.md y póngala en "
                      "datos/publicos/Data Points/")
@@ -889,7 +891,7 @@ for nombre, igual in comprobaciones.items():
 """)
 md("""
 ---
-**Datos:** cajeros e incidentes del curso anterior, modificados por el autor (**simulados**); capas:
+**Datos:** cajeros e incidentes modificados con un factor de simulación (**simulados**); capas:
 INEC y SEMPLADES; palabras vacías: stopwords-iso y countwordsfree; Nominatim: © colaboradores de
 OpenStreetMap. El glosario y la bibliografía están al final de la presentación.
 """)

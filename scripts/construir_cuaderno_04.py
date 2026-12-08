@@ -109,6 +109,8 @@ from geoia import operaciones as go
 from geoia import tablero as gb
 
 warnings.filterwarnings("ignore")
+# Números completos, sin notación científica: -7.85e+13 se ve como -78549370000000
+pd.set_option("display.float_format", lambda x: f"{x:.6f}".rstrip("0").rstrip("."))
 streamlit.config.set_option("logger.level", "error")   # oculta avisos técnicos de Streamlit
 streamlit.logger.set_log_level("error")                 # que aparecen fuera del navegador
 if not (go.CARPETA_DATA_POINTS / "Delitos ECU.xlsx").exists():
@@ -689,7 +691,7 @@ La terminal muestra dos direcciones:
 Publicarlo en la nube es opcional; la guía está en `app/PUBLICAR_EN_LA_NUBE.md`.
 
 ---
-**Datos:** incidentes simulados; población INEC 2017; cajeros modificados por el autor; capas del
+**Datos:** incidentes simulados; población INEC 2017; cajeros modificados con un factor de simulación; capas del
 INEC y SEMPLADES. El glosario y la bibliografía están al final de la presentación.
 """)
 

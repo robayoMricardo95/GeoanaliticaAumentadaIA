@@ -569,3 +569,28 @@
 .ciclo-ico { font-size: 2.4em; color: var(--e4); font-weight: 800; line-height: 1; }
 .ciclo p { margin: 0; }
 .ciclo .suave { color: var(--suave); }
+
+/* Módulo 02 · los tres tipos de datos, cada uno con su figura */
+.tipos-fig .def img, .tipos-fig .def svg { display: block; width: 100%; height: 175px; object-fit: contain; margin: 4px auto 8px; }
+.tipos-fig .def .pregunta { font-size: 0.92em; }
+/* Módulo 02 · las tres reglas para unir tablas, una debajo de otra */
+.reglas-union { display: grid; gap: 10px; }
+.reglas-union .caja h3 { margin-bottom: 0.15em; }
+.reglas-union .caja p { margin: 0; }
+
+/* Módulo 02 · guía "Cada dato, su mapa" (seis tarjetas) y el puente con el módulo 01 */
+.guia-mapas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px 16px; }
+.guia-mapas .def { font-size: 0.46em; padding: 10px 16px; }
+.guia-mapas .def svg { height: 50px; margin-bottom: 2px; }
+.guia-mapas .def h4 { margin: 0 0 0.15em; }
+.guia-mapas .def .pregunta { margin: 0 0 0.3em; }
+.guia-mapas .tipo { display: inline-block; margin-left: 4px; padding: 0 8px; border-radius: 8px;
+  background: var(--fondo); color: var(--tinta); font-size: 0.85em; font-weight: 700; }
+.guia-mapas .usar, .guia-mapas .cuidado { margin: 0.15em 0 0; padding: 3px 10px; border-radius: 8px;
+  background: var(--fondo); line-height: 1.3; }
+.guia-mapas .usar { border-left: 5px solid var(--bien); }
+.guia-mapas .cuidado { border-left: 5px solid var(--mal); }
+.guia .gancho { margin-top: 0.4em; }
+.reveal p.tipos-puente { font-size: 0.5em; margin: -0.2em 0 0.4em; color: var(--suave); }
+.tipos-fig .def img, .tipos-fig .def svg { height: 140px; }
+.def .viene-de { margin: 0.45em 0 0; font-size: 0.92em; color: var(--suave); }

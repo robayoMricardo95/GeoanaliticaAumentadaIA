@@ -91,6 +91,8 @@ from geoia import modelos as gm
 from geoia.tools import HERRAMIENTAS_MODELOS
 
 warnings.filterwarnings("ignore")
+# Números completos, sin notación científica: -7.85e+13 se ve como -78549370000000
+pd.set_option("display.float_format", lambda x: f"{x:.6f}".rstrip("0").rstrip("."))
 print("Modelos que compiten:", ", ".join(gm.MODELOS.values()))
 """)
 

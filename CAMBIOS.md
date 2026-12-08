@@ -1369,3 +1369,62 @@ Formato: **fecha · módulo · qué cambió · por qué** (constitución, regla 
 
 - En Azure, el participante veía `StreamlitValueOutOfRangeError` en la barra de tiempo y el reloj del presentador marcaba más segundos de los que tenía la pregunta. Causa: las columnas de tiempo se crearon como `REAL`, que en PostgreSQL guarda solo unos 7 dígitos; la hora en segundos (10 dígitos) se redondeaba hasta en un minuto. En SQLite no pasaba. Se cambiaron a `DOUBLE PRECISION` en la base de Azure y en `almacen.py`, y la barra del participante queda siempre entre 0 y 1. Redesplegado.
 - **Recargar ya no saca a nadie**: el apodo del participante queda en la dirección (`?apodo=…`) y el presentador queda recordado con una huella de la clave (`?p=…`, no la clave), en Presentador y Resultados. Probado y redesplegado.
+
+## 2026-12-07 · Concurso · Colapso en clase y apagado
+
+- Con unas 10 personas, el servidor de la Web App (B1: 1 procesador, 1,75 GB) llegó al 99–100 % de procesador y 91–95 % de memoria, con respuestas de hasta 27 s; la base PostgreSQL estuvo tranquila (7–13 %). Causa: Streamlit vuelve a ejecutar el script completo por cada sesión y cada pantalla se refrescaba cada segundo. Faltó una prueba de carga antes de la clase.
+- Apagado para no pagar: Web App detenida, plan bajado a F1 (gratis, sin Always On) y PostgreSQL detenida (Azure la vuelve a encender sola a los 7 días). Los datos de la clase siguen en la base.
+- Pendiente: decidir si se rehace el concurso con FastAPI + HTML/JS (recomendado) y probarlo con carga.
+
+## 2026-12-07 · Módulo 02 · Segunda depuración con lo aprendido en el módulo 01
+
+- **Presentación: de 28 a 24 láminas** (de 19 a 15 láminas de contenido en el recorrido de la clase).
+  - **Los tres tipos de datos en una sola lámina** (antes 3: tipos, geoestadístico y patrones): tres tarjetas, cada una con su figura, y las tarjetas 2 y 3 aparecen con clic. Interpolar y los patrones aleatorio/agrupado/regular quedan dentro de cada tarjeta.
+  - **«De puntos a zonas: tasas, no conteos»** une la antigua lámina de tasas (bloque 1) con «De puntos a zonas» (bloque 3): los tres pasos, la tabla del cantón grande y el pequeño, y la figura de número frente a tasa. La tasa queda donde se calcula (§3.2). El lugar más cercano pasa a las notas (sigue en §3.4).
+  - **«Lo que sabemos de tablas, funciona con mapas»** une atributos y código DPA: la tabla de operaciones (solo Python) y tres reglas que aparecen con clic: el mapa a la izquierda, por código y no por nombre, y el código como texto. La cadena 17 → 1701 → 170150 ya se vio en el módulo 01 y aquí solo se recuerda.
+  - **«Qué método va con cada tipo»** pasa a un **anexo** al final, para consultar.
+  - Fuera las comparaciones con R en el texto visible (columna «En R», `group_by`, «iguales en R y en Python»).
+  - La tarjeta 1 de «La clase de hoy» dice «Solo presentación»; separadores, mapa de la clase y sus notas con los números nuevos (vuelta en 11, 17 y 20; separadores 10, 16 y 19; anexo 24).
+  - `comun/estilos.css`: clases `.tipos-fig` y `.reglas-union`.
+- **Cuaderno (`scripts/construir_cuaderno_02.py`)**: todas las celdas de código comentadas (qué hace cada función y cada argumento), también los ejercicios, el taller y las soluciones; las funciones de clase (`calcular_tasa_clase`, `malla_hexagonos`, `contar_en`) explican sus argumentos. Se quitó una segunda carga de `subcircuitos` en §3.5 (ya estaba cargada en §1.3). Comprobado con el árbol de sintaxis: el resto del código es idéntico.
+
+### Módulo 02 · El cuaderno se reestructura: de dónde sale cada cosa y qué hace por dentro
+
+- **El hilo del cuaderno**: la pregunta «¿están las UPC donde ocurren los incidentes?» guía todo. Cada sección dice qué pieza deja lista (conseguir las capas → mirar y ordenar la tabla → preguntar al mapa → fabricar zonas → contarlo en un mapa → taller).
+- **§0 · Mapa de las funciones del módulo**: tabla con cada función de `go`, para qué sirve, qué usa por dentro (`gpd.read_file`, `osmnx.features_from_polygon`, `merge`, `gpd.sjoin_nearest`, `dissolve`, `HeatMap`…) y en qué sección está.
+- **Cajas plegables «🔧 Por dentro»** (se abren con un clic) en 12 funciones: de dónde salen los datos, qué hace paso a paso y qué cambiar para hacerlo en otro país. La de OpenStreetMap trae el código de descarga con `osmnx` (polígono + etiquetas) y cómo cambiarlo (`features_from_place("Lima, Peru", ...)`, otras etiquetas).
+- **§1 · De dónde sale cada capa**: tabla de fuentes; los subcircuitos se miran y se dibujan; los incidentes se explican en dos arreglos (nombres → códigos, con el reporte en palabras: 100 % con provincia, 99,79 % con cantón y parroquia, 73,84 % con subcircuito; y las coordenadas, antes y después) y con su diccionario de datos; OpenStreetMap con sus etiquetas, el tamaño de cada capa y la tabla de las UPC. Se quitó la línea suelta de «coordenadas reparadas».
+- **§2**: la población y la encuesta se miran antes de usarlas, con su diccionario de columnas. **Manos a la obra de la encuesta**: muestra la tabla de los cantones y un mapa con las tres variables como capas y un **selector de capas** (`folium.LayerControl`), con los tres porcentajes al pasar el ratón.
+- **Primero a mano, después la función del curso**: la tasa por provincia (`groupby` + `merge`), el lugar más cercano (`gpd.sjoin_nearest`), el buffer (`to_crs(32717).buffer`) y el coroplético (`explore(scheme=...)`), cada uno con su tabla de «qué agrega». §7 comprueba que lo hecho a mano da lo mismo (tasas, distancia promedio y área del buffer).
+- El cuaderno pasa de 49 a 126 celdas; las cajas plegables no ocupan pantalla si no se abren. Ejecutado completo (soluciones) y `pytest --nbmake` en verde.
+- **Para el otro chat (geoia)**: en la capa de cantones, «Rumiñahui» sale como «Rumiðahui» (`nombre_visible`, codificación).
+
+### Módulo 02 · Cada base en cuatro pasos: cómo viene, qué está mal, dónde se corrige y el resultado
+
+- Pedido del autor: no saltar directo a `go.cargar_...` sin mostrar la tabla de origen, ni arreglar a mano: **ver el problema y después el `.py` que lo corrige**.
+- Nueva función de clase `ver_codigo(funcion)` (§0): muestra el código real de una función de `geoia/operaciones.py` como bloque de código en Markdown, que toma los colores del tema del editor (con `IPython.display.Code` salía en blanco sobre blanco en el tema oscuro de VS Code).
+- **§1.2 Subcircuitos**: ① `gpd.read_file(go.RUTA_SUBCIRCUITOS)` tal cual (16 columnas, EPSG:32717); ② tabla de lo que molesta (nombres cortados a 10 letras, columnas sobrantes, metros, geometrías) y las coordenadas en metros; ③ `ver_codigo(go._subcircuitos)`; ④ `go.cargar_subcircuitos()` y el mapa de Quito.
+- **§1.3 Incidentes**: ① `pd.read_excel` tal cual; ② tres problemas a la vista: coordenadas sin punto decimal (gráfico de cuántas cifras tiene cada coordenada: la longitud debería tener 2 y casi todas tienen 8 a 16; solo 10 de 140 479 longitudes caen en el Ecuador tal como vienen), tildes rotas (CAÃ‘AR, 1 791 incidentes) y la zona por nombre con «S/D»; ③ `ver_codigo` de `_leer_delitos_ecu`, `homologar_pertenencia` y `reparar_coordenadas`, cada uno explicado en palabras (ejemplo: −78 549 370 000 000 ÷ 10¹² = −78.54937); ④ `go.cargar_incidentes()`, antes y después, mapa de 5 000 incidentes reparados sobre las provincias, el reporte y el diccionario de datos.
+- **§1.4 OpenStreetMap**: `ver_codigo(go.cargar_osm)`, tabla con cuántos elementos «sin nombre» trae cada capa, y la caja de cómo se descargó.
+- **§2.1 Población**: ① las dos tablas del `.RData` (urbana y rural); ② lo que molesta (sumar, columna «2017», ponderar, sin geometría, Galápagos); ③ `ver_codigo(go._poblacion)`; ④ el resultado.
+- **§2.4 Encuesta**: ① tamaño y tipos de columna, sin mostrar personas; ② gráfico del nivel de educación tal como viene (nombres repetidos, doble espacio, vacíos) y tabla de lo que molesta; ③ `ver_codigo(go._tabla_encuesta)`; ④ el resultado.
+- Las cajas «🔧 Por dentro» de estas cinco funciones se reemplazaron por este recorrido; las demás siguen. Cuaderno de 152 celdas, ejecutado completo y `pytest --nbmake` en verde.
+
+### Módulo 02 · Menos detalle, calidad antes y después, OpenStreetMap en vivo
+
+- **Sin curso anterior ni tercera persona** (cuadernos 02, 03 y 04): las bases se describen como «modificadas con un factor de simulación»; las capas de OpenStreetMap «se descargaron una vez para que ustedes puedan usarlas después».
+- **Números completos en todos los cuadernos** (01 a 07 y 09): `pd.set_option("display.float_format", ...)` en la celda de preparación; −7.85e+13 se ve como −78549370000000. El 08 ya tenía su propio formato.
+- **§1.3**: se quitaron `ver_codigo(go.homologar_pertenencia)` y `ver_codigo(go.reparar_coordenadas)`; en su lugar, una tabla con qué problema resuelve cada corrección (su caja negra se abre en el módulo 03). Se queda `ver_codigo(go._leer_delitos_ecu)`.
+- **Calidad antes y después**, antes del mapa: punto que cae en el Ecuador (6 al inicio → 139 987, 99,6 %), que no cae, con código de parroquia (0 → 99,8 %) y de subcircuito (0 → 73,8 %). Se quitó la tabla del reporte.
+- **§1.4**: consulta en vivo a la Overpass API con `requests` (colegios de un rectángulo de Quito, tres servidores de respaldo y, sin internet, la copia guardada); la descarga completa se describe en 7 tareas. Se quitaron `ver_codigo(go.cargar_osm)` y la caja con el código de `osmnx`. `requests` reemplaza a `osmnx` en la tabla de librerías.
+- **§2.1 y §2.4**: `ver_codigo(go._poblacion)` y `ver_codigo(go._tabla_encuesta)` pasan a una lista de tareas (1, 2, … n).
+- **Agentes**: se quitaron los de §1 a §4; queda el de §5.
+- Cuaderno de 138 celdas; soluciones ejecutadas completas.
+
+### Módulo 02 · Cada operación aparece cuando el mapa la necesita
+
+- **Decisión**: todo se queda en el módulo 02 (no se mueve nada al 03), pero en otro orden. El hilo sigue siendo «¿están las UPC donde ocurren los incidentes?» y cada bloque responde una pregunta.
+- **Cuaderno**: §3 **Contar por zona** (tasa, tres cortes del coroplético, sumar sin promediar) · §4 **¿Y si los puntos no traen su zona?** (relaciones; conteo por ubicación con `gpd.sjoin` a mano y dos coropléticos lado a lado, declarado frente a ubicación; hexágonos; puntos, grupos y calor) · §5 **¿Qué tan lejos está la ayuda?** (UPC más cercana, buffer, cerca de colegios, intersección y recorte, y un mapa nuevo con capas: hexágonos, cobertura de 500 m de las UPC, UPC e incidentes fuera; 31 % de los incidentes de Quito urbano quedan a más de 500 m). El agente queda al final de §5.
+- §1 dice qué **tipo de dato** es cada capa (la pregunta con la que cerró el módulo 01). Tablas del hilo y del mapa de funciones con las secciones nuevas.
+- **Presentación (23 láminas)**: la lasaña y enseguida los tres pisos; la clase de hoy con los cuatro pasos nuevos; los tres tipos conectados con la última lámina del 01 (de qué casilla viene cada uno); quiz; **«Cada dato, su mapa»** al inicio con seis mapas (qué es, úselo, no lo use); bloque «Contar por zona» (tablas, tasas, cortes, sumar); bloque «¿Y si no traen zona?» (relaciones, hexágonos); bloque «¿Qué tan lejos?» (geoprocesos). Se quitaron «De un tipo a otro» y «Las capas de la clase». Cuatro separadores al cuaderno. Sin «el autor» ni scripts en R en notas y bibliografía.
+- `comun/estilos.css`: `.guia-mapas`, `.tipos-puente`, `.viene-de`; figuras de los tres tipos a 140 px.

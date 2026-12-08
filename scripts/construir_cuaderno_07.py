@@ -93,6 +93,8 @@ from geoia import operaciones as go
 from geoia.tools import HERRAMIENTAS_ESTADISTICA
 
 warnings.filterwarnings("ignore")
+# Números completos, sin notación científica: -7.85e+13 se ve como -78549370000000
+pd.set_option("display.float_format", lambda x: f"{x:.6f}".rstrip("0").rstrip("."))
 if not (go.CARPETA_DATA_POINTS / "Delitos ECU.xlsx").exists():
     raise SystemExit("Descargue Data Points desde el enlace de datos/LEEME.md y póngala en "
                      "datos/publicos/Data Points/")

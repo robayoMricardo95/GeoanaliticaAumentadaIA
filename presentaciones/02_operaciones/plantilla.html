@@ -20,14 +20,12 @@
   <p class="autor">Ricardo Robayo Martínez</p>
   <p class="quien">Sociedad Ecuatoriana de Estadística · 2026</p>
   <div class="objetivo">
-    <b>Objetivo:</b> reconocer los <b>tres tipos</b> de datos espaciales, ordenar la <b>tabla detrás del
-    mapa</b>, preguntarle al mapa qué está dentro o cerca de qué, comparar zonas con <b>tasas, no conteos</b>
-    y elegir el <b>mapa</b> que cuenta mejor cada dato. Cuaderno: <code>02_operaciones.ipynb</code>.
+    <b>Objetivo:</b> reconocer el <b>tipo</b> de cada dato espacial y su <b>mapa</b>, comparar zonas con
+    <b>tasas, no conteos</b>, ubicar puntos que no traen su zona y medir <b>qué tan lejos</b> queda la ayuda. Cuaderno: <code>02_operaciones.ipynb</code>.
   </div>
   <p class="teclas">← → para avanzar · S abre las notas del expositor · cada lámina dice a qué sección del cuaderno ir</p>
   <aside class="notes">
-    Base: blog "Manipulación y tratamiento de datos" (RPubs) y scripts 2, 2.1 y 2.2 del curso en R, reescritos
-    para Python. Datos: incidentes de la base del curso modificada por el autor (simulados); población INEC
+    Datos: incidentes modificados con un factor de simulación (simulados); población INEC
     2017; encuesta sociodemográfica del INEC (solo agregada); OpenStreetMap.
   </aside>
 </section>
@@ -88,137 +86,118 @@
   </aside>
 </section>
 
-<!-- ================================================================== 3 · LA CLASE DE HOY -->
+<!-- ================================================================== 3 · TRES PISOS -->
 <section>
-  <div class="cabecera"><span class="chip">La clase de hoy</span><span class="donde">Cuatro pasos, de los puntos a los mapas que deciden</span></div>
+  <div class="cabecera"><span class="chip">Apertura</span><span class="donde">Cada capa de la lasaña, por dentro</span><span class="cuaderno">📓 Cuaderno §1.1</span></div>
+  <h2>Un dato espacial se arma en tres pisos</h2>
+  <div class="cadena" style="grid-template-columns: 1fr auto 1fr auto 1fr">
+    <div class="eslabon"><span class="paso-cadena">Piso 1 · La forma</span>
+      <div class="def e3"><h4><code>Point</code>, <code>Polygon</code></h4><p class="pregunta">Una geometría suelta.</p><div class="ejemplo">Un dibujo en una servilleta: tiene forma, pero no sabemos dónde va</div></div></div>
+    <div class="flecha">→</div>
+    <div class="eslabon"><span class="paso-cadena">Piso 2 · Con dirección</span>
+      <div class="def e3"><h4><code>GeoSeries</code></h4><p class="pregunta">Geometrías con su sistema de coordenadas.</p><div class="ejemplo">El dibujo pegado en el mapa con chinches</div></div></div>
+    <div class="flecha">→</div>
+    <div class="eslabon"><span class="paso-cadena">Piso 3 · La ficha completa</span>
+      <div class="def e3"><h4><code>GeoDataFrame</code></h4><p class="pregunta">Una tabla: cada fila es un objeto con sus atributos y su geometría.</p><div class="ejemplo">El expediente: quién es, qué hizo y dónde vive</div></div></div>
+  </div>
+  <p class="frase">Cada capa de la lasaña es un <b>piso 3</b>: una tabla donde cada fila trae su geometría.</p>
+  <p class="fuente">Fuentes: Dorman et al. (2025), <i>Geocomputation with Python</i>; OGC, <i>Simple Feature Access</i>.</p>
+  <aside class="notes">
+    Equivalencia con el blog (R): sfg → shapely; sfc → GeoSeries; sf → GeoDataFrame. Corrección del blog: sfg
+    significa simple feature geometry, no "sf objects". Corrección del blog: el texto decía EPSG 4236; es 4326.
+    La comparación con sp, rgdal y rgeos ya no aplica: esos paquetes se retiraron.
+  </aside>
+</section>
+
+<!-- ================================================================== 4 · LA CLASE DE HOY -->
+<section>
+  <div class="cabecera"><span class="chip">La clase de hoy</span><span class="donde">Una pregunta guía la clase: ¿están las UPC donde ocurren los incidentes?</span></div>
   <h2>De puntos sueltos a zonas que se comparan</h2>
   <div class="ruta">
     <div class="etapa e1 fragment">
       <div class="tope"><span class="num">1</span>
         <svg viewBox="0 0 90 60"><circle cx="15" cy="30" r="10" fill="#2b7a8b"/><rect x="34" y="18" width="24" height="24" fill="#e6f1f3" stroke="#2b7a8b" stroke-width="3"/><g fill="#2b7a8b"><circle cx="70" cy="22" r="3"/><circle cx="78" cy="30" r="3"/><circle cx="72" cy="40" r="3"/></g></svg></div>
-      <h4>Tres tipos de datos</h4>
-      <div class="bloque"><span class="rotulo">¿Qué es?</span>Hay tres clases de datos espaciales; cada una se analiza distinto.</div>
-      <div class="bloque"><span class="rotulo">Veremos</span>Mediciones (lluvia), zonas (parroquias) y eventos (delitos), cómo se pasa de uno a otro y qué método va con cada uno.</div>
-      <div class="pie-etapa">📓 Cuaderno §3.2: la tasa</div>
+      <h4>¿Qué tipo de dato tengo?</h4>
+      <div class="bloque"><span class="rotulo">¿Qué es?</span>La pregunta con la que cerró el módulo 01: cada tipo se analiza y se dibuja distinto.</div>
+      <div class="bloque"><span class="rotulo">Veremos</span>Mediciones, zonas y eventos, y qué mapa va con cada uno.</div>
+      <div class="pie-etapa">📓 Cuaderno §0–§1</div>
     </div>
     <div class="etapa e3 fragment">
       <div class="tope"><span class="num">2</span>
-        <svg viewBox="0 0 60 60"><rect x="8" y="10" width="44" height="40" rx="4" fill="#eeeff8" stroke="#5a5fa8" stroke-width="3"/><g stroke="#5a5fa8" stroke-width="2"><line x1="8" y1="23" x2="52" y2="23"/><line x1="8" y1="36" x2="52" y2="36"/><line x1="26" y1="10" x2="26" y2="50"/></g></svg></div>
-      <h4>La tabla detrás del mapa</h4>
-      <div class="bloque"><span class="rotulo">¿Qué es?</span>Cada mapa es una <b>tabla</b> con una columna de geometría.</div>
-      <div class="bloque"><span class="rotulo">Veremos</span>Filtrar, crear columnas y unir tablas <b>por código</b> sin perder el mapa.</div>
-      <div class="pie-etapa">📓 Cuaderno §0–§2</div>
+        <svg viewBox="0 0 60 60"><g stroke="#fff" stroke-width="2"><rect x="8" y="8" width="22" height="22" fill="#b9bce0"/><rect x="30" y="8" width="22" height="22" fill="#5a5fa8"/><rect x="8" y="30" width="22" height="22" fill="#5a5fa8"/><rect x="30" y="30" width="22" height="22" fill="#eeeff8"/></g></svg></div>
+      <h4>Contar por zona</h4>
+      <div class="bloque"><span class="rotulo">¿Qué es?</span>Cada incidente dice su zona: se cuenta como una <b>tabla</b>.</div>
+      <div class="bloque"><span class="rotulo">Veremos</span>Unir por código, <b>tasas</b>, el coroplético y sus cortes.</div>
+      <div class="pie-etapa">📓 Cuaderno §2–§3</div>
     </div>
     <div class="etapa e4 fragment">
       <div class="tope"><span class="num">3</span>
-        <svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="22" fill="#f7f0e5" stroke="#b9802f" stroke-width="3" stroke-dasharray="5 4"/><circle cx="30" cy="30" r="6" fill="#b9802f"/></svg></div>
-      <h4>Preguntar al mapa</h4>
-      <div class="bloque"><span class="rotulo">¿Qué es?</span>¿Qué está <b>dentro</b>, qué está <b>cerca</b> de qué?</div>
-      <div class="bloque"><span class="rotulo">Veremos</span>Contar por zona, el lugar más cercano y radios en metros.</div>
-      <div class="pie-etapa">📓 Cuaderno §3–§4</div>
+        <svg viewBox="0 0 60 60"><rect x="10" y="10" width="40" height="40" fill="#f7f0e5" stroke="#b9802f" stroke-width="3"/><circle cx="30" cy="30" r="6" fill="#b9802f"/></svg></div>
+      <h4>¿Y si no traen su zona?</h4>
+      <div class="bloque"><span class="rotulo">¿Qué es?</span>Preguntarle al mapa <b>en qué zona cae</b> cada punto.</div>
+      <div class="bloque"><span class="rotulo">Veremos</span>Relaciones, conteo por ubicación, hexágonos y calor.</div>
+      <div class="pie-etapa">📓 Cuaderno §4</div>
     </div>
     <div class="etapa e2 fragment">
       <div class="tope"><span class="num">4</span>
-        <svg viewBox="0 0 60 60"><g stroke="#fff" stroke-width="2"><rect x="8" y="8" width="22" height="22" fill="#a8cdb9"/><rect x="30" y="8" width="22" height="22" fill="#3d7d5e"/><rect x="8" y="30" width="22" height="22" fill="#3d7d5e"/><rect x="30" y="30" width="22" height="22" fill="#d6e8dd"/></g></svg></div>
-      <h4>Mapas que cuentan</h4>
-      <div class="bloque"><span class="rotulo">¿Qué es?</span>Cada tipo de dato tiene <b>su</b> mapa.</div>
-      <div class="bloque"><span class="rotulo">Veremos</span>Coroplético, puntos, grupos y calor, y cómo elegir los colores.</div>
+        <svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="22" fill="#ebf3ee" stroke="#3d7d5e" stroke-width="3" stroke-dasharray="5 4"/><circle cx="30" cy="30" r="6" fill="#3d7d5e"/></svg></div>
+      <h4>¿Qué tan lejos está la ayuda?</h4>
+      <div class="bloque"><span class="rotulo">¿Qué es?</span>Medir distancias y fabricar zonas nuevas, en metros.</div>
+      <div class="bloque"><span class="rotulo">Veremos</span>La UPC más cercana, radios, recortes y un mapa con todas las capas.</div>
       <div class="pie-etapa">📓 Cuaderno §5</div>
     </div>
   </div>
   <p class="frase fragment">Al final, el agente responderá: <i>"¿qué provincia tiene la tasa más alta?"</i></p>
-  <aside class="notes">Contar la clase en un minuto, una tarjeta por clic. Cada bloque de láminas tiene el color de su tarjeta.</aside>
+  <aside class="notes">Contar la clase en un minuto, una tarjeta por clic. Cada bloque de láminas tiene el color de su tarjeta. Cada paso responde una pregunta y cada operación aparece cuando el mapa la necesita.</aside>
 </section>
 
-<!-- ================================================================== 4 · TRES TIPOS -->
+<!-- ================================================================== 5 · TRES TIPOS -->
 <section>
-  <div class="cabecera"><span class="chip e1">1 · Tres tipos de datos</span><span class="donde">Antes de analizar, una sola pregunta</span></div>
-  <h2>¿Qué es lo que varía por azar?</h2>
-  <div class="tres">
-    <div class="def e1"><div class="viene">Módulo 01: fenómeno <b>continuo</b> (¿cuánto hay?)</div><div class="num">1</div><h4>Geoestadístico</h4><p class="pregunta">Mediciones en algunos puntos de algo que existe en todas partes. <b>Varía el valor medido.</b></p>
-      <div class="ejemplo">La lluvia en las estaciones: ¿cuánto llovió en mi casa?</div></div>
-    <div class="def e1"><div class="viene">Módulo 01: objeto <b>discreto</b>, las zonas</div><div class="num">2</div><h4>De áreas (lattice)</h4><p class="pregunta">Un valor por cada zona; las zonas ya vienen dadas. <b>Varía el valor de cada zona.</b></p>
-      <div class="ejemplo">Robos por parroquia: ¿las de más robos están juntas?</div></div>
-    <div class="def e1"><div class="viene">Módulo 01: objeto <b>discreto</b>, los eventos</div><div class="num">3</div><h4>Patrón de puntos</h4><p class="pregunta">Dónde ocurrió cada evento. <b>Varía la ubicación misma.</b></p>
-      <div class="ejemplo">Accidentes: ¿se amontonan en ciertas esquinas?</div></div>
+  <div class="cabecera"><span class="chip e1">1 · ¿Qué tipo de dato tengo?</span><span class="donde">Venimos del módulo 01: ¿cómo me llegó el dato?</span></div>
+  <h2>¿Qué es lo que varía por azar? <span class="simulado">simulado</span></h2>
+  <p class="tipos-puente">El módulo 01 cerró con una pregunta: <b>¿cómo me llegó el dato?</b> Hay tres respuestas, y cada una es un tipo de dato que se analiza distinto.</p>
+  <div class="tres tipos-fig">
+    <div class="def e1"><div class="num">1</div><h4>Geoestadístico</h4>
+      <img src="figuras/geoestadistico.jpg" alt="Estaciones de lluvia y la superficie estimada entre ellas">
+      <p class="pregunta">Algo que existe en todas partes, medido en algunos puntos. <b>Varía el valor medido.</b></p>
+      <div class="ejemplo">La lluvia: ¿cuánto llovió en mi casa, donde no hay estación? Estimarlo se llama <b>interpolar</b>.</div>
+      <p class="viene-de">Módulo 01: <b>campo continuo</b>, como <b>mediciones</b> · <span class="si">✔ 08</span></p></div>
+    <div class="def e1 fragment"><div class="num">2</div><h4>De áreas</h4>
+      <svg viewBox="0 0 200 200" role="img" aria-label="Cuatro zonas pintadas según su valor">
+        <polygon points="0,0 110,0 90,95 0,110" fill="#d6e8dd" stroke="#fff" stroke-width="4"/>
+        <polygon points="110,0 200,0 200,90 90,95" fill="#1f5c3f" stroke="#fff" stroke-width="4"/>
+        <polygon points="0,110 90,95 100,200 0,200" fill="#d6e8dd" stroke="#fff" stroke-width="4"/>
+        <polygon points="90,95 200,90 200,200 100,200" fill="#5f9e7c" stroke="#fff" stroke-width="4"/>
+        <g font-family="Inter" font-size="30" font-weight="800" text-anchor="middle"><text x="50" y="62" fill="#1e2a3b">1</text><text x="150" y="55" fill="#fff">5</text><text x="50" y="165" fill="#1e2a3b">1</text><text x="150" y="155" fill="#fff">3</text></g>
+      </svg>
+      <p class="pregunta">Un valor por cada zona; las zonas ya vienen dadas. <b>Varía el valor de cada zona.</b></p>
+      <div class="ejemplo">Robos por parroquia: ¿las parroquias con más robos están juntas?</div>
+      <p class="viene-de">Módulo 01: <b>resumido por zona</b> · <span class="si">✔ hoy y 07</span></p></div>
+    <div class="def e1 fragment"><div class="num">3</div><h4>Patrón de puntos</h4>
+      <img src="figuras/patrones.jpg" alt="Patrones de puntos aleatorio, agrupado y regular">
+      <p class="pregunta">Dónde ocurrió cada evento. <b>Varía la ubicación misma.</b></p>
+      <div class="ejemplo">Al azar, <b>agrupados</b> (robos junto a un centro comercial) o <b>regulares</b> (gasolineras a lo largo de una carretera).</div>
+      <p class="viene-de">Módulo 01: <b>objeto discreto</b>, como <b>eventos sueltos</b> · <span class="si">✔ hoy y 07</span></p></div>
   </div>
-  <p class="intro" style="margin-top:0.4em">El módulo 01 cerró con tres preguntas. La segunda, <b>¿cómo me llegó el dato?</b>, tiene tres respuestas: mediciones, un resumen por zona o eventos sueltos. Cada una es un tipo, y cada tipo se analiza distinto.</p>
-  <p class="gancho">"Es como el clima, la libreta de calificaciones y los mosquitos. El clima está en todas partes y solo lo medimos en algunos puntos. Las notas vienen por materia, ya agrupadas. Y los mosquitos… aparecen donde les da la gana."</p>
+  <p class="gancho fragment">"Es como el clima, la libreta de calificaciones y los mosquitos. El clima está en todas partes y solo lo medimos en algunos puntos. Las notas vienen por materia, ya agrupadas. Y los mosquitos… aparecen donde les da la gana."</p>
   <p class="fuente">Fuente: Cressie (1993), <i>Statistics for Spatial Data</i>.</p>
   <aside class="notes">
-    Cressie (1993) organiza todo su libro en estos tres tipos. La diferencia formal es qué es fijo y qué es
-    aleatorio: geoestadístico (región fija y continua; aleatorio el valor), lattice (zonas fijas que se cuentan;
-    aleatorio el valor de cada zona), patrón de puntos (aleatorias las ubicaciones). Corrección del blog: "fijo"
-    significa dado de antemano, no "elegido por el investigador". Aquí solo se aprende a reconocer el tipo; su
-    análisis va en los módulos 07 y 08. Conexión con el módulo 01: los delitos son discretos y su ubicación es
-    lo aleatorio.
+    Continúa la última lámina del módulo 01 (tres preguntas antes de elegir el método): la segunda, ¿cómo me
+    llegó el dato?, tiene estas tres respuestas. La línea de abajo de cada tarjeta dice de qué casilla de esa
+    tabla viene y en qué módulo se trabaja. Cressie (1993) organiza
+    su libro en estos tres tipos; la diferencia formal es qué es fijo y qué es aleatorio. "Fijo" significa dado de
+    antemano, no "elegido por el investigador". Tipo 1: el investigador elige los puntos de muestreo; interpolar
+    es lo que hacen las abuelas ("si en la casa de la vecina llovió, aquí también"), pero con matemáticas y
+    diciendo qué tan segura está; se ve en el módulo 08 (kriging). Tipo 2: las zonas vienen de la división
+    administrativa; se compara con tasas (lámina 10). Tipo 3: la primera pregunta es si el patrón es aleatorio
+    (la referencia teórica, como arroz lanzado al piso), agrupado o regular; un patrón marcado trae un dato extra
+    por evento (el tipo de delito); se mide en el módulo 07. Las figuras son simuladas.
   </aside>
 </section>
 
-<!-- ================================================================== 5 · GEOESTADÍSTICO -->
+<!-- ================================================================== 6 · QUIZ -->
 <section>
-  <div class="cabecera"><span class="chip e1">1 · Tres tipos de datos</span><span class="donde">Tipo 1</span></div>
-  <h2>Geoestadístico: medir en puntos, estimar en todas partes <span class="simulado">simulado</span></h2>
-  <figure><img src="figuras/geoestadistico.jpg" alt="Estaciones de lluvia y superficie estimada" style="max-height:380px"><figcaption>Estaciones de lluvia simuladas en Quito y la superficie que se estima entre ellas</figcaption></figure>
-  <p class="intro" style="margin-top:0.4em">Llueve en todas partes, pero solo hay estaciones en algunos puntos. Estimar el valor donde no se midió se llama <b>interpolar</b>.</p>
-  <p class="gancho">"Interpolar es lo que hacen las abuelas cuando dicen <i>si en la casa de la vecina llovió, aquí también llovió</i>. La geoestadística hace lo mismo, pero con matemáticas y diciendo qué tan segura está."</p>
-  <aside class="notes">
-    Corrección del blog: el investigador elige los puntos de muestreo, no "el área". El mapa de burbujas de
-    Argentina del blog eran datos de área; se reemplazó por estaciones simuladas. Para negocio: estimar demanda,
-    precios de vivienda o señal celular donde no se midió. Se ve a fondo en el módulo 08 (kriging).
-  </aside>
-</section>
-
-<!-- ================================================================== 6 · CONTEO VS TASA -->
-<section>
-  <div class="cabecera"><span class="chip e1">1 · Tres tipos de datos</span><span class="donde">Tipo 2 · El mapa de conteos que miente</span><span class="cuaderno">📓 Cuaderno §3.2</span></div>
-  <h2>Datos de áreas: tasas, no conteos <span class="simulado">simulado</span></h2>
-  <div class="dos" style="grid-template-columns: 1.25fr 1fr; align-items:center">
-    <figure><img src="figuras/conteo_tasa_provincias.jpg" alt="Conteo frente a tasa por provincia" style="max-height:330px"><figcaption>Incidentes simulados: número frente a tasa (población INEC 2017)</figcaption></figure>
-    <div>
-      <p class="intro">Con el <b>número</b> de casos, Guayas y Pichincha siempre salen arriba: ahí vive más gente.</p>
-      <p class="regla" style="text-align:center"><b>tasa</b> = casos ÷ población × 100 000</p>
-      <table>
-        <tr><th>Cantón</th><th>Casos</th><th>Población</th><th>Tasa</th></tr>
-        <tr><td>Grande</td><td class="num">1 000</td><td class="num">2 000 000</td><td class="num">50</td></tr>
-        <tr><td>Pequeño</td><td class="num">60</td><td class="num">40 000</td><td class="num"><b>150</b></td></tr>
-      </table>
-    </div>
-  </div>
-  <p class="gancho">"Decir que Quito tiene más robos que Puerto Quito es como decir que una familia de diez come más arroz que una de dos. Cierto, pero no nos dice quién come más por persona."</p>
-  <p class="fuente">Fuentes: Cressie (1993); CDC, NCHS (tasas por 100 000); población: INEC (2017).</p>
-  <aside class="notes">
-    Con conteos el grande parece 16 veces peor; con tasas, el pequeño tiene el triple de riesgo. El 100 000 es
-    convención (también por 1 000); lo importante es el mismo denominador para todas las zonas. Dos advertencias:
-    con poca gente la tasa salta por azar (1 caso en 2 000 habitantes da 50; 2 casos dan 100); en salud se usan
-    tasas ajustadas por edad. Correcciones del blog: las zonas vienen dadas por la división administrativa;
-    "accidentalidad en sitios de una ciudad" son puntos, el ejemplo correcto es "por parroquia urbana". En el
-    cuaderno §3.2 se calcula la tasa por provincia (la población disponible es provincial).
-  </aside>
-</section>
-
-<!-- ================================================================== 7 · PATRONES -->
-<section>
-  <div class="cabecera"><span class="chip e1">1 · Tres tipos de datos</span><span class="donde">Tipo 3</span></div>
-  <h2>Patrones de puntos: ¿cómo se reparten los eventos? <span class="simulado">simulado</span></h2>
-  <figure><img src="figuras/patrones.jpg" alt="Patrones aleatorio, agrupado y regular" style="max-height:330px"></figure>
-  <div class="tres" style="margin-top:0.3em">
-    <div class="caja"><h3>Aleatorio</h3><p>Sin orden, como arroz lanzado al piso: la referencia teórica.</p></div>
-    <div class="caja"><h3>Agrupado</h3><p>Amontonados: robos alrededor de un centro comercial.</p></div>
-    <div class="caja"><h3>Regular</h3><p>Se evitan: gasolineras a lo largo de una carretera.</p></div>
-  </div>
-  <p class="gancho">"Las gasolineras se evitan entre ellas; las panaderías del centro, en cambio, se juntan. Ese comportamiento tiene nombre y se puede medir."</p>
-  <aside class="notes">
-    Lo aleatorio son las ubicaciones; la primera pregunta es si el patrón es aleatorio, agrupado o regular
-    [Zhou, citando a Cressie, 1993]. Patrón marcado: cada evento trae un dato extra (tipo de delito).
-    Correcciones del blog: en un patrón de puntos no se seleccionan sitios; los eventos son discretos, lo que
-    puede ser continuo es su marca. Se mide en el módulo 07.
-  </aside>
-</section>
-
-<!-- ================================================================== 8 · QUIZ -->
-<section>
-  <div class="cabecera"><span class="chip e1">1 · Tres tipos de datos</span><span class="donde">A ver quién acierta</span></div>
+  <div class="cabecera"><span class="chip e1">1 · ¿Qué tipo de dato tengo?</span><span class="donde">A ver quién acierta</span></div>
   <h2>¿Qué tipo es?</h2>
   <p class="intro">Piénselo antes del clic: geoestadístico, de áreas o patrón de puntos.</p>
   <div class="quiz">
@@ -232,40 +211,377 @@
   <aside class="notes">Preguntar al público antes de cada clic. La pista: ¿qué varía por azar, el valor medido (1, 6), el valor de cada zona (2, 4) o el lugar donde ocurre el evento (3, 5)? En el 3 y el 5 nadie elige dónde aparecen.</aside>
 </section>
 
-<!-- ================================================================== 9 · DE UN TIPO A OTRO -->
-<section>
-  <div class="cabecera"><span class="chip e1">1 · Tres tipos de datos</span><span class="donde">El tipo no es fijo: se puede cambiar</span></div>
-  <h2>De un tipo a otro: hacia la zona es fácil, volver es difícil</h2>
-  <div class="hub">
-    <div class="def e1 origen"><h4>Patrón de puntos</h4><p class="pregunta">Robos con su coordenada</p></div>
-    <div class="op fragment" data-fragment-index="0"><span>contar cuántos caen en cada zona</span><b>→</b><span class="si">✔ hoy, §3</span></div>
-    <div class="def e2 destino fragment" data-fragment-index="0"><h4>Datos de área</h4><p class="pregunta">Un valor por zona: robos por parroquia, población por sector</p><div class="ejemplo">Es el punto de llegada más común</div></div>
-    <div class="def e1 origen fragment" data-fragment-index="1"><h4>Campo continuo</h4><p class="pregunta">Lluvia estimada en una malla de puntos</p></div>
-    <div class="op fragment" data-fragment-index="1"><span>promediar lo que cae en cada zona</span><b>→</b><span class="no">✘ no lo hacemos</span></div>
-    <div class="def e1 origen fragment" data-fragment-index="2"><h4>Red de calles</h4><p class="pregunta">Lo que se alcanza en X minutos (un polígono)</p></div>
-    <div class="op fragment" data-fragment-index="2"><span>sumar la población que cae dentro</span><b>→</b><span class="si">✔ módulo 06</span></div>
+<!-- ================================================================== 7 · CADA DATO, SU MAPA -->
+
+<section class="guia">
+  <div class="cabecera"><span class="chip e1">1 · ¿Qué tipo de dato tengo?</span><span class="donde">Y entonces, ¿qué mapa uso?</span><span class="cuaderno">📓 Cuaderno §3.2, §4.3 y §4.4</span></div>
+  <h2>Cada dato, su mapa</h2>
+  <div class="guia-mapas">
+    <div class="def e3"><svg viewBox="0 0 80 60"><g stroke="#fff" stroke-width="2"><rect x="10" y="8" width="30" height="22" fill="#b9bce0"/><rect x="40" y="8" width="30" height="22" fill="#5a5fa8"/><rect x="10" y="30" width="30" height="22" fill="#5a5fa8"/><rect x="40" y="30" width="30" height="22" fill="#eeeff8"/></g></svg>
+      <h4>Coroplético</h4><p class="pregunta">Cada zona pintada según su valor. <span class="tipo">Datos de área</span></p>
+      <p class="usar"><b>Úselo</b> para comparar zonas, <b>con tasas</b>.</p>
+      <p class="cuidado"><b>No</b> con conteos: la zona grande o poblada siempre gana.</p></div>
+    <div class="def e4"><svg viewBox="0 0 80 60"><g fill="#f7f0e5" stroke="#b9802f" stroke-width="2"><polygon points="20,8 32,8 38,19 32,30 20,30 14,19"/><polygon points="38,19 50,19 56,30 50,41 38,41 32,30" fill="#b9802f"/><polygon points="56,8 68,8 74,19 68,30 56,30 50,19" fill="#e3c99b"/><polygon points="20,30 32,30 38,41 32,52 20,52 14,41" fill="#e3c99b"/><polygon points="56,30 68,30 74,41 68,52 56,52 50,41"/></g></svg>
+      <h4>Hexágonos</h4><p class="pregunta">Los puntos, contados en celdas iguales. <span class="tipo">Puntos → área</span></p>
+      <p class="usar"><b>Úselo</b> cuando las zonas oficiales tienen tamaños muy distintos.</p>
+      <p class="cuidado"><b>No</b> es una tasa: no sabemos cuánta gente vive en cada celda.</p></div>
+    <div class="def e1"><svg viewBox="0 0 80 60"><g fill="#2b7a8b"><circle cx="15" cy="20" r="4"/><circle cx="30" cy="42" r="4"/><circle cx="45" cy="15" r="4"/><circle cx="60" cy="35" r="4"/><circle cx="68" cy="18" r="4"/><circle cx="22" cy="48" r="4"/></g></svg>
+      <h4>De puntos</h4><p class="pregunta">Cada evento en su lugar exacto. <span class="tipo">Patrón de puntos</span></p>
+      <p class="usar"><b>Úselo</b> con pocos eventos, o para ver tipos con colores.</p>
+      <p class="cuidado"><b>No</b> con miles: se tapan unos a otros.</p></div>
+    <div class="def e1"><svg viewBox="0 0 80 60"><circle cx="25" cy="25" r="14" fill="#9fcbd4"/><text x="25" y="30" text-anchor="middle" font-family="Inter" font-size="13" font-weight="800" fill="#1e2a3b">24</text><circle cx="58" cy="38" r="10" fill="#d4e8ec"/><text x="58" y="42" text-anchor="middle" font-family="Inter" font-size="11" font-weight="800" fill="#1e2a3b">7</text></svg>
+      <h4>De grupos</h4><p class="pregunta">Los puntos cercanos se juntan en un número. <span class="tipo">Patrón de puntos</span></p>
+      <p class="usar"><b>Úselo</b> para explorar miles de puntos acercándose.</p>
+      <p class="cuidado"><b>No</b> para comparar zonas: el grupo cambia con el zoom.</p></div>
+    <div class="def e1"><svg viewBox="0 0 80 60"><defs><radialGradient id="calor"><stop offset="0" stop-color="#c0392b"/><stop offset="0.5" stop-color="#f1c40f" stop-opacity="0.8"/><stop offset="1" stop-color="#f1c40f" stop-opacity="0"/></radialGradient></defs><circle cx="40" cy="30" r="28" fill="url(#calor)"/></svg>
+      <h4>De calor</h4><p class="pregunta">Una mancha donde hay más puntos cerca. <span class="tipo">Puntos → riesgo continuo</span></p>
+      <p class="usar"><b>Úselo</b> para ver concentraciones a simple vista.</p>
+      <p class="cuidado"><b>No</b> como prueba: no respeta límites y depende del radio.</p></div>
+    <div class="def e2"><svg viewBox="0 0 80 60"><g transform="translate(40 14) scale(1 0.45) rotate(45)"><rect x="-18" y="-18" width="36" height="36" fill="#ebf3ee" stroke="#3d7d5e" stroke-width="3"/></g><g transform="translate(40 28) scale(1 0.45) rotate(45)"><rect x="-18" y="-18" width="36" height="36" fill="#eeeff8" fill-opacity="0.9" stroke="#5a5fa8" stroke-width="3"/></g><g transform="translate(40 42) scale(1 0.45) rotate(45)"><rect x="-18" y="-18" width="36" height="36" fill="#fdecea" fill-opacity="0.9" stroke="#c0392b" stroke-width="3"/></g></svg>
+      <h4>Con capas</h4><p class="pregunta">Varias capas que se prenden y apagan. <span class="tipo">Todos juntos</span></p>
+      <p class="usar"><b>Úselo</b> para cruzar datos: zonas, eventos y lugares.</p>
+      <p class="cuidado"><b>No</b> encienda todo a la vez: una pregunta por vista.</p></div>
   </div>
-  <h3 class="fragment" data-fragment-index="3" style="margin:0.45em 0 0.2em">Y en otros sentidos</h3>
-  <div class="otras-conversiones fragment" data-fragment-index="3">
-    <div><b>Puntos → campo</b><span>Mapa de calor: una mancha más intensa donde hay más eventos cerca</span><span class="si">✔ hoy, §5</span></div>
-    <div><b>Puntos → celdas iguales</b><span>Contar en una malla de hexágonos del mismo tamaño</span><span class="si">✔ hoy, §3.5</span></div>
-    <div><b>Campo → puntos</b><span>Kriging: estimar la lluvia en un punto donde no hay estación</span><span class="si">✔ módulo 08</span></div>
-    <div><b>Área → puntos</b><span>Mapeo dasimétrico: repartir el total de una zona según dónde vive la gente</span><span class="no">✘ difícil; no lo vemos</span></div>
-  </div>
-  <p class="frase fragment" data-fragment-index="4">El mapa de calor no dice que el robo sea continuo: dice que el <b>riesgo</b> lo es.</p>
+  <p class="gancho">"El mapa de calor es el chisme del barrio: te dice dónde hay movimiento, pero no si es cierto. Para comprobarlo, esperen al módulo 07."</p>
+  <p class="fuente">Fuentes: Rey, Arribas-Bel y Wolf (2023); Dorman et al. (2025).</p>
   <aside class="notes">
-    Al resumir por zona se pierde detalle, por eso volver atrás es difícil: con "120 robos en la parroquia" no se
-    sabe en qué esquina fue cada uno. En el módulo 06 se hace algo parecido al mapeo dasimétrico con un supuesto
-    dicho en voz alta: la gente está repartida de forma pareja dentro de cada sector censal. El mapa de calor de
-    folium es una densidad de kernel: cada punto aporta una pequeña campana y se suman. Cruzar tipos en un mismo
-    análisis (por ejemplo, la altura del terreno como pista para estimar la lluvia) se ve en el módulo 08, donde el
-    espacio se convierte en variables.
+    La guía para toda la clase: cada mapa vuelve a aparecer cuando lo usemos (coroplético en §3, hexágonos en
+    §4.3, puntos, grupos y calor en §4.4, capas en §5.5). El de calor no dice que el robo sea continuo: dice
+    que el riesgo lo es (una densidad de kernel: cada punto aporta una pequeña campana y se suman). Corrección
+    del script 2.1: su "mapa de calor" era un coroplético. Sin jitter: mover los puntos al azar cambia la
+    ubicación real; se usa transparencia o el mapa de grupos. Trampa: HeatMap recibe [latitud, longitud].
+    Mapa base: OpenStreetMap, sin clave. Capas que se prenden y apagan: folium.LayerControl.
   </aside>
 </section>
 
-<!-- ================================================================== 10 · QUÉ MÉTODO VA CON CADA TIPO -->
+<!-- ================================================================== 8 · AL CUADERNO §0–§1 -->
+
+<section class="separador" data-background-gradient="linear-gradient(135deg, #0f1e33 0%, #1c3557 100%)">
+  <p class="numero">Ahora, al cuaderno</p>
+  <h1>📓 Cuaderno §0 y §1 · Las capas y su tipo</h1>
+  <p class="que">Cargamos las capas de la clase: cómo llegan, qué tenían mal y cómo quedaron.</p>
+  <div class="ruta-nb">
+    <div><b>§0</b>Las librerías nuevas y el mapa de funciones del módulo</div>
+    <div><b>§1</b>Los tres pisos; subcircuitos, incidentes (de nombres a códigos y la calidad antes y después) y OpenStreetMap en vivo</div>
+  </div>
+  <span class="vuelta">Volvemos a la presentación en la lámina 9 · Lo que sabemos de tablas</span>
+</section>
+
+<!-- ================================================================== 9 · LA TABLA Y EL CÓDIGO -->
 <section>
-  <div class="cabecera"><span class="chip e1">1 · Tres tipos de datos</span><span class="donde">El mapa del curso</span></div>
+  <div class="cabecera"><span class="chip e3">2 · Contar por zona</span><span class="donde">Filtrar, calcular y unir: la base de toda tasa</span><span class="cuaderno">📓 Cuaderno §2</span></div>
+  <h2>Lo que sabemos de tablas, funciona con mapas</h2>
+  <div class="dos" style="grid-template-columns: 1.05fr 1fr; align-items:start">
+    <div>
+      <p class="intro">La mayor parte del trabajo con mapas no es dibujar: es <b>ordenar la tabla</b> que está detrás. La geometría viaja sola con cada fila.</p>
+      <table>
+        <tr><th>Quiero…</th><th>En Python</th></tr>
+        <tr><td>Unas filas</td><td><code>gdf.query("poblacion &gt; 10000")</code></td></tr>
+        <tr><td>Una columna nueva</td><td><code>gdf.assign(tasa=...)</code></td></tr>
+        <tr><td>Ordenar</td><td><code>gdf.sort_values("tasa")</code></td></tr>
+        <tr><td>Unir con otra tabla</td><td><code>mapa.merge(tabla, on="codigo")</code></td></tr>
+      </table>
+    </div>
+    <div class="reglas-union">
+      <div class="caja bien fragment"><h3>1 · El mapa, a la izquierda</h3><p><code>mapa.merge(tabla)</code> sigue siendo mapa; <code>tabla.merge(mapa)</code> pierde la geometría.</p></div>
+      <div class="caja bien fragment"><h3>2 · Por código, no por nombre</h3><p>"Sto. Domingo" ≠ "Santo Domingo", "Cañar" ≠ "CANAR". El código DPA del módulo 01 (17 → 1701 → 170150) no falla.</p></div>
+      <div class="caja bien fragment"><h3>3 · El código, como texto</h3><p>Azuay es <code>01</code>. Como número se vuelve <code>1</code> y la unión falla sin avisar.</p></div>
+    </div>
+  </div>
+  <p class="gancho">"Unir tablas es como un matrimonio: si el mapa no entra primero a la iglesia, sale soltero… y sin geometría."</p>
+  <p class="fuente">Fuentes: Dorman et al. (2025), capítulo de operaciones con atributos; INEC, División Político Administrativa (DPA).</p>
+  <aside class="notes">
+    Une las antiguas láminas de atributos y del código DPA. La cadena 17 → 1701 → 170150 ya se vio en el módulo
+    01; aquí solo se recuerda. Regla del orden: el resultado es un GeoDataFrame solo si la capa espacial va a la
+    izquierda. Diagnóstico de lo que no cruzó: merge(..., indicator=True); go.unir_por_codigo lo resume en su
+    reporte. El script 2.2 unía por nombre; aquí la pertenencia se homologa una vez y todo se une por código. En el
+    cuaderno §2 también están la tabla de frecuencias y la encuesta del INEC agregada por cantón (porcentajes,
+    nunca registros individuales).
+  </aside>
+</section>
+
+<!-- ================================================================== 10 · DE PUNTOS A ZONAS: TASAS -->
+<section>
+  <div class="cabecera"><span class="chip e3">2 · Contar por zona</span><span class="donde">Contar y comparar zonas</span><span class="cuaderno">📓 Cuaderno §3.1</span></div>
+  <h2>De puntos a zonas: tasas, no conteos <span class="simulado">simulado</span></h2>
+  <div class="dos" style="grid-template-columns: 1fr 1.2fr; align-items:center">
+    <div>
+      <div class="pasos-v">
+        <div class="paso">1 · Cada incidente, en su zona<small>por la zona que declara: un <code>groupby</code> por código</small></div>
+        <div class="paso">2 · Contar por zona<small>del patrón de puntos (tipo 3) a datos de áreas (tipo 2)</small></div>
+        <div class="paso">3 · Dividir para la población<small><b>tasa</b> = casos ÷ población × 100 000</small></div>
+      </div>
+      <table class="fragment" style="margin-top:0.5em">
+        <tr><th>Cantón</th><th>Casos</th><th>Población</th><th>Tasa</th></tr>
+        <tr><td>Grande</td><td class="num">1 000</td><td class="num">2 000 000</td><td class="num">50</td></tr>
+        <tr><td>Pequeño</td><td class="num">60</td><td class="num">40 000</td><td class="num"><b>150</b></td></tr>
+      </table>
+    </div>
+    <figure><img src="figuras/conteo_tasa_provincias.jpg" alt="Conteo frente a tasa por provincia" style="max-height:330px"><figcaption>Con el número de casos, Guayas y Pichincha siempre salen arriba: ahí vive más gente</figcaption></figure>
+  </div>
+  <p class="gancho">"Decir que Quito tiene más robos que Puerto Quito es como decir que una familia de diez come más arroz que una de dos. Cierto, pero no nos dice quién come más por persona."</p>
+  <p class="fuente">Fuentes: Cressie (1993); CDC, NCHS (tasas por 100 000); población: INEC (2017).</p>
+  <aside class="notes">
+    Une las antiguas láminas "tasas, no conteos" y "de puntos a zonas". Con conteos el cantón grande parece 16
+    veces peor; con tasas, el pequeño tiene el triple de riesgo. El 100 000 es convención; lo importante es el
+    mismo denominador para todas las zonas. Dos advertencias: con poca gente la tasa salta por azar (1 caso en
+    2 000 habitantes da 50; 2 casos dan 100); en salud se usan tasas ajustadas por edad. Aquí se cuenta por
+    pertenencia declarada; qué hacer si el punto no trae su zona es el bloque 3 (§4.2). La tasa se calcula por
+    provincia porque la población disponible es provincial.
+  </aside>
+</section>
+
+<!-- ================================================================== 11 · TRES CORTES -->
+<section class="lamina-cortes">
+  <div class="cabecera"><span class="chip e3">2 · Contar por zona</span><span class="donde">Dónde termina cada color, y cuándo usar cada corte</span><span class="cuaderno">📓 Cuaderno §3.2</span></div>
+  <h2>Un mismo dato, tres cortes, tres historias <span class="simulado">simulado</span></h2>
+  <div class="cortes3">
+    <div class="corte"><img src="figuras/corte_cuantiles.jpg" alt="Mapa con cortes por cuantiles">
+      <div class="caja"><p class="calculo"><b>Cómo se calcula:</b> ordena las 23 provincias y las reparte en <b>5 grupos del mismo tamaño</b> (4 o 5 en cada color).</p>
+        <p class="usar"><b>Úselo para</b> ordenar y priorizar: "el 20 % con más riesgo".</p>
+        <p class="cuidado"><b>Cuidado:</b> 590 y 593 quedan en colores distintos: el corte cae justo entre ellos.</p></div></div>
+    <div class="corte"><img src="figuras/corte_intervalos.jpg" alt="Mapa con cortes por intervalos iguales">
+      <div class="caja"><p class="calculo"><b>Cómo se calcula:</b> parte el recorrido en <b>5 tramos del mismo ancho</b>: (1 246 − 346) ÷ 5 = <b>180</b>. Cortes en 526, 706, 886 y 1 066.</p>
+        <p class="usar"><b>Úselo para</b> ver cuánto más alto es un valor, o comparar mapas con la misma escala.</p>
+        <p class="cuidado"><b>Cuidado:</b> 11 de las 23 provincias quedan del mismo color.</p></div></div>
+    <div class="corte"><img src="figuras/corte_naturales.jpg" alt="Mapa con cortes naturales">
+      <div class="caja"><p class="calculo"><b>Cómo se calcula:</b> prueba muchos cortes y elige los que dejan cada grupo <b>lo más parecido por dentro</b> y distinto de los demás (método de Jenks).</p>
+        <p class="usar"><b>Úselo para</b> datos que forman grupos claros.</p>
+        <p class="cuidado"><b>Cuidado:</b> los cortes cambian con cada dato nuevo; no sirve para comparar dos años.</p></div></div>
+  </div>
+  <p class="fuente">Fuentes: Rey, Arribas-Bel y Wolf (2023), capítulo de mapas coropléticos; Jenks (1967). El corte se elige a propósito y se dice en la leyenda.</p>
+  <aside class="notes">
+    Las 23 tasas ordenadas van de 346 a 1 246. Cuantiles: 5 grupos de 4 o 5 provincias (cortes 591, 644, 699, 857).
+    Intervalos iguales: recorrido de 900 entre 5 = 180 (cortes 526, 706, 886, 1 066); quedan 3, 11, 5, 2 y 2
+    provincias por color. Cortes naturales: mapclassify agrupa los valores para que cada grupo sea lo más
+    homogéneo posible (idea de Jenks, 1967: minimizar la variación dentro de cada grupo); cortes 502, 724, 863 y 989.
+    La recta de abajo de cada mapa lo muestra: los cortes en rojo y cada provincia como un punto.
+  </aside>
+</section>
+
+<!-- ================================================================== 12 · DISOLVER -->
+<section>
+  <div class="cabecera"><span class="chip e3">2 · Contar por zona</span><span class="donde">Otro nivel de agregación: un error clásico</span><span class="cuaderno">📓 Cuaderno §3.3</span></div>
+  <h2>Al juntar zonas: sumar, nunca promediar tasas</h2>
+  <div class="tres">
+    <div class="def e4"><h4>Provincia A</h4><p class="pregunta">100 casos · 100 000 hab.</p><div class="ejemplo">Tasa: <b>100</b></div></div>
+    <div class="def e4"><h4>Provincia B</h4><p class="pregunta">10 casos · 1 000 000 hab.</p><div class="ejemplo">Tasa: <b>1</b></div></div>
+    <div class="def e2"><h4>Región A + B</h4><p class="pregunta">110 casos · 1 100 000 hab.</p><div class="ejemplo">Tasa real: <b>10</b></div></div>
+  </div>
+  <div class="dos" style="margin-top:0.5em">
+    <div class="caja mal"><h3>✘ Promediar las tasas</h3><p>(100 + 1) ÷ 2 = <b>50,5</b>: cinco veces más de lo real. Le da el mismo peso a la provincia pequeña que a la grande.</p></div>
+    <div class="caja bien"><h3>✔ Sumar y recalcular</h3><p>Se suman casos y población, y la tasa se calcula de nuevo: 110 ÷ 1 100 000 × 100 000 = <b>10</b>.</p></div>
+  </div>
+  <aside class="notes">
+    Corrección del script 2: agrupaba provincias por región con group_by(Region) %&gt;% summarise_all(mean) y
+    promediaba todas las columnas. Para conteos y población se suma; las tasas se recalculan. En el cuaderno §3.3
+    se ve con los datos: la última columna muestra el promedio equivocado.
+  </aside>
+</section>
+
+<!-- ================================================================== 13 · AL CUADERNO §2–§3 -->
+
+<section class="separador" data-background-gradient="linear-gradient(135deg, #0f1e33 0%, #1c3557 100%)">
+  <p class="numero">Ahora, al cuaderno</p>
+  <h1>📓 Cuaderno §2 y §3 · Contar por zona</h1>
+  <p class="que">La tabla detrás del mapa, la tasa por provincia y el coroplético con sus cortes.</p>
+  <div class="ruta-nb">
+    <div><b>§2</b>La población y la encuesta: mirar la tabla, unir por código y la encuesta con selector de capas</div>
+    <div><b>§3</b>La tasa a mano y con la función del curso, tres cortes de color y regiones sin promediar</div>
+  </div>
+  <span class="vuelta">Volvemos a la presentación en la lámina 14 · ¿Qué relación tienen dos geometrías?</span>
+</section>
+
+<!-- ================================================================== 14 · RELACIONES -->
+<section>
+  <div class="cabecera"><span class="chip e4">3 · ¿Y si los puntos no traen su zona?</span><span class="donde">Preguntarle al mapa: relaciones espaciales</span><span class="cuaderno">📓 Cuaderno §4.1 y §4.2</span></div>
+  <h2>¿Qué relación tienen dos geometrías?</h2>
+  <p class="regla"><b>Relación espacial:</b> una <b>pregunta</b> entre dos geometrías que se responde con <b>sí o no</b> (o con una distancia). No crea nada nuevo. Por ejemplo: <b>¿en qué zona cae este punto?</b></p>
+  <div class="relaciones">
+    <div class="def e4"><svg viewBox="0 0 100 60"><rect x="10" y="10" width="45" height="40" fill="#f7f0e5" stroke="#b9802f" stroke-width="3"/><rect x="40" y="18" width="45" height="34" fill="none" stroke="#5d6b7e" stroke-width="3"/></svg><h4>Intersecta</h4><p class="pregunta">¿Se tocan o se cruzan?</p><div class="ejemplo">¿La ruta del bus pasa por mi barrio?</div></div>
+    <div class="def e4"><svg viewBox="0 0 100 60"><rect x="8" y="12" width="32" height="36" fill="#f7f0e5" stroke="#b9802f" stroke-width="3"/><rect x="62" y="12" width="32" height="36" fill="none" stroke="#5d6b7e" stroke-width="3"/></svg><h4>Disjunto</h4><p class="pregunta">¿Nada que ver?</p><div class="ejemplo">Galápagos y Carchi</div></div>
+    <div class="def e4"><svg viewBox="0 0 100 60"><rect x="15" y="6" width="70" height="48" fill="#f7f0e5" stroke="#b9802f" stroke-width="3"/><circle cx="50" cy="30" r="9" fill="#5d6b7e"/></svg><h4>Dentro de</h4><p class="pregunta">¿Completamente adentro?</p><div class="ejemplo">La Carolina dentro de Quito</div></div>
+    <div class="def e4"><svg viewBox="0 0 100 60"><rect x="12" y="12" width="38" height="36" fill="#f7f0e5" stroke="#b9802f" stroke-width="3"/><rect x="50" y="12" width="38" height="36" fill="none" stroke="#5d6b7e" stroke-width="3"/></svg><h4>Toca</h4><p class="pregunta">¿Solo se rozan en el borde?</p><div class="ejemplo">Dos casas que comparten pared</div></div>
+    <div class="def e4"><svg viewBox="0 0 100 60"><circle cx="30" cy="30" r="6" fill="#b9802f"/><circle cx="30" cy="30" r="24" fill="none" stroke="#b9802f" stroke-width="2" stroke-dasharray="4 3"/><circle cx="72" cy="30" r="6" fill="#5d6b7e"/></svg><h4>A distancia</h4><p class="pregunta">¿A menos de X metros?</p><div class="ejemplo">Farmacias a 500 m de mi casa</div></div>
+  </div>
+  <p class="gancho">"Las relaciones espaciales son como las de Facebook: 'es complicado' (intersecta), 'cada uno por su lado' (disjunto) y 'solo nos rozamos en la puerta' (toca)."</p>
+  <p class="fuente">Fuentes: OGC, <i>Simple Feature Access</i> (modelo de las nueve intersecciones); Dorman et al. (2025).</p>
+  <aside class="notes">
+    Las relaciones salen del estándar Simple Features con el modelo de las nueve intersecciones (interior, borde y
+    exterior de cada objeto): iguales en R, Python, QGIS y PostGIS. El ejemplo del blog (polígono, línea y cuatro
+    puntos) se rehace en el cuaderno §4.1: el punto 1 está dentro; el punto 2 toca el borde pero no está dentro.
+    Trampa al contar: un punto en el borde "intersecta" a dos zonas y se cuenta dos veces; por eso se usa "dentro
+    de". Distancias siempre en EPSG:32717 (metros). En §4.2, con "dentro de", se rehace el conteo por parroquia de
+    Quito sin usar la zona declarada (unión espacial, gpd.sjoin) y se dibujan los dos coropléticos lado a lado.
+  </aside>
+</section>
+
+<!-- ================================================================== 15 · OTRAS ZONAS -->
+<section>
+  <div class="cabecera"><span class="chip e4">3 · ¿Y si los puntos no traen su zona?</span><span class="donde">Zonas fabricadas por nosotros: dos cuidados</span><span class="cuaderno">📓 Cuaderno §4.3</span></div>
+  <h2>El mismo dato, otras zonas, otro resultado <span class="simulado">simulado</span></h2>
+  <figure><img src="figuras/hexagonos_quito.jpg" alt="Incidentes de Quito contados por subcircuito y en hexágonos de 1 km y 500 m" style="max-height:340px"></figure>
+  <div class="tres" style="margin-top:0.3em">
+    <div class="caja bien fragment"><h3>Malla de hexágonos</h3><p>Celdas <b>iguales</b>: el conteo ya se puede comparar entre ellas. Los subcircuitos miden de 0,2 a 20 km², así que sus conteos no.</p></div>
+    <div class="caja mal fragment"><h3>Problema de la unidad de área modificable</h3><p>Si cambian los límites de las zonas, cambia el resultado: la zona "más peligrosa" cambia de tamaño y de lugar.</p></div>
+    <div class="caja mal fragment"><h3>Falacia ecológica</h3><p>Lo que vale para la zona no vale para cada persona: una parroquia con muchos robos no dice que a cada vecino le hayan robado.</p></div>
+  </div>
+  <p class="fuente">Fuentes: Openshaw (1984), <i>The Modifiable Areal Unit Problem</i>; Robinson (1950), falacia ecológica.</p>
+  <aside class="notes">
+    Por qué hexágonos y no cuadrados: los seis vecinos de un hexágono están a la misma distancia de su centro, y la
+    forma se parece más a un círculo, así que no favorece ninguna dirección. Se arman con shapely en unas líneas,
+    sin librerías nuevas (en el cuaderno, la función de clase malla_hexagonos). Límite: con hexágonos se compara el
+    conteo, pero no es una tasa, porque no sabemos cuánta gente vive en cada celda; la población por sector censal
+    llega en el módulo 06. Openshaw (1984) dio nombre al problema; Robinson (1950) mostró la falacia ecológica con
+    alfabetismo y origen de la población en Estados Unidos.
+  </aside>
+</section>
+
+<!-- ================================================================== 16 · AL CUADERNO §4 -->
+
+<section class="separador" data-background-gradient="linear-gradient(135deg, #0f1e33 0%, #1c3557 100%)">
+  <p class="numero">Ahora, al cuaderno</p>
+  <h1>📓 Cuaderno §4 · ¿Y si los puntos no traen su zona?</h1>
+  <p class="que">Le preguntamos al mapa en qué zona cae cada punto.</p>
+  <div class="ruta-nb">
+    <div><b>§4</b>Las relaciones con el polígono y los cuatro puntos, el conteo por ubicación (dos coropléticos lado a lado), los hexágonos y los mapas de puntos, grupos y calor</div>
+  </div>
+  <span class="vuelta">Volvemos a la presentación en la lámina 17 · Geoprocesos</span>
+</section>
+
+<!-- ================================================================== 17 · GEOPROCESOS -->
+<section>
+  <div class="cabecera"><span class="chip e2">4 · ¿Qué tan lejos está la ayuda?</span><span class="donde">Medir y fabricar geometrías nuevas</span><span class="cuaderno">📓 Cuaderno §5</span></div>
+  <h2>Geoprocesos: fabricar geometrías nuevas</h2>
+  <p class="regla"><b>Geoproceso:</b> una <b>operación</b> que toma una o más capas y <b>fabrica una geometría nueva</b>: un radio, un pedazo, un recorte o una zona más grande. La relación <b>pregunta</b>; el geoproceso <b>construye</b>.</p>
+  <div class="dos" style="grid-template-columns: 1.5fr 1fr">
+    <div class="cuatro geo" style="grid-template-columns: 1fr 1fr">
+      <div class="def e2"><svg viewBox="0 0 100 60"><circle cx="50" cy="30" r="24" fill="#f7f0e5" stroke="#b9802f" stroke-width="2" stroke-dasharray="4 3"/><circle cx="50" cy="30" r="6" fill="#b9802f"/></svg><h4>Buffer</h4><p class="pregunta">Zona a X metros alrededor</p><div class="ejemplo">500 m alrededor de un colegio</div></div>
+      <div class="def e2"><svg viewBox="0 0 100 60"><circle cx="40" cy="30" r="20" fill="none" stroke="#5d6b7e" stroke-width="2"/><circle cx="60" cy="30" r="20" fill="none" stroke="#5d6b7e" stroke-width="2"/><path d="M50 13 A20 20 0 0 1 50 47 A20 20 0 0 1 50 13" fill="#b9802f"/></svg><h4>Intersección</h4><p class="pregunta">La parte que comparten</p><div class="ejemplo">Qué parte de la parroquia cae en el radio</div></div>
+      <div class="def e2"><svg viewBox="0 0 100 60"><rect x="28" y="10" width="44" height="40" fill="#f7f0e5" stroke="#b9802f" stroke-width="2"/><polyline points="5,45 40,25 60,35 95,15" fill="none" stroke="#c9d3df" stroke-width="3"/><polyline points="28,40 40,25 60,35 72,28" fill="none" stroke="#5d6b7e" stroke-width="3"/></svg><h4>Recorte</h4><p class="pregunta">Corta con la forma de otra capa</p><div class="ejemplo">Solo las calles de una zona</div></div>
+      <div class="def e2"><svg viewBox="0 0 100 60"><rect x="15" y="12" width="35" height="36" fill="#f7f0e5" stroke="#b9802f" stroke-width="2"/><rect x="50" y="12" width="35" height="36" fill="#f7f0e5" stroke="#b9802f" stroke-width="2"/><line x1="50" y1="12" x2="50" y2="48" stroke="#fff" stroke-width="4"/></svg><h4>Disolución</h4><p class="pregunta">Junta zonas y borra los bordes internos</p><div class="ejemplo">Parroquias → cantón</div></div>
+    </div>
+    <figure><img src="figuras/colegios_300m.jpg" alt="Radios de 300 m alrededor de colegios" style="max-height:330px"><figcaption>Incidentes simulados a menos de 300 m de un colegio (Quito urbano, OpenStreetMap)</figcaption></figure>
+  </div>
+  <p class="gancho">"El buffer es la versión geográfica de la distancia social: dibuja la burbuja de dos metros… pero de 500."</p>
+  <aside class="notes">
+    El buffer se mide en las unidades del sistema de coordenadas: buffer(300) con latitud y longitud dibuja 300
+    grados, el planeta entero. Siempre en EPSG:32717 y, si hace falta, de vuelta a 4326 para el mapa web.
+    Intersección vs. relación: intersects dice sí o no; overlay devuelve el pedazo compartido (la confusión más
+    común). Otras opciones de overlay: union, difference, symmetric_difference. Fuente: Dorman et al. (2025) y
+    documentación de geopandas (overlay, dissolve).
+  </aside>
+</section>
+
+<!-- ================================================================== 18 · AL CUADERNO §5 Y §7 -->
+
+<section class="separador" data-background-gradient="linear-gradient(135deg, #0f1e33 0%, #1c3557 100%)">
+  <p class="numero">Ahora, al cuaderno</p>
+  <h1>📓 Cuaderno §5 y §7 · ¿Qué tan lejos está la ayuda?</h1>
+  <p class="que">Distancias y radios en metros, y todo junto en un mapa con capas.</p>
+  <div class="ruta-nb">
+    <div><b>§5</b>La UPC más cercana, el buffer, los incidentes cerca de colegios, intersección y recorte, y el mapa con todas las capas</div>
+    <div><b>§7</b>Comprobar que lo escrito en clase da lo mismo que <code>geoia</code></div>
+  </div>
+  <span class="vuelta">Volvemos a la presentación en la lámina 19 · Cierre</span>
+</section>
+
+<!-- ================================================================== 19 · CIERRE -->
+<section class="portada cierre" data-background-gradient="linear-gradient(135deg, #0f1e33 0%, #1c3557 100%)">
+  <h1>De puntos sueltos a zonas que se comparan</h1>
+  <div class="valor-grid">
+    <div class="valor-card"><h4>1 · Tipo y mapa</h4><p>Antes de analizar: <b>¿qué tipo de dato tengo?</b> Coroplético para zonas; puntos, grupos o calor para eventos.</p></div>
+    <div class="valor-card"><h4>2 · Tasas</h4><p>Para comparar zonas, <b>tasas, no conteos</b>; al juntar zonas, se suma y se recalcula.</p></div>
+    <div class="valor-card"><h4>3 · Por código</h4><p>Las tablas se unen <b>por código DPA</b>, como texto y con el mapa a la izquierda.</p></div>
+    <div class="valor-card"><h4>4 · Sin zona</h4><p>Si el punto no trae su zona, <b>se pregunta al mapa</b>: dentro de, unión espacial, hexágonos.</p></div>
+    <div class="valor-card"><h4>5 · En metros</h4><p>Buffers, distancias y el lugar más cercano, <b>siempre en metros</b> (32717).</p></div>
+    <div class="valor-card"><h4>6 · Próxima clase</h4><p><b>¿La zona que declara cada registro coincide con donde cae su punto?</b> Limpieza de datos y coordenadas.</p></div>
+  </div>
+  <aside class="notes">
+    Herramientas nuevas del agente: contar_por_zona, calcular_tasa, zona_de_influencia y mostrar_mapa_incidentes
+    (ya son 8). Pasa al módulo 03: cómo funciona por dentro la reparación de coordenadas y la comparación entre la
+    zona declarada y la zona donde cae el punto. 
+  </aside>
+</section>
+
+<!-- ================================================================== 20 · MAPA DE LA CLASE -->
+<section>
+  <div class="cabecera"><span class="chip">Cierre</span><span class="donde">Cómo usar juntas la presentación y el cuaderno</span></div>
+  <h2>Mapa de la clase</h2>
+  <table class="mapa-clase">
+    <tr><th>Láminas</th><th>Tema</th><th>En clase: cuaderno</th><th>✏️ En casa: Manos a la obra</th></tr>
+    <tr class="solo"><td>2–4</td><td>Apertura: la lasaña, los tres pisos y la clase de hoy</td><td>— solo presentación</td><td></td></tr>
+    <tr><td>5–7</td><td>1 · ¿Qué tipo de dato tengo? Y qué mapa va con cada uno</td><td class="nb">§0 y §1</td><td>§1 · Su capa sobre Quito</td></tr>
+    <tr><td>9–12</td><td>2 · Contar por zona: tablas, tasas, cortes y sumar sin promediar</td><td class="nb">§2 y §3</td><td>§2 · La encuesta en el mapa</td></tr>
+    <tr><td>14–15</td><td>3 · ¿Y si los puntos no traen su zona? Relaciones y hexágonos</td><td class="nb">§4</td><td>§4 · ¿Cambia la zona más peligrosa? · El mismo dato, cuatro mapas</td></tr>
+    <tr><td>17</td><td>4 · ¿Qué tan lejos está la ayuda? Geoprocesos</td><td class="nb">§5 y §7</td><td>§5 · Su lugar más cercano · ¿Cuántos caen cerca?</td></tr>
+    <tr><td>—</td><td>🧩 Taller: ¿están las UPC donde ocurren los incidentes?</td><td>—</td><td>§6 · Taller con revisión automática</td></tr>
+    <tr class="solo"><td>19</td><td>Cierre y puente al módulo 03</td><td>— solo presentación</td><td></td></tr>
+    <tr class="solo"><td>23</td><td>Anexo: qué método va con cada tipo de dato</td><td>— para consultar</td><td></td></tr>
+  </table>
+  <p class="intro" style="margin-top:0.4em"><b>✏️ Para practicar en casa</b> (opcional): cada ejercicio trae el paso a paso. En el <b>taller</b>,
+    <code>go.revisar</code> dice ✔, ✘ o "pendiente" sin revelar la respuesta.</p>
+  <p class="frase">La presentación explica el porqué; el cuaderno, el cómo.</p>
+  <aside class="notes">
+    Láminas 8, 13, 16 y 18 son los separadores "Ahora, al cuaderno". El taller trabaja con Quito urbano y las UPC de
+    OpenStreetMap; las soluciones están en notebooks/02_operaciones_soluciones.ipynb. Valores de referencia: unos
+    29 450 incidentes, robo a personas el más frecuente, ≈ 413 m de distancia promedio y unos 840 incidentes a más
+    de 1 km. Los incidentes son simulados y OpenStreetMap no tiene todas las UPC: se evalúa el método, no a la
+    Policía. La pregunta 6 (el mapa y la recomendación) se comenta al inicio de la próxima clase.
+  </aside>
+</section>
+
+<!-- ================================================================== 21 · GLOSARIO -->
+<section>
+  <div class="cabecera"><span class="chip">Glosario</span><span class="donde">Módulo 02</span></div>
+  <h2>Glosario</h2>
+  <table class="compacta">
+    <tr><th>Término</th><th>Definición sencilla</th></tr>
+    <tr><td>Geoestadístico · de áreas · patrón de puntos</td><td>Mediciones de algo continuo · un valor por zona dada · ubicaciones de eventos</td></tr>
+    <tr><td>Interpolar</td><td>Estimar un valor donde no se midió, usando los puntos cercanos</td></tr>
+    <tr><td>Tasa por 100 000 hab.</td><td>Casos divididos para la población, por 100 000</td></tr>
+    <tr><td>Patrón aleatorio / agrupado / regular</td><td>Al azar / amontonado / espaciado</td></tr>
+    <tr><td>GeoSeries</td><td>Lista de geometrías con su sistema de coordenadas</td></tr>
+    <tr><td>Pertenencia declarada</td><td>La zona a la que el registro dice que pertenece</td></tr>
+    <tr><td>Código DPA</td><td>Código del INEC: 2 dígitos provincia, 4 cantón, 6 parroquia; siempre como texto</td></tr>
+    <tr><td>Unión por código / unión espacial</td><td>Juntar tablas por su código / pegar a cada punto los datos de la zona donde cae</td></tr>
+    <tr><td>Relación espacial</td><td>Pregunta entre geometrías: intersecta, disjunto, dentro de, toca, a distancia</td></tr>
+    <tr><td>Buffer (zona de influencia)</td><td>Zona a X metros alrededor de algo</td></tr>
+    <tr><td>Intersección / recorte / disolución</td><td>La parte compartida / cortar con la forma de otra capa / juntar zonas sumando sus datos</td></tr>
+    <tr><td>Coroplético</td><td>Mapa con cada zona pintada según su valor</td></tr>
+    <tr><td>Cuantiles / intervalos iguales / cortes naturales</td><td>Formas de decidir dónde termina cada color</td></tr>
+    <tr><td>Mapa de calor</td><td>Mancha que se intensifica donde hay más puntos</td></tr>
+    <tr><td>UPC</td><td>Unidad de Policía Comunitaria</td></tr>
+    <tr><td>Malla de hexágonos</td><td>Celdas iguales que cubren la ciudad para contar sin el sesgo del tamaño de las zonas</td></tr>
+    <tr><td>Problema de la unidad de área modificable</td><td>Si cambian los límites de las zonas, cambia el resultado</td></tr>
+    <tr><td>Falacia ecológica</td><td>Creer que lo que vale para la zona vale para cada persona que vive en ella</td></tr>
+  </table>
+</section>
+
+<!-- ================================================================== 22 · BIBLIOGRAFÍA -->
+<section>
+  <div class="cabecera"><span class="chip">Bibliografía</span><span class="donde">Para seguir aprendiendo</span></div>
+  <h2>Bibliografía</h2>
+  <div class="dos">
+    <div class="caja"><h3>Libros</h3><ul style="font-size:0.9em">
+      <li>Dorman, Graser, Nowosad y Lovelace (2025). <i>Geocomputation with Python</i>. CRC Press · py.geocompx.org</li>
+      <li>Rey, Arribas-Bel y Wolf (2023). <i>Geographic Data Science with Python</i>. CRC Press · geographicdata.science/book</li>
+      <li>Cressie (1993). <i>Statistics for Spatial Data</i>. Wiley.</li>
+      <li>Jenks (1967). The data model concept in statistical mapping. <i>International Yearbook of Cartography</i>, 7, 186–190.</li>
+    </ul></div>
+    <div class="caja"><h3>Fuentes citadas</h3><ul style="font-size:0.8em">
+      <li>Open Geospatial Consortium. <i>Simple Feature Access</i> (ISO 19125).</li>
+      <li>CDC, National Center for Health Statistics. Tasas por 100 000 habitantes.</li>
+      <li>INEC. División Político Administrativa; proyecciones de población 2017; encuesta sociodemográfica.</li>
+      <li>Documentación de GeoPandas: <code>overlay</code>, <code>dissolve</code>, <code>sjoin</code>.</li>
+    </ul></div>
+  </div>
+  <p class="nota">Datos: incidentes y conteos modificados con un factor de simulación (<b>simulados</b>); población 2017 y encuesta: INEC; capas: INEC y SEMPLADES; vías y lugares: © colaboradores de OpenStreetMap.</p>
+</section>
+
+<!-- ================================================================== 23 · ANEXO · QUÉ MÉTODO VA CON CADA TIPO -->
+<section>
+  <div class="cabecera"><span class="chip">Anexo</span><span class="donde">El mapa del curso, para consultar</span></div>
   <h2>Qué método va con cada tipo, y dónde lo vemos</h2>
   <div class="metodos">
     <div class="def e1 fragment"><h4>Patrón de puntos</h4><ul>
@@ -297,401 +613,6 @@
     sobre redes de eventos, para los que el curso no tiene datos (accidentes ubicados en las vías, ríos).
   </aside>
 </section>
-
-<!-- ================================================================== 9 · TRES PISOS -->
-<section>
-  <div class="cabecera"><span class="chip e3">2 · La tabla detrás del mapa</span><span class="donde">Anatomía de un dato espacial</span><span class="cuaderno">📓 Cuaderno §1.1</span></div>
-  <h2>Un dato espacial se arma en tres pisos</h2>
-  <div class="cadena" style="grid-template-columns: 1fr auto 1fr auto 1fr">
-    <div class="eslabon"><span class="paso-cadena">Piso 1 · La forma</span>
-      <div class="def e3"><h4><code>Point</code>, <code>Polygon</code></h4><p class="pregunta">Una geometría suelta.</p><div class="ejemplo">Un dibujo en una servilleta: tiene forma, pero no sabemos dónde va</div></div></div>
-    <div class="flecha">→</div>
-    <div class="eslabon"><span class="paso-cadena">Piso 2 · Con dirección</span>
-      <div class="def e3"><h4><code>GeoSeries</code></h4><p class="pregunta">Geometrías con su sistema de coordenadas.</p><div class="ejemplo">El dibujo pegado en el mapa con chinches</div></div></div>
-    <div class="flecha">→</div>
-    <div class="eslabon"><span class="paso-cadena">Piso 3 · La ficha completa</span>
-      <div class="def e3"><h4><code>GeoDataFrame</code></h4><p class="pregunta">Una tabla: cada fila es un objeto con sus atributos y su geometría.</p><div class="ejemplo">El expediente: quién es, qué hizo y dónde vive</div></div></div>
-  </div>
-  <p class="frase">Los tres pisos son iguales en R y en Python porque los dos siguen el mismo estándar.</p>
-  <p class="fuente">Fuentes: Dorman et al. (2025), <i>Geocomputation with Python</i>; OGC, <i>Simple Feature Access</i>.</p>
-  <aside class="notes">
-    Equivalencia con el blog (R): sfg → shapely; sfc → GeoSeries; sf → GeoDataFrame. Corrección del blog: sfg
-    significa simple feature geometry, no "sf objects". Corrección del blog: el texto decía EPSG 4236; es 4326.
-    La comparación con sp, rgdal y rgeos ya no aplica: esos paquetes se retiraron.
-  </aside>
-</section>
-
-<!-- ================================================================== 10 · CAPAS DE LA CLASE -->
-<section>
-  <div class="cabecera"><span class="chip e3">2 · La tabla detrás del mapa</span><span class="donde">Con qué trabajamos hoy</span><span class="cuaderno">📓 Cuaderno §1.2 y §1.3</span></div>
-  <h2>Las capas de la clase</h2>
-  <div class="tres">
-    <div class="def e4"><h4>🔴 Incidentes <span class="simulado">simulado</span></h4><p class="pregunta">Puntos con fecha, hora y tipo de delito.</p>
-      <div class="ejemplo">Cada uno dice a qué zona <b>pertenece</b></div></div>
-    <div class="def e3"><h4>🛣️ Vías y lugares</h4><p class="pregunta">Líneas y puntos: calles, colegios, hospitales y UPC.</p>
-      <div class="ejemplo">OpenStreetMap, Quito urbano, descargado una sola vez</div></div>
-    <div class="def e2"><h4>🗺️ Zonas</h4><p class="pregunta">Polígonos: provincias, cantones, parroquias y subcircuitos.</p>
-      <div class="ejemplo">INEC y SEMPLADES, unidos por <b>código DPA</b></div></div>
-  </div>
-  <div class="dos" style="margin-top:0.5em">
-    <div class="caja"><h3>La pertenencia declarada</h3><p>Cada incidente dice a qué provincia, cantón, parroquia y subcircuito
-      <b>pertenece</b>. Con eso se le asigna una sola vez el código oficial de cada zona.</p></div>
-    <div class="caja mal"><h3>Un problema que veremos en el módulo 03</h3><p>La base perdió el punto decimal de la longitud.
-      Hoy la reparamos con una <b>caja negra</b> (99,65 % reparadas); el próximo módulo la abrimos.</p></div>
-  </div>
-  <aside class="notes">
-    Las vías son solo líneas para dibujar, medir y cruzar; tratarlas como red (rutas, isócronas) es del módulo
-    06. Los subcircuitos de policía (SEMPLADES) se usan como una forma extra de presentar los datos. UPC = Unidad
-    de Policía Comunitaria. En OpenStreetMap hay 457 hospitales, 195 UPC y 540 colegios en Quito urbano.
-  </aside>
-</section>
-
-<!-- ================================================================== 11 · ATRIBUTOS -->
-<section>
-  <div class="cabecera"><span class="chip e3">2 · La tabla detrás del mapa</span><span class="donde">Ordenar la tabla sin romper el mapa</span><span class="cuaderno">📓 Cuaderno §2.1 y §2.2</span></div>
-  <h2>Lo que sabemos de tablas, funciona con mapas</h2>
-  <p class="intro">La mayor parte del trabajo con mapas no es dibujar: es <b>ordenar la tabla</b> que está detrás. La geometría viaja sola con cada fila.</p>
-  <table>
-    <tr><th>Quiero…</th><th>En R</th><th>En Python</th><th>¿Sigue siendo mapa?</th></tr>
-    <tr><td>Unas filas</td><td><code>filter()</code></td><td><code>gdf.query("poblacion &gt; 10000")</code></td><td>Sí</td></tr>
-    <tr><td>Una columna nueva</td><td><code>mutate()</code></td><td><code>gdf.assign(tasa=...)</code></td><td>Sí</td></tr>
-    <tr><td>Ordenar</td><td><code>arrange()</code></td><td><code>gdf.sort_values("tasa")</code></td><td>Sí</td></tr>
-    <tr><td>Unir con otra tabla</td><td><code>left_join()</code></td><td><code>mapa.merge(tabla, on="codigo")</code></td><td>Sí, <b>si el mapa va a la izquierda</b></td></tr>
-  </table>
-  <p class="gancho">"Unir tablas es como un matrimonio: si el mapa no entra primero a la iglesia, sale soltero… y sin geometría."</p>
-  <p class="fuente">Fuente: Dorman et al. (2025), capítulo de operaciones con atributos.</p>
-  <aside class="notes">
-    La regla del orden: el resultado es un GeoDataFrame solo si la tabla espacial va a la izquierda
-    (parroquias.merge(datos)); al revés sale una tabla normal. Es la misma advertencia del blog para R. Diagnóstico
-    de lo que no cruzó: merge(..., indicator=True); go.unir_por_codigo lo resume en su reporte. El blog decía que la
-    indexación nativa es más rápida que tidyverse: en pandas ambos caminos son igual de rápidos; se enseña query
-    por legibilidad.
-  </aside>
-</section>
-
-<!-- ================================================================== 12 · CÓDIGO DPA -->
-<section>
-  <div class="cabecera"><span class="chip e3">2 · La tabla detrás del mapa</span><span class="donde">Unir por código, no por nombre</span><span class="cuaderno">📓 Cuaderno §2.2 a §2.4</span></div>
-  <h2>El código DPA: la llave para unir</h2>
-  <div class="cadena" style="grid-template-columns: 1fr auto 1fr auto 1fr">
-    <div class="def e3" style="text-align:center"><div class="num">17</div><h4>Provincia</h4><p class="pregunta">2 dígitos · Pichincha</p></div>
-    <div class="flecha">→</div>
-    <div class="def e3" style="text-align:center"><div class="num">17<b>01</b></div><h4>Cantón</h4><p class="pregunta">4 dígitos · Quito</p></div>
-    <div class="flecha">→</div>
-    <div class="def e3" style="text-align:center"><div class="num">1701<b>50</b></div><h4>Parroquia</h4><p class="pregunta">6 dígitos · Quito urbano</p></div>
-  </div>
-  <div class="dos" style="margin-top:0.6em">
-    <div class="caja mal"><h3>¿Por qué no por nombre?</h3><p>"Sto. Domingo" ≠ "Santo Domingo", "Cañar" ≠ "CANAR". Los nombres fallan por tildes, mayúsculas y abreviaturas.</p></div>
-    <div class="caja bien"><h3>Siempre como texto</h3><p>Azuay es <code>01</code>. Como número se vuelve <code>1</code> y la unión falla sin avisar.</p></div>
-  </div>
-  <p class="fuente">Fuente: INEC, División Político Administrativa (DPA).</p>
-  <aside class="notes">
-    DPA = División Político Administrativa del INEC. El script 2.2 unía por nombre; aquí la pertenencia se
-    homologa una vez y todo se une por código. El código es jerárquico: en Python, codigo.str[:2], str[:4],
-    str[:6]. En el cuaderno también se ven la tabla de frecuencias (en R era la función tablas(); en Python,
-    value_counts) y la encuesta del INEC agregada por cantón: se muestran porcentajes además de conteos, porque
-    los conteos dependen de cuántas personas se encuestaron, y nunca registros individuales.
-  </aside>
-</section>
-
-<!-- ================================================================== 13 · AL CUADERNO §0–§2 -->
-<section class="separador" data-background-gradient="linear-gradient(135deg, #0f1e33 0%, #1c3557 100%)">
-  <p class="numero">Ahora, al cuaderno</p>
-  <h1>📓 Cuaderno §0, §1 y §2 · Las capas y su tabla</h1>
-  <p class="que">Cargamos las capas de la clase y ordenamos la tabla detrás del mapa.</p>
-  <div class="ruta-nb">
-    <div><b>§0</b>Las librerías nuevas y los datos del curso</div>
-    <div><b>§1</b>Los tres pisos, los incidentes con su pertenencia y las capas de OpenStreetMap</div>
-    <div><b>§2</b>Filtrar y unir por código, la tabla de frecuencias y la encuesta del INEC</div>
-  </div>
-  <span class="vuelta">Volvemos a la presentación en la lámina 16 · Relaciones espaciales</span>
-</section>
-
-<!-- ================================================================== 14 · RELACIONES -->
-<section>
-  <div class="cabecera"><span class="chip e4">3 · Preguntar al mapa</span><span class="donde">Relaciones espaciales</span><span class="cuaderno">📓 Cuaderno §3.1</span></div>
-  <h2>¿Qué relación tienen dos geometrías?</h2>
-  <p class="regla"><b>Relación espacial:</b> una <b>pregunta</b> entre dos geometrías que se responde con <b>sí o no</b> (o con una distancia). No crea nada nuevo. Por ejemplo: <b>¿en qué zona cae este punto?</b></p>
-  <div class="relaciones">
-    <div class="def e4"><svg viewBox="0 0 100 60"><rect x="10" y="10" width="45" height="40" fill="#f7f0e5" stroke="#b9802f" stroke-width="3"/><rect x="40" y="18" width="45" height="34" fill="none" stroke="#5d6b7e" stroke-width="3"/></svg><h4>Intersecta</h4><p class="pregunta">¿Se tocan o se cruzan?</p><div class="ejemplo">¿La ruta del bus pasa por mi barrio?</div></div>
-    <div class="def e4"><svg viewBox="0 0 100 60"><rect x="8" y="12" width="32" height="36" fill="#f7f0e5" stroke="#b9802f" stroke-width="3"/><rect x="62" y="12" width="32" height="36" fill="none" stroke="#5d6b7e" stroke-width="3"/></svg><h4>Disjunto</h4><p class="pregunta">¿Nada que ver?</p><div class="ejemplo">Galápagos y Carchi</div></div>
-    <div class="def e4"><svg viewBox="0 0 100 60"><rect x="15" y="6" width="70" height="48" fill="#f7f0e5" stroke="#b9802f" stroke-width="3"/><circle cx="50" cy="30" r="9" fill="#5d6b7e"/></svg><h4>Dentro de</h4><p class="pregunta">¿Completamente adentro?</p><div class="ejemplo">La Carolina dentro de Quito</div></div>
-    <div class="def e4"><svg viewBox="0 0 100 60"><rect x="12" y="12" width="38" height="36" fill="#f7f0e5" stroke="#b9802f" stroke-width="3"/><rect x="50" y="12" width="38" height="36" fill="none" stroke="#5d6b7e" stroke-width="3"/></svg><h4>Toca</h4><p class="pregunta">¿Solo se rozan en el borde?</p><div class="ejemplo">Dos casas que comparten pared</div></div>
-    <div class="def e4"><svg viewBox="0 0 100 60"><circle cx="30" cy="30" r="6" fill="#b9802f"/><circle cx="30" cy="30" r="24" fill="none" stroke="#b9802f" stroke-width="2" stroke-dasharray="4 3"/><circle cx="72" cy="30" r="6" fill="#5d6b7e"/></svg><h4>A distancia</h4><p class="pregunta">¿A menos de X metros?</p><div class="ejemplo">Farmacias a 500 m de mi casa</div></div>
-  </div>
-  <p class="gancho">"Las relaciones espaciales son como las de Facebook: 'es complicado' (intersecta), 'cada uno por su lado' (disjunto) y 'solo nos rozamos en la puerta' (toca)."</p>
-  <p class="fuente">Fuentes: OGC, <i>Simple Feature Access</i> (modelo de las nueve intersecciones); Dorman et al. (2025).</p>
-  <aside class="notes">
-    Las relaciones salen del estándar Simple Features con el modelo de las nueve intersecciones (interior, borde y
-    exterior de cada objeto): iguales en R, Python, QGIS y PostGIS. El ejemplo del blog (polígono, línea y cuatro
-    puntos) se rehace en el cuaderno §3.1: el punto 1 está dentro; el punto 2 toca el borde pero no está dentro.
-    Trampa al contar: un punto en el borde "intersecta" a dos zonas y se cuenta dos veces; por eso se usa "dentro
-    de". Distancias siempre en EPSG:32717 (metros).
-  </aside>
-</section>
-
-<!-- ================================================================== 15 · DE PUNTOS A ZONAS -->
-<section>
-  <div class="cabecera"><span class="chip e4">3 · Preguntar al mapa</span><span class="donde">Contar y comparar</span><span class="cuaderno">📓 Cuaderno §3.2 a §3.4</span></div>
-  <h2>De puntos a zonas</h2>
-  <div class="dos" style="grid-template-columns: 0.95fr 1.05fr; align-items:center">
-    <div>
-      <div class="pasos-v">
-        <div class="paso">1 · Cada incidente, en su zona<small>por la zona a la que pertenece (o donde cae su punto)</small></div>
-        <div class="paso">2 · Contar por zona<small>como <code>group_by</code> en R</small></div>
-        <div class="paso">3 · Dividir para la población<small>la tasa por 100 000: del patrón de puntos (tipo 3) a datos de áreas (tipo 2)</small></div>
-      </div>
-      <div class="caja" style="margin-top:0.4em"><h3>Y el lugar más cercano</h3><p>¿Cuál es la UPC más cercana a cada incidente, y a cuántos metros?</p></div>
-    </div>
-    <figure><img src="figuras/subcircuitos_quito.jpg" alt="Incidentes por subcircuito en Quito" style="max-height:600px"><figcaption>Incidentes simulados por subcircuito en Quito</figcaption></figure>
-  </div>
-  <aside class="notes">
-    En el curso se cuenta por pertenencia (agregación estadística) y en Quito se compara con el conteo por
-    ubicación (unión espacial con las coordenadas reparadas): coinciden casi siempre; las diferencias se estudian
-    en el módulo 03. La tasa se calcula por provincia porque la población disponible es provincial. El vecino más
-    cercano se calcula con sjoin_nearest en metros. La figura rehace con datos simulados los mapas de la tesis del
-    autor.
-  </aside>
-</section>
-
-<!-- ================================================================== 16b · OTRAS ZONAS -->
-<section>
-  <div class="cabecera"><span class="chip e4">3 · Preguntar al mapa</span><span class="donde">Dos cuidados al contar por zona</span><span class="cuaderno">📓 Cuaderno §3.5</span></div>
-  <h2>El mismo dato, otras zonas, otro resultado <span class="simulado">simulado</span></h2>
-  <figure><img src="figuras/hexagonos_quito.jpg" alt="Incidentes de Quito contados por subcircuito y en hexágonos de 1 km y 500 m" style="max-height:340px"></figure>
-  <div class="tres" style="margin-top:0.3em">
-    <div class="caja bien fragment"><h3>Malla de hexágonos</h3><p>Celdas <b>iguales</b>: el conteo ya se puede comparar entre ellas. Los subcircuitos miden de 0,2 a 20 km², así que sus conteos no.</p></div>
-    <div class="caja mal fragment"><h3>Problema de la unidad de área modificable</h3><p>Si cambian los límites de las zonas, cambia el resultado: la zona "más peligrosa" cambia de tamaño y de lugar.</p></div>
-    <div class="caja mal fragment"><h3>Falacia ecológica</h3><p>Lo que vale para la zona no vale para cada persona: una parroquia con muchos robos no dice que a cada vecino le hayan robado.</p></div>
-  </div>
-  <p class="fuente">Fuentes: Openshaw (1984), <i>The Modifiable Areal Unit Problem</i>; Robinson (1950), falacia ecológica.</p>
-  <aside class="notes">
-    Por qué hexágonos y no cuadrados: los seis vecinos de un hexágono están a la misma distancia de su centro, y la
-    forma se parece más a un círculo, así que no favorece ninguna dirección. Se arman con shapely en unas líneas,
-    sin librerías nuevas (en el cuaderno, la función de clase malla_hexagonos). Límite: con hexágonos se compara el
-    conteo, pero no es una tasa, porque no sabemos cuánta gente vive en cada celda; la población por sector censal
-    llega en el módulo 06. Openshaw (1984) dio nombre al problema; Robinson (1950) mostró la falacia ecológica con
-    alfabetismo y origen de la población en Estados Unidos.
-  </aside>
-</section>
-
-<!-- ================================================================== 16 · GEOPROCESOS -->
-<section>
-  <div class="cabecera"><span class="chip e4">3 · Preguntar al mapa</span><span class="donde">Fabricar geometrías nuevas</span><span class="cuaderno">📓 Cuaderno §4.1 a §4.3</span></div>
-  <h2>Geoprocesos: fabricar geometrías nuevas</h2>
-  <p class="regla"><b>Geoproceso:</b> una <b>operación</b> que toma una o más capas y <b>fabrica una geometría nueva</b>: un radio, un pedazo, un recorte o una zona más grande. La relación <b>pregunta</b>; el geoproceso <b>construye</b>.</p>
-  <div class="dos" style="grid-template-columns: 1.5fr 1fr">
-    <div class="cuatro geo" style="grid-template-columns: 1fr 1fr">
-      <div class="def e4"><svg viewBox="0 0 100 60"><circle cx="50" cy="30" r="24" fill="#f7f0e5" stroke="#b9802f" stroke-width="2" stroke-dasharray="4 3"/><circle cx="50" cy="30" r="6" fill="#b9802f"/></svg><h4>Buffer</h4><p class="pregunta">Zona a X metros alrededor</p><div class="ejemplo">500 m alrededor de un colegio</div></div>
-      <div class="def e4"><svg viewBox="0 0 100 60"><circle cx="40" cy="30" r="20" fill="none" stroke="#5d6b7e" stroke-width="2"/><circle cx="60" cy="30" r="20" fill="none" stroke="#5d6b7e" stroke-width="2"/><path d="M50 13 A20 20 0 0 1 50 47 A20 20 0 0 1 50 13" fill="#b9802f"/></svg><h4>Intersección</h4><p class="pregunta">La parte que comparten</p><div class="ejemplo">Qué parte de la parroquia cae en el radio</div></div>
-      <div class="def e4"><svg viewBox="0 0 100 60"><rect x="28" y="10" width="44" height="40" fill="#f7f0e5" stroke="#b9802f" stroke-width="2"/><polyline points="5,45 40,25 60,35 95,15" fill="none" stroke="#c9d3df" stroke-width="3"/><polyline points="28,40 40,25 60,35 72,28" fill="none" stroke="#5d6b7e" stroke-width="3"/></svg><h4>Recorte</h4><p class="pregunta">Corta con la forma de otra capa</p><div class="ejemplo">Solo las calles de una zona</div></div>
-      <div class="def e4"><svg viewBox="0 0 100 60"><rect x="15" y="12" width="35" height="36" fill="#f7f0e5" stroke="#b9802f" stroke-width="2"/><rect x="50" y="12" width="35" height="36" fill="#f7f0e5" stroke="#b9802f" stroke-width="2"/><line x1="50" y1="12" x2="50" y2="48" stroke="#fff" stroke-width="4"/></svg><h4>Disolución</h4><p class="pregunta">Junta zonas y borra los bordes internos</p><div class="ejemplo">Parroquias → cantón</div></div>
-    </div>
-    <figure><img src="figuras/colegios_300m.jpg" alt="Radios de 300 m alrededor de colegios" style="max-height:330px"><figcaption>Incidentes simulados a menos de 300 m de un colegio (Quito urbano, OpenStreetMap)</figcaption></figure>
-  </div>
-  <p class="gancho">"El buffer es la versión geográfica de la distancia social: dibuja la burbuja de dos metros… pero de 500."</p>
-  <aside class="notes">
-    El buffer se mide en las unidades del sistema de coordenadas: buffer(300) con latitud y longitud dibuja 300
-    grados, el planeta entero. Siempre en EPSG:32717 y, si hace falta, de vuelta a 4326 para el mapa web.
-    Intersección vs. relación: intersects dice sí o no; overlay devuelve el pedazo compartido (la confusión más
-    común). Otras opciones de overlay: union, difference, symmetric_difference. Fuente: Dorman et al. (2025) y
-    documentación de geopandas (overlay, dissolve).
-  </aside>
-</section>
-
-<!-- ================================================================== 17 · DISOLVER -->
-<section>
-  <div class="cabecera"><span class="chip e4">3 · Preguntar al mapa</span><span class="donde">Un error clásico</span><span class="cuaderno">📓 Cuaderno §4.4</span></div>
-  <h2>Al juntar zonas: sumar, nunca promediar tasas</h2>
-  <div class="tres">
-    <div class="def e4"><h4>Provincia A</h4><p class="pregunta">100 casos · 100 000 hab.</p><div class="ejemplo">Tasa: <b>100</b></div></div>
-    <div class="def e4"><h4>Provincia B</h4><p class="pregunta">10 casos · 1 000 000 hab.</p><div class="ejemplo">Tasa: <b>1</b></div></div>
-    <div class="def e2"><h4>Región A + B</h4><p class="pregunta">110 casos · 1 100 000 hab.</p><div class="ejemplo">Tasa real: <b>10</b></div></div>
-  </div>
-  <div class="dos" style="margin-top:0.5em">
-    <div class="caja mal"><h3>✘ Promediar las tasas</h3><p>(100 + 1) ÷ 2 = <b>50,5</b>: cinco veces más de lo real. Le da el mismo peso a la provincia pequeña que a la grande.</p></div>
-    <div class="caja bien"><h3>✔ Sumar y recalcular</h3><p>Se suman casos y población, y la tasa se calcula de nuevo: 110 ÷ 1 100 000 × 100 000 = <b>10</b>.</p></div>
-  </div>
-  <aside class="notes">
-    Corrección del script 2: agrupaba provincias por región con group_by(Region) %&gt;% summarise_all(mean) y
-    promediaba todas las columnas. Para conteos y población se suma; las tasas se recalculan. En el cuaderno §4.4
-    se ve con los datos: la última columna muestra el promedio equivocado.
-  </aside>
-</section>
-
-<!-- ================================================================== 18 · AL CUADERNO §3–§4 -->
-<section class="separador" data-background-gradient="linear-gradient(135deg, #0f1e33 0%, #1c3557 100%)">
-  <p class="numero">Ahora, al cuaderno</p>
-  <h1>📓 Cuaderno §3 y §4 · Preguntar al mapa</h1>
-  <p class="que">Relaciones, conteos, tasas, el lugar más cercano y los geoprocesos, con los datos de la clase.</p>
-  <div class="ruta-nb">
-    <div><b>§3</b>Las relaciones con el polígono y los cuatro puntos, la tasa por provincia, la UPC más cercana y los hexágonos</div>
-    <div><b>§4</b>El buffer en metros, los incidentes cerca de colegios, intersección, recorte y disolver sin promediar</div>
-  </div>
-  <span class="vuelta">Volvemos a la presentación en la lámina 22 · Cada dato, su mapa</span>
-</section>
-
-<!-- ================================================================== 19 · TIPOS DE MAPA -->
-<section>
-  <div class="cabecera"><span class="chip e2">4 · Mapas que cuentan</span><span class="donde">Elegir el mapa</span><span class="cuaderno">📓 Cuaderno §5.2</span></div>
-  <h2>Cada dato, su mapa</h2>
-  <div class="cuatro">
-    <div class="def e2"><svg viewBox="0 0 80 60"><g stroke="#fff" stroke-width="2"><rect x="10" y="8" width="30" height="22" fill="#a8cdb9"/><rect x="40" y="8" width="30" height="22" fill="#3d7d5e"/><rect x="10" y="30" width="30" height="22" fill="#3d7d5e"/><rect x="40" y="30" width="30" height="22" fill="#d6e8dd"/></g></svg>
-      <h4>Coroplético</h4><p class="pregunta">Cada zona pintada según su valor.</p><div class="ejemplo">Comparar zonas, <b>con tasas</b></div></div>
-    <div class="def e2"><svg viewBox="0 0 80 60"><g fill="#3d7d5e"><circle cx="15" cy="20" r="4"/><circle cx="30" cy="42" r="4"/><circle cx="45" cy="15" r="4"/><circle cx="60" cy="35" r="4"/><circle cx="68" cy="18" r="4"/><circle cx="22" cy="48" r="4"/></g></svg>
-      <h4>De puntos</h4><p class="pregunta">Cada evento en su lugar exacto.</p><div class="ejemplo">Ver dónde pasó cada delito</div></div>
-    <div class="def e2"><svg viewBox="0 0 80 60"><circle cx="25" cy="25" r="14" fill="#a8cdb9"/><text x="25" y="30" text-anchor="middle" font-family="Inter" font-size="13" font-weight="800" fill="#1e2a3b">24</text><circle cx="58" cy="38" r="10" fill="#d6e8dd"/><text x="58" y="42" text-anchor="middle" font-family="Inter" font-size="11" font-weight="800" fill="#1e2a3b">7</text></svg>
-      <h4>De grupos</h4><p class="pregunta">Puntos que se juntan en un número.</p><div class="ejemplo">Miles de puntos sin saturar</div></div>
-    <div class="def e2"><svg viewBox="0 0 80 60"><defs><radialGradient id="calor"><stop offset="0" stop-color="#c0392b"/><stop offset="0.5" stop-color="#f1c40f" stop-opacity="0.8"/><stop offset="1" stop-color="#f1c40f" stop-opacity="0"/></radialGradient></defs><circle cx="40" cy="30" r="28" fill="url(#calor)"/></svg>
-      <h4>De calor</h4><p class="pregunta">Una mancha donde hay más puntos.</p><div class="ejemplo">Concentraciones a simple vista</div></div>
-  </div>
-  <p class="gancho">"El mapa de calor es el chisme del barrio: te dice dónde hay movimiento, pero no si es cierto. Para comprobarlo, esperen al módulo 07."</p>
-  <p class="fuente">Fuentes: Rey, Arribas-Bel y Wolf (2023); Dorman et al. (2025).</p>
-  <aside class="notes">
-    Corrección del script 2.1: su "mapa de calor" era un coroplético (fillColor = pal(Delitos)). El de calor se
-    calcula desde los puntos con una estimación de densidad y no respeta límites de parroquias. Sin jitter: mover
-    los puntos al azar cambia la ubicación real; se usa transparencia o el mapa de grupos. Trampa: HeatMap recibe
-    [latitud, longitud], como el marcador del módulo 01. Mapa base: Stamen ahora pide registro; usamos
-    OpenStreetMap, sin clave. Capas que se prenden y apagan: folium.LayerControl (en R, addLayersControl).
-  </aside>
-</section>
-
-<!-- ================================================================== 20 · TRES CORTES -->
-<section class="lamina-cortes">
-  <div class="cabecera"><span class="chip e2">4 · Mapas que cuentan</span><span class="donde">Dónde termina cada color, y cuándo usar cada corte</span><span class="cuaderno">📓 Cuaderno §5.1</span></div>
-  <h2>Un mismo dato, tres cortes, tres historias <span class="simulado">simulado</span></h2>
-  <div class="cortes3">
-    <div class="corte"><img src="figuras/corte_cuantiles.jpg" alt="Mapa con cortes por cuantiles">
-      <div class="caja"><p class="calculo"><b>Cómo se calcula:</b> ordena las 23 provincias y las reparte en <b>5 grupos del mismo tamaño</b> (4 o 5 en cada color).</p>
-        <p class="usar"><b>Úselo para</b> ordenar y priorizar: "el 20 % con más riesgo".</p>
-        <p class="cuidado"><b>Cuidado:</b> 590 y 593 quedan en colores distintos: el corte cae justo entre ellos.</p></div></div>
-    <div class="corte"><img src="figuras/corte_intervalos.jpg" alt="Mapa con cortes por intervalos iguales">
-      <div class="caja"><p class="calculo"><b>Cómo se calcula:</b> parte el recorrido en <b>5 tramos del mismo ancho</b>: (1 246 − 346) ÷ 5 = <b>180</b>. Cortes en 526, 706, 886 y 1 066.</p>
-        <p class="usar"><b>Úselo para</b> ver cuánto más alto es un valor, o comparar mapas con la misma escala.</p>
-        <p class="cuidado"><b>Cuidado:</b> 11 de las 23 provincias quedan del mismo color.</p></div></div>
-    <div class="corte"><img src="figuras/corte_naturales.jpg" alt="Mapa con cortes naturales">
-      <div class="caja"><p class="calculo"><b>Cómo se calcula:</b> prueba muchos cortes y elige los que dejan cada grupo <b>lo más parecido por dentro</b> y distinto de los demás (método de Jenks).</p>
-        <p class="usar"><b>Úselo para</b> datos que forman grupos claros.</p>
-        <p class="cuidado"><b>Cuidado:</b> los cortes cambian con cada dato nuevo; no sirve para comparar dos años.</p></div></div>
-  </div>
-  <p class="fuente">Fuentes: Rey, Arribas-Bel y Wolf (2023), capítulo de mapas coropléticos; Jenks (1967). El corte se elige a propósito y se dice en la leyenda.</p>
-  <aside class="notes">
-    Las 23 tasas ordenadas van de 346 a 1 246. Cuantiles: 5 grupos de 4 o 5 provincias (cortes 591, 644, 699, 857).
-    Intervalos iguales: recorrido de 900 entre 5 = 180 (cortes 526, 706, 886, 1 066); quedan 3, 11, 5, 2 y 2
-    provincias por color. Cortes naturales: mapclassify agrupa los valores para que cada grupo sea lo más
-    homogéneo posible (idea de Jenks, 1967: minimizar la variación dentro de cada grupo); cortes 502, 724, 863 y 989.
-    La recta de abajo de cada mapa lo muestra: los cortes en rojo y cada provincia como un punto.
-  </aside>
-</section>
-
-<!-- ================================================================== 21 · AL CUADERNO §5–§7 -->
-<section class="separador" data-background-gradient="linear-gradient(135deg, #0f1e33 0%, #1c3557 100%)">
-  <p class="numero">Ahora, al cuaderno</p>
-  <h1>📓 Cuaderno §5 y §7 · Los mapas</h1>
-  <p class="que">Los cuatro mapas con los incidentes de la clase, y la comprobación final.</p>
-  <div class="ruta-nb">
-    <div><b>§5</b>La tasa con tres cortes; puntos, grupos y calor en Iñaquito; el agente pidiendo un mapa</div>
-    <div><b>§7</b>Comprobar que lo escrito en clase da lo mismo que <code>geoia</code></div>
-  </div>
-  <span class="vuelta">Volvemos a la presentación en la lámina 25 · Cierre</span>
-</section>
-
-<!-- ================================================================== 22 · CIERRE -->
-<section class="portada cierre" data-background-gradient="linear-gradient(135deg, #0f1e33 0%, #1c3557 100%)">
-  <h1>De puntos sueltos a zonas que se comparan</h1>
-  <div class="valor-grid">
-    <div class="valor-card"><h4>1 · Tres tipos</h4><p>Antes de analizar: <b>¿qué varía por azar?</b></p></div>
-    <div class="valor-card"><h4>2 · Tasas</h4><p>Para comparar zonas, <b>tasas, no conteos</b>; al juntar zonas, se suma y se recalcula.</p></div>
-    <div class="valor-card"><h4>3 · Por código</h4><p>Las tablas se unen <b>por código DPA</b>, como texto y con el mapa a la izquierda.</p></div>
-    <div class="valor-card"><h4>4 · En metros</h4><p>Buffers, distancias y el lugar más cercano, <b>siempre en metros</b> (32717).</p></div>
-    <div class="valor-card"><h4>5 · Su mapa</h4><p>Coroplético para zonas; puntos, grupos o calor para eventos.</p></div>
-    <div class="valor-card"><h4>6 · Próxima clase</h4><p><b>¿La zona que declara cada registro coincide con donde cae su punto?</b> Limpieza de datos y coordenadas.</p></div>
-  </div>
-  <aside class="notes">
-    Herramientas nuevas del agente: contar_por_zona, calcular_tasa, zona_de_influencia y mostrar_mapa_incidentes
-    (ya son 8). Pasa al módulo 03: cómo funciona por dentro la reparación de coordenadas y la comparación entre la
-    zona declarada y la zona donde cae el punto. Del material en R: el blog aporta los tres pisos, atributos y
-    relaciones; el script 2, uniones, disolución y tasa; los scripts 2.1 y 2.2, coroplético, capas, puntos y
-    grupos. La limpieza de coordenadas de 2.1 y 2.2 va al módulo 03.
-  </aside>
-</section>
-
-<!-- ================================================================== 23 · MAPA DE LA CLASE -->
-<section>
-  <div class="cabecera"><span class="chip">Cierre</span><span class="donde">Cómo usar juntas la presentación y el cuaderno</span></div>
-  <h2>Mapa de la clase</h2>
-  <table class="mapa-clase">
-    <tr><th>Láminas</th><th>Tema</th><th>En clase: cuaderno</th><th>✏️ En casa: Manos a la obra</th></tr>
-    <tr class="solo"><td>2–3</td><td>Apertura y la clase de hoy</td><td>— solo presentación</td><td></td></tr>
-    <tr><td>4–10</td><td>Los tres tipos de datos, de un tipo a otro, qué método va con cada uno y las tasas</td><td class="nb">§3.2</td><td></td></tr>
-    <tr><td>11–12</td><td>Los tres pisos y las capas de la clase</td><td class="nb">§0 y §1</td><td>§1 · Su capa sobre Quito</td></tr>
-    <tr><td>13–14</td><td>La tabla detrás del mapa y el código DPA</td><td class="nb">§2</td><td>§2 · La encuesta en el mapa</td></tr>
-    <tr><td>16–18</td><td>Relaciones espaciales, conteos, el lugar más cercano y el mismo dato en otras zonas</td><td class="nb">§3</td><td>§3 · Su lugar más cercano · ¿Cambia la zona más peligrosa?</td></tr>
-    <tr><td>19–20</td><td>Geoprocesos y disolver sin promediar</td><td class="nb">§4</td><td>§4 · ¿Cuántos caen cerca?</td></tr>
-    <tr><td>22–23</td><td>Cada dato, su mapa, y los tres cortes</td><td class="nb">§5 y §7</td><td>§5 · El mismo dato, cuatro mapas</td></tr>
-    <tr><td>—</td><td>🧩 Taller: ¿están las UPC donde ocurren los incidentes?</td><td>—</td><td>§6 · Taller con revisión automática</td></tr>
-    <tr class="solo"><td>25</td><td>Cierre y puente al módulo 03</td><td>— solo presentación</td><td></td></tr>
-  </table>
-  <p class="intro" style="margin-top:0.4em"><b>✏️ Para practicar en casa</b> (opcional): cada ejercicio trae el paso a paso. En el <b>taller</b>,
-    <code>go.revisar</code> dice ✔, ✘ o "pendiente" sin revelar la respuesta.</p>
-  <p class="frase">La presentación explica el porqué; el cuaderno, el cómo.</p>
-  <aside class="notes">
-    Láminas 15, 21 y 24 son los separadores "Ahora, al cuaderno". El taller trabaja con Quito urbano y las UPC de
-    OpenStreetMap; las soluciones están en notebooks/02_operaciones_soluciones.ipynb. Valores de referencia: unos
-    29 450 incidentes, robo a personas el más frecuente, ≈ 413 m de distancia promedio y unos 840 incidentes a más
-    de 1 km. Los incidentes son simulados y OpenStreetMap no tiene todas las UPC: se evalúa el método, no a la
-    Policía. La pregunta 6 (el mapa y la recomendación) se comenta al inicio de la próxima clase.
-  </aside>
-</section>
-
-<!-- ================================================================== 24 · GLOSARIO -->
-<section>
-  <div class="cabecera"><span class="chip">Glosario</span><span class="donde">Módulo 02</span></div>
-  <h2>Glosario</h2>
-  <table class="compacta">
-    <tr><th>Término</th><th>Definición sencilla</th></tr>
-    <tr><td>Geoestadístico · de áreas · patrón de puntos</td><td>Mediciones de algo continuo · un valor por zona dada · ubicaciones de eventos</td></tr>
-    <tr><td>Interpolar</td><td>Estimar un valor donde no se midió, usando los puntos cercanos</td></tr>
-    <tr><td>Tasa por 100 000 hab.</td><td>Casos divididos para la población, por 100 000</td></tr>
-    <tr><td>Patrón aleatorio / agrupado / regular</td><td>Al azar / amontonado / espaciado</td></tr>
-    <tr><td>GeoSeries</td><td>Lista de geometrías con su sistema de coordenadas</td></tr>
-    <tr><td>Pertenencia declarada</td><td>La zona a la que el registro dice que pertenece</td></tr>
-    <tr><td>Código DPA</td><td>Código del INEC: 2 dígitos provincia, 4 cantón, 6 parroquia; siempre como texto</td></tr>
-    <tr><td>Unión por código / unión espacial</td><td>Juntar tablas por su código / pegar a cada punto los datos de la zona donde cae</td></tr>
-    <tr><td>Relación espacial</td><td>Pregunta entre geometrías: intersecta, disjunto, dentro de, toca, a distancia</td></tr>
-    <tr><td>Buffer (zona de influencia)</td><td>Zona a X metros alrededor de algo</td></tr>
-    <tr><td>Intersección / recorte / disolución</td><td>La parte compartida / cortar con la forma de otra capa / juntar zonas sumando sus datos</td></tr>
-    <tr><td>Coroplético</td><td>Mapa con cada zona pintada según su valor</td></tr>
-    <tr><td>Cuantiles / intervalos iguales / cortes naturales</td><td>Formas de decidir dónde termina cada color</td></tr>
-    <tr><td>Mapa de calor</td><td>Mancha que se intensifica donde hay más puntos</td></tr>
-    <tr><td>UPC</td><td>Unidad de Policía Comunitaria</td></tr>
-    <tr><td>Malla de hexágonos</td><td>Celdas iguales que cubren la ciudad para contar sin el sesgo del tamaño de las zonas</td></tr>
-    <tr><td>Problema de la unidad de área modificable</td><td>Si cambian los límites de las zonas, cambia el resultado</td></tr>
-    <tr><td>Falacia ecológica</td><td>Creer que lo que vale para la zona vale para cada persona que vive en ella</td></tr>
-  </table>
-</section>
-
-<!-- ================================================================== 25 · BIBLIOGRAFÍA -->
-<section>
-  <div class="cabecera"><span class="chip">Bibliografía</span><span class="donde">Para seguir aprendiendo</span></div>
-  <h2>Bibliografía</h2>
-  <div class="dos">
-    <div class="caja"><h3>Libros</h3><ul style="font-size:0.9em">
-      <li>Dorman, Graser, Nowosad y Lovelace (2025). <i>Geocomputation with Python</i>. CRC Press · py.geocompx.org</li>
-      <li>Rey, Arribas-Bel y Wolf (2023). <i>Geographic Data Science with Python</i>. CRC Press · geographicdata.science/book</li>
-      <li>Cressie (1993). <i>Statistics for Spatial Data</i>. Wiley.</li>
-      <li>Jenks (1967). The data model concept in statistical mapping. <i>International Yearbook of Cartography</i>, 7, 186–190.</li>
-    </ul></div>
-    <div class="caja"><h3>Fuentes citadas</h3><ul style="font-size:0.8em">
-      <li>Open Geospatial Consortium. <i>Simple Feature Access</i> (ISO 19125).</li>
-      <li>CDC, National Center for Health Statistics. Tasas por 100 000 habitantes.</li>
-      <li>INEC. División Político Administrativa; proyecciones de población 2017; encuesta sociodemográfica.</li>
-      <li>Documentación de GeoPandas: <code>overlay</code>, <code>dissolve</code>, <code>sjoin</code>.</li>
-    </ul></div>
-  </div>
-  <p class="nota">Datos: incidentes y conteos modificados por el autor (<b>simulados</b>); población 2017 y encuesta: INEC; capas: INEC y SEMPLADES; vías y lugares: © colaboradores de OpenStreetMap.</p>
-</section>
-
 </div></div>
 
 <script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.js"></script>
