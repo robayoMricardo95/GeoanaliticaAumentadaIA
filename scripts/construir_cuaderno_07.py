@@ -4,6 +4,10 @@ Uso, desde la carpeta del curso:
 
     python scripts/construir_cuaderno_07.py .
     python scripts/construir_cuaderno_07.py . soluciones
+
+- 🔍 Primero con poquitos, 📦 después con todos (constitución, regla 24.1): la tasa, los vecinos,
+  el I de Moran, LISA y HDBSCAN se ven primero con una parroquia, tres parroquias o diez puntos.
+- Código sencillo (regla 24.2): pandas y geopandas directo; el porqué en comentarios del código.
 """
 
 import sys
@@ -80,6 +84,9 @@ la presentación; aquí está el código.
   ejecuta igual, pero el código queda escondido: se abre con un clic en la barra de la celda.
 - **🔎 Ver la función.** Las funciones principales del curso traen el aviso; `ver_codigo(...)` muestra
   su código, con colores, para quien quiera adentrarse.
+- **🔍 Primero con poquitos, 📦 después con todos.** Antes de cada prueba sobre las 1 023 parroquias,
+  la misma cuenta con una o tres parroquias (Cumbayá, Calderón, Riobamba). Cómo leer cada resultado
+  va en los comentarios del código (`# …`).
 
 **Los datos:** incidentes **simulados** (módulo 02), con la población del **Censo 2022** del INEC por
 parroquia, para aprender el método sin riesgos. Y datos **reales**: la densidad de población de
@@ -163,6 +170,10 @@ py("""
 patrones = {patron: ge.malla_ejemplo(patron) for patron in ("agrupado", "ajedrez", "azar")}
 pd.DataFrame([{"patrón": nombre, "I de Moran": ge.moran_global(malla, "valor", "torre")["I"]}
               for nombre, malla in patrones.items()])
+
+# agrupado → 0,90: casi 1, cada celda se parece a sus vecinas
+# ajedrez  → −1: cada celda es lo contrario de sus vecinas (el mínimo posible)
+# azar     → casi 0: los vecinos no dicen nada
 """)
 oculto("las tres mallas, una al lado de la otra", """
 figura, ejes = plt.subplots(1, 3, figsize=(12, 4))
@@ -181,6 +192,13 @@ py("""
 pd.DataFrame([{"escala": nivel, "zonas": len(datos := ge.densidad_quito(nivel)),
                "I de Moran": ge.moran_global(datos, "densidad")["I"]}
               for nivel in ("sector", "zona")])
+
+# Con sectores (4 758, chicos) el I es 0,50; con zonas (504, más grandes) baja a 0,45. Al juntar
+# sectores en zonas se promedian vecinos distintos: el número depende de la escala, y se dice.
+""")
+md("""
+**Frente al mapa sencillo del módulo 02 (§4.3) cambia:** `column="densidad"` con cortes por cuantiles
+(`scheme`, `k=5`, como en el 02 §3.2), la escala `YlOrRd` y lo que sale al pasar el ratón (`tooltip`).
 """)
 py("""
 ge.densidad_quito("zona").explore(column="densidad", scheme="quantiles", k=5, cmap="YlOrRd",
@@ -218,30 +236,60 @@ pd.DataFrame([{"criterio": c, "vecinos del centro": w.cardinalities[4],
                "vecinos de la esquina": w.cardinalities[0]}
               for c in ("torre", "alfil", "reina")
               for w, _ in [ge.pesos_espaciales(malla, c, tolerancia_m=0)]])
+
+# torre → comparten un lado: el centro tiene 4 (arriba, abajo, izquierda, derecha), la esquina 2
+# alfil → solo una esquina: el centro 4 (las diagonales), la esquina 1
+# reina → lado o esquina: torre + alfil = 8 y 3
 """)
 md("""
 ### 2.2 En las parroquias: la tasa de incidentes
 
-Primero, la **tasa** por 100 000 habitantes por parroquia (población del Censo 2022). Galápagos
-queda fuera: no tiene vecinos por contigüidad. Lo cronometramos y vemos las cinco parroquias con la
-tasa más alta:
+Primero, la **tasa** por 100 000 habitantes por parroquia (población del Censo 2022), como en el
+módulo 02 (§3.1). Galápagos queda fuera: no tiene vecinos por contigüidad.
+
+**🔍 Primero con una parroquia, Cumbayá:** 529 incidentes simulados y 41 819 habitantes.
 """)
+py("""
+print(f"Tasa de Cumbayá: {529 / 41_819 * 100_000:.0f} incidentes por cada 100 000 habitantes")
+# incidentes ÷ población × 100 000: así se comparan parroquias grandes y chicas
+""")
+md("**📦 Después con todas**, con la función del curso. La cronometramos y vemos las cinco con la tasa más alta:")
 ver_funcion("ge.tasa_por_parroquia")
 py("""
 inicio = time.perf_counter()
 zonas = ge.tasa_por_parroquia()
 print(f"{len(zonas)} parroquias en {time.perf_counter() - inicio:.1f} s · sin unir: {zonas.attrs['sin_unir']}")
 zonas.sort_values("tasa", ascending=False).head()
+
+# incidentes, poblacion, tasa → la misma cuenta de arriba, para cada parroquia
+# sin unir → 11 parroquias del censo que no están en la capa del INEC de 2012 (son más nuevas)
+# Tababela sale primera: tiene el aeropuerto y poca gente que vive ahí (lo retomamos en §6.5)
+""")
+md("""
+**¿Quién es vecino de Cumbayá?** Las parroquias que **tocan** su borde: la relación `touches` del
+módulo 02 (§4.1).
+""")
+py("""
+cumbaya = zonas[zonas["codigo_parroquia"] == "170157"].geometry.iloc[0]
+vecinas = zonas[zonas.touches(cumbaya)]                # comparten borde, no interior
+print(vecinas["nombre_visible"].tolist())
+mapa = vecinas.explore(color="#2c5d8a", tooltip=["nombre_visible"])
+zonas[zonas["codigo_parroquia"] == "170157"].explore(m=mapa, color="#c0392b")
+
+# Guangopolo, Nayón, Tumbaco y Quito (la parroquia urbana): 4 vecinas. La matriz de pesos de §2.3
+# es esta misma pregunta para las 1 023 parroquias a la vez.
 """)
 md("### 2.3 Cinco criterios, cinco historias\n\nPara cada criterio: cuántos vecinos tiene una parroquia en promedio, el mínimo, el máximo y cuántas quedan sin vecinos (islas).")
 py("""
 ge.comparar_criterios(zonas)
-""")
-md("""
-**Lea las islas.** Con la reina **estricta**, Cuenca urbana y Huaquillas quedan sin vecinos: los
-límites del INEC de 2012 tienen **rendijas** que no se ven en el mapa. Con 10 m de tolerancia solo
-quedan las islas reales (Jambelí y Puná). Con distancia de 10 km, cientos de parroquias grandes se
-quedan solas: sus centros están lejos.
+
+# vecinos_media, _min, _max → cuántos vecinos tiene una parroquia · pct_no_nulos → qué parte de la
+# matriz tiene un vecino (casi todo es "no son vecinos") · islas → parroquias sin ningún vecino
+# reina estricta → Cuenca urbana y Huaquillas quedan solas: los límites del INEC de 2012 tienen
+#                  rendijas que no se ven en el mapa. Con 10 m de tolerancia solo quedan las islas
+#                  reales (Jambelí y Puná)
+# knn            → siempre 5 vecinos: nunca hay islas, aunque el quinto esté lejísimos
+# distancia      → 10 km entre centros: las parroquias grandes se quedan solas
 """)
 manos_a_la_obra("otro criterio, otros vecinos", """
 **Objetivo:** ver cómo cambian los vecinos con `k` y con la distancia.
@@ -266,13 +314,41 @@ md("""
 
 ### 3.1 La tasa de todos los incidentes
 
-El I, su p-valor y una frase que lo explica:
+**🔍 Primero con tres parroquias.** Para cada una, dos números: cuánto se aleja su tasa del promedio
+(`z`, en desviaciones) y cuánto se alejan, en promedio, sus vecinas. Si los dos tienen el mismo signo,
+la parroquia se parece a sus vecinas.
+""")
+py("""
+w, _ = ge.pesos_espaciales(zonas, "reina")                          # los vecinos de §2.3 (con 10 m de tolerancia)
+z = (zonas["tasa"] - zonas["tasa"].mean()) / zonas["tasa"].std()    # + sobre el promedio, − bajo el promedio
+for codigo in ["170157", "170155", "060150"]:
+    i = zonas.index[zonas["codigo_parroquia"] == codigo][0]
+    z_vecinas = z.loc[w.neighbors[i]].mean()                         # el promedio de sus vecinas
+    print(f"{zonas.loc[i, 'nombre_visible']:22} z = {z[i]:5.2f} · sus vecinas: {z_vecinas:5.2f} · "
+          f"producto: {z[i] * z_vecinas:5.2f}")
+
+# Cumbayá  → alta (2,6) entre vecinas altas (1,3): producto positivo, se parece a sus vecinas
+# Calderón → un poco sobre el promedio (0,6) entre vecinas altas (2,0): también positivo
+# Riobamba → alta (3,2) entre vecinas bajas (−0,2): producto negativo, es distinta de sus vecinas
+# El I de Moran es, más o menos, el promedio de ese producto en todas las parroquias:
+productos = [z[i] * z.loc[w.neighbors[i]].mean() for i in zonas.index if w.neighbors[i]]
+print(f"Promedio de los productos: {sum(productos) / len(productos):.2f}")
+""")
+md("""
+**📦 Después con todas**, con la prueba formal: el I (0,18, cerca del 0,16 de arriba; la prueba ajusta
+los pesos para que los de cada parroquia sumen 1), su p-valor y una frase que lo explica.
 """)
 ver_funcion("ge.moran_global")
 py("""
 resultado = ge.moran_global()
 print(resultado["interpretacion"])
 resultado
+
+# I              → 0,18: positivo, las vecinas se parecen (débil: el máximo es 1)
+# esperado       → lo que daría el azar (casi 0)
+# p_valor        → 0,001: en 999 mapas con las tasas barajadas al azar, ninguno se agrupó tanto
+# zonas, islas_excluidas → 1 021 parroquias; Jambelí y Puná no tienen vecinas y quedan fuera
+# zonas_con_valor → cuántas tienen al menos un incidente
 """)
 md("""
 ### 3.2 Tasa, no conteo
@@ -283,8 +359,18 @@ prueba, con la tasa y con el conteo:
 py("""
 pd.DataFrame([{"variable": v, "I de Moran": ge.moran_global(variable=v)["I"],
                "p-valor": ge.moran_global(variable=v)["p_valor"]} for v in ("tasa", "incidentes")])
+
+# tasa       → 0,18 y p = 0,001: se agrupa
+# incidentes → casi 0 y p = 0,10: el conteo sigue a la gente (Quito y Guayaquil tienen miles), y sus
+#              vecinas rurales casi nada; Moran no ve nada. Por eso, siempre tasas
 """)
-md("### 3.3 El diagrama de dispersión de Moran")
+md("""
+### 3.3 El diagrama de dispersión de Moran
+
+Es el 🔍 de §3.1 para todas: cada punto es una parroquia, en el eje horizontal su `z` y en el vertical
+el promedio de sus vecinas. Cumbayá y Calderón están arriba a la derecha (altas entre altas);
+Riobamba, abajo a la derecha (alta entre bajas). La pendiente de la recta es el I de Moran.
+""")
 py("""
 ge.diagrama_moran()
 """)
@@ -320,6 +406,23 @@ inicio = time.perf_counter()
 locales = ge.lisa()
 print(f"Calculado en {time.perf_counter() - inicio:.1f} s con {locales.attrs['permutaciones']} permutaciones")
 locales.attrs["conteo"]
+
+# Alto-Alto → caliente: tasa alta entre vecinas altas · Bajo-Bajo → fría: baja entre bajas
+# Alto-Bajo, Bajo-Alto → atípicas: distinta de sus vecinas
+# No significativa → el parecido (o la diferencia) podría ser casualidad
+""")
+md("**🔍 Los tres de §3.1, con su grupo:**")
+py("""
+locales[locales["codigo_parroquia"].isin(["170157", "170155", "060150"])][
+    ["nombre_visible", "tasa", "grupo", "p_valor"]]
+
+# Cumbayá y Calderón → Alto-Alto: su producto era positivo y la prueba dice que no es casualidad
+# Riobamba → No significativa: es alta entre bajas, pero la prueba dice que esa diferencia podría ser
+#            casualidad (p = 0,23, más que 0,05)
+""")
+md("""
+**Frente al mapa sencillo del módulo 02 (§4.3) cambia:** `column="grupo"` con un color fijo por grupo
+(rojo caliente, azul frío, claros los atípicos y gris los no significativos), en lugar de una escala.
 """)
 py("""
 ge.mapa_local(locales)
@@ -336,6 +439,9 @@ corregido = ge.lisa(corregir=True)
 print(f"Sin corregir: {locales.attrs['significativas_sin_corregir']} · corregido: "
       f"{corregido.attrs['significativas_fdr']}")
 corregido.attrs["conteo"]
+
+# Sin corregir, 193 parroquias significativas; corregido, 10. Al 5 %, de 1 021 pruebas unas 50
+# saldrían por azar: la corrección solo deja las que resisten esa duda.
 """)
 md("""
 Por eso usamos **9 999 permutaciones**: con 999, el p más chico posible es 0,001 y la corrección no
@@ -349,6 +455,8 @@ ver_funcion("ge.getis_ord")
 py("""
 getis = ge.getis_ord()
 display(getis.attrs["conteo"])
+# Caliente → la parroquia y sus vecinas, juntas, suman una tasa alta · Fría → juntas, baja
+# Sin atípicas: Getis-Ord mira el grupo, no si la parroquia es distinta de sus vecinas
 ge.mapa_local(getis)
 """)
 manos_a_la_obra("las zonas calientes de su delito", """
@@ -378,15 +486,37 @@ md("""
 ## 5. Grupos de puntos con HDBSCAN
 
 Sin agregar por zonas: los incidentes de **Quito urbano**, en metros (EPSG:32717). HDBSCAN decide
-cuántos grupos hay y deja fuera el **ruido** (grupo -1). Cronometramos, vemos el resumen de los
-grupos más grandes y, abajo, el mapa:
+cuántos grupos hay y deja fuera el **ruido** (grupo -1).
+
+**🔍 Primero con diez puntos inventados:** dos montones de cuatro y dos puntos sueltos, lejos.
 """)
+py("""
+import numpy as np
+from sklearn.cluster import HDBSCAN
+
+diez = np.array([[0, 0], [0, 1], [1, 0], [1, 1],          # un montón de 4
+                 [10, 10], [10, 11], [11, 10], [11, 11],  # otro montón de 4
+                 [50, 0], [0, 50]])                       # dos sueltos
+print(HDBSCAN(min_cluster_size=3, copy=True).fit_predict(diez))
+
+# [0 0 0 0 1 1 1 1 -1 -1] → los 4 primeros son el grupo 0, los 4 siguientes el grupo 1 y los dos
+# sueltos son ruido (−1). min_cluster_size=3: un grupo necesita al menos 3 puntos juntos.
+""")
+md("**📦 Después con los incidentes de Quito urbano**, con la función del curso. Cronometramos, vemos los grupos más grandes y, abajo, el mapa:")
 ver_funcion("ge.clusters_puntos")
 py("""
 inicio = time.perf_counter()
 puntos = ge.clusters_puntos(tamano_minimo=100)
 print(f"{time.perf_counter() - inicio:.1f} s · {puntos.attrs}")
 ge.resumen_clusters(puntos).head().drop(columns="geometry")
+
+# grupos → 38 · ruido → incidentes que no quedan en ningún grupo (dos de cada tres)
+# La tabla: los cinco grupos con más incidentes; el número de grupo es solo una etiqueta
+""")
+md("""
+**Frente al mapa sencillo del módulo 02 (§4.3) cambia:** cada grupo es un polígono que envuelve sus
+puntos, pintado según cuántos incidentes tiene (`column="puntos"`); debajo, una muestra del ruido en
+gris. Son dos capas con `m=mapa` y selector.
 """)
 py("""
 ge.mapa_clusters(puntos)
@@ -438,6 +568,8 @@ py("""
 emergencias = ge.cargar_emergencias_ecu911()
 print(f"{emergencias['emergencias'].sum():,} emergencias en 2022".replace(",", " "))
 emergencias.groupby("servicio")["emergencias"].sum().sort_values(ascending=False).to_frame()
+
+# Siete de cada diez son de Seguridad Ciudadana; las categorías de abajo salen de estos servicios
 """)
 py("""
 pd.DataFrame([{"categoría": c, "qué incluye": d} for c, d in ge.CATEGORIAS_ECU911.items()])
@@ -463,10 +595,11 @@ for categoria in ge.CATEGORIAS_ECU911:
 print(f"{time.perf_counter() - inicio:.0f} s")
 reales = pd.DataFrame(filas).sort_values("I", ascending=False)                     # 3
 reales
+
+# Todas se agrupan (p = 0,001), pero no por igual. La violencia intrafamiliar y contra la mujer es la
+# más agrupada (0,40): no está repartida al azar en el territorio. La sanitaria, la que menos (0,12).
 """)
 md("""
-**Lea la tabla:** todas las categorías se agrupan (p = 0,001), pero no por igual. La **violencia
-intrafamiliar y contra la mujer** es la más agrupada: no está repartida al azar en el territorio.
 
 ### 6.3 ¿Dónde? Las zonas calientes de la violencia reportada
 
@@ -488,6 +621,9 @@ el resultado con los dos datos:
 """)
 py("""
 ge.comparar_simulado_real("robos")
+
+# El robo simulado del curso (0,26) y el real del ECU 911 (0,28) se agrupan casi igual: el método
+# aprendido con datos simulados se sostiene con el dato real.
 """)
 md("""
 ### 6.5 Lo que enseñan los datos reales (y los simulados no)

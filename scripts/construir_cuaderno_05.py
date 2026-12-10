@@ -120,7 +120,8 @@ md("""
 md("""
 **Qué hace la celda de abajo**
 
-1. Trae las librerías de la tabla y las 11 herramientas de los módulos 01 a 03.
+1. Trae las librerías de la tabla y las herramientas del curso: las 11 de los módulos 01 a 03
+   (las de hoy) y las que suman los módulos 06 a 09.
 2. Oculta los avisos técnicos y muestra los números completos.
 3. Prepara `ver_codigo(...)`, que muestra con colores el código de cualquier función del curso.
 4. Revisa que esté la carpeta Data Points; si falta, se detiene con un mensaje claro.
@@ -141,7 +142,7 @@ from streamlit.testing.v1 import AppTest
 from geoia import RAIZ
 from geoia import agentes as ga
 from geoia import operaciones as go
-from geoia.tools import HERRAMIENTAS
+from geoia.tools import HERRAMIENTAS, HERRAMIENTAS_DATOS
 
 # 2 · Sin avisos técnicos y con números completos
 warnings.filterwarnings("ignore")
@@ -193,15 +194,39 @@ md("""
 ### 1.1 Una herramienta: nombre, descripción y parámetros
 
 El agente no ve los datos: solo ve **las herramientas** y lo que dicen de sí mismas.
+
+**🔍 Primero una herramienta, `calcular_tasa`:** todo lo que el modelo sabe de ella.
+""")
+py("""
+herramienta = {h.name: h for h in HERRAMIENTAS}       # nombre → herramienta, para pedirlas por nombre
+tasa = herramienta["calcular_tasa"]
+print("Nombre:     ", tasa.name)
+print("Descripción:", tasa.description)
+
+parametros = tasa.args_schema.model_json_schema()["properties"]     # lo que el modelo debe llenar
+for nombre, detalle in parametros.items():
+    print(f"Parámetro {nombre}: {detalle['description']} Si no lo dan: {detalle['default']}")
+delitos = parametros["tipo_delito"]["anyOf"][0]["enum"]
+print(f"tipo_delito solo acepta {len(delitos)} valores:", ", ".join(delitos[:3]), "…")
+
+# Nombre      → con ese nombre la llama el modelo
+# Descripción → el modelo la lee para decidir si esta herramienta sirve para la pregunta (§2)
+# Parámetros  → lo que el modelo llena: tipo_delito (None = todos los delitos) y cantidad (1 a 23).
+#               tipo_delito trae la lista cerrada de los 29 delitos de la base: el modelo no puede
+#               inventar uno que no existe. El agente nunca ve la tabla de incidentes.
+""")
+md("""
+**📦 Después las 11 herramientas del especialista "datos y mapas"**, las de los módulos 01 a 03.
+Los módulos 06 a 09 suman 14 más, cada grupo con su especialista.
 """)
 py("""
 pd.DataFrame([{"herramienta": h.name, "descripción (lo que lee el modelo)": h.description[:110] + "…"}
-              for h in HERRAMIENTAS])
-""")
-md("Los parámetros tienen tipo y, cuando se puede, una lista cerrada de valores válidos. Así se ven los de `calcular_tasa`:")
-py("""
-herramienta = {h.name: h for h in HERRAMIENTAS}       # nombre → herramienta
-herramienta["calcular_tasa"].args_schema.model_json_schema()["properties"]
+              for h in HERRAMIENTAS_DATOS])
+
+# Cada fila es una herramienta: su nombre y el comienzo de su descripción (se leen como la de arriba).
+# Filas 0 a 3 → módulo 01 (provincias, mapa, describir una capa, frecuencias)
+# Filas 4 a 7 → módulo 02 (contar por zona, tasa, zona de influencia, mapa de incidentes)
+# Filas 8 a 10 → módulo 03 (calidad de coordenadas, estandarizar y geocodificar direcciones)
 """)
 md("""
 ### 1.2 Lo que devuelve una herramienta: un resumen y el resultado completo
@@ -220,10 +245,11 @@ mensaje.artifact
 md("""
 ### 1.3 El agente único y su ciclo
 
-`ga.crear_agente_unico` arma un agente con las 11 herramientas.
+`ga.crear_agente_unico` arma un agente con **todas** las herramientas del curso (las 11 de hoy y
+las 14 de los módulos 06 a 09).
 
 1. **El guion** (solo sin clave): el modelo de ensayo usa `calcular_tasa` y luego responde.
-2. **El agente:** el modelo (Claude o el de ensayo) más las 11 herramientas.
+2. **El agente:** el modelo (Claude o el de ensayo) más las herramientas.
 3. **La pregunta,** con un límite de pasos (`recursion_limit`) para que no dé vueltas sin fin.
 4. **El ciclo,** mensaje por mensaje.
 """)
@@ -250,6 +276,10 @@ respuesta = ga.preguntar(agente, "¿Qué provincia tiene la tasa más alta de ro
                          ga.nueva_conversacion(), registrar=False)
 print(respuesta.texto)
 pd.DataFrame([{"herramienta": ll.herramienta, "parámetros": ll.parametros} for ll in respuesta.llamadas])
+
+# Cada fila es una llamada que hizo el agente antes de responder:
+# herramienta → cuál eligió · parámetros → con qué valores llenó los de §1.1.
+# Aquí, una sola: calcular_tasa para robo a personas y las 3 primeras provincias.
 """)
 md("**Una pregunta fuera de alcance:** si ninguna herramienta la cubre, el agente lo dice.")
 py("""
@@ -259,6 +289,9 @@ modelo = None if USAR_CLAUDE else ga.ModeloEnsayo.con_guion(
 fuera = ga.preguntar(ga.crear_agente_unico(modelo), "¿Cuál es el precio del dólar hoy?",
                      ga.nueva_conversacion(), registrar=False)
 print(fuera.texto, "· herramientas usadas:", [ll.herramienta for ll in fuera.llamadas])
+
+# La lista vacía, [], dice que no usó ninguna: ninguna descripción habla del dólar, así que lo dice
+# en lugar de inventar una cifra.
 """)
 manos_a_la_obra("su propia pregunta", """
 **Objetivo:** hacerle una pregunta propia al agente y ver qué herramienta elige y con qué
@@ -362,11 +395,15 @@ md("""
 ## 3. El equipo: coordinador y especialista
 
 El **coordinador** no calcula: decide qué especialista responde. El especialista **"datos y
-mapas"** tiene las 11 herramientas. Los especialistas están en un registro; los módulos 07 y 09
-agregarán los suyos.
+mapas"** tiene las 11 herramientas de hoy. Los especialistas están en un registro: los módulos 06 a 09
+agregan cada uno el suyo (ya aparecen abajo).
 """)
 py("""
 {nombre: descripcion[:120] + "…" for nombre, (descripcion, _) in ga.ESPECIALISTAS.items()}
+
+# Una entrada por especialista: su nombre y el comienzo de su descripción. El coordinador lee esas
+# descripciones para elegir a quién pasarle la pregunta, igual que el agente lee las de las
+# herramientas. Hoy trabaja datos_y_mapas; los otros cuatro son de los módulos 06 a 09.
 """)
 md("""
 **Cómo funciona el equipo** (la función `equipo()`):
@@ -406,6 +443,11 @@ respuesta = ga.preguntar(equipo(), "Muéstrame el mapa de calor de Pichincha",
 print(respuesta.texto)
 pd.DataFrame([{"herramienta": ll.herramienta, "especialista": ll.especialista,
                "parámetros": ll.parametros} for ll in respuesta.llamadas])
+
+# Lo mismo que la tabla de §1.3, con una columna más:
+# especialista → quién usó la herramienta. El coordinador no toca los datos: le pasó la pregunta a
+#                datos_y_mapas, y él eligió mostrar_mapa_incidentes.
+# parámetros   → Pichincha y tipo de mapa "calor"; tipo_delito None = todos los delitos.
 """)
 md("""
 El especialista le contesta al coordinador **solo con texto**… pero el mapa no se pierde: quedó en
@@ -430,6 +472,9 @@ PROVINCIA = "Azuay"
 PREGUNTA = f"Muéstrame el mapa de calor de {PROVINCIA}"
 
 # --- de aquí para abajo no hace falta cambiar nada ---
+# Sin clave, los dos guiones imitan a Claude con su provincia
+GUION_COORDINADOR = [("herramienta", "datos_y_mapas", {"pregunta": PREGUNTA}),
+                     ("responder", f"El especialista preparó el mapa de calor de {PROVINCIA}.")]
 GUION_ESPECIALISTA = [("herramienta", "mostrar_mapa_incidentes",
                        {"provincia": PROVINCIA, "tipo_mapa": "calor"}),
                       ("responder", f"Mapa de calor de {PROVINCIA} listo (simulado).")]
@@ -476,6 +521,13 @@ for mensaje in ga.mensajes_de(otro_dia, conversacion):
 md("Y la **bitácora**: una fila por consulta, con sus herramientas, tiempo y tokens (sin dos columnas largas, para que se lea mejor).")
 py("""
 ga.leer_bitacora(ruta=PRACTICA).drop(columns=["llamadas", "conversacion"])
+
+# Una fila por pregunta, la más reciente arriba:
+# fecha y pregunta → cuándo y qué se preguntó · herramientas → cuáles usó y con qué parámetros
+# segundos → cuánto tardó la respuesta · error → None si respondió bien
+# tokens_entrada y tokens_salida → cuánto texto leyó y escribió el modelo: de ahí sale el costo.
+#   Sin clave son de mentira: el modelo de ensayo anota 100 y 20 por llamada, y cada pregunta al
+#   equipo son cuatro llamadas (dos del coordinador y dos del especialista): 400 y 80.
 """)
 manos_a_la_obra("lea su bitácora", """
 **Objetivo:** consultar el historial de una conversación y sumar cuánto costó.
@@ -579,6 +631,8 @@ chat.session_state["ruta_memoria"] = str(PRACTICA)                              
 chat.run()
 chat.chat_input(key="pregunta").set_value("¿Cuántas provincias tiene el Ecuador?").run()      # 3
 [m.markdown[0].value for m in chat.chat_message if m.markdown]                               # 4
+
+# 4 → un texto por globo del chat, en orden: la pregunta de la persona y la respuesta del equipo.
 """)
 md("""
 Para usarlo de verdad, abra el tablero con `streamlit run app/main.py` y vaya a **Asistente**. Allí

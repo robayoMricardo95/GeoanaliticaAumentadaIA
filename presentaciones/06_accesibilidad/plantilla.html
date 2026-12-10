@@ -189,17 +189,18 @@
   <div class="cabecera"><span class="chip e4">3 · Isócronas</span><span class="donde">Lo alcanzable en X minutos</span><span class="cuaderno">📓 Cuaderno §3</span></div>
   <h2>Tres formas de dibujar la misma isócrona</h2>
   <div class="tres">
-    <div class="caja mal"><h3>Convexa · 2,37 km²</h3><p>El polígono más simple que envuelve las esquinas alcanzadas. <b>Exagera</b>: rellena huecos a los que no se llega.</p></div>
-    <div class="caja"><h3>Cóncava · 1,96 km²</h3><p>Se ajusta a la forma. Es la del curso por defecto.</p></div>
-    <div class="caja bien"><h3>Calles · 2,15 km²</h3><p>Las calles alcanzadas con un margen de 40 m. La más fiel a lo que se recorre.</p></div>
+    <div class="caja mal"><h3>Convexa · 2,16 km²</h3><p>El polígono más simple que envuelve las esquinas alcanzadas. <b>Exagera</b>: rellena huecos a los que no se llega.</p></div>
+    <div class="caja"><h3>Cóncava · 1,97 km²</h3><p>Se ajusta a la forma. Es la del curso por defecto.</p></div>
+    <div class="caja bien"><h3>Calles · 1,98 km²</h3><p>Las calles alcanzadas con un margen de 40 m. La más fiel a lo que se recorre.</p></div>
   </div>
   <table class="compacta" style="margin-top:0.5em">
-    <tr><th>Desde la Plaza Grande, a pie</th><th>5 min</th><th>10 min</th><th>15 min</th></tr>
-    <tr><td>Isócrona (cóncava)</td><td>0,14 km²</td><td>0,76 km²</td><td>1,96 km²</td></tr>
+    <tr><th>Desde el Hospital Eugenio Espejo, a pie</th><th>5 min</th><th>10 min</th><th>15 min</th></tr>
+    <tr><td>Isócrona (cóncava)</td><td>0,06 km²</td><td>0,80 km²</td><td>1,97 km²</td></tr>
     <tr><td>Círculo del mismo tiempo</td><td>0,44 km²</td><td>1,77 km²</td><td>3,98 km²</td></tr>
   </table>
   <p class="gancho">"El círculo es el mapa del optimista: supone que se puede caminar en línea recta por encima de las casas."</p>
-  <aside class="notes">Los anillos quedan anidados: 15 contiene a 10, que contiene a 5. Áreas medidas en EPSG:32717.</aside>
+  <p class="frase-pie fragment"><b>En el cuaderno (§3.1), primero a mano:</b> desde el Hospital Eugenio Espejo, a pie, en 5 minutos se llega a <b>62 esquinas</b>; el polígono más simple que las envuelve es la isócrona convexa. Después, la función del curso hace los tres anillos.</p>
+  <aside class="notes">Mismo origen que el cuaderno (§3): el Hospital Eugenio Espejo. A 15 minutos, la isócrona es la mitad del círculo. Los anillos quedan anidados: 15 contiene a 10, que contiene a 5. Áreas medidas en EPSG:32717.</aside>
 </section>
 
 <!-- ================================================================== 9 · AL CUADERNO §2–§3 -->
@@ -233,6 +234,7 @@
   </table>
   <p class="intro"><b>Supuesto, en voz alta:</b> la gente está repartida de forma pareja dentro de cada sector (unas 400 personas). No es
     del todo cierto, pero a esta escala el error es pequeño. Todo el cálculo tarda unos 4 s.</p>
+  <p class="frase-pie fragment"><b>En el cuaderno (§4.2), primero una UPC y tres sectores:</b> con los 15 min de la UPC Santo Domingo, un sector queda <b>adentro</b> (aporta sus 335 personas), otro <b>a la mitad</b> (188 de 376) y otro <b>afuera</b> (0 de 911). Después, todas las UPC y toda la ciudad.</p>
   <p class="fuente">Fuentes: INEC, Censo de Población y Vivienda 2022, base por sector censal y cartografía censal 2022; servicios de OpenStreetMap.</p>
   <aside class="notes">En auto, sin tráfico, la cobertura sube a ≈ 95 % en 15 min. La cobertura nunca baja al aumentar el tiempo. La primera versión unía las isócronas como polígonos y tardaba más de un minuto; la rejilla da el mismo resultado (77,1 % frente a 77,2 %) en segundos.</aside>
 </section>

@@ -617,3 +617,16 @@
 .reveal table.ficha-tipos tr.clave td:first-child { background: #f7ead3; color: #8a5c1c; }
 .reveal table.ficha-tipos tr.clave .de01 { color: #8a5c1c; }
 .reveal p.frase-pie { font-size: 0.44em; color: var(--suave); margin: 0.35em 0 0; line-height: 1.35; }
+
+/* Módulo 02 · cómo se arma un mapa (receta en cuatro pasos) y el refresco del coroplético */
+.cadena.cuatro { grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr; }
+.cadena.cuatro .eslabon .def { font-size: 0.46em; }
+.cadena.cuatro .eslabon .def code { font-size: 0.95em; }
+.receta-req { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 0.5em; }
+.receta-req .caja { font-size: 0.46em; padding: 8px 14px; }
+.receta-req .caja h3 { margin: 0 0 0.2em; }
+.receta-req .caja p { margin: 0; }
+.refresco-coro svg { width: 100%; max-height: 300px; }
+.refresco-coro .caja { font-size: 0.46em; padding: 8px 14px; margin-bottom: 8px; }
+.refresco-coro .caja h3 { margin: 0 0 0.2em; }
+.refresco-coro .caja p { margin: 0; }

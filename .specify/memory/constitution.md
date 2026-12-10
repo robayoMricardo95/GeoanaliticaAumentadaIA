@@ -192,6 +192,19 @@ cálculos nuevos; nadie queda bloqueado por no tener una clave de API.
     vez que aparece en el módulo.
 24. Cada cuaderno sigue el orden: definiciones breves, intuición, código de las funciones,
     resultado y cómo consultarlo desde el agente.
+
+    24.1 **Primero con poquitos, después con todos.** Antes de cada operación sobre la base
+    completa (relación espacial, unión por código, unión espacial, distancia, buffer,
+    intersección, recorte, conteo por zona), el mismo paso se hace con 2 a 4 elementos (un punto,
+    un polígono, pocas filas) que se vean en un dibujo o en una tabla corta. Con ese ejemplo se
+    repasan las definiciones. Después se masifica con una línea de pandas o geopandas, o con la
+    función del curso, y se cierra el punto. Vale para los tres niveles de resumen.
+
+    24.2 **Código sencillo.** Comparar, contar, filtrar y unir se escribe con pandas o geopandas
+    directo, comentado. Una función solo se justifica cuando junta muchos pasos que se repiten
+    (cargar y limpiar datos, cambiar de sistema, dibujar mapas largos, fabricar una malla) o cuando
+    la usan el tablero o el agente. El porqué de cada resultado va en comentarios del código; el
+    Markdown se limita a una introducción corta.
 25. Cada presentación es una página web (un `index.html` por módulo, sin servidor propio) con el
     mismo estilo de las charlas de la SEE, y cubre los conceptos del módulo antes del código.
     Puede cargar librerías de presentación (reveal.js) y fuentes desde internet (CDN) y usar la
@@ -353,4 +366,8 @@ cuadernos y versiones ya entregadas.
     negocio del módulo 09: ventas de licor por tienda de Iowa), agregados por establecimiento y sin
     datos de personas.
 
-**Versión**: 4.6.0 | **Ratificada**: 2026-11-03 | **Última enmienda**: 2026-12-06
+- **2026-12-08 · v4.7.0**:
+  - regla 24.1: en los cuadernos, primero con poquitos y después con todos;
+  - regla 24.2: código sencillo, sin funciones para lo simple, y el porqué en comentarios.
+
+**Versión**: 4.7.0 | **Ratificada**: 2026-11-03 | **Última enmienda**: 2026-12-08

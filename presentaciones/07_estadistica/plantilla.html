@@ -188,8 +188,9 @@
   </table>
   <div class="dos" style="margin-top:0.4em">
     <div class="caja mal"><h3>Tasa, no conteo</h3><p>Con conteos, Moran detecta dónde vive la gente. Error frecuente: usar conteos.</p></div>
-    <div class="caja"><h3>Una cola</h3><p>Solo buscamos <b>agrupamiento</b>. El script lo comentaba como "dos colas": era una.</p></div>
+    <div class="caja"><h3>Una cola</h3><p>Solo buscamos <b>agrupamiento</b>. Error frecuente: llamarla "de dos colas".</p></div>
   </div>
+  <p class="frase-pie fragment"><b>En el cuaderno (§3.1), primero tres parroquias:</b> Cumbayá (alta entre vecinas altas) y Calderón dan un producto <b>positivo</b>: se parecen a sus vecinas. Riobamba (alta entre vecinas bajas) da uno <b>negativo</b>. El I es, más o menos, el promedio de esos productos: 0,16 a mano, 0,18 con la prueba.</p>
   <p class="fuente">Fuente: Moran, P. A. P. (1950). Notes on continuous stochastic phenomena. <i>Biometrika</i>, 37. Incidentes simulados; población INEC, Censo 2022.</p>
   <aside class="notes">El diagrama de dispersión de Moran (cuaderno §3.3): en el eje horizontal el valor de cada zona, en el vertical el promedio de sus vecinos; la pendiente de la recta es I. Cuadrantes: Alto-Alto arriba a la derecha, Bajo-Bajo abajo a la izquierda.</aside>
 </section>
@@ -213,6 +214,7 @@
     </div>
   </div>
   <p class="gancho">"Un Alto-Bajo es esa casa con fiesta todos los viernes en un barrio donde todos duermen a las nueve."</p>
+  <p class="frase-pie fragment"><b>Las tres de §3.1, con su grupo:</b> Cumbayá y Calderón salen <b>Alto-Alto</b>. Riobamba es alta entre bajas, pero sale <b>no significativa</b> (p = 0,23): esa diferencia podría ser casualidad.</p>
   <p class="fuente">Fuentes: Anselin, L. (1995). Local indicators of spatial association — LISA. <i>Geographical Analysis</i>, 27(2) · Getis, A. y Ord, J. K. (1992). <i>Geographical Analysis</i>, 24(3).</p>
   <aside class="notes">Tasa de todos los incidentes simulados, reina con 10 m de tolerancia, 9 999 permutaciones, p &lt; 0,05 sin corregir. Colores de GeoDa.</aside>
 </section>
@@ -268,6 +270,7 @@
       <p>Se excluyen los puntos sin reparar o imputados: un montón de puntos en el mismo centroide sería un grupo falso.</p></div>
   </div>
   <p class="gancho">"HDBSCAN es el anfitrión que, al entrar a la fiesta, identifica los grupitos que conversan y a los que están solos junto a la mesa de la comida."</p>
+  <p class="frase-pie fragment"><b>En el cuaderno (§5), primero diez puntos inventados:</b> dos montones de cuatro salen como grupos <b>0</b> y <b>1</b>; los dos puntos sueltos, como ruido (<b>−1</b>). Después, los 29 451 incidentes de Quito urbano.</p>
   <p class="fuente">Fuente: Campello, R., Moulavi, D. y Sander, J. (2013). Density-based clustering based on hierarchical density estimates. <i>PAKDD</i>.</p>
   <aside class="notes">Parámetro clave: min_cluster_size (cuántos incidentes hacen un grupo). Probar 2 o 3 valores en vivo en la página del tablero.</aside>
 </section>

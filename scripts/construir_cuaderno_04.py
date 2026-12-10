@@ -258,6 +258,12 @@ py("""
 sin_memoria, _ = medir(False)
 con_memoria, ejecuciones = medir(True)
 pd.DataFrame({"ejecución": [1, 2, 3], "sin caché (s)": sin_memoria, "con caché (s)": con_memoria})
+
+# Cada fila es una ejecución, es decir, un clic del usuario; los números son segundos.
+# sin caché → las tres tardan casi lo mismo: cada clic vuelve a leer el archivo de parroquias.
+# con caché → la 1 tarda igual o un poco más (lee el archivo y lo guarda en memoria);
+#             la 2 y la 3 salen de la memoria y tardan casi cero.
+# Los segundos exactos cambian en cada computadora; lo que se repite es esa forma.
 """)
 md("La misma página cuenta en el **estado de la sesión** (`st.session_state`) cuántas veces se ejecutó:")
 py("""
@@ -553,6 +559,11 @@ py("""
 resumen = AppTest.from_file(str(PAGINAS / "04_resumen.py"), default_timeout=240).run()
 resumen.selectbox(key="provincia").set_value("Guayas").run()
 pd.DataFrame([{"indicador": m.label, "valor": m.value} for m in resumen.metric])
+
+# Cada fila es un número grande (st.metric) que la página dibujó para Guayas:
+# indicador → la etiqueta que ve el usuario · valor → el número, ya con su formato.
+# Son los mismos tres de su paso 3, más "Cajeros en verde": el % de cajeros de Guayas en verde en
+# el semáforo de calidad del módulo 03 (abril de 2020).
 """)
 md("""
 ### 3.1 El clic de vuelta en la página Mapa
@@ -580,6 +591,12 @@ mapa.selectbox(key="canton").set_value("Quito").run()
 mapa.session_state["parroquia_clic"] = "170150"                                        # 4
 mapa.run()
 [(m.label, m.value) for m in mapa.metric]                                              # 5
+
+# 1 → de todo lo que trae el clic, gb.parroquia_desde_clic se queda solo con el código: 170150.
+# 5 → cada par es (etiqueta, valor) de un número grande. Después del "clic", la página ya no
+#     habla del cantón: muestra los incidentes de la parroquia Quito y su delito más frecuente.
+#     La tasa sigue siendo la de la provincia: la población que usa el tablero (INEC 2017) viene
+#     solo por provincia.
 """)
 manos_a_la_obra("el mapa de su cantón", """
 **Objetivo:** dibujar el mapa del tablero para un cantón y comparar el coroplético con el de calor.
@@ -663,15 +680,9 @@ conexion.close()
 md("""
 ### 4.2 Las vistas del tablero
 
-La página Mapa tiene "Guardar esta vista" y "Mis vistas". Por dentro usa tres funciones de `geoia`,
-que hacen los mismos cuatro pasos de arriba con más cuidados:
-
-| | A mano (§4.1) | `gb.guardar_vista`, `gb.listar_vistas`, `gb.cargar_vista` |
-| --- | --- | --- |
-| Abrir, crear la tabla, guardar y leer | ✔ | ✔ |
-| Guardar todos los filtros juntos (provincia, cantón, delito, nivel…) | una columna por filtro | ✔ en una sola columna, como texto JSON |
-| Mismo nombre = actualizar, no repetir | ✘ da error | ✔ |
-| Revisar el nombre (1 a 60 letras) | ✘ | ✔ |
+La página Mapa tiene "Guardar esta vista" y "Mis vistas". Por dentro usa tres funciones de `geoia`
+que hacen los mismos cuatro pasos de arriba, con tres cuidados más (están en los comentarios de la
+celda).
 """)
 md("Con la base de práctica de §3.1 (en el tablero real es `gb.RUTA_VISTAS`): guardamos una vista con sus filtros en un diccionario, listamos las vistas y cargamos la que guardamos.")
 ver_funcion("gb.guardar_vista", "gb.cargar_vista")
@@ -680,6 +691,16 @@ gb.guardar_vista("Hurtos en Quito", {"provincia": "17", "canton": "1701",
                                      "tipo_delito": "HURTO", "nivel": "calor"}, base)
 display(gb.listar_vistas(base))
 gb.cargar_vista("Hurtos en Quito", base)
+
+# Lo mismo que §4.1 (abrir, crear la tabla, guardar, leer), con tres cuidados más:
+# 1. Todos los filtros van juntos en un diccionario; a mano era una columna por filtro.
+# 2. Guardar con un nombre que ya existe actualiza esa vista; a mano, el INSERT daba error.
+# 3. El nombre se revisa: de 1 a 60 letras.
+#
+# La tabla de gb.listar_vistas: una fila por vista guardada.
+#   nombre → el que usted le puso · provincia, canton, parroquia → códigos DPA (None = sin elegir)
+#   tipo_delito y nivel → los otros filtros · guardada_el → fecha y hora en que se guardó
+# Lo de abajo es gb.cargar_vista: los filtros de esa vista, listos para volver a ponerlos en la página.
 """)
 manos_a_la_obra("guarde y recupere su vista", """
 **Objetivo:** guardar una vista con su nombre y sus filtros, y recuperarla como si fuera otro día.

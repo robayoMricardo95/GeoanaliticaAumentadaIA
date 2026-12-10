@@ -1466,3 +1466,89 @@ Formato: **fecha · módulo · qué cambió · por qué** (constitución, regla 
 - **Lámina 6 del 02**: las tarjetas con imágenes en el mismo orden ①②③ y con el nombre «Datos de área» (antes «De áreas»). Quiz, glosario, «La clase de hoy» y anexo con el mismo orden y números. La presentación pasa a 24 láminas; separadores y mapa de la clase renumerados.
 - **Cuaderno 02 §1**: la tabla de capas usa la ficha (lámina 5) y los números ①②③.
 - `comun/estilos.css`: `.n-tipo`, `.tipos-lado`, `.puente-01`, `.ficha-tipos`, `.frase-pie`, `td.vacia`.
+
+## 2026-12-08 · Módulos 02 y 03 · El porqué de cada tabla de relaciones, pertenencia e intersección
+
+- **Por qué**: en clase, la tabla de §4.1 del 02 salía con True/False sin explicar por qué, sin distancia y sin decir con qué función se hace cada pregunta; lo mismo con las tablas de pertenencia frente a ubicación y de intersección.
+- **02 §4.1**: las coordenadas de cada figura y punto; interior, borde y exterior; tabla «pregunta → es verdad cuando → función» (`intersects`, `disjoint`, `within`, `touches`, `distance`; en capas y en `sjoin`/`sjoin_nearest`); los cuatro puntos frente al triángulo **y** a la línea, con distancia; «por qué sale cada fila»; tres reglas; la línea frente al triángulo; dónde se usa cada pregunta en el curso.
+- **02 §4.2**: qué dice cada columna; registro por registro, los 7 incidentes cuyo punto cae en otra parroquia; cada diferencia de `comparar_conteos` explicada como sin punto, se van y llegan.
+- **02 §5.3 y §5.4**: por qué la suma por colegio supera a los únicos; tabla «preguntar, medir o fabricar» con su función; área de cada pedazo de la intersección y cuáles cortó el borde; `clip` no actualiza `longitud_m`: se vuelve a medir.
+- **03**: tabla «peldaño → pregunta → función» en §5; por qué `contains` y no `within`; cómo leer los tramos de distancia; qué significa cada valor de `calidad` y cada columna del semáforo; los confiables sin subcircuito, con la distancia al más cercano (huecos de la capa); columnas de §6.1 y §6.2; §6.3 explicado; §6.4 con la distancia de cada registro a la parroquia que declara (todos a kilómetros: mal reparados o mal escritos, no errores de borde).
+
+## 2026-12-08 · Módulo 02 y constitución v4.7.0 · Primero con poquitos, después con todos
+
+- **Por qué**: el código de §4 y §5 era demasiado sofisticado para explicarlo en clase: se iba directo a la base completa, usaba funciones para cosas simples (`go.comparar_conteos`, `go.relaciones_espaciales`, `go.interseccion`, `go.recortar`) y explicaba con tablas y tablas de Markdown. Reemplaza las tablas de Markdown agregadas en la entrada anterior para el 02.
+- **Constitución v4.7.0**: regla 24.1 (primero con 2 a 4 elementos que se vean, después con todos) y regla 24.2 (código sencillo; función solo si junta muchos pasos repetidos; el porqué en comentarios). También en `notebooks/COMO_EDITAR.md` y en las reglas del generador del 02.
+- **02 §4.1**: 🔍 el punto 2 frente al triángulo, pregunta por pregunta, con un comentario por línea; 📦 los cuatro puntos frente al triángulo y la línea, con distancia, y cómo leer la tabla en comentarios.
+- **02 §4.2**: 🔍 3 incidentes y 2 parroquias vecinas (Quito urbano y Calderón) en un dibujo, `within` a mano y el mismo resultado con `gpd.sjoin`; 📦 todos los incidentes, los 7 que caen en otra parroquia y el conteo por pertenencia frente a ubicación con `groupby`, sin función del curso.
+- **02 §4.3**: 🔍 un hexágono y sus 8 incidentes; 📦 `contar_en` visible y comentado (el `sjoin` de §4.2 más un conteo).
+- **02 §5.1**: 🔍 un incidente y la distancia a todas las UPC; 📦 `gpd.sjoin_nearest`.
+- **02 §5.3**: 🔍 dos colegios vecinos (por qué la suma por colegio supera a los únicos); 📦 `go.contar_cerca_de`.
+- **02 §5.4**: 🔍 el círculo de la Unidad Educativa Leibnitz cortado por el borde (dibujo) y una vía recortada (386 → 100 m; `longitud_m` no se actualiza); 📦 `gpd.overlay` y `gpd.clip` directos.
+
+## 2026-12-08 · Módulos 02 a 09 · Repaso con las reglas: el mapa paso a paso, primero con poquitos y cada tabla explicada
+
+- **Por qué**: la presentación del 02 usaba el coroplético sin definirlo y ninguna sección armaba un mapa con lo mínimo necesario; además, había que pasar las reglas 24.1 y 24.2 (primero con poquitos, código sencillo y el porqué en comentarios) y la de explicar cada tabla de resultado a todos los módulos desde el 02.
+- **Láminas 02**: nueva lámina 16 «Cómo se arma un mapa» (lo mínimo: geometría, EPSG:4326 y `.plot()`/`.explore()`; la cadena tabla → capa → dibujar → personalizar) y nueva lámina 17 «Refresco: el coroplético» (definición, ejemplo de cuatro zonas y sus dos cuidados) antes de los hexágonos. Pasa a 26 láminas; separadores, chips, mapa de la clase y glosario renumerados. `comun/estilos.css`: `.cadena.cuatro`, `.receta-req`, `.refresco-coro`.
+- **Cuaderno 02 §4.3**: `plt.show()` en los pasos 3 y 4 (sin el texto `<Axes>`); el paso 6 explica por qué casi todo sale pálido (Quito urbano con 29 447 incidentes frente a 1 359 de Calderón: un conteo con color continuo).
+- **03 §5 y §6**: 🔍 cuatro cajeros reales que se quedan en peldaños distintos (1, 3, 4 y 5), y 📦 `gpd.sjoin` para todos; las distancias de §5.3 y §6.4 con shapely fila por fila; sin `go.comparar_conteos`. Láminas: chips corregidos y los cuatro cajeros en la lámina del semáforo.
+- **04**: comentarios en las tablas de la caché, de los indicadores del Resumen, del clic simulado y de las vistas guardadas; §4.2 sin tabla de Markdown (los tres cuidados de las funciones van en comentarios).
+- **05**: §1.1 🔍 una herramienta (`calcular_tasa`: nombre, descripción, parámetros y sus 29 delitos válidos) y 📦 las 11 del especialista «datos y mapas» (antes mostraba las 25 del curso). Corregido: el agente único recibe todas las herramientas del curso, no 11, y el registro ya trae los especialistas de 06 a 09. Comentarios en las tablas de llamadas, del equipo, de especialistas, de la bitácora (sin clave, 100 y 20 tokens por llamada y cuatro llamadas por pregunta) y del chat. El ✏️ de §3 sin clave ya responde con la provincia elegida (antes decía Pichincha).
+- **06 a 09, cuadernos**: 🔍 antes de cada 📦. 06: la ruta a mano con networkx, la isócrona a mano de 5 minutos (62 esquinas) y una UPC con tres sectores. 07: la tasa de Cumbayá, tres parroquias con su producto de z (el I a mano: 0,16), sus grupos LISA y HDBSCAN con diez puntos inventados. 08: el par Izobamba–Iñaquito, la EPN, tres estaciones de la validación cruzada y el rezago de Izobamba. 09: un pliegue de cada tipo, Tababela con SHAP y Tababela con sus vecinas (`touches`). Comentarios comprobados con el cuaderno ejecutado.
+- **08**: la columna `error` de la validación lleva signo (predicho − medido); nueva celda con el error de usar el promedio del país (617 mm), que la lámina 10 ya citaba.
+- **Láminas 06 a 09**: una frase al pie que enlaza cada 🔍 del cuaderno. 06: la lámina de isócronas usa el mismo origen que el cuaderno (Hospital Eugenio Espejo; antes, la Plaza Grande con otras áreas). 07: «una cola» sin mención al script anterior. 09: la caja de Tababela con lo que dice el cuaderno (242,1 = 69,7 + 172,4; la suben las vecinas y la densidad, la baja ser urbana).
+
+## 2026-12-08 · Módulo 02 · Comentarios en todo el código y los hexágonos paso a paso
+
+- **Por qué**: en clase había celdas sin un solo comentario (los dos coropléticos lado a lado, entre otras), `malla_hexagonos` aparecía sin explicar sus argumentos ni sus partes y no se entendía para qué se dibujaba un hexágono con sus incidentes ni cómo se arma la malla.
+- **Comentarios**: 29 celdas del 02 con comentarios línea a línea, también las plegadas.
+- **§4.3 paso 8**: el mapa de parroquias con capas que se prenden y apagan: el coroplético, los incidentes que caen en otra parroquia, los lugares de referencia y las calles de OpenStreetMap, con `folium.LayerControl`.
+- **§4.4 Hexágonos, reescrito**: para qué sirve una malla y por qué hexágonos; 🔍 paso 1, un hexágono de 500 m a mano (seis ángulos, los vértices (500, 0), (250, 433)… dibujados y numerados); 🔍 paso 2, un panal de 3 × 3 (cada columna se corre 1,5 lados y las impares bajan medio alto); 📦 paso 3, `malla_hexagonos` visible con docstring, sus dos argumentos (`zona` y `lado_m`), lo que devuelve y sus cinco partes comentadas. Después, la malla de Quito urbano (656 hexágonos de 0,65 km²), 🔍 un solo hexágono con sus 8 incidentes (`contains`, `within` al revés, y `union_all`) y 📦 `contar_en` para todos.
+- La referencia al §6.4 del 03 dice que es para casa.
+
+## 2026-12-08 · Módulo 03 · La clase en 2 horas
+
+- **Por qué**: el módulo 03 tiene que caber en 2 horas para dejar el resto de la jornada al tablero del 04.
+- **En clase**: §0, §1, §2, §4.1–§4.2, §5 y la comprobación del §8. **🏠 Para casa**: §3 (direcciones con IA), §4.3 (Google con su clave), §6 (la caja negra del módulo 02) y el taller (§7). Nada de lo que se ve en clase depende de lo de casa: la muestra de direcciones del mapa de §4.2 se define ahí mismo.
+- **Cuaderno**: una nota al inicio con el recorrido de la clase; los títulos de §3, §4.3 y §6 llevan 🏠 y una nota de que son opcionales; comentarios en todas las celdas que no tenían; se quitaron cifras que no se podían comprobar.
+- **Láminas**: de 23 a 20; fuera la lámina de IA, la de la caja negra y su separador. «La clase de hoy» cambia la tarjeta 4 por «🏠 Para casa»; separadores, Google (🏠 §4.3), cierre y mapa de la clase al día y renumerados.
+- **Corregido**: el ✏️ de §6 («la caja negra en su parroquia») salía vacío porque pedía `"IÑAQUITO"`, que no es una parroquia de la base (Quito urbano viene como `QUITO`). Ahora parte de La Libertad (Santa Elena: 1 010 incidentes y 12 divisores; ninguno con divisor 1) y sugiere Daule, Azogues o Tena; las de Quito casi no sirven porque sus coordenadas llegaron bien.
+
+## 2026-12-09 · Módulo 02 · Respuestas a las dudas del autor y las celdas que borró
+
+- **Por qué**: al repasar el cuaderno, el autor no entendía por qué el punto 3 está «dentro» de la línea, para qué el seno y el coseno del hexágono (lo confundía con grados de latitud y con un mapa de calor), cómo encajan las columnas del panal, para qué `union_all()`, qué son `location` y `zoom_start`, cómo leer la tabla del buffer (creía que 300 grados eran 0,28 km) y para qué sirven los mapas de radios. Además borró la §5.4 (intersección y recorte) y el bloque del agente, y agregó dos `.head()`.
+- **§4.1**: nueva celda 🔍 con tres puntos frente a la línea (en el medio, en la punta y casi encima): el borde de una línea son solo sus dos puntas; con datos reales se usa un buffer alrededor de la calle.
+- **§4.3**: `parroquias_quito.head()` (paso 7) y `conteo_parroquias.head()` (paso 8), comentadas columna por columna; el paso 8 explica qué es un mapa de fondo y agrega seis más al selector (OpenStreetMap, HOT, CARTO Voyager, CARTO dark matter, OpenTopoMap y satélite de Esri; todos gratis y sin clave).
+- **§4.4**: paso 1 aclara que no hay latitud ni incidentes (ángulos de giro en un papel en metros) y dibuja el camino al vértice 2 (250 m a la derecha + 433 m arriba); de dónde sale √3 × lado. Paso 2 con tres intentos de pegar dos hexágonos (`translate`: huecos, encimados, encaja) y el panal hecho con copias movidas; `malla_hexagonos` también copia y mueve el hexágono base. Comentario de por qué `union_all()`.
+- **§4.5**: el mapa de grupos usa círculos rojos (`MarkerCluster` + `CircleMarker`) en lugar del marcador azul; qué son `location` y `zoom_start` (1 = el mundo … 18 = una cuadra).
+- **§5.2**: el buffer en grados frente al de metros con un solo punto, ancho y área impresos; la tabla de `medir_area` explicada (metros = el radio en metros; 0,28 km² = 28 ha).
+- **§5.3 ✏️ radios**: cómo leer las tres manchas y para qué sirven; el mapa trae los lugares y un selector por distancia.
+- **§5.4 (antes §5.5)**: para qué sirve el mapa de las UPC, 🔍 una sola UPC con su círculo y los incidentes dentro y fuera, cómo usar el selector paso a paso y el cuidado de la línea recta; código comentado línea a línea.
+- **Fuera**: §5.4 intersección y recorte, y el bloque del agente de §5.5 (los borró el autor). Mapa de funciones, tabla del hilo y láminas (la clase de hoy, separador del §5, notas de las láminas 15, 20 y de los tipos de mapa) al día.
+
+## 2026-12-09 · Módulo 03 · Los problemas primero, uno por uno, y todo el código comentado
+
+- **Por qué**: el autor no entendía para qué servían algunas celdas del §1. Por ejemplo, la de `unificar_instituciones` devolvía un reporte que nadie usaba, la tabla de reemplazos se nombraba pero no se mostraba y la revisión de provincia y ciudad salía sin explicación. Pidió además el estado de cada variable apenas se carga la base, y que cada línea del cuaderno tenga su comentario, para aprender rápido.
+- **§1.1**: `crudo.info()` con un comentario para cada parte de la ficha (filas, columnas, datos no vacíos, tipo; «NO DEFINIDO» cuenta como dato).
+- **§1.2**: arranca con la lista de los cinco problemas encontrados (coordenadas como texto sucio, institución escrita de dos formas, ciudad fuera de su provincia, nombres de cajero repetidos, mes como texto). Cada uno va con 🔍 poquitos y luego 📦 todos:
+  - coordenadas: tres latitudes reales, paso a paso en una tabla; `convertir_coordenada_clase` más corta, con los mismos resultados que la oficial;
+  - instituciones: CACEZCH/CACECH, la tabla `gt.REEMPLAZOS_INSTITUCION` a la vista y `replace` (de 100 a 99 instituciones);
+  - provincia y ciudad: La Concordia en el Excel frente a la capa del INEC, y luego `consistencia` y `revisar_provincia_ciudad`, con cada valor explicado;
+  - repetidos: los 15 cajeros «Tulcán» de enero, y después las dos claves y los meses por cajero;
+  - mes: de texto a fecha.
+- **§1.3**: un registro de La Concordia con cada columna cruda al lado de la corregida.
+- **§3.1**: antes de las 30 direcciones simuladas se arma una a mano: la respuesta correcta campo por campo y la misma dirección desordenada.
+- **Comentarios**: todas las líneas de código del cuaderno llevan su comentario, incluidas las de §0, de las celdas plegadas (Google, `comparar_tres_herramientas`, ✏️) y de la comprobación del §8.
+
+## 2026-12-09 · Módulo 02 · Hexágonos con dos movimientos, grupos y calor explicados, fondos sin clave
+
+- **Por qué**: el autor no entendía para qué se calcula el alto (866 m), de dónde sale «1,5 lados» ni cómo se apilan los hexágonos. Creía que `representative_point` era el centroide y que el `for` de `MarkerCluster` contaba los puntos. El mapa de grupos no se veía y el de calor «se rompía» al acercarse.
+- **§4.4**: tabla con los dos únicos movimientos de una copia: **A · apilar** (866 m hacia arriba, un alto) y **B · columna de al lado** (750 m a la derecha y 433 m arriba). Cada uno con 🔍 y una celda que imprime los vértices que coinciden:
+  - en A, los vértices 5 y 6 de la copia caen sobre el 3 y el 2;
+  - en B, el 4 y el 5 caen sobre el 2 y el 1;
+  - 750 = 500 (volver al centro) + 250 (del centro al vértice 2).
+- **§4.4, zona urbana**: comentario de que `representative_point` no es el centroide; es un punto que siempre cae dentro del polígono.
+- **§4.5, grupos**: para qué sirve (3 823 incidentes en Iñaquito). El `for` solo mete los puntos en la capa; quien cuenta es el navegador al hacer zoom (junta lo que queda a menos de 80 píxeles), con los colores del número.
+- **§4.5, calor**: comentario de por qué se deshace al acercarse (`radius` en píxeles, no en metros) y qué usar para mirar un barrio.
+- **Fondos**: CARTO (`CartoDB positron`, Voyager, dark matter) ahora pide clave y tapa el mapa con «API KEY REQUIRED»; por eso el mapa de grupos parecía no salir. Se reemplazan por Esri gris claro (`Esri.WorldGrayCanvas`), Esri calles y Esri gris oscuro, todos sin clave.
+- **Lámina de los hexágonos**: las notas nombran los dos movimientos.

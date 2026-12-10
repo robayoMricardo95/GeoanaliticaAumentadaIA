@@ -63,6 +63,16 @@ dos cuadernos y los prueba.
 - Al renumerar las secciones del cuaderno, actualice los chips y el mapa de la clase.
 - Las presentaciones usan el estilo común `presentaciones/comun/estilos.css`.
 
+## Cómo se escribe cada operación (constitución, reglas 24.1 y 24.2)
+
+1. **🔍 Primero con poquitos:** el paso con 2 a 4 elementos (un punto, un polígono, pocas filas),
+   con un dibujo o una tabla corta. Ahí se repasan las definiciones.
+2. **📦 Después con todos:** una línea de pandas o geopandas, o la función del curso, sobre toda la
+   base. Se cierra el punto.
+3. **Código sencillo:** sin funciones para comparar, contar, filtrar o unir. Una función solo cuando
+   junta muchos pasos que se repiten o la usan el tablero o el agente.
+4. **El porqué en comentarios del código,** no en tablas de Markdown.
+
 ## Lo que NO se cambia al pulir cuadernos
 
 - Las funciones de `geoia/`, las páginas de `app/` y las pruebas de `tests/`. Si al pulir aparece

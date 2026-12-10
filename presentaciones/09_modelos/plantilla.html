@@ -131,6 +131,7 @@
     <div class="caja mal"><h3>Con la nota al azar</h3><p>Gana XGBoost por poco. Todos parecen mejores de lo que son.</p></div>
     <div class="caja bien"><h3>Con la nota honesta</h3><p>Gana la <b>red de grafos</b>, la que aprende de las vecinas. Las diferencias entre los mejores son pequeñas: decidir con la nota correcta importa.</p></div>
   </div>
+  <p class="frase-pie fragment"><b>En el cuaderno (§2), primero un pliegue de cada tipo:</b> el espacial deja para la prueba provincias enteras (Cañar, Loja, Napo y Tungurahua); el azar, parroquias sueltas de 22 provincias, con sus vecinas en el entrenamiento: por eso su nota sale mejor de lo que es.</p>
   <p class="fuente">Fuentes: Roberts, D. R. et al. (2017). Cross-validation strategies for data with spatial structure. <i>Ecography</i>, 40(8). ECU 911 (CC-BY); INEC, Censo 2022.</p>
   <aside class="notes">Error medio absoluto en emergencias por 1 000 habitantes. GroupKFold por provincia: ninguna provincia está a la vez en entrenamiento y prueba. La diferencia entre las dos notas es la autocorrelación espacial del módulo 07 en acción.</aside>
 </section>
@@ -181,7 +182,7 @@
       <tr><td>Población</td><td>9,6</td></tr>
       <tr><td>Este · norte · altura · urbana</td><td>7,2 · 5,0 · 4,4 · 4,0</td></tr>
     </table>
-    <div class="caja"><h3>Tababela, el aeropuerto de Quito</h3><p>Tasa real de 322,8, cinco veces el promedio. SHAP reparte la predicción: cuánto la sube la población pequeña, cuánto la densidad, cuánto las vecinas. La suma de los aportes más el valor base da exactamente la predicción.</p></div>
+    <div class="caja"><h3>Tababela, el aeropuerto de Quito</h3><p>Tasa real de 322,8, casi cinco veces el promedio (69,7). El modelo predice <b>242,1 = 69,7 de base + 172,4 de aportes</b>. Lo que más la sube: la tasa de las vecinas y la densidad; lo que más la baja: que es urbana. En el cuaderno (§4.1) se comprueba la suma.</p></div>
   </div>
   <p class="gancho">"Al jefe no le basta con 'el modelo dice'. SHAP es la respuesta a '¿y por qué?'."</p>
   <p class="fuente">Fuente: Lundberg, S. y Lee, S.-I. (2017). A unified approach to interpreting model predictions. <i>NeurIPS</i>.</p>
@@ -249,6 +250,7 @@
     <div class="caja bien"><h3>GraphSAGE: la que gana</h3><p>Guarda aparte "yo" y "mis vecinas". Escuchar a los vecinos sin olvidarse de uno mismo.</p></div>
   </div>
   <p class="gancho">"Una red de grafos funciona como el grupo de WhatsApp del barrio: en una vuelta te enteras de lo de tu vecino; en dos, de lo de toda la cuadra."</p>
+  <p class="frase-pie fragment"><b>En el cuaderno (§6), primero Tababela:</b> sus cinco vecinas (Calderón, Guayllabamba, Pifo, Puembo y Yaruquí) promedian 145,7; ella tiene 322,8. GCN mezcla las dos cifras; GraphSAGE las guarda aparte.</p>
   <aside class="notes">Hamilton, Ying y Leskovec (2017) proponen GraphSAGE; Kipf y Welling (2017), GCN. torch_geometric instala en Windows con Python 3.14; por si no, el cuaderno trae GraphSAGE escrito a mano en torch (x·W₁ + promedio de vecinas·W₂), con el mismo resultado.</aside>
 </section>
 

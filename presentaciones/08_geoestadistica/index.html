@@ -604,6 +604,42 @@
 .reveal p.tipos-puente { font-size: 0.5em; margin: -0.2em 0 0.4em; color: var(--suave); }
 .tipos-fig .def img, .tipos-fig .def svg { height: 140px; }
 .def .viene-de { margin: 0.45em 0 0; font-size: 0.92em; color: var(--suave); }
+
+/* Módulos 01 y 02 · los tres tipos con su número (①②③), la tabla del 01 y la ficha que los funde en el 02 */
+.n-tipo { display: inline-block; width: 1.4em; height: 1.4em; line-height: 1.4em; border-radius: 50%; background: var(--acento);
+  color: #fff; text-align: center; font-weight: 800; font-size: 0.85em; margin-right: 5px; vertical-align: 0.05em; }
+.reveal table.tipos-dato td.vacia { color: var(--suave); background: var(--fondo); font-style: italic; }
+.reveal table.tipos-dato th { white-space: nowrap; }
+.tipos-lado { display: grid; gap: 8px; }
+.tipos-lado .caja { font-size: 0.44em; padding: 8px 14px; }
+.tipos-lado .caja h3 { margin: 0 0 0.2em; }
+.tipos-lado .caja p { margin: 0; }
+.puente-01 { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; font-size: 0.44em; margin: -0.1em 0 0.45em; color: var(--suave); }
+.puente-01 .p01 { background: var(--fondo); border: 1px solid var(--linea); border-radius: 10px; padding: 4px 12px; color: var(--tinta); }
+.puente-01 .p01 b { color: var(--acento); }
+.puente-01 .signo { font-weight: 800; font-size: 1.2em; }
+.reveal table.ficha-tipos { font-size: 0.46em; }
+.reveal table.ficha-tipos th { font-size: 1.12em; background: #eef2f7; }
+.reveal table.ficha-tipos th:first-child { background: transparent; border: none; }
+.reveal table.ficha-tipos td:first-child { background: var(--fondo); font-weight: 700; white-space: nowrap; width: 19%; }
+.reveal table.ficha-tipos .de01 { display: block; font-weight: 600; font-size: 0.82em; color: var(--suave); }
+.reveal table.ficha-tipos tr.clave td { background: #fdf6ea; }
+.reveal table.ficha-tipos tr.clave td:first-child { background: #f7ead3; color: #8a5c1c; }
+.reveal table.ficha-tipos tr.clave .de01 { color: #8a5c1c; }
+.reveal p.frase-pie { font-size: 0.44em; color: var(--suave); margin: 0.35em 0 0; line-height: 1.35; }
+
+/* Módulo 02 · cómo se arma un mapa (receta en cuatro pasos) y el refresco del coroplético */
+.cadena.cuatro { grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr; }
+.cadena.cuatro .eslabon .def { font-size: 0.46em; }
+.cadena.cuatro .eslabon .def code { font-size: 0.95em; }
+.receta-req { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 0.5em; }
+.receta-req .caja { font-size: 0.46em; padding: 8px 14px; }
+.receta-req .caja h3 { margin: 0 0 0.2em; }
+.receta-req .caja p { margin: 0; }
+.refresco-coro svg { width: 100%; max-height: 300px; }
+.refresco-coro .caja { font-size: 0.46em; padding: 8px 14px; margin-bottom: 8px; }
+.refresco-coro .caja h3 { margin: 0 0 0.2em; }
+.refresco-coro .caja p { margin: 0; }
 </style>
 </head>
 <body>
@@ -761,6 +797,7 @@
     <tr><td><b>Rango</b> (<i>range</i>)</td><td>Distancia a la que llega a la meseta</td><td>Hasta dónde "se conocen" los vecinos</td></tr>
   </table>
   <p class="gancho">"El variograma mide hasta dónde llega el chisme: cerca todos saben; lejos ya nadie se entera. Esa distancia es el rango."</p>
+  <p class="frase-pie fragment"><b>En el cuaderno (§3.1), primero un par:</b> Izobamba y Quito-Iñaquito están a 22 km; Izobamba llueve 387 mm más al año. Semivarianza = 387² ÷ 2 = 74 962 mm². La nube es eso para miles de pares.</p>
   <p class="fuente">Fuentes: Matheron, G. (1963). Principles of geostatistics. <i>Economic Geology</i>, 58 · Cressie, N. (1993). <i>Statistics for Spatial Data</i>. Wiley.</p>
   <aside class="notes">¿Por qué "semi"? Por el ½ de la fórmula. La razón más directa: así la meseta coincide con la varianza de los datos. Basta decir "por convención". Meseta total = meseta parcial + pepita: las librerías a veces informan solo la parcial.</aside>
 </section>
@@ -820,6 +857,7 @@
     <tr><td>Promedio nacional</td><td>617 mm</td></tr>
   </table>
   <p class="frase">El kriging gana al método ingenuo. Sin validar, el mapa es solo bonito.</p>
+  <p class="frase-pie fragment"><b>En el cuaderno (§4.4), primero tres estaciones de Quito:</b> sin Izobamba, el kriging la predice con 24 mm de error; copiando la estación más cercana, se queda corto por 245 mm.</p>
   <aside class="notes">5 s para las 312 estaciones. La validación cruzada no se deja para después: aquí se hace. Siempre comparar con un método ingenuo; ganarle al promedio es fácil.</aside>
 </section>
 
@@ -851,6 +889,7 @@
     <div class="caja mal"><h3>Cuidado con la fuga de información</h3><p>El rezago de una estación <b>no</b> incluye su propio valor, y al validar se calcula solo con las de entrenamiento. Si no, el modelo hace trampa.</p></div>
   </div>
   <p class="gancho">"Dime con quién andas y te diré quién eres: eso, en Python, se llama rezago espacial."</p>
+  <p class="frase-pie fragment"><b>En el cuaderno (§5), primero una estación:</b> Izobamba mide 11,9 °C; sus 5 vecinas más cercanas (sin contarla a ella) promedian 14,6 °C. Ese 14,6 es su rezago.</p>
   <aside class="notes">En el día 9 (módulo 09) se suman distancias y conteos en un radio para otros problemas (por ejemplo, ventas por tienda). Hoy basta con coordenadas, altura y rezago.</aside>
 </section>
 

@@ -4,6 +4,11 @@ Uso, desde la carpeta del curso:
 
     python scripts/construir_cuaderno_06.py .
     python scripts/construir_cuaderno_06.py . soluciones
+
+- 🔍 Primero con poquitos, 📦 después con todos (constitución, regla 24.1): la ruta, la isócrona y
+  la cobertura se hacen primero a mano con una ruta, una esquina o tres sectores, y después con la
+  función del curso.
+- Código sencillo (regla 24.2): networkx y geopandas directo; el porqué en comentarios del código.
 """
 
 import sys
@@ -78,6 +83,9 @@ la presentación; aquí está el código.
   ejecuta igual, pero el código queda escondido: se abre con un clic en la barra de la celda.
 - **🔎 Ver la función.** Las funciones principales del curso traen el aviso; `ver_codigo(...)` muestra
   su código, con colores, para quien quiera adentrarse.
+- **🔍 Primero con poquitos, 📦 después con todos.** Antes de usar la función del curso sobre toda la
+  ciudad, el mismo cálculo a mano con una ruta, una esquina o tres sectores. Cómo leer cada resultado
+  va en los comentarios del código (`# …`).
 
 **Sin internet.** Las redes de calles de Quito urbano (OpenStreetMap) y la población del Censo
 2022 por sector censal (INEC) ya vienen en `datos/publicos/`. Nada se descarga en clase.
@@ -115,8 +123,11 @@ import sys
 import time
 import warnings
 
+import geopandas as gpd
+import networkx as nx
 import osmnx as ox
 import pandas as pd
+import shapely
 from IPython.display import display
 from streamlit.testing.v1 import AppTest
 
@@ -220,13 +231,39 @@ colegio, o una dirección de Quito.
 
 ### 2.1 De la Plaza Grande al parque La Carolina, a pie
 
-La ruta como tabla (metros por la red, minutos, metros en línea recta y su cociente) y, abajo, en el
-mapa:
+**🔍 Primero a mano**, con networkx: la esquina más cercana a cada punto y el camino de menos metros
+entre las dos.
+""")
+py("""
+lat_1, lon_1, _ = ga6.ubicar(ga6.PLAZA_GRANDE)
+lat_2, lon_2, _ = ga6.ubicar(ga6.PARQUE_LA_CAROLINA)
+esquina_1 = ox.distance.nearest_nodes(red_a_pie, lon_1, lat_1)   # la esquina más cercana (primero longitud)
+esquina_2 = ox.distance.nearest_nodes(red_a_pie, lon_2, lat_2)
+camino = nx.shortest_path(red_a_pie, esquina_1, esquina_2, weight="length")   # Dijkstra: el de menos metros
+tramos = ox.routing.route_to_gdf(red_a_pie, camino, weight="length")         # los tramos del camino, como tabla
+print(f"{len(camino)} esquinas · {len(tramos)} tramos · {tramos['length'].sum():.0f} m · "
+      f"{tramos['minutos'].sum():.0f} minutos")
+
+# El camino es una lista de esquinas; entre cada par hay un tramo, por eso hay un tramo menos.
+# Los metros y los minutos son la suma de los tramos: unos 7,6 km y 101 minutos caminando.
+""")
+md("""
+**📦 Con la función del curso:** lo mismo, más la línea recta, el cociente y cuánto hay de cada punto
+a su esquina. La tabla y, abajo, el mapa:
 """)
 ver_funcion("ga6.ruta_mas_corta")
 py("""
 ruta = ga6.ruta_mas_corta(ga6.PLAZA_GRANDE, ga6.PARQUE_LA_CAROLINA, modo="a_pie")
 ruta.drop(columns="geometry").T
+
+# metros_red, minutos     → lo mismo que a mano: por las calles, a 4,5 km/h
+# metros_recta            → la línea recta entre los dos puntos, como en el módulo 02
+# cociente                → metros_red ÷ metros_recta: la ruta real es 1,14 veces la recta
+# metros_a_esquina_...    → del punto a la esquina más cercana; si pasa de 500 m, "aviso" lo dice
+""")
+md("""
+**Frente al mapa sencillo del módulo 02 (§4.3) cambia:** es una línea, no puntos ni polígonos; se
+pinta de un solo color (`color=`) y más gruesa (`style_kwds={"weight": 5}`).
 """)
 py("""
 ruta.explore(color="#c0392b", style_kwds={"weight": 5})
@@ -243,6 +280,10 @@ py("""
 en_auto = pd.concat([ga6.ruta_mas_corta(ga6.PLAZA_GRANDE, ga6.PARQUE_LA_CAROLINA, "auto", criterio)
                      for criterio in ("distancia", "tiempo")])
 en_auto[["criterio", "metros_red", "minutos", "cociente"]]
+
+# distancia → busca la de menos metros · tiempo → la de menos minutos (cada tramo, a la velocidad de su vía)
+# La de menos minutos es unos 70 m más larga, pero se gana unos segundos por avenidas más rápidas.
+# Sin tráfico: en hora pico, los minutos reales son más.
 """)
 md("""
 ### 2.3 Opcional: comparar con Google (con tráfico)
@@ -286,20 +327,49 @@ calles: se estira por las avenidas y se corta en las quebradas.
 
 ### 3.1 Anillos de 5, 10 y 15 minutos a pie
 
-Desde el Hospital Eugenio Espejo: la tabla de los tres anillos (con su área y la del círculo del
-mismo tiempo) y, abajo, el mapa:
+**🔍 Primero a mano, 5 minutos** desde el Hospital Eugenio Espejo: qué esquinas se alcanzan y el
+polígono que las envuelve.
+""")
+py("""
+lat, lon, _ = ga6.ubicar("Hospital Eugenio Espejo")
+origen = ox.distance.nearest_nodes(red_a_pie, lon, lat)
+tiempos = nx.single_source_dijkstra_path_length(red_a_pie, origen, cutoff=5, weight="minutos")
+print(len(tiempos), "esquinas a 5 minutos o menos")      # tiempos = {esquina: minutos para llegar}
+
+esquinas = gpd.GeoDataFrame(
+    {"minutos": list(tiempos.values())},
+    geometry=[shapely.Point(red_a_pie.nodes[n]["x"], red_a_pie.nodes[n]["y"]) for n in tiempos],
+    crs=4326,
+)
+mancha = gpd.GeoSeries([esquinas.union_all().convex_hull], crs=4326)   # el polígono más simple que las envuelve
+mapa = mancha.explore(style_kwds={"fillOpacity": 0.2})
+esquinas.explore(m=mapa, column="minutos", cmap="viridis_r", marker_kwds={"radius": 4})
+
+# Cada punto es una esquina a la que se llega en 5 minutos o menos; el color dice en cuántos.
+# La mancha no es un círculo: se estira por donde las calles siguen y se corta donde no hay paso.
+""")
+md("""
+**📦 Con la función del curso:** 5, 10 y 15 minutos a la vez, con un polígono más ajustado (cóncavo)
+y el área del círculo del mismo tiempo para comparar. La tabla y, abajo, el mapa:
 """)
 ver_funcion("ga6.isocrona")
 py("""
 anillos = ga6.isocrona("Hospital Eugenio Espejo", [5, 10, 15])
 anillos.drop(columns="geometry")
+
+# area_km2        → el área de la isócrona: lo que de verdad se alcanza por las calles
+# area_buffer_km2 → el círculo del mismo tiempo (4,5 km/h × 15 min = 1 125 m de radio): lo que
+#                   "promete" el buffer. A 15 minutos, la isócrona es la mitad del círculo
+""")
+md("""
+**Frente al mapa sencillo del módulo 02 (§4.3) cambia:** `column="minutos"` pinta cada anillo según su
+tiempo, `cmap="viridis_r"` da la escala de colores (más oscuro, más cerca) y `fillOpacity` deja ver
+las calles debajo.
 """)
 py("""
 anillos.explore(column="minutos", cmap="viridis_r", style_kwds={"fillOpacity": 0.3})
 """)
 md("""
-`area_buffer_km2` es el círculo del mismo tiempo (4,5 km/h × 15 min = 1 125 m de radio): el área
-que "promete" el buffer y que no se alcanza por las calles.
 
 ### 3.2 Tres formas de dibujar la misma isócrona
 
@@ -313,7 +383,9 @@ Las tres, para 15 minutos desde el mismo hospital: su área y el mapa.
 py("""
 formas = ga6.comparar_metodos_isocrona("Hospital Eugenio Espejo", 15)
 display(formas[["metodo", "area_km2"]])
-formas.explore(column="metodo", style_kwds={"fillOpacity": 0.15})
+# convexa (2,2 km²) rellena huecos; cóncava (2,0) y calles (2,0) casi coinciden; el buffer (4,0)
+# es el doble: el círculo promete el doble de lo que se camina en 15 minutos.
+formas.explore(column="metodo", style_kwds={"fillOpacity": 0.15})   # column con texto: un color por método
 """)
 manos_a_la_obra("la isócrona de su lugar", """
 **Objetivo:** ver hasta dónde se llega desde un lugar que usted conozca.
@@ -355,8 +427,34 @@ py("""
 sectores = ga6.cargar_poblacion_sectores()
 print(f"{len(sectores):,} sectores · {sectores['poblacion'].sum():,} habitantes".replace(",", " "))
 sectores.head()
+
+# codigo_sector → 12 dígitos: parroquia (6) + zona (3) + sector (3) · codigo_zona → los 9 primeros
+# poblacion     → personas censadas en el sector (unas 400 en promedio) · geometry → su polígono
 """)
-md("### 4.2 La cobertura de las UPC\n\nLos tres pasos de arriba para las UPC, a 15 minutos a pie. Lo cronometramos y vemos el resultado: puntos de la rejilla, población total, cubierta, no cubierta y porcentaje.")
+md("""
+### 4.2 La cobertura de las UPC
+
+**🔍 Primero con una UPC y tres sectores.** La isócrona de 15 minutos de la UPC de Santo Domingo
+(junto a la Plaza Grande) y tres sectores censales: uno adentro, uno cortado por el borde y uno
+afuera. Cada sector aporta su población en proporción a la parte que queda adentro.
+""")
+py("""
+mancha = ga6.isocrona("Policia Comunitaria Santo Domingo", 15).to_crs(32717)       # en metros, para medir áreas
+tres = sectores[sectores["codigo_sector"].isin(["170150237005", "170150235006", "170150257002"])].to_crs(32717)
+tres["fraccion"] = tres.intersection(mancha.geometry.iloc[0]).area / tres.area     # qué parte del sector queda adentro
+tres["poblacion_cubierta"] = (tres["poblacion"] * tres["fraccion"]).round()
+mapa = mancha.explore(style_kwds={"fillOpacity": 0.15})
+display(tres[["codigo_sector", "poblacion", "fraccion", "poblacion_cubierta"]])
+tres.explore(m=mapa, column="fraccion", cmap="Greens", tooltip=["codigo_sector", "poblacion", "fraccion"])
+
+# 170150237005 → fraccion 1: todo el sector queda adentro, sus 335 personas quedan cubiertas
+# 170150235006 → fraccion 0,5: la mitad adentro; se cuenta la mitad de su gente (supuesto: repartida pareja)
+# 170150257002 → fraccion 0: afuera de ESTA UPC. Con todas las UPC (abajo) sí queda cubierto, por otra
+""")
+md("""
+**📦 Con la función del curso**, para todas las UPC a la vez y toda la ciudad. En lugar de recortar
+polígonos usa una rejilla de puntos cada 50 m (más rápido, mismo resultado): lo cronometramos.
+""")
 ver_funcion("ga6.cobertura")
 py("""
 inicio = time.perf_counter()
@@ -364,13 +462,26 @@ upc = ga6.cobertura("upc", 15, "a_pie")
 print(f"Calculada en {time.perf_counter() - inicio:.1f} s")
 {clave: upc[clave] for clave in ("puntos", "poblacion_total", "poblacion_cubierta",
                                  "poblacion_no_cubierta", "porcentaje")}
+
+# puntos            → cuántas UPC hay en Quito urbano (los orígenes)
+# poblacion_total   → toda la gente de los sectores · poblacion_cubierta → a 15 minutos o menos de una UPC
+# porcentaje        → cubierta ÷ total: unas 3 de cada 4 personas
 """)
 md("### 4.3 Las zonas desatendidas\n\nLas 10 zonas censales con más gente fuera de los 15 minutos:")
 ver_funcion("ga6.zonas_desatendidas")
 py("""
 ga6.zonas_desatendidas("upc", 15, cantidad=10).drop(columns="geometry")
+
+# Una fila por zona censal (un grupo de sectores), de más a menos gente sin cobertura.
+# poblacion_cubierta + poblacion_sin_cobertura = poblacion · porcentaje_cubierto = qué parte llega
+# 170150999 → agrupa el área dispersa de la parroquia: pocas casas muy repartidas
+# Las de 0 % → ninguna calle a 15 minutos de una UPC pasa por ellas: ahí iría la próxima
 """)
-md("La zona `170150999` agrupa el área dispersa de la parroquia: pocas casas muy repartidas.")
+md("""
+**Frente al mapa sencillo del módulo 02 (§4.3) cambia:** tres capas con `m=mapa` (el área cubierta en
+azul, las zonas desatendidas pintadas por su población sin cobertura con `column=` y `cmap="Reds"`, y
+las UPC como puntos negros), cada una con `name=` y el selector de capas.
+""")
 py("""
 ga6.mapa_cobertura("upc", 15)
 """)
@@ -378,6 +489,9 @@ md("### 4.4 La cobertura nunca baja al dar más tiempo\n\nLa misma cobertura con
 py("""
 pd.DataFrame([{"minutos": m, "porcentaje": ga6.cobertura("upc", m)["porcentaje"]}
               for m in (5, 10, 15, 20)])
+
+# Cada fila suma gente: quien llega en 5 minutos también llega en 10. El salto más grande es de 5 a
+# 10 minutos; de 15 a 20 se gana poco: los que faltan viven lejos de cualquier UPC.
 """)
 manos_a_la_obra("otro servicio, otro modo", """
 **Objetivo:** comparar la cobertura de hospitales y colegios, a pie y en auto.

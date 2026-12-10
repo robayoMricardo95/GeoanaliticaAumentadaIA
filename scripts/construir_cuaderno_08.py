@@ -4,6 +4,11 @@ Uso, desde la carpeta del curso:
 
     python scripts/construir_cuaderno_08.py .
     python scripts/construir_cuaderno_08.py . soluciones
+
+- 🔍 Primero con poquitos, 📦 después con todos (constitución, regla 24.1): la semivarianza con un
+  par de estaciones, el kriging en un punto, la validación con tres estaciones y el rezago de una
+  estación, antes de hacerlo con todas.
+- Código sencillo (regla 24.2): pandas y geopandas directo; el porqué en comentarios del código.
 """
 
 import sys
@@ -83,6 +88,9 @@ la presentación; aquí está el código.
   ejecuta igual, pero el código queda escondido: se abre con un clic en la barra de la celda.
 - **🔎 Ver la función.** Las funciones principales del curso traen el aviso; `ver_codigo(...)` muestra
   su código, con colores, para quien quiera adentrarse.
+- **🔍 Primero con poquitos, 📦 después con todos.** Antes de cada cálculo con las 312 estaciones, la
+  misma cuenta con una o dos (Izobamba y Quito-Iñaquito, la EPN). Cómo leer cada resultado va en los
+  comentarios del código (`# …`).
 
 **En clase va la versión corta del kriging (§3 y §4)**; la nube del variograma, los tres modelos de
 curva y el detalle de Quito quedan para casa. La segunda mitad del día es machine learning (§5 a §7).
@@ -169,6 +177,11 @@ print(f"Lluvia: {len(lluvia)} estaciones · temperatura: {len(temperatura)} esta
 print(lluvia.attrs["fuente"])
 lluvia.sort_values("valor", ascending=False).head()[["codigo_estacion", "nombre", "altitud", "valor", "anios"]]
 """)
+md("""
+**Frente al mapa sencillo del módulo 02 (§4.3) cambia:** los puntos se pintan según su lluvia
+(`column="valor"`, escala `YlGnBu`: más azul, más lluvia), más grandes (`radius`) y con su ficha al
+pasar el ratón.
+""")
 py("""
 lluvia.explore(column="valor", cmap="YlGnBu", tooltip=["nombre", "altitud", "valor", "anios"],
                marker_kwds={"radius": 6}, tiles="OpenStreetMap")
@@ -245,11 +258,27 @@ md("""
 
 Para cada par: qué tan lejos están (km) y qué tan distinta fue su lluvia (la semivarianza, la mitad
 de la diferencia al cuadrado).
+
+**🔍 Primero con un par:** Izobamba y Quito-Iñaquito.
 """)
+py("""
+dos = lluvia[lluvia["nombre"].isin(["IZOBAMBA", "QUITO INAMHI-IÑAQUITO"])].to_crs(32717)   # en metros
+distancia_km = dos.geometry.iloc[0].distance(dos.geometry.iloc[1]) / 1000
+diferencia = dos["valor"].iloc[0] - dos["valor"].iloc[1]
+print(f"{distancia_km:.0f} km · diferencia {diferencia:.0f} mm · semivarianza = diferencia² ÷ 2 = "
+      f"{diferencia ** 2 / 2:,.0f} mm²".replace(",", " "))
+
+# A 22 km, Izobamba llueve 387 mm más al año que Iñaquito. Elevar al cuadrado quita el signo (da
+# igual cuál va primero) y castiga las diferencias grandes. La nube es esto para miles de pares.
+""")
+md("**📦 Después con todos los pares:**")
 py("""
 nube = gg.nube_variograma("lluvia")
 print(f"{len(nube):,} pares (muestra)".replace(",", " "))
 nube.head()
+
+# Cada fila es un par de estaciones: a cuántos km están y su semivarianza, como el de arriba.
+# Con 312 estaciones hay 48 516 pares; para el gráfico basta una muestra.
 """)
 md("""
 ### 3.2 El variograma empírico y la curva ajustada
@@ -270,10 +299,14 @@ py("""
 pd.Series({"pepita (mm²)": ajuste["pepita"], "meseta parcial (mm²)": ajuste["meseta_parcial"],
            "meseta total = parcial + pepita (mm²)": ajuste["meseta_total"],
            "rango (km)": ajuste["rango_km"]}).round(1)
+
+# pepita → la diferencia entre dos puntos pegados: casi 0, porque las estaciones están separadas por
+#          kilómetros y no hay pares tan cerca como para ver el error de medición
+# meseta → hasta dónde sube la curva: la diferencia típica entre dos estaciones que no se conocen
+# rango  → 140 km: hasta esa distancia, más cerca = más parecidas. El par de arriba (22 km) está
+#          bien adentro del rango
 """)
 md("""
-**Por qué la pepita es casi cero:** las estaciones están separadas por kilómetros. No hay pares lo
-bastante cerca para ver el error de medición.
 
 ### 3.3 Tres modelos de curva
 
@@ -281,6 +314,10 @@ Pepita, meseta y rango con el modelo esférico, el exponencial y el gaussiano:
 """)
 py("""
 gg.comparar_modelos("lluvia")
+
+# Esférico y gaussiano dan un rango parecido (unos 140 km); el exponencial, más largo (190 km), porque
+# su curva se acerca a la meseta más despacio. error_ajuste: qué tan lejos queda la curva de los
+# puntos del variograma; el esférico es el que mejor ajusta.
 """)
 manos_a_la_obra("otro modelo, otras clases", """
 **Objetivo:** ver qué tanto depende el rango del modelo y del número de clases de distancia.
@@ -308,7 +345,20 @@ md("""
 
 ### 4.1 La malla: puntos, no una imagen
 
-El kriging estima la lluvia en **cada punto** de una malla cada 10 km sobre Ecuador continental. No
+**🔍 Primero en un solo punto: la EPN.** El kriging junta las estaciones cercanas, pesadas según el
+variograma, y dice cuánto se puede equivocar:
+""")
+py("""
+en_la_epn = gg.predecir_en_punto("lluvia", *gg.EPN)
+print(en_la_epn["interpretacion"])
+
+# prediccion → 1 165 mm al año · desviacion → ± 196 mm: el "más o menos"
+# minimo y maximo → la predicción ± 1,96 desviaciones: el rango con 95 % de confianza
+# La estación más cercana (Iñaquito, a 3,6 km) midió 1 099: la predicción no la copia, la combina
+# con las demás estaciones cercanas
+""")
+md("""
+**📦 Después en toda la malla.** El kriging estima la lluvia en **cada punto** de una malla cada 10 km sobre Ecuador continental. No
 es un raster: es una tabla de puntos (regla 10 del curso). Cronometramos y vemos las primeras filas:
 la predicción, su más o menos (`desviacion`), el mínimo y el máximo probables, y la distancia a la
 estación más cercana.
@@ -319,8 +369,16 @@ inicio = time.perf_counter()
 malla = gg.kriging("lluvia")
 print(f"{len(malla)} puntos en {time.perf_counter() - inicio:.1f} s")
 malla[["latitud", "longitud", "prediccion", "desviacion", "minimo", "maximo", "distancia_estacion_km"]].head()
+
+# Cada fila es un punto de la malla, con lo mismo que la EPN de arriba, más a cuántos km está la
+# estación más cercana (la clave para leer la incertidumbre en §4.3)
 """)
-md("### 4.2 El mapa de la predicción")
+md("""
+### 4.2 El mapa de la predicción
+
+**Frente al mapa sencillo del módulo 02 (§4.3) cambia:** cada punto de la malla se pinta según su
+predicción (`column=`), las estaciones van encima en negro con `m=mapa` y hay selector de capas.
+""")
 py("""
 gg.mapa_kriging(malla, "prediccion")
 """)
@@ -349,13 +407,33 @@ py("""
 inicio = time.perf_counter()
 validacion = gg.validacion_cruzada("lluvia")
 print(f"{time.perf_counter() - inicio:.1f} s")
-validacion.attrs["resumen"]
+validacion[validacion["nombre"].isin(["IZOBAMBA", "LA TOLA", "INGUINCHO"])]
+
+# 🔍 Primero tres estaciones de los alrededores de Quito:
+# metodo   → kriging o estacion_cercana (copiar la más cercana): dos filas por estación
+# medido   → lo que midió la estación · predicho → lo que dijo el método SIN esa estación
+# error    → predicho − medido: positivo si el método se pasó, negativo si se quedó corto
+# Con kriging, Izobamba (+24) y La Tola (+34) fallan por decenas de mm; Inguincho se pasa por 312.
+# Copiando la más cercana, Izobamba se queda corta por 245 mm: el kriging la acierta mucho mejor.
 """)
-md("### 4.5 Un punto: la EPN\n\nLa lluvia estimada en la EPN, con su más o menos y la estación más cercana:")
+md("**📦 Después todas:** el error promedio de cada método.")
 py("""
-punto = gg.predecir_en_punto("lluvia", *gg.EPN)
-print(punto["interpretacion"])
+validacion.attrs["resumen"]
+
+# error_medio_absoluto  → cuánto se equivoca en promedio, en mm al año, sin importar el signo
+#                         (pasarse por 300 y quedarse corto por 300 cuentan igual)
+# raiz_error_cuadratico → igual, pero castiga más los errores grandes
+# El kriging se equivoca unos 340 mm; copiar la estación más cercana, unos 390: el kriging gana
 """)
+md("Y el método más ingenuo de todos: decir el promedio del país en todas partes.")
+py("""
+medido = validacion.loc[validacion["metodo"] == "kriging", "medido"]   # lo medido, una vez por estación
+print(f"Con el promedio del país ({medido.mean():.0f} mm) se equivocaría en promedio "
+      f"{(medido - medido.mean()).abs().mean():.0f} mm")
+
+# Ganarle al promedio es fácil (617 mm); lo que vale es ganarle a copiar la más cercana (390 mm).
+""")
+md("### 4.5 Un punto cualquiera\n\nEn §4.1 estimamos la EPN con `gg.predecir_en_punto`. La misma función sirve para cualquier punto del país: pruébela con el suyo en el ✏️ de abajo.")
 manos_a_la_obra("su propio punto", """
 **Objetivo:** estimar la lluvia o la temperatura donde usted vive o trabaja.
 
@@ -380,30 +458,41 @@ md("""
 ## 5. Convertir el espacio en variables
 
 Un modelo de machine learning no "ve" el mapa: solo ve columnas. Traducimos la ubicación de cada
-estación a columnas que el modelo entienda:
+estación a columnas que el modelo entienda: dónde está, a qué altura y cómo están sus vecinas (el
+**rezago**, la idea del módulo 07).
 
-| Columna | Qué mide |
-| --- | --- |
-| `este_km`, `norte_km` | Dónde está (EPSG:32717) |
-| `altura` | A qué altura está la estación (m) |
-| `rezago` | El promedio de la variable en las **5 estaciones vecinas** (la idea del módulo 07) |
-
-**Cuidado con la fuga de información:** el rezago de una estación **no** incluye su propio valor;
-y al validar, se calcula solo con las estaciones de entrenamiento. Si no, el modelo hace trampa.
-
-Las columnas de la temperatura y, abajo, cuánto se relaciona cada una con ella:
+**🔍 Primero el rezago de una estación, Izobamba:** el promedio de la temperatura de sus 5 vecinas
+más cercanas, **sin contarse a sí misma**.
 """)
+py("""
+en_metros = temperatura.to_crs(32717)
+izobamba = en_metros[en_metros["nombre"] == "IZOBAMBA"].geometry.iloc[0]
+otras = en_metros[en_metros["nombre"] != "IZOBAMBA"].copy()          # sin ella: si no, se copiaría a sí misma
+otras["distancia_km"] = otras.distance(izobamba) / 1000
+cinco = otras.nsmallest(5, "distancia_km")[["nombre", "distancia_km", "valor"]]
+display(cinco)
+print(f"Rezago de Izobamba = promedio de las 5 = {cinco['valor'].mean():.2f} °C")
+
+# Izobamba mide 11,9 °C; sus vecinas promedian 14,6 °C: está más alta que casi todas.
+# Si el rezago incluyera su propio valor, el modelo vería la respuesta: eso es "fuga de información".
+""")
+md("**📦 Después todas las estaciones**, con la función del curso; abajo, cuánto se relaciona cada columna con la temperatura:")
 ver_funcion("gg.variables_espaciales")
 py("""
 variables = gg.variables_espaciales("temperatura")
 variables.head()
+
+# este_km, norte_km → dónde está, en km (EPSG:32717) · altura → metros sobre el nivel del mar
+# rezago → como el de Izobamba de arriba (fila 2: 14,608). Al validar, se calcula solo con las
+#          estaciones de entrenamiento, para que el modelo no haga trampa
 """)
 py("""
 variables[["valor", "este_km", "norte_km", "altura", "rezago"]].corr()["valor"].round(2).to_frame("correlación con la temperatura")
-""")
-md("""
-**Lea la tabla:** la altura y el rezago dicen casi todo de la temperatura. Con la lluvia, la altura
-casi no ayuda (pruébelo en el ✏️ de abajo).
+
+# De −1 a 1: cerca de −1 o 1, la columna dice mucho; cerca de 0, casi nada.
+# altura → −0,98: a más altura, menos temperatura, casi en línea recta · rezago → 0,77
+# norte_km → casi 0: ir al norte o al sur no cambia la temperatura. Con la lluvia, la altura casi no
+# ayuda (pruébelo en el ✏️ de abajo)
 """)
 manos_a_la_obra("las variables de la lluvia", """
 **Objetivo:** ver qué columnas se relacionan con la lluvia.
@@ -446,6 +535,10 @@ print(f"Tres modelos en {time.perf_counter() - inicio:.1f} s")
 pd.DataFrame({gg.NOMBRES_METODOS[m]: {"mínimo (°C)": r["prediccion"].min(),
                                       "máximo (°C)": r["prediccion"].max()}
               for m, r in mallas.items()}).round(1)                                        # 2
+
+# Los tres llegan a unos 26 °C en lo caliente (la costa). En lo frío, el random forest se queda en
+# 9,6 °C y XGBoost en 8,3: no bajan de lo más frío que vieron en una estación. Los procesos
+# gaussianos bajan a 4,8 °C siguiendo la altura (ver abajo)
 """)
 md("""
 **Los árboles no extrapolan:** la estación más alta está a 3 510 m, pero la malla llega a 4 672 m.
@@ -496,9 +589,14 @@ inicio = time.perf_counter()
 comparacion = {v: gg.comparar_modelos_ml(v) for v in ("lluvia", "temperatura")}
 print(f"{time.perf_counter() - inicio:.0f} s")
 comparacion["lluvia"][["nombre", "error_medio_absoluto"]]
+
+# error_medio_absoluto → cuánto se equivoca cada método en promedio (mm al año), cada estación
+# predicha sin verla. Más bajo = mejor
 """)
 py("""
 comparacion["temperatura"][["nombre", "error_medio_absoluto"]]
+
+# Lo mismo en °C. Aquí la altura cambia el orden: ganan los que la usan
 """)
 md("""
 **La lección del día:**
@@ -549,16 +647,20 @@ ver_funcion("gg.comparar_modelo_global")
 py("""
 global_ = gg.comparar_modelo_global()
 print({k: round(v) for k, v in global_.attrs["errores"].items()})
+# El error promedio de cada fuente, en mm al año: kriging unos 340, la estación más cercana unos 390
+# y el modelo global unos 580. El punto de una estación vale más que la celda de 50 km del modelo
 gg.grafico_medido_estimado(global_, ["modelo_global", "kriging"], "Ecuador: medido frente a estimado")
 """)
 py("""
 ejemplos = ["IZOBAMBA", "PUYO", "GUAYAQUIL AEROPUERTO", "ESMERALDAS-TACHINA", "CUENCA AEROPUERTO"]
 global_[global_["nombre"].isin(ejemplos)][["nombre", "altitud", "medido", "modelo_global", "kriging"]].round(0)
+
+# medido → lo que midió la estación (mm al año) · modelo_global → NASA POWER en esa celda de 50 km
+# kriging → la predicción sin esa estación (validación cruzada)
+# En la Amazonía el modelo se queda corto por más de la mitad (Puyo) y en la costa norte se pasa
+# (Esmeraldas). Otro modelo global, ERA5, cuenta la misma historia: Izobamba 2 795 mm frente a 1 486
 """)
 md("""
-**Lea la tabla:** en la Amazonía el modelo se queda corto por más de la mitad (Puyo) y en la costa
-norte se pasa (Esmeraldas). Otro modelo global, ERA5, cuenta la misma historia: Izobamba 2 795 mm
-frente a 1 486 medidos.
 
 ### 8.2 Zoom a Quito: pocas estaciones y microclimas
 
@@ -571,6 +673,10 @@ py("""
 quito = gg.comparar_quito()
 print(f"{quito.attrs['estaciones']} estaciones · gana: {quito.attrs['ganador']}")
 quito
+
+# estacion_cercana → copiar la estación más cercana: gana, con unos 240 mm de error
+# kriging          → unos 280 · kriging_satelite → el kriging ayudado por CHIRPS, unos 295
+# satelite         → CHIRPS solo, unos 390 · promedio → poner a todos el promedio de Quito, unos 500
 """)
 py("""
 detalle = quito.attrs["por_estacion"]

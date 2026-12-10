@@ -604,6 +604,42 @@
 .reveal p.tipos-puente { font-size: 0.5em; margin: -0.2em 0 0.4em; color: var(--suave); }
 .tipos-fig .def img, .tipos-fig .def svg { height: 140px; }
 .def .viene-de { margin: 0.45em 0 0; font-size: 0.92em; color: var(--suave); }
+
+/* Módulos 01 y 02 · los tres tipos con su número (①②③), la tabla del 01 y la ficha que los funde en el 02 */
+.n-tipo { display: inline-block; width: 1.4em; height: 1.4em; line-height: 1.4em; border-radius: 50%; background: var(--acento);
+  color: #fff; text-align: center; font-weight: 800; font-size: 0.85em; margin-right: 5px; vertical-align: 0.05em; }
+.reveal table.tipos-dato td.vacia { color: var(--suave); background: var(--fondo); font-style: italic; }
+.reveal table.tipos-dato th { white-space: nowrap; }
+.tipos-lado { display: grid; gap: 8px; }
+.tipos-lado .caja { font-size: 0.44em; padding: 8px 14px; }
+.tipos-lado .caja h3 { margin: 0 0 0.2em; }
+.tipos-lado .caja p { margin: 0; }
+.puente-01 { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; font-size: 0.44em; margin: -0.1em 0 0.45em; color: var(--suave); }
+.puente-01 .p01 { background: var(--fondo); border: 1px solid var(--linea); border-radius: 10px; padding: 4px 12px; color: var(--tinta); }
+.puente-01 .p01 b { color: var(--acento); }
+.puente-01 .signo { font-weight: 800; font-size: 1.2em; }
+.reveal table.ficha-tipos { font-size: 0.46em; }
+.reveal table.ficha-tipos th { font-size: 1.12em; background: #eef2f7; }
+.reveal table.ficha-tipos th:first-child { background: transparent; border: none; }
+.reveal table.ficha-tipos td:first-child { background: var(--fondo); font-weight: 700; white-space: nowrap; width: 19%; }
+.reveal table.ficha-tipos .de01 { display: block; font-weight: 600; font-size: 0.82em; color: var(--suave); }
+.reveal table.ficha-tipos tr.clave td { background: #fdf6ea; }
+.reveal table.ficha-tipos tr.clave td:first-child { background: #f7ead3; color: #8a5c1c; }
+.reveal table.ficha-tipos tr.clave .de01 { color: #8a5c1c; }
+.reveal p.frase-pie { font-size: 0.44em; color: var(--suave); margin: 0.35em 0 0; line-height: 1.35; }
+
+/* Módulo 02 · cómo se arma un mapa (receta en cuatro pasos) y el refresco del coroplético */
+.cadena.cuatro { grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr; }
+.cadena.cuatro .eslabon .def { font-size: 0.46em; }
+.cadena.cuatro .eslabon .def code { font-size: 0.95em; }
+.receta-req { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 0.5em; }
+.receta-req .caja { font-size: 0.46em; padding: 8px 14px; }
+.receta-req .caja h3 { margin: 0 0 0.2em; }
+.receta-req .caja p { margin: 0; }
+.refresco-coro svg { width: 100%; max-height: 300px; }
+.refresco-coro .caja { font-size: 0.46em; padding: 8px 14px; margin-bottom: 8px; }
+.refresco-coro .caja h3 { margin: 0 0 0.2em; }
+.refresco-coro .caja p { margin: 0; }
 </style>
 </head>
 <body>
@@ -785,8 +821,9 @@
   </table>
   <div class="dos" style="margin-top:0.4em">
     <div class="caja mal"><h3>Tasa, no conteo</h3><p>Con conteos, Moran detecta dónde vive la gente. Error frecuente: usar conteos.</p></div>
-    <div class="caja"><h3>Una cola</h3><p>Solo buscamos <b>agrupamiento</b>. El script lo comentaba como "dos colas": era una.</p></div>
+    <div class="caja"><h3>Una cola</h3><p>Solo buscamos <b>agrupamiento</b>. Error frecuente: llamarla "de dos colas".</p></div>
   </div>
+  <p class="frase-pie fragment"><b>En el cuaderno (§3.1), primero tres parroquias:</b> Cumbayá (alta entre vecinas altas) y Calderón dan un producto <b>positivo</b>: se parecen a sus vecinas. Riobamba (alta entre vecinas bajas) da uno <b>negativo</b>. El I es, más o menos, el promedio de esos productos: 0,16 a mano, 0,18 con la prueba.</p>
   <p class="fuente">Fuente: Moran, P. A. P. (1950). Notes on continuous stochastic phenomena. <i>Biometrika</i>, 37. Incidentes simulados; población INEC, Censo 2022.</p>
   <aside class="notes">El diagrama de dispersión de Moran (cuaderno §3.3): en el eje horizontal el valor de cada zona, en el vertical el promedio de sus vecinos; la pendiente de la recta es I. Cuadrantes: Alto-Alto arriba a la derecha, Bajo-Bajo abajo a la izquierda.</aside>
 </section>
@@ -810,6 +847,7 @@
     </div>
   </div>
   <p class="gancho">"Un Alto-Bajo es esa casa con fiesta todos los viernes en un barrio donde todos duermen a las nueve."</p>
+  <p class="frase-pie fragment"><b>Las tres de §3.1, con su grupo:</b> Cumbayá y Calderón salen <b>Alto-Alto</b>. Riobamba es alta entre bajas, pero sale <b>no significativa</b> (p = 0,23): esa diferencia podría ser casualidad.</p>
   <p class="fuente">Fuentes: Anselin, L. (1995). Local indicators of spatial association — LISA. <i>Geographical Analysis</i>, 27(2) · Getis, A. y Ord, J. K. (1992). <i>Geographical Analysis</i>, 24(3).</p>
   <aside class="notes">Tasa de todos los incidentes simulados, reina con 10 m de tolerancia, 9 999 permutaciones, p &lt; 0,05 sin corregir. Colores de GeoDa.</aside>
 </section>
@@ -865,6 +903,7 @@
       <p>Se excluyen los puntos sin reparar o imputados: un montón de puntos en el mismo centroide sería un grupo falso.</p></div>
   </div>
   <p class="gancho">"HDBSCAN es el anfitrión que, al entrar a la fiesta, identifica los grupitos que conversan y a los que están solos junto a la mesa de la comida."</p>
+  <p class="frase-pie fragment"><b>En el cuaderno (§5), primero diez puntos inventados:</b> dos montones de cuatro salen como grupos <b>0</b> y <b>1</b>; los dos puntos sueltos, como ruido (<b>−1</b>). Después, los 29 451 incidentes de Quito urbano.</p>
   <p class="fuente">Fuente: Campello, R., Moulavi, D. y Sander, J. (2013). Density-based clustering based on hierarchical density estimates. <i>PAKDD</i>.</p>
   <aside class="notes">Parámetro clave: min_cluster_size (cuántos incidentes hacen un grupo). Probar 2 o 3 valores en vivo en la página del tablero.</aside>
 </section>

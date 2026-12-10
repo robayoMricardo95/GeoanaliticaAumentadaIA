@@ -4,6 +4,11 @@ Uso, desde la carpeta del curso:
 
     python scripts/construir_cuaderno_09.py .
     python scripts/construir_cuaderno_09.py . soluciones
+
+- 🔍 Primero con poquitos, 📦 después con todos (constitución, regla 24.1): un pliegue de la
+  validación, una parroquia en SHAP (Tababela) y una parroquia con sus vecinas en la red de grafos,
+  antes de los resultados de todas.
+- Código sencillo (regla 24.2): el porqué en comentarios del código.
 """
 
 import sys
@@ -79,6 +84,9 @@ lámina dice a qué sección venir (📓 **Cuaderno §N**).
   ejecuta igual, pero el código queda escondido: se abre con un clic en la barra de la celda.
 - **🔎 Ver la función.** Las funciones principales del curso traen el aviso; `ver_codigo(...)` muestra
   su código, con colores, para quien quiera adentrarse.
+- **🔍 Primero con poquitos, 📦 después con todos.** Antes de cada resultado sobre las 1 023
+  parroquias, lo mismo con un pliegue o una parroquia (Tababela). Cómo leer cada resultado va en los
+  comentarios del código (`# …`).
 
 **Los datos son reales:** la tasa de emergencias del **ECU 911** por parroquia (2022, datos
 abiertos CC-BY) con la población del **Censo 2022**, y las ventas de licor de **2 243 tiendas de
@@ -118,6 +126,7 @@ import time
 import warnings
 
 import pandas as pd
+from IPython.display import display
 from streamlit.testing.v1 import AppTest
 
 from geoia import RAIZ
@@ -161,6 +170,12 @@ inicio = time.perf_counter()
 tabla = gm.tabla_parroquias("seguridad")
 print(f"{len(tabla)} parroquias en {time.perf_counter() - inicio:.1f} s · {tabla.attrs['fuente']}")
 tabla[["nombre_visible", "provincia", "tasa", *gm.VARIABLES]].sort_values("tasa", ascending=False).head()
+
+# tasa                          → lo que se predice: emergencias por 1 000 habitantes
+# este_km, norte_km              → dónde está (EPSG:32717) · altura → metros, como en el módulo 08
+# log_poblacion, log_densidad    → en logaritmo, para que Quito y Guayaquil no aplasten al resto
+# urbana                         → 1 si es la parroquia urbana del cantón · dist_cabecera_km → km a la cabecera
+# Cuatro de las cinco más altas son de la Amazonía: muchas alertas para poca gente que vive ahí
 """)
 manos_a_la_obra("otra emergencia", """
 **Objetivo:** ver qué parroquias tienen la tasa más alta en otra categoría.
@@ -189,8 +204,23 @@ Dos maneras de separar entrenamiento y prueba, con 5 pliegues:
   entrenamiento y el modelo "se copia".
 - **Espacial:** se separan **provincias enteras**. El modelo predice provincias que nunca vio.
 
-Compiten siete modelos con la misma partición. Lo cronometramos; como referencia, el error de
-predecir siempre el promedio. La tabla: el error de cada modelo con cada nota y cuánto empeora.
+**🔍 Primero un pliegue de cada tipo:** qué parroquias quedan para la prueba.
+""")
+py("""
+from sklearn.model_selection import GroupKFold, KFold
+
+_, prueba = list(GroupKFold(5).split(tabla, groups=tabla["provincia"]))[0]          # espacial: por provincia
+print("Pliegue 1, espacial → se prueban provincias enteras:", sorted(tabla.iloc[prueba]["provincia"].unique()))
+_, prueba_azar = list(KFold(5, shuffle=True, random_state=0).split(tabla))[0]       # al azar
+print("Pliegue 1, al azar → parroquias sueltas de", tabla.iloc[prueba_azar]["provincia"].nunique(), "provincias")
+
+# Espacial: el modelo aprende sin Cañar, Loja, Napo ni Tungurahua y se le pregunta por ellas.
+# Al azar: las parroquias de prueba están regadas por 22 provincias, con sus vecinas en el
+# entrenamiento: el modelo "se copia" de la vecina, y la nota sale mejor de lo que es.
+""")
+md("""
+**📦 Después la competencia completa:** siete modelos, los 5 pliegues de cada tipo. Lo cronometramos;
+como referencia, el error de predecir siempre el promedio.
 """)
 ver_funcion("gm.competencia")
 py("""
@@ -198,11 +228,12 @@ inicio = time.perf_counter()
 competencia = gm.competencia("seguridad")
 print(f"{time.perf_counter() - inicio:.0f} s · error si se predice el promedio: {competencia.attrs['error_media']:.1f}")
 competencia[["nombre", "aleatoria", "espacial", "diferencia", "segundos"]].round(1)
-""")
-md("""
-**Lea la tabla:** todos los modelos empeoran con la nota espacial. La aleatoria es optimista
-porque las parroquias vecinas se parecen (es la autocorrelación del módulo 07). Con la nota
-honesta, el ganador cambia.
+
+# aleatoria, espacial → el error medio de cada nota, en emergencias por 1 000 hab. (más bajo, mejor)
+# diferencia          → cuánto empeora al pasar a la espacial: todos empeoran, de 4 a 7 puntos
+# La aleatoria es optimista porque las parroquias vecinas se parecen (la autocorrelación del módulo
+# 07). Con la nota honesta el ganador cambia: al azar gana XGBoost; en la espacial, GraphSAGE.
+# "Promedio de las vecinas" es la referencia más simple: todos deben ganarle.
 """)
 manos_a_la_obra("sus propios competidores", """
 **Objetivo:** comparar solo los modelos que le interesan en otra categoría.
@@ -235,15 +266,18 @@ py("""
 afinado = gm.afinar("xgboost", "seguridad", pruebas=20)
 print(f"XGBoost: {afinado['nota_defecto']:.2f} → {afinado['nota_afinada']:.2f} en {afinado['segundos']:.0f} s")
 print("Mejores ajustes:", afinado["mejores_ajustes"])
+
+# max_depth 2         → árboles poco profundos: preguntas simples
+# min_child_weight 12 → hojas grandes: cada respuesta se apoya en muchas parroquias
+# learning_rate bajo y muchos árboles (n_estimators) → aprende despacio
+# Con la nota honesta, lo simple generaliza mejor a provincias que el modelo no vio.
 gm.grafico_optuna(afinado)
 """)
-md("""
-**Lea los ajustes:** Optuna suele preferir árboles **poco profundos** y hojas grandes. Con la nota
-honesta, lo simple generaliza mejor a provincias que el modelo no vio. Tres competidores, con su
-nota espacial por defecto y afinada:
-""")
+md("Tres competidores, con su nota espacial y si ya se afinaron:")
 py("""
 gm.competencia("seguridad", ["xgboost", "bosque", "red_neuronal"], afinados=True)[["nombre", "espacial", "afinado"]].round(2)
+
+# afinado = True → usa los ajustes de Optuna (solo XGBoost, el de arriba); False → los de por defecto
 """)
 manos_a_la_obra("otro modelo, más pruebas", """
 **Objetivo:** afinar otro competidor y ver cuánto mejora.
@@ -271,28 +305,49 @@ md("""
 SHAP reparte cada predicción entre las variables: cuánto la subió o la bajó cada una. La suma de
 los aportes más el valor base da exactamente la predicción.
 
-### 4.1 Lo que más pesa, en general
+### 4.1 🔍 Primero una parroquia: Tababela, el aeropuerto de Quito
 
-Cuánto aporta cada variable, en promedio, a las predicciones de XGBoost:
+La explicación en español, la comprobación (valor base + aportes = predicción) y la cascada de aportes:
 """)
 ver_funcion("gm.explicar", "gm.explicar_zona")
-py("""
-gm.explicar("xgboost").round(2)
-""")
-md("### 4.2 Una parroquia: Tababela, el aeropuerto de Quito\n\nLa explicación en español, la comprobación (valor base + aportes = predicción) y la cascada de aportes:")
 py("""
 explicacion = gm.explicar_zona("Tababela")
 print(explicacion["interpretacion"])
 print(f"Comprobación: {explicacion['valor_base']:.2f} + {explicacion['aportes']['aporte'].sum():.2f} = {explicacion['prediccion']:.2f}")
+
+# valor_base → 69,7: lo que el modelo diría de una parroquia promedio
+# aportes    → cuánto sube o baja cada variable desde ahí; suman 172,4
+# prediccion → 69,7 + 172,4 = 242,1. Su tasa real es 322,8: el modelo la ve alta, pero se queda corto
+# En la cascada, cada barra es un aporte: a la derecha sube, a la izquierda baja
 gm.grafico_explicacion(explicacion)
 """)
-md("### 4.3 El mapa del aporte de una variable\n\nCuánto sube o baja el rezago la predicción de cada parroquia:")
+md("""
+### 4.2 📦 Después todas: lo que más pesa, en general
+
+El tamaño de los aportes (sin signo), promediado en las 1 023 parroquias:
+""")
+py("""
+gm.explicar("xgboost").round(2)
+
+# importancia → cuánto mueve esa variable la predicción, en promedio, para arriba o para abajo
+# La tasa de las vecinas y la densidad pesan más, igual que en Tababela
+""")
+md("""
+### 4.3 El mapa del aporte de una variable
+
+Cuánto sube o baja el rezago la predicción de cada parroquia. **Frente al mapa sencillo del módulo 02
+(§4.3) cambia:** `column="aporte"` con una escala de dos colores (`RdBu_r`: rojo sube, azul baja) y
+centrada en 0 (`vmin`, `vmax` iguales con distinto signo), para que el blanco sea "no cambia nada".
+""")
 py("""
 gm.mapa_shap("rezago")
 """)
 md("### 4.4 ¿Random forest y XGBoost explican lo mismo?\n\nLa importancia de cada variable según los dos modelos, lado a lado:")
 py("""
 gm.comparar_shap().round(2)
+
+# Una fila por variable: su importancia en cada modelo y su puesto. Los dos ponen primera la tasa de
+# las vecinas; después cambian el orden. Dos modelos que predicen parecido pueden decidir distinto.
 """)
 md("""
 **SHAP explica el modelo, no la realidad.** Que la densidad pese mucho no prueba que la densidad
@@ -361,8 +416,22 @@ En cada capa, cada parroquia escucha a sus vecinas.
 - **GCN** promedia a la parroquia con sus vecinas: diluye sus propios datos.
 - **GraphSAGE** guarda aparte "yo" y "mis vecinas".
 
-Para cada tipo (GCN y GraphSAGE) y cada número de capas (1 y 2): 1. entrenamos la red y 2. anotamos
-su error espacial.
+**🔍 Primero una parroquia y sus vecinas:** lo que "escucha" Tababela en una capa. Sus vecinas son
+las que tocan su borde (`touches`, módulo 02 §4.1):
+""")
+py("""
+tababela = tabla[tabla["nombre_visible"] == "Tababela"]
+vecinas = tabla[tabla.touches(tababela.geometry.iloc[0])]
+display(vecinas[["nombre_visible", "tasa"]].round(1))
+print(f"Tababela: {tababela['tasa'].iloc[0]:.1f} · promedio de sus vecinas: {vecinas['tasa'].mean():.1f}")
+
+# Ese promedio (145,7) es el mensaje que le llega a Tababela en una capa.
+# GCN  → lo mezcla con su propio valor: Tababela se diluye entre sus vecinas
+# SAGE → guarda aparte "yo" (322,8) y "mis vecinas" (145,7): no pierde lo que la hace distinta
+""")
+md("""
+**📦 Después todas las parroquias:** para cada tipo (GCN y GraphSAGE) y cada número de capas (1 y 2):
+1. entrenamos la red y 2. anotamos su error espacial.
 """)
 ver_funcion("gm.red_de_grafos")
 py("""
@@ -373,8 +442,16 @@ for tipo in ("gcn", "sage"):
         filas.append({"red": f"{tipo.upper()} · {capas} capa(s)",
                       "error espacial": red.attrs["error_espacial"]})                    # 2
 pd.DataFrame(filas).round(1)
+
+# error espacial → como en §2, con la nota honesta. GraphSAGE (unos 36) le gana a GCN (unos 42):
+# mezclar a cada parroquia con sus vecinas le hace perder su propia información.
+# Dos capas (escuchar a las vecinas de las vecinas) no mejoran a SAGE.
 """)
-md("El mapa de GraphSAGE: la predicción honesta de cada parroquia (la que se hizo sin verla).")
+md("""
+El mapa de GraphSAGE: la predicción honesta de cada parroquia (la que se hizo sin verla). **Frente al
+mapa sencillo del módulo 02 (§4.3) cambia:** `column=` con cortes por cuantiles (`scheme`, `k=5`) y
+la escala `YlOrRd`, como el coroplético del 02 §3.2.
+""")
 py("""
 sage = gm.red_de_grafos()
 gm.mapa_prediccion(sage, "prediccion_honesta")
@@ -425,6 +502,10 @@ py("""
 tiendas = gm.tabla_tiendas()
 print(f"{len(tiendas)} tiendas · {tiendas['ventas_usd'].sum() / 1e6:,.1f} millones de dólares")
 gm.ventas_por_cadena().head(8).round(0)
+
+# tiendas → cuántas tiene la cadena · ventas_usd → lo que compraron en 2025
+# mediana_por_tienda → la tienda típica de esa cadena. Las independientes son muchas y chicas; Costco
+# y Sam's Club, pocas y enormes
 """)
 py("""
 gm.mapa_tiendas()
@@ -432,6 +513,10 @@ gm.mapa_tiendas()
 md("La competencia de modelos con las tiendas, con las dos notas:")
 py("""
 gm.competencia_tiendas()[["nombre", "aleatoria", "espacial", "diferencia"]].round(3)
+
+# El error está en log10 de las ventas: 0,41 es equivocarse, en promedio, por un factor de 2,6
+# (10 elevado a 0,41). Aquí la nota aleatoria y la espacial casi coinciden: las tiendas de un condado
+# no se parecen tanto como las parroquias vecinas, y copiarse de la vecina no ayuda
 """)
 md("La tienda que más vende: por qué el modelo cree que vende lo que vende, sus ventas reales frente a las predichas y la cascada de aportes.")
 py("""
@@ -439,6 +524,8 @@ mayor = tiendas.sort_values("ventas_usd").iloc[-1]["numero_tienda"]
 explicacion_tienda = gm.explicar_tienda(mayor)
 print(explicacion_tienda["interpretacion"])
 print(f"Ventas reales: {explicacion_tienda['ventas_usd']:,.0f} USD · predichas: {explicacion_tienda['ventas_predichas_usd']:,.0f} USD")
+# Vendió 16,5 millones; el modelo dice unos 600 000. Lo ve más alta que el promedio, pero es un caso
+# extremo: con estas columnas no hay cómo saber que es la tienda más grande del estado
 gm.grafico_explicacion(explicacion_tienda)
 """)
 manos_a_la_obra("su tienda", """

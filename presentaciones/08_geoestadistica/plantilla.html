@@ -164,6 +164,7 @@
     <tr><td><b>Rango</b> (<i>range</i>)</td><td>Distancia a la que llega a la meseta</td><td>Hasta dónde "se conocen" los vecinos</td></tr>
   </table>
   <p class="gancho">"El variograma mide hasta dónde llega el chisme: cerca todos saben; lejos ya nadie se entera. Esa distancia es el rango."</p>
+  <p class="frase-pie fragment"><b>En el cuaderno (§3.1), primero un par:</b> Izobamba y Quito-Iñaquito están a 22 km; Izobamba llueve 387 mm más al año. Semivarianza = 387² ÷ 2 = 74 962 mm². La nube es eso para miles de pares.</p>
   <p class="fuente">Fuentes: Matheron, G. (1963). Principles of geostatistics. <i>Economic Geology</i>, 58 · Cressie, N. (1993). <i>Statistics for Spatial Data</i>. Wiley.</p>
   <aside class="notes">¿Por qué "semi"? Por el ½ de la fórmula. La razón más directa: así la meseta coincide con la varianza de los datos. Basta decir "por convención". Meseta total = meseta parcial + pepita: las librerías a veces informan solo la parcial.</aside>
 </section>
@@ -223,6 +224,7 @@
     <tr><td>Promedio nacional</td><td>617 mm</td></tr>
   </table>
   <p class="frase">El kriging gana al método ingenuo. Sin validar, el mapa es solo bonito.</p>
+  <p class="frase-pie fragment"><b>En el cuaderno (§4.4), primero tres estaciones de Quito:</b> sin Izobamba, el kriging la predice con 24 mm de error; copiando la estación más cercana, se queda corto por 245 mm.</p>
   <aside class="notes">5 s para las 312 estaciones. La validación cruzada no se deja para después: aquí se hace. Siempre comparar con un método ingenuo; ganarle al promedio es fácil.</aside>
 </section>
 
@@ -254,6 +256,7 @@
     <div class="caja mal"><h3>Cuidado con la fuga de información</h3><p>El rezago de una estación <b>no</b> incluye su propio valor, y al validar se calcula solo con las de entrenamiento. Si no, el modelo hace trampa.</p></div>
   </div>
   <p class="gancho">"Dime con quién andas y te diré quién eres: eso, en Python, se llama rezago espacial."</p>
+  <p class="frase-pie fragment"><b>En el cuaderno (§5), primero una estación:</b> Izobamba mide 11,9 °C; sus 5 vecinas más cercanas (sin contarla a ella) promedian 14,6 °C. Ese 14,6 es su rezago.</p>
   <aside class="notes">En el día 9 (módulo 09) se suman distancias y conteos en un radio para otros problemas (por ejemplo, ventas por tienda). Hoy basta con coordenadas, altura y rezago.</aside>
 </section>
 
