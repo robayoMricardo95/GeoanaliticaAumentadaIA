@@ -1552,3 +1552,28 @@ Formato: **fecha · módulo · qué cambió · por qué** (constitución, regla 
 - **§4.5, calor**: comentario de por qué se deshace al acercarse (`radius` en píxeles, no en metros) y qué usar para mirar un barrio.
 - **Fondos**: CARTO (`CartoDB positron`, Voyager, dark matter) ahora pide clave y tapa el mapa con «API KEY REQUIRED»; por eso el mapa de grupos parecía no salir. Se reemplazan por Esri gris claro (`Esri.WorldGrayCanvas`), Esri calles y Esri gris oscuro, todos sin clave.
 - **Lámina de los hexágonos**: las notas nombran los dos movimientos.
+
+## 2026-12-10 · Módulo 03 · Las cinco preguntas atadas a cada problema, embeddings y Google en clase
+
+- **Por qué**: al autor, las dimensiones de calidad le parecían sueltas del §1.2. Además pidió:
+  - anunciar `gt.cargar_cajeros()` desde el inicio, como la función que automatiza la limpieza, sin abrirla;
+  - un caso sencillo de Nominatim frente a Google, con pocas consultas;
+  - un caso sencillo de embeddings con la API, para ver si superan al coseno;
+  - siempre un ejercicio sencillo antes de lo complejo.
+- **§1**: un adelanto de `gt.cargar_cajeros()` al empezar y un aviso donde se usa por primera vez (problema 3).
+- **§1.2**: arranca con la tabla de las cinco dimensiones y un 🔍 con una tabla de juguete de 6 cajeros: cada dimensión es una línea de código que marca True o False.
+  - Cada problema lleva su dimensión en el título y hay una tabla problema → dimensión.
+  - El ejemplo de coordenadas suma una latitud con coma decimal (la probó el autor).
+- **§1.4**: cada fila del diagnóstico dice de qué problema sale.
+- **§2.6 (nueva) · Embeddings**, con la clave `GEMINI_API_KEY`:
+  - primero, embeddings de juguete de 2 números y el coseno a mano;
+  - después, el límite de contar palabras;
+  - luego, un pedido a la API de Gemini (`gemini-embedding-001`) con `requests`;
+  - al final, 4 pares comparados. Contando palabras, la misma esquina escrita distinto saca 0,33, menos que dos esquinas distintas (0,41).
+  - Sin clave, las celdas avisan y siguen. `.env.ejemplo` suma la variable.
+- **§4.3 · Nominatim y Google cara a cara, en clase**:
+  - 🔍 una esquina paso a paso, con `geopy.distance`;
+  - 📦 cinco esquinas con metros y segundos, y el mapa con las tres capas;
+  - en la prueba, Google quedó a 2–11 m y Nominatim, solo por la calle, de unos 200 m a 6 km.
+  - Se usan 6 consultas de Google y no se guardan.
+- **Láminas**: Google pasa de «en casa» a la clase; la lámina del coseno apunta al §2.6 y menciona el límite; el glosario suma «Embedding».

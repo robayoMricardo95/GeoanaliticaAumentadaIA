@@ -724,15 +724,15 @@
         <svg viewBox="0 0 60 60"><rect x="8" y="20" width="44" height="32" rx="3" fill="#1e2a3b"/><path d="M8 20 L20 6 H52 L52 20" fill="#3d7d5e"/><text x="30" y="43" text-anchor="middle" font-family="Inter" font-size="18" font-weight="800" fill="#fff">?</text></svg></div>
       <h4>🏠 Para casa</h4>
       <div class="bloque"><span class="rotulo">¿Qué es?</span>Lo opcional, con el cuaderno y a su ritmo.</div>
-      <div class="bloque"><span class="rotulo">Incluye</span>Direcciones con IA (§3), Google con su clave (§4.3), la caja negra del <b>módulo 02</b> (§6) y el taller (§7).</div>
-      <div class="pie-etapa">📓 Cuaderno §3, §4.3, §6 y §7</div>
+      <div class="bloque"><span class="rotulo">Incluye</span>Direcciones con IA (§3), la caja negra del <b>módulo 02</b> (§6) y el taller (§7).</div>
+      <div class="pie-etapa">📓 Cuaderno §3, §6 y §7</div>
     </div>
   </div>
   <p class="frase fragment">Al final, cada punto del mapa dirá <b>de dónde salió</b> y <b>cuánto se le puede creer</b>.</p>
   <aside class="notes">Contar la clase en un minuto, una tarjeta por clic. Puente con el módulo 02: allí usamos los datos ya
     corregidos y cerramos preguntando si la zona que declara cada registro coincide con donde cae su punto; hoy
     vemos cómo se corrigen y cuánto les creemos. Cada bloque de láminas tiene el color de su tarjeta.
-    La clase dura 2 horas: en el cuaderno, §0, §1, §2, §4.1–§4.2 y §5. La IA, Google, la caja negra y el
+    La clase dura 2 horas: en el cuaderno, §0, §1, §2 (con los embeddings de §2.6), §4 (con Google, §4.3) y §5. La IA, la caja negra y el
     taller quedan para casa; nada de lo que se ve en clase depende de ellos.</aside>
 </section>
 
@@ -838,7 +838,7 @@
 
 <!-- ================================================================== 9 · SIMILITUD -->
 <section>
-  <div class="cabecera"><span class="chip e3">2 · Estandarizar direcciones</span><span class="donde">¿Cuánto se parecen?</span><span class="cuaderno">📓 Cuaderno §2.3 a §2.5</span></div>
+  <div class="cabecera"><span class="chip e3">2 · Estandarizar direcciones</span><span class="donde">¿Cuánto se parecen?</span><span class="cuaderno">📓 Cuaderno §2.3 a §2.6</span></div>
   <h2>La similitud del coseno</h2>
   <p class="regla"><b>Similitud del coseno:</b> cada dirección se vuelve una lista de conteos de palabras; la similitud mide cuánto apuntan en la misma dirección. Va de <b>0</b> (nada en común) a <b>1</b> (iguales).</p>
   <div class="dos" style="grid-template-columns: 1.15fr 1fr; align-items:center">
@@ -859,6 +859,9 @@
   <aside class="notes">
     El límite cuenta para el nivel de arriba (0,20 es "existen problemas").
     rapidfuzz (más tolerante a errores de tipeo) se descartó porque sería una librería nueva.
+    Límite: cuenta palabras iguales; "NNUU" y "NACIONES UNIDAS" no suman. En el cuaderno §2.6, los embeddings
+    (Gemini, con clave) comparan significados: misma esquina escrita distinto 0,33 contando palabras, menos que
+    dos esquinas distintas de la Amazonas (0,41).
     Similitud 1 entre dos cajeros distintos: misma dirección (un centro comercial); en el módulo 07 eso es un
     grupo real de puntos.
   </aside>
@@ -870,7 +873,7 @@
   <h1>📓 Cuaderno §2 · Las direcciones</h1>
   <p class="que">Limpiamos y comparamos direcciones con reglas.</p>
   <div class="ruta-nb">
-    <div><b>§2</b>Los cuatro pasos en código, la similitud, la escala y los pares dentro de cada subcircuito</div>
+    <div><b>§2</b>Los cuatro pasos en código, la similitud, la escala, los pares dentro de cada subcircuito y los embeddings (§2.6)</div>
     <div><b>🏠 §3</b>En casa: reglas frente a Claude, con una muestra de respuesta conocida</div>
   </div>
   <span class="vuelta">Volvemos a la presentación en la lámina 11 · Geocodificar</span>
@@ -886,7 +889,7 @@
       <p><b>Para qué sirve:</b> el más preciso; entiende esquinas, referencias y lugares conocidos.</p>
       <p class="bien">✔ <b>Beneficio:</b> en nuestra prueba, 15 de 15 esquinas a una mediana de <b>7 m</b>.</p>
       <p class="mal">✘ <b>Límites:</b> pide clave y tarjeta; sus términos limitan guardar los resultados.</p>
-      <div class="ejemplo"><b>Costo:</b> 10 000 consultas gratis al mes; después ≈ USD 5 por cada 1 000.<br><b>En el curso:</b> 🏠 en casa, opcional, con su propia clave (§4.3)</div></div>
+      <div class="ejemplo"><b>Costo:</b> 10 000 consultas gratis al mes; después ≈ USD 5 por cada 1 000.<br><b>En el curso:</b> en clase, 5 esquinas de Quito cara a cara con Nominatim (§4.3)</div></div>
     <div class="def e4"><h4>Nominatim <span class="etiqueta gratis">gratis</span></h4>
       <p><b>Para qué sirve:</b> el geocodificador de OpenStreetMap, para consultas sueltas.</p>
       <p class="bien">✔ <b>Beneficio:</b> gratis y abierto, sin clave.</p>
@@ -920,14 +923,14 @@
       <p class="intro">15 esquinas de Quito urbano. Verde: la esquina real. Rojo: lo que respondió Nominatim. <b>Cada línea es el error.</b></p>
       <div class="caja mal"><h3>"Calle X y calle Y"</h3><p><b>0 de 15</b> esquinas encontradas: Nominatim no entiende los cruces.</p></div>
       <div class="caja" style="margin-top:0.4em"><h3>Solo la calle</h3><p><b>15 de 15</b>, pero en un punto cualquiera de la calle: la mitad queda a más de <b>473 m</b> de la esquina.</p></div>
-      <div class="caja bien" style="margin-top:0.4em"><h3>Con Google (🏠 §4.3)</h3><p>Las mismas 15 esquinas: <b>15 de 15</b>, a una mediana de <b>7 m</b>. En el ejercicio, Google y el catálogo quedan a 29 m; Nominatim, a 55 km.</p></div>
+      <div class="caja bien" style="margin-top:0.4em"><h3>Con Google (§4.3)</h3><p>5 esquinas de Quito: Google las encuentra todas, a <b>2–11 m</b>; Nominatim, solo por la calle, a cientos de metros o varios km. En el ejercicio, Google y el catálogo quedan a 29 m; Nominatim, a 55 km.</p></div>
       <p class="frase">Siempre hay que medir qué tan lejos quedó.</p>
     </div>
   </div>
   <aside class="notes">
     Nominatim se consultó una sola vez (scripts/demo_nominatim.py): 15 cruces simulados, una consulta por
     segundo, con un nombre de cliente genérico. En clase se usan los resultados guardados en datos/publicos/Nominatim
-    (licencia ODbL). Si alguien tiene clave de Google, el §4.3 muestra la diferencia con un servicio de pago.
+    (licencia ODbL). En el §4.3, con la clave del curso, 5 esquinas cara a cara (6 consultas a Google), medidas en metros y en segundos.
   </aside>
 </section>
 
@@ -1011,15 +1014,15 @@
 
 
 
-<!-- ================================================================== 16 · AL CUADERNO §4–§5 (§4.3 en casa) -->
+<!-- ================================================================== 16 · AL CUADERNO §4–§5 -->
 <section class="separador" data-background-gradient="linear-gradient(135deg, #0f1e33 0%, #1c3557 100%)">
   <p class="numero">Ahora, al cuaderno</p>
   <h1>📓 Cuaderno §4 y §5 · Geocodificar y el semáforo</h1>
   <p class="que">Del catálogo local al semáforo completo, paso por paso.</p>
   <div class="ruta-nb">
-    <div><b>§4.1–§4.2</b>El catálogo local y la demo de Nominatim en el mapa</div>
+    <div><b>§4</b>El catálogo local, Nominatim en el mapa y Nominatim frente a Google con 5 esquinas</div>
     <div><b>§5</b>Los peldaños del semáforo en código, los 25 028 registros con su color y el mapa de Guayas</div>
-    <div><b>🏠 §4.3 y §6</b>En casa: Google con su propia clave y la caja negra del módulo 02</div>
+    <div><b>🏠 §6</b>En casa: la caja negra del módulo 02</div>
   </div>
   <span class="vuelta">Volvemos a la presentación en la lámina 17 · Cierre</span>
 </section>
@@ -1036,7 +1039,7 @@
     <div class="valor-card"><h4>6 · Próxima clase</h4><p>Estos datos limpios pasan a un <b>tablero</b> en Streamlit.</p></div>
   </div>
   <aside class="notes">
-    Para casa: la IA para direcciones (§3), Google con su clave (§4.3), la caja negra del módulo 02 (§6) y el taller
+    Para casa: la IA para direcciones (§3), la caja negra del módulo 02 (§6) y el taller
     (§7). Herramientas nuevas del agente: contar_calidad_coordenadas, estandarizar_direccion y geocodificar_direccion (ya
     son 11). En el módulo 07, los puntos verdes y amarillos se usan para buscar grupos reales, sin los grupos falsos
     del centroide.
@@ -1052,10 +1055,10 @@
     <tr class="solo"><td>2–3</td><td>Apertura y la clase de hoy</td><td>— solo presentación</td><td></td></tr>
     <tr><td>4–6</td><td>Las cinco preguntas, el diagnóstico y corregir con tablas</td><td class="nb">§0 y §1</td><td>§1 · El diagnóstico de su provincia</td></tr>
     <tr><td>8–9</td><td>Estandarizar direcciones y la similitud</td><td class="nb">§2</td><td>§2 · ¿Son la misma esquina?</td></tr>
-    <tr><td>11–12</td><td>Geocodificar: el catálogo y Nominatim</td><td class="nb">§4.1–§4.2</td><td>§4 · Su dirección con tres herramientas</td></tr>
+    <tr><td>11–12</td><td>Geocodificar: el catálogo, Nominatim y Google</td><td class="nb">§4</td><td>§4 · Su dirección con tres herramientas</td></tr>
     <tr><td>13–15</td><td>El semáforo de calidad</td><td class="nb">§5 y §8</td><td>§5 · El semáforo de su provincia</td></tr>
     <tr class="solo"><td>17</td><td>Cierre</td><td>— solo presentación</td><td></td></tr>
-    <tr><td>—</td><td>🏠 Direcciones con IA · Google con su clave · la caja negra del módulo 02</td><td>—</td><td>§3, §4.3 y §6</td></tr>
+    <tr><td>—</td><td>🏠 Direcciones con IA · la caja negra del módulo 02</td><td>—</td><td>§3 y §6</td></tr>
     <tr><td>—</td><td>🧩 Taller: ¿cuánto le creemos a los cajeros de Guayas?</td><td>—</td><td>§7 · Taller con revisión automática</td></tr>
   </table>
   <p class="intro" style="margin-top:0.4em"><b>✏️ Para practicar en casa</b> (opcional): cada ejercicio trae el paso a paso. En el <b>taller</b>,
@@ -1081,6 +1084,7 @@
     <tr><td>Estandarizar una dirección</td><td>Llevar las formas de escribirla a una sola forma comparable</td></tr>
     <tr><td>Palabras vacías</td><td>Palabras que no ayudan a ubicar una dirección ("de", "sector")</td></tr>
     <tr><td>Similitud del coseno</td><td>Cuánto se parecen dos textos según sus palabras: de 0 a 1</td></tr>
+    <tr><td>Embedding</td><td>Lista de números que un modelo de IA le da a un texto según su significado; se compara con el mismo coseno</td></tr>
     <tr><td>Geocodificar</td><td>Convertir una dirección en un punto del mapa</td></tr>
     <tr><td>Semáforo de calidad</td><td>Etiqueta que dice cómo se ganó un punto su lugar en el mapa</td></tr>
     <tr><td>Herencia</td><td>Usar el punto bueno del mismo cajero en otro mes, con la mediana</td></tr>

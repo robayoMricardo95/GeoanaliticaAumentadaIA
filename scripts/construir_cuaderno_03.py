@@ -93,16 +93,16 @@ punto?** Trabajamos con los cajeros de 2020.
 | --- | --- | --- | --- |
 | 0 | Preparar el entorno | Las librerías y los datos | — |
 | 1 | **Diagnosticar**: cómo llega la base y qué tiene mal | Las cinco preguntas de calidad, con evidencia | ✏️ El diagnóstico de su provincia |
-| 2 | **Estandarizar direcciones** con reglas | Una sola forma de escribir cada dirección y cuánto se parecen dos | ✏️ ¿Son la misma esquina? |
+| 2 | **Estandarizar direcciones** con reglas | Una sola forma de escribir cada dirección y cuánto se parecen dos; y con embeddings (§2.6) | ✏️ ¿Son la misma esquina? |
 | 3 | 🏠 **En casa:** estandarizar con IA (opcional) | Reglas frente a Claude, medido | ✏️ Reglas contra IA con su dirección |
-| 4 | **Geocodificar**: de dirección a punto | Catálogo local y Nominatim (Google, en casa) | ✏️ Su dirección con tres herramientas |
+| 4 | **Geocodificar**: de dirección a punto | Catálogo local, Nominatim y Google, medidos en metros | ✏️ Su dirección con tres herramientas |
 | 5 | **El semáforo**: cuánto le creemos a cada punto | Cada cajero con su color y su subcircuito | ✏️ El semáforo de su provincia |
 | 6 | 🏠 **En casa:** abrir la caja negra del módulo 02 | Cómo se pasaron los nombres a códigos y cómo se repararon las coordenadas | ✏️ La caja negra en su parroquia |
 | 7 | 🧩 **Taller**: ¿cuánto le creemos a los cajeros de Guayas? | Junta todo | 🧩 Con revisión automática |
 | 8 | Comprobación | Lo hecho a mano da lo mismo que `geoia` | — |
 
-**La clase dura 2 horas:** en clase vemos §0, §1, §2, §4.1–§4.2 y §5, y cerramos con la comprobación del §8. Las secciones marcadas con 🏠
-(§3, §4.3 y §6) y el taller (§7) son para casa. Nada de lo que se ve en clase depende de ellas: se
+**La clase dura 2 horas:** en clase vemos §0, §1, §2, §4 y §5, y cerramos con la comprobación del §8. Las secciones marcadas con 🏠
+(§3 y §6) y el taller (§7) son para casa. §2.6 y §4.3 usan claves (de Gemini y de Google): sin ellas, avisan y siguen. Nada de lo que se ve en clase depende de ellas: se
 pueden saltar sin que falle ninguna celda.
 
 ### Cómo leer este cuaderno
@@ -203,6 +203,12 @@ print("Listo: datos del curso encontrados.")   # si llegó aquí, todo está en 
 md("""
 ## 1. Diagnosticar: cómo llega la base y qué tiene mal
 
+**Adelanto:** al final de esta sección, todo el arreglo lo hace **una sola función del curso,
+`gt.cargar_cajeros()`**: lee el Excel y corrige los cinco problemas de una vez. Es la que **automatiza
+la limpieza**, y la usaremos desde el problema 3. **No la abrimos por dentro**: primero vemos, paso a
+paso y con poquitos registros, qué está mal y cómo se arregla cada cosa; en §1.3 decimos en palabras
+qué hace la función, tarea por tarea.
+
 ### 1.1 ① Cómo viene
 
 `Cajeros_2020.xlsx`, de la carpeta Data Points: un registro por cajero y por mes. Se lee **todo como
@@ -233,28 +239,65 @@ crudo.info()   # la ficha: cada columna, cuántos datos tiene y de qué tipo es
 # problema: hay que mirar los valores (abajo)
 """)
 md("""
-### 1.2 ② Qué está mal: los problemas que encontramos
+### 1.2 ② Qué está mal: las cinco preguntas y los problemas que encontramos
 
-Mirando la tabla y su ficha aparecen **cinco problemas**. Cada uno responde a una de las cinco
-preguntas de la presentación (entre paréntesis):
+Para revisar una base se hacen siempre **las mismas cinco preguntas** (lámina 4). Cada una se llama
+con una palabra, la **dimensión** de calidad:
 
-1. **Coordenadas escritas como texto sucio** (validez y completitud): con un espacio invisible
-   delante, con una coma al final o con el texto "NO DEFINIDO". Y algunas latitudes perdieron el punto
-   decimal: -2109168 en lugar de -2.109168.
-2. **La misma institución escrita de dos formas** (consistencia): CACEZCH y CACECH.
-3. **Ciudades que no son de la provincia que dice el registro** (consistencia): La Concordia aparece
-   en Santo Domingo de los Tsáchilas.
-4. **Nombres de cajero repetidos** (unicidad): la Cooperativa Tulcán les pone el mismo nombre a todos
-   sus cajeros.
-5. **El mes viene como texto** (validez): "2020-01-01 00:00:00".
+| Dimensión | La pregunta | Ejemplo con cajeros |
+|---|---|---|
+| **Completitud** | ¿Falta algo? | La latitud dice "NO DEFINIDO" |
+| **Validez** | ¿Tiene un formato posible? | La latitud dice "-2,17," (no es un número) |
+| **Unicidad** | ¿Hay repetidos? | El mismo cajero aparece dos veces |
+| **Consistencia** | ¿Se contradice con otro dato? | Dice Quito, pero provincia Guayas |
+| **Exactitud** | ¿Coincide con la realidad? | El número es válido, pero el punto cae en otra provincia |
 
-La quinta pregunta, la **exactitud** (¿el punto está donde debe?), se responde aparte con el semáforo
-de §5.
+**🔍 Primero, con una tabla de juguete de 6 cajeros**, uno con cada problema. Así se ve qué pregunta
+hace cada dimensión y cómo se responde con una línea de código:
+""")
+py("""
+# Una tabla inventada: el cajero A está bien y cada uno de los otros tiene UN problema
+juguete = pd.DataFrame({
+    "cajero":    ["A", "B", "C", "D", "D", "E"],                 # el nombre de cada cajero; D aparece dos veces
+    "provincia": ["PICHINCHA", "PICHINCHA", "GUAYAS", "GUAYAS", "GUAYAS", "PICHINCHA"],   # la provincia que dice el registro
+    "ciudad":    ["QUITO", "QUITO", "GUAYAQUIL", "GUAYAQUIL", "QUITO", "QUITO"],   # el 2.º D dice Quito… en Guayas
+    "latitud":   ["-0.19", "NO DEFINIDO", "-2,17,", "-2.17", "-2.17", "-2.17"],    # como texto; E: -2.17 es Guayaquil, no Quito
+})   # fin de la tabla
+latitud_numero = pd.to_numeric(juguete["latitud"], errors="coerce")   # la latitud como número; vacío si no se puede
+provincia_oficial = {"QUITO": "PICHINCHA", "GUAYAQUIL": "GUAYAS"}     # la "tabla oficial": de qué provincia es cada ciudad
+latitud_esperada = {"PICHINCHA": -0.2, "GUAYAS": -2.2}                # más o menos dónde queda cada provincia
+
+# Las cinco preguntas: cada una es una columna de True (tiene el problema) o False (no lo tiene)
+juguete["completitud"] = juguete["latitud"] == "NO DEFINIDO"                         # ¿falta la coordenada?
+juguete["validez"] = latitud_numero.isna() & ~juguete["completitud"]                  # ¿hay algo escrito, pero no es un número? (~ = no)
+juguete["unicidad"] = juguete.duplicated("cajero", keep=False)                       # ¿el cajero se repite?
+juguete["consistencia"] = juguete["ciudad"].map(provincia_oficial) != juguete["provincia"]   # ¿la ciudad es de otra provincia?
+juguete["exactitud"] = (latitud_numero - juguete["provincia"].map(latitud_esperada)).abs() > 0.5   # ¿el punto cae lejos de su provincia?
+juguete   # la tabla, con sus cinco columnas nuevas
+
+# A: todo False, está bien · B: completitud (no hay coordenada) · C: validez ("-2,17," no es número)
+# D: unicidad (sale dos veces); el 2.º D además dice Quito en Guayas: consistencia
+# E: exactitud. Su latitud es un número válido (-2.17), pero es la de Guayaquil y el cajero dice Pichincha.
+#    Ojo: E no tiene ningún otro problema; solo se descubre mirando DÓNDE cae el punto. En §5 se hace
+#    con el polígono de verdad, no con una latitud aproximada
+""")
+md("""
+**Con la base real** pasa lo mismo. Mirando la tabla y su ficha aparecen **cinco problemas**; cada
+uno es una de esas dimensiones:
+
+| Problema | Dimensión | Qué se ve |
+|---|---|---|
+| **1** · Coordenadas escritas como texto sucio | Completitud y validez | "NO DEFINIDO", un espacio invisible, una coma al final o el punto decimal perdido (-2109168) |
+| **2** · La misma institución escrita de dos formas | Consistencia | CACEZCH y CACECH |
+| **3** · Ciudades que no son de la provincia que dice el registro | Consistencia | La Concordia, en Santo Domingo de los Tsáchilas |
+| **4** · Nombres de cajero repetidos | Unicidad | La Cooperativa Tulcán, el mismo nombre en todos sus cajeros |
+| **5** · El mes viene como texto | Validez | "2020-01-01 00:00:00" |
+| — · El punto cae fuera de su provincia | Exactitud | Se responde con el semáforo (§5) |
 
 Vamos uno por uno: **🔍 primero con poquitos**, para ver qué pasa y cómo se arregla; **📦 después con
-todos**.
+todos**. Al final (§1.4), una sola tabla cuenta cuántos registros tienen cada problema.
 
-#### Problema 1 · Coordenadas escritas como texto sucio
+#### Problema 1 · Completitud y validez: coordenadas escritas como texto sucio
 
 **🔍 Primero, cuáles son.** Intentamos pasar cada latitud a número y miramos las que no se dejan:
 """)
@@ -274,7 +317,7 @@ no_numericas.value_counts().head(8)                     # cuántas veces sale ca
 # Son 92 + 12 con espacio invisible + 2 con coma = 106
 """)
 md("""
-**🔍 Cómo se arregla, con tres de ellas, paso a paso.** Cuatro pasos, **sin inventar nada**:
+**🔍 Cómo se arregla, con tres de ellas y una inventada, paso a paso.** Cuatro pasos, **sin inventar nada**:
 
 1. Quitar todo espacio, también el invisible.
 2. Quitar las comas del final, y si hay coma decimal ("-0,19"), cambiarla por punto.
@@ -282,22 +325,24 @@ md("""
 4. Ahora sí, pasar a número.
 """)
 py("""
-tres = pd.Series(["\\xa0-0.304209", "-1.797585,", "NO DEFINIDO"], dtype="string")   # tres latitudes reales, una de cada problema
+ejemplos = pd.Series(["\\xa0-0.304209", "-1.797585,", "NO DEFINIDO", "-1,797585"], dtype="string")   # tres reales, una de cada problema, y una inventada con coma decimal
 
-paso_1 = tres.str.replace(r"\\s", "", regex=True)          # 1 · \\s = cualquier espacio (el normal, el invisible, el tabulador) → nada
+paso_1 = ejemplos.str.replace(r"\\s", "", regex=True)      # 1 · \\s = cualquier espacio (el normal, el invisible, el tabulador) → nada
 paso_2 = paso_1.str.rstrip(",")                            # 2 · rstrip = recortar por la derecha: fuera las comas del final
 paso_2 = paso_2.str.replace(",", ".")                      #     y una coma decimal que quede ("-0,19") → punto ("-0.19")
 paso_3 = paso_2.mask(paso_2.str.upper() == "NODEFINIDO")   # 3 · mask = "donde se cumple, dejar vacío": NODEFINIDO → vacío
 paso_4 = pd.to_numeric(paso_3, errors="coerce")            # 4 · a número; lo que todavía no sea número queda vacío
 
 # Una tabla para ver cómo cambia cada una: una columna por paso
-pd.DataFrame({"como viene": tres, "1 · sin espacios": paso_1, "2 · sin comas": paso_2,
+pd.DataFrame({"como viene": ejemplos, "1 · sin espacios": paso_1, "2 · sin comas": paso_2,
               "3 · sin NO DEFINIDO": paso_3, "4 · número": paso_4})   # …y la tabla se muestra
 
 # Fila 0 → el espacio invisible se va en el paso 1, y en el paso 4 ya es el número -0.304209
 # Fila 1 → la coma del final se va en el paso 2
 # Fila 2 → "NO DEFINIDO" pierde su espacio en el paso 1 ("NODEFINIDO") y en el paso 3 queda vacío
 #          (<NA>): no se inventa una coordenada; se deja vacía y se sabe que falta
+# Fila 3 → la coma decimal (así escriben los números Excel en español) pasa a punto en el paso 2.
+#          En esta base no hay ninguna, pero la función queda lista por si llega otro archivo
 """)
 md("""
 **📦 Después, con todas:** los mismos cuatro pasos en una función, para usarla con la latitud y con
@@ -324,7 +369,7 @@ print("Y hay latitudes 'enormes' (perdieron el punto decimal):", (leida.abs() > 
 # prueba cada versión y se queda con la que cae en su provincia.
 """)
 md("""
-#### Problema 2 · La misma institución, escrita de dos formas
+#### Problema 2 · Consistencia: la misma institución, escrita de dos formas
 
 Si una institución aparece con dos nombres, al contar cajeros por institución sale partida en dos.
 
@@ -362,7 +407,7 @@ print("Registros de CACECH ahora:", (unificadas == "CACECH").sum())   # == da Tr
 # archivo: quita tildes y espacios de más (BANCO DEL PACÍFICO → BANCO DEL PACIFICO) y cambia BCO por BANCO
 """)
 md("""
-#### Problema 3 · Ciudades que no son de la provincia que dice el registro
+#### Problema 3 · Consistencia: ciudades que no son de la provincia que dice el registro
 
 **Para qué importa.** En §5, el semáforo pregunta *"¿el punto cae dentro de **su** provincia?"*. Si la
 provincia del registro está mal, un punto bien ubicado saldría rojo. Y al contar cajeros por
@@ -397,11 +442,13 @@ hace esa misma búsqueda para cada una: busca la ciudad entre los cantones y las
 provincia**; si no la encuentra, la busca en todo el país; si es un cantón de **otra** provincia,
 corrige la provincia por código y lo anota.
 
-Cargamos la base ya ordenada por la función del curso (arregla los cinco problemas; la vemos completa
-en §1.3) y miramos las combinaciones que no cuadraron:
+**Aquí entra `gt.cargar_cajeros()`, la función que automatiza toda la limpieza** (el adelanto del
+inicio): lee el Excel y arregla los cinco problemas de una vez, incluido este. La usamos sin abrirla
+por dentro: en §1.3 decimos qué hace, tarea por tarea. Con la base ya ordenada, miramos las
+combinaciones que no cuadraron:
 """)
 py("""
-cajeros = gt.cargar_cajeros(validados=False)        # la base ordenada por la función del curso, todavía sin semáforo
+cajeros = gt.cargar_cajeros(validados=False)        # la función que automatiza la limpieza; validados=False: todavía sin semáforo (§5)
 print(cajeros["consistencia"].value_counts())       # cuántos registros quedaron en cada caso
 gt.revisar_provincia_ciudad(cajeros).head(8)       # las combinaciones que no cuadraron, de la más repetida a la menos
 
@@ -416,7 +463,7 @@ gt.revisar_provincia_ciudad(cajeros).head(8)       # las combinaciones que no cu
 # codigo_provincia → la provincia que se usa desde ahora · registros → cuántos tienen esa combinación
 """)
 md("""
-#### Problema 4 · Nombres de cajero repetidos
+#### Problema 4 · Unicidad: nombres de cajero repetidos
 
 **🔍 Primero, un caso:** los cajeros que se llaman igual en enero.
 """)
@@ -454,7 +501,7 @@ meses_por_cajero.rename("cajeros").rename_axis("meses en la base").to_frame()   
 # es un error: es un registro por mes, y en §5 sirve para tomar su punto de otro mes si este vino mal
 """)
 md("""
-#### Problema 5 · El mes viene como texto
+#### Problema 5 · Validez: el mes viene como texto
 
 **🔍 Cómo viene y cómo queda:**
 """)
@@ -511,10 +558,15 @@ py("""
 diagnostico = gt.diagnosticar_calidad(cajeros)     # solo cuenta: no cambia nada en la base
 diagnostico   # la tabla, para verla
 
-# Una fila por pregunta de la presentación. registros → cuántos tienen ese problema
-# porcentaje → sobre el total de registros. Unicidad sale alta, pero no es error: son cajeros
-# distintos con el mismo nombre en el mismo mes; con la clave institución + número no se repiten
-# (§1.2). Exactitud (punto fuera de su provincia) es la que daña el mapa: la resuelve el semáforo (§5).
+# Una fila por dimensión (las cinco preguntas de §1.2). registros → cuántos tienen ese problema ·
+# porcentaje → sobre los 25 028 · ejemplo → uno de esos registros, para mirarlo. Fila por fila:
+# completitud  (92)    → problema 1: las coordenadas "NO DEFINIDO"
+# validez      (148)   → problema 1: coordenadas que no se pudieron leer o que perdieron el punto decimal
+# unicidad     (1 534) → problema 4: mismo nombre e institución en el mismo mes. No es error: son cajeros
+#                        distintos; con la clave institución + número no se repite ninguno
+# consistencia (126)   → problema 3: 58 con la provincia corregida + 68 ciudades sin cruzar
+# exactitud    (604)   → el punto cae fuera de su provincia: es la que daña el mapa; la resuelve el semáforo (§5)
+# Los problemas 2 (institución) y 5 (mes) no salen aquí: la función ya los dejó corregidos.
 """)
 ver_funcion("gt.diagnosticar_calidad")
 manos_a_la_obra("el diagnóstico de su provincia", """
@@ -734,6 +786,136 @@ gt.estandarizar_direcciones(zona)[["direccion_limpia", "par_mas_parecido", "simi
                                     "decision"]].sort_values("similitud", ascending=False).head(10)   # …del más parecido al menos; los 10 primeros
 """)
 
+md("""
+### 2.6 Más allá de contar palabras: los embeddings (con clave)
+
+**El límite del coseno de §2.3:** cuenta **palabras iguales**. Para él, "AV" y "AVENIDA", "10" y "DIEZ"
+o "NNUU" y "NACIONES UNIDAS" son palabras distintas, aunque digan lo mismo.
+
+**Un embedding** es una lista de números que un modelo de IA le asigna a un texto para representar su
+**significado**. El modelo aprendió de millones de textos, así que dos textos que dicen lo mismo con
+otras palabras reciben números parecidos. Después se comparan **con el mismo coseno** de §2.3: lo
+único que cambia es de dónde salen los números.
+
+**🔍 Primero, a mano, con embeddings de juguete de solo 2 números** (inventados por nosotros; un
+modelo real da miles):
+""")
+py("""
+# Tres palabras, cada una con 2 números inventados: el 1.º = "cuánto habla de una vía", el 2.º = "de un parque"
+avenida = np.array([0.90, 0.20])                     # habla mucho de una vía y casi nada de un parque
+av = np.array([0.85, 0.25])                          # casi los mismos números que avenida: significa lo mismo
+parque = np.array([0.10, 0.95])                      # números muy distintos: habla de otra cosa
+
+def coseno(a, b):
+    \"\"\"La similitud del coseno de §2.3, escrita a mano: 1 = apuntan igual, 0 = nada en común.\"\"\"
+    return a @ b / (np.linalg.norm(a) * np.linalg.norm(b))   # @ = multiplicar y sumar; norm = el largo de la flecha
+
+print("avenida vs av:    ", round(coseno(avenida, av), 2))       # casi 1: significan lo mismo
+print("avenida vs parque:", round(coseno(avenida, parque), 2))   # bajo: significan cosas distintas
+
+# Contando palabras (§2.3), "AVENIDA" y "AV" darían 0: son palabras distintas. Con embeddings, casi 1
+""")
+md("""
+**🔍 El mismo problema, con el método de §2.3:** dos formas de escribir la misma esquina.
+""")
+py("""
+a = "Avenida Diez de Agosto esquina Colon"       # la misma esquina…
+b = "Av. 10 de Agosto y Colón"                   # …escrita de otra forma
+print(palabras_clase(a), palabras_clase(b))      # las palabras útiles de cada una (§2.2)
+conteos = CountVectorizer(tokenizer=str.split, lowercase=False).fit_transform(   # contar palabras (§2.3)…
+    [" ".join(palabras_clase(a)), " ".join(palabras_clase(b))])                  # …de las dos direcciones
+print("Similitud contando palabras:", round(cosine_similarity(conteos)[0, 1], 2))   # el coseno entre las dos
+
+# AVENIDA, AV, ESQUINA, DE e Y ya se fueron como palabras vacías (§2.2). Quedan DIEZ, AGOSTO, COLON
+# frente a 10, AGOSTO, COLON: comparten 2 de 3 → 0,67. Es la misma esquina, pero "DIEZ" y "10" no
+# suman, porque se escriben distinto
+""")
+md("""
+**Con un modelo de verdad: la API de Gemini.** Usamos el modelo de embeddings de Google
+(`gemini-embedding-001`). Tres pasos:
+
+1. **La clave.** Se saca gratis en [aistudio.google.com/apikey](https://aistudio.google.com/apikey)
+   con una cuenta de Google y se pega en el archivo `.env` así: `GEMINI_API_KEY=su-clave`. **Nunca en
+   el código** ni en el cuaderno: quien vea el cuaderno vería la clave.
+2. **El pedido.** Se manda el texto a la API por internet (con `requests`, la librería para hablar con
+   páginas web) y la API devuelve la lista de números.
+3. **La comparación.** El coseno entre las dos listas.
+
+Sin clave, las celdas avisan y siguen.
+
+**🔍 Primero, una sola dirección:** qué se manda y qué vuelve.
+""")
+py("""
+import os                                        # leer variables del sistema, como la clave
+import requests                                  # hablar con una API por internet
+from dotenv import load_dotenv                   # leer el archivo .env
+
+load_dotenv(geoia.RAIZ / ".env")                 # 1 · cargar las claves del .env del curso
+clave_gemini = os.getenv("GEMINI_API_KEY")       #     la clave de Gemini; None si no está
+print("¿Hay clave de Gemini?", clave_gemini is not None)   # nunca imprima la clave misma
+
+# La dirección de la API: el modelo de embeddings y la acción "embedContent" (dar el embedding de un texto)
+URL_EMBEDDING = "https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:embedContent"
+
+if clave_gemini:                                 # solo con clave:
+    respuesta = requests.post(                   # 2 · el pedido (POST = mandar datos)…
+        URL_EMBEDDING,                           # …a esta dirección…
+        headers={"x-goog-api-key": clave_gemini},             # …la clave va en el encabezado, no en la dirección…
+        json={"content": {"parts": [{"text": "Av. 10 de Agosto y Colón"}]},   # …el texto…
+              "taskType": "SEMANTIC_SIMILARITY"},             # …y para qué lo queremos: comparar significados
+        timeout=30)                              # esperar hasta 30 segundos
+    respuesta.raise_for_status()                 # si la API respondió con error (clave mala, sin cupo), se detiene aquí
+    numeros = respuesta.json()["embedding"]["values"]   # la respuesta viene en JSON: la lista está en embedding → values
+    print(len(numeros), "números. Los 5 primeros:", np.round(numeros[:5], 3))   # cuántos son y los 5 primeros, con 3 decimales
+else:   # sin clave: avisa y sigue
+    print("ℹ️ Sin GEMINI_API_KEY en .env: se salta. Sáquela gratis en aistudio.google.com/apikey.")
+
+# Vuelve una lista de 3 072 números: el "significado" de la dirección. Uno por uno no dicen nada;
+# sirven para comparar con los de otra dirección
+""")
+md("""
+**📦 Después, cuatro pares: ¿los embeddings superan a contar palabras?** Dos pares son **la misma
+esquina** escrita distinto; dos son **lugares distintos**. Un buen método da **alto** a los primeros y
+**bajo** a los segundos.
+""")
+py("""
+pares = [                                                       # (dirección 1, dirección 2, ¿es el mismo lugar?)
+    ("Av. 10 de Agosto y Colón", "Avenida Diez de Agosto esquina Colon", "mismo lugar"),   # DIEZ = 10
+    ("Amazonas y Naciones Unidas", "AMAZONAS N36 Y NNUU", "mismo lugar"),                  # NNUU = NACIONES UNIDAS
+    ("Av. Amazonas y Naciones Unidas", "Av. Amazonas y Colón", "distinto"),   # comparten la calle, no la esquina
+    ("Av. Shyris y Portugal", "Calle García Moreno y Sucre", "distinto"),     # nada en común
+]   # fin de la lista
+
+def embedding(texto):
+    \"\"\"Pide a la API de Gemini el embedding de un texto (lo mismo de la celda de arriba).\"\"\"
+    respuesta = requests.post(URL_EMBEDDING, headers={"x-goog-api-key": clave_gemini},   # el mismo pedido de arriba…
+                              json={"content": {"parts": [{"text": texto}]}, "taskType": "SEMANTIC_SIMILARITY"},   # …con este texto
+                              timeout=30)   # hasta 30 segundos
+    respuesta.raise_for_status()                                # error de la API → se detiene
+    return np.array(respuesta.json()["embedding"]["values"])     # la lista de números, como arreglo de numpy
+
+filas = []                                                      # aquí, una fila por par
+for uno, otro, verdad in pares:                                 # cada par: las dos direcciones y la respuesta correcta
+    conteos = CountVectorizer(tokenizer=str.split, lowercase=False).fit_transform(
+        [" ".join(palabras_clase(uno)), " ".join(palabras_clase(otro))])   # §2.3: contar palabras útiles
+    fila = {"dirección 1": uno, "dirección 2": otro, "en verdad": verdad,   # la fila de la tabla…
+            "contando palabras": round(cosine_similarity(conteos)[0, 1], 2)}   # el coseno de §2.3
+    if clave_gemini:                                            # con clave, el coseno entre los dos embeddings
+        fila["con embeddings"] = round(coseno(embedding(uno), embedding(otro)), 2)   # 2 pedidos a la API por par
+    filas.append(fila)                                          # guardar la fila
+if not clave_gemini:                                            # sin clave, avisar
+    print("ℹ️ Sin GEMINI_API_KEY: solo la columna 'contando palabras'.")
+pd.DataFrame(filas)                                             # la tabla: un par por fila
+
+# Cómo leerla: en cada columna, ¿los "mismo lugar" quedan claramente ARRIBA de los "distinto"?
+# - contando palabras: NO. El par 2 (la misma esquina) saca 0,33 y el par 3 (dos esquinas distintas
+#   de la Amazonas) saca 0,41: con este método ningún límite los separa, porque NNUU ≠ NACIONES UNIDAS
+# - con embeddings: el modelo sabe que NNUU es NACIONES UNIDAS y DIEZ es 10, así que los pares del
+#   mismo lugar deberían quedar arriba. Mire si de verdad quedan por encima de los "distinto". Ojo: con
+#   embeddings TODO sale más alto (dos direcciones de Quito ya se parecen en algo), así que la escala de
+#   §2.4 (0,50 = aprueba) no sirve: hay que fijar un límite propio, mirando ejemplos como estos
+""")
+
 # ============================================================== §3
 md("""
 ## 3. 🏠 En casa: estandarizar direcciones con IA (opcional)
@@ -839,7 +1021,8 @@ md("""
 ## 4. Geocodificar: de dirección a punto
 
 Con la dirección limpia, el paso siguiente es ponerla en el mapa. En clase, dos herramientas: el
-catálogo local (la más controlada) y Nominatim. La tercera, Google, queda para casa (§4.3).
+catálogo local (la más controlada), Nominatim (gratis) y Google (de pago), cara a cara con cinco
+esquinas (§4.3).
 
 ### 4.1 El catálogo local: los cajeros de calidad alta
 
@@ -905,53 +1088,122 @@ encontrados.explore(m=mapa, color="#d73027", marker_kwds={"radius": 5},  # capa 
                     tooltip=["direccion", "distancia_al_real_m"], name="Nominatim")   # al pasar el ratón: lo que encontró y a cuántos metros
 """)
 md("""
-### 4.3 🏠 En casa: Google, con su propia clave (opcional)
+### 4.3 Nominatim y Google, cara a cara: cinco esquinas
 
-Para ver el beneficio de un servicio pagado: los **mismos 15 cruces**, ahora con la API de
-geocodificación de Google. Necesita una clave propia en el archivo `.env`, en la variable
-`GOOGLE_MAPS_API_KEY`. Google da **10 000 consultas gratis al mes**, y esta celda usa 15. Sin clave,
-la celda se salta con un aviso. Los resultados solo se muestran; no se guardan, como piden los
-términos de Google.
+¿Vale la pena pagar? Se prueba con **5 esquinas de Quito cuya ubicación real conocemos** (los cruces
+de §3.1, tomados de OpenStreetMap), se le pregunta a cada geocodificador y se mide **en metros**
+cuánto se equivocó.
 
-**Cómo lo hacemos:**
+**La clave de Google.** Se crea en [console.cloud.google.com](https://console.cloud.google.com)
+(proyecto → activar *Geocoding API* → *Credenciales* → *Crear clave*; pide una tarjeta) y se pega en el
+archivo `.env` así: `GOOGLE_MAPS_API_KEY=su-clave`. **Nunca en el código.** Google da miles de
+consultas gratis al mes; esta sección usa 6. Sin clave, las celdas avisan y siguen. Google pide no
+guardar sus resultados: aquí solo se muestran.
 
-1. **Leemos la clave** del archivo `.env`. Si no hay, avisamos y seguimos.
-2. **Preguntamos a Google** por cada uno de los 15 cruces, prefiriendo resultados del Ecuador.
-3. **Medimos en metros** cuánto quedó cada respuesta del cruce real.
-4. **Comparamos** la mediana de Google con la de Nominatim (solo la calle).
+**🔍 Primero, una sola esquina, paso a paso:**
 """)
-oculto("Google con su clave: 15 cruces y su distancia al real", """
-import os   # leer variables del sistema, como la clave
+py("""
+import os                                            # leer variables del sistema, como la clave
+from dotenv import load_dotenv                       # leer el archivo .env
+from geopy.distance import distance                  # la distancia entre dos puntos (latitud, longitud), en metros
+from geopy.geocoders import GoogleV3, Nominatim      # los geocodificadores de Google y de OpenStreetMap
 
-from dotenv import load_dotenv   # leer el archivo .env, donde se guardan las claves (nunca en el código)
+load_dotenv(geoia.RAIZ / ".env")                     # cargar las claves del .env del curso
+clave_google = os.getenv("GOOGLE_MAPS_API_KEY")      # la clave de Google; None si no está
+print("¿Hay clave de Google?", clave_google is not None)   # nunca imprima la clave misma
 
-# ── 1. La clave, del archivo .env ──
-load_dotenv(geoia.RAIZ / ".env")   # carga las claves del .env del curso
-clave_google = os.getenv("GOOGLE_MAPS_API_KEY")   # la clave de Google; None si no está
-if not clave_google:   # sin clave…
-    print("ℹ️ Sin GOOGLE_MAPS_API_KEY en .env: se salta Google. Todo lo demás funciona igual.")   # …avisa y no hace nada más
-else:   # con clave:
-    from geopy.geocoders import GoogleV3   # el geocodificador de Google
+cinco = gt.muestra_direcciones(30).loc[[9, 10, 13, 14, 5]]   # 5 esquinas conocidas de Quito, con su punto real
+una = cinco.iloc[0]                                  # 🔍 la primera: Amazonas e Isaac Albéniz
+real = (una["punto_real"].y, una["punto_real"].x)    # su punto real como (latitud, longitud): así lo pide geopy
+print("Buscamos:", una["consulta"])
 
-    # ── 2 y 3. Cada cruce a Google, y su distancia al real en metros ──
-    google = GoogleV3(api_key=clave_google, timeout=10)   # el geocodificador de Google, con su clave
-    cruces = gt.muestra_direcciones(30).head(15)          # los mismos 15 cruces de Nominatim
-    filas = []   # aquí se guarda una fila por cruce
-    for consulta, real in zip(cruces["consulta"], cruces["punto_real"]):   # cada cruce y su punto real
-        lugar = google.geocode(consulta, region="ec")    # region="ec": preferir resultados del Ecuador
-        if lugar is None:                                # Google no encontró nada
-            filas.append({"consulta": consulta, "distancia_al_real_m": None})   # sin resultado: sin distancia…
-            continue   # …y pasa al siguiente cruce
-        # el punto real y el de Google, juntos y en metros, para medir la distancia entre los dos
-        par = gpd.GeoSeries([real, shapely.Point(lugar.longitude, lugar.latitude)], crs=4326).to_crs(32717)   # los dos puntos en una capa, pasada a metros
-        filas.append({"consulta": consulta, "distancia_al_real_m": round(par.iloc[0].distance(par.iloc[1]))})   # la distancia entre los dos, en metros
-    # ── 4. Google frente a Nominatim ──
-    resultado_google = pd.DataFrame(filas)   # de lista de filas a tabla
-    mediana_nominatim = encontrados["distancia_al_real_m"].median()   # la mediana: el valor del medio
-    print(f"Google encontró {resultado_google['distancia_al_real_m'].notna().sum()} de 15 cruces · "   # cuántos encontró (los que tienen distancia)…
-          f"mediana {resultado_google['distancia_al_real_m'].median():.0f} m "   # …la distancia del medio…
-          f"(Nominatim, solo la calle: {mediana_nominatim:.0f} m)")   # …y la de Nominatim, para comparar
-    display(resultado_google)   # la tabla: cada cruce y su distancia
+# ── Nominatim (gratis, sin clave): primero la esquina ──
+nominatim_vivo = Nominatim(user_agent="curso-geoanalitica", timeout=10)   # nombre de cliente genérico; espera hasta 10 s
+lugar = nominatim_vivo.geocode(una["consulta"], country_codes="ec")       # buscar la esquina, solo en Ecuador
+print("Nominatim, la esquina:", lugar)               # None = no la encontró
+time.sleep(1)                                        # Nominatim pide máximo una consulta por segundo
+lugar = nominatim_vivo.geocode(una["consulta_calle"], country_codes="ec")   # entonces, solo la primera calle
+print("Nominatim, solo la calle:", lugar.address)    # lo que encontró
+print("   → a", round(distance(real, (lugar.latitude, lugar.longitude)).m), "m de la esquina real")   # .m = en metros
+
+# ── Google (de pago, con clave): la esquina ──
+if clave_google:                                     # solo con clave:
+    google = GoogleV3(api_key=clave_google, timeout=10)        # el geocodificador de Google, con la clave
+    lugar = google.geocode(una["consulta"], region="ec")       # buscar la esquina, prefiriendo Ecuador
+    print("Google:", lugar.address)                  # lo que encontró
+    print("   → a", round(distance(real, (lugar.latitude, lugar.longitude)).m), "m de la esquina real")
+else:                                                # sin clave: avisa y sigue
+    print("ℹ️ Sin GOOGLE_MAPS_API_KEY en .env: se salta Google.")
+
+# Nominatim no entiende "calle X y calle Y" (devuelve None) y, con solo la calle, da un punto
+# cualquiera de la Amazonas, que cruza medio Quito: en las pruebas, de 900 m a más de 4 km, según el
+# día. Google entiende la esquina: a unos 2 m
+""")
+md("""
+**📦 Después, las cinco, con el tiempo de cada uno.** Lo mismo, en un `for`: para cada esquina,
+Nominatim (la esquina y, si no la encuentra, solo la calle) y Google, con los metros al punto real y
+los segundos que tardó.
+""")
+py("""
+import folium                                        # para el selector de capas del mapa
+
+filas = []                                           # aquí, una fila por esquina
+for _, esquina in cinco.iterrows():                  # cada esquina (iterrows: fila por fila; _ = el índice, no se usa)
+    real = (esquina["punto_real"].y, esquina["punto_real"].x)   # (latitud, longitud) del punto real
+    fila = {"esquina": esquina["consulta"].replace(", Quito, Ecuador", "")}   # el nombre corto, para la tabla
+
+    # ── Nominatim: la esquina; si no la encuentra, solo la calle ──
+    inicio = time.perf_counter()                     # arrancar el cronómetro
+    lugar = nominatim_vivo.geocode(esquina["consulta"], country_codes="ec")   # buscar la esquina
+    fila["nominatim_buscó"] = "la esquina"           # por ahora, encontró la esquina…
+    if lugar is None:                                # no entendió la esquina:
+        time.sleep(1)                                #   1 consulta por segundo
+        lugar = nominatim_vivo.geocode(esquina["consulta_calle"], country_codes="ec")   #   solo la calle
+        fila["nominatim_buscó"] = "solo la calle"     #   …y queda anotado
+    fila["nominatim_s"] = round(time.perf_counter() - inicio, 1)   # segundos que tardó (incluye la espera)
+    fila["nominatim_m"] = round(distance(real, (lugar.latitude, lugar.longitude)).m)   # metros al punto real
+    fila["punto_nominatim"] = shapely.Point(lugar.longitude, lugar.latitude)   # su punto, para el mapa
+    time.sleep(1)                                    # antes de la siguiente consulta a Nominatim
+
+    # ── Google: la esquina, solo con clave ──
+    if clave_google:
+        inicio = time.perf_counter()                 # cronómetro
+        lugar = google.geocode(esquina["consulta"], region="ec")   # la esquina completa: Google sí la entiende
+        fila["google_s"] = round(time.perf_counter() - inicio, 1)  # segundos
+        fila["google_m"] = round(distance(real, (lugar.latitude, lugar.longitude)).m)   # metros al punto real
+        fila["punto_google"] = shapely.Point(lugar.longitude, lugar.latitude)   # su punto, para el mapa
+    filas.append(fila)                               # guardar la fila de esta esquina
+
+cara_a_cara = pd.DataFrame(filas)                    # de lista de filas a tabla
+columnas = [c for c in cara_a_cara.columns if not c.startswith("punto")]   # la tabla, sin los puntos
+display(cara_a_cara[columnas])                       # mostrar la tabla
+print("Mediana Nominatim:", cara_a_cara["nominatim_m"].median(), "m")   # el valor del medio de las cinco
+if clave_google:                                     # y la de Google, si hay clave
+    print("Mediana Google:   ", cara_a_cara["google_m"].median(), "m")
+
+# Cómo leerla: nominatim_buscó → si entendió la esquina o tuvo que buscar solo la calle ·
+# nominatim_m y google_m → metros entre su respuesta y la esquina real · _s → segundos que tardó.
+# En las pruebas del 9 y 10 de diciembre de 2026, Nominatim no entendió ninguna esquina y, con solo la
+# calle, quedó de unos 200 m a 6 km (el punto cambia de un día a otro: es uno cualquiera de la calle);
+# Google, de 2 a 11 m, en menos de un segundo cada una. Nominatim tarda unos 2 s: espera 1 s entre consultas.
+# Por eso se paga: para direcciones escritas como esquinas, Google acierta y Nominatim no
+""")
+md("En el mapa: verde = la esquina real, rojo = Nominatim, azul = Google. Use el selector para prender y apagar.")
+py("""
+reales = gpd.GeoDataFrame(cara_a_cara[["esquina"]], geometry=list(cinco["punto_real"]), crs=4326)   # capa 1: las esquinas reales
+mapa = reales.explore(color="#1a9850", marker_kwds={"radius": 9}, tooltip=["esquina"],
+                      name="Esquina real", tiles="OpenStreetMap")    # verde, grande, para que se vea debajo
+gpd.GeoDataFrame(cara_a_cara[["esquina", "nominatim_m"]], geometry=list(cara_a_cara["punto_nominatim"]),
+                 crs=4326).explore(m=mapa, color="#d73027", marker_kwds={"radius": 6},
+                                   tooltip=["esquina", "nominatim_m"], name="Nominatim")   # capa 2: rojo
+if clave_google:                                     # capa 3, solo con clave: azul
+    gpd.GeoDataFrame(cara_a_cara[["esquina", "google_m"]], geometry=list(cara_a_cara["punto_google"]),
+                     crs=4326).explore(m=mapa, color="#2c5d8a", marker_kwds={"radius": 4},
+                                       tooltip=["esquina", "google_m"], name="Google")
+folium.LayerControl(collapsed=False).add_to(mapa)    # el selector de capas, abierto
+mapa
+
+# Los puntos azules quedan encima de los verdes (a pocos metros); los rojos, a lo largo de cada calle
 """)
 manos_a_la_obra("geocodifique su dirección con tres herramientas", """
 **Objetivo:** escribir una dirección que usted conozca y ver dónde la ubica cada herramienta: el
