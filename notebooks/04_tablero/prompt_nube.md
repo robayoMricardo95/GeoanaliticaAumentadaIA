@@ -1,18 +1,23 @@
-# El prompt para subir el tablero a la nube (Google Cloud Run)
+# El prompt para subir el tablero a la nube (Azure Container Apps)
 
 En clase **no se sube en vivo**: se muestra el tablero ya publicado. Este es el pedido para hacerlo
 usted después, con **Claude Code** abierto en la carpeta del curso.
 
+**Azure Container Apps** es el servicio de Microsoft que enciende el tablero cuando alguien lo abre y
+lo apaga (a cero) cuando nadie lo usa. Trae una capa gratuita mensual que un tablero de clase casi
+nunca supera.
+
 ## Lo que hay que tener antes (5 minutos)
 
-1. Una **cuenta de Google** y un proyecto en <https://console.cloud.google.com> con la facturación
-   activada (Cloud Run tiene una capa gratuita mensual; un tablero de clase casi nunca la supera).
-2. La **CLI de Google Cloud** instalada (`gcloud`): <https://cloud.google.com/sdk/docs/install>.
-3. Iniciar sesión **una vez** en la terminal (abre el navegador para elegir la cuenta):
+1. Una **cuenta de Azure** con una suscripción activa (<https://portal.azure.com>).
+2. La **CLI de Azure** instalada (`az`): <https://learn.microsoft.com/cli/azure/install-azure-cli>.
+3. Iniciar sesión **una vez** en la terminal (abre el navegador para elegir la cuenta) y elegir la
+   suscripción:
 
 ```
-gcloud auth login
-gcloud config set project SU-PROYECTO
+az login
+az account set --subscription "SU-SUSCRIPCION"
+az extension add --name containerapp --upgrade
 ```
 
 ## Qué se sube y qué NO
@@ -20,10 +25,15 @@ gcloud config set project SU-PROYECTO
 | Se sube | No se sube |
 |---|---|
 | La página (`paso_6_tablero_ia.py`) y el paquete `geoia` | La base de datos `datos/generados/*.sqlite` |
-| Las capas públicas que usa (límites, OSM, incidentes simulados) | El archivo `.env` con las claves |
+| Las capas públicas que usa (límites del INEC, OSM, población) | El archivo `.env` con las claves |
 | `requirements.txt` | `datos/publicos/Data Points/` (no es público) |
 
-La clave de Claude va como **secreto** de Google Cloud (Secret Manager), nunca dentro de la imagen.
+**Ojo con los incidentes:** el tablero los lee de `datos/generados/incidentes_reparados_v1.gpkg`, que
+sale de `Data Points/Delitos ECU.xlsx` (no es público, aunque esté modificado con un factor de
+simulación). El prompt obliga a Claude Code a **preguntarle** antes de incluir ese archivo. Si la
+dirección va a ser pública, la respuesta prudente es no.
+
+La clave de Claude va como **secreto** del servicio (o en **Key Vault**), nunca dentro de la imagen.
 En la nube, la bitácora empieza vacía en cada arranque: es una demostración, no el registro oficial.
 
 ---
@@ -33,27 +43,32 @@ En la nube, la bitácora empieza vacía en cada arranque: es una demostración, 
 > **Rol.** Actúa como ingeniero de despliegue que explica cada paso a alguien que nunca usó la nube.
 >
 > **Contexto.** En esta carpeta está el curso «Geoanalítica aumentada con IA». Quiero publicar
-> `notebooks/04_tablero/paso_6_tablero_ia.py` (Streamlit) en **Google Cloud Run**. Ya ejecuté
-> `gcloud auth login` y elegí mi proyecto. La página usa el paquete `geoia` y las capas de
+> `notebooks/04_tablero/paso_6_tablero_ia.py` (Streamlit) en **Azure Container Apps**. Ya ejecuté
+> `az login` y elegí mi suscripción. La página usa el paquete `geoia` y las capas de
 > `datos/publicos/` (OSM, límites del INEC, población) y lee la clave de Claude desde variables de
 > entorno (`ANTHROPIC_API_KEY`, `MODELO_ESPECIALISTA`).
 >
-> **Objetivo.** Una dirección web pública donde el tablero se abra en menos de 30 segundos.
+> **Objetivo.** Una dirección web donde el tablero se abra en menos de 30 segundos.
 >
 > **Requisitos.**
 > 1. Crea una carpeta `despliegue/` con un `Dockerfile` (Python 3.12, `streamlit run … --server.port
->    $PORT --server.address 0.0.0.0`) y un `.dockerignore`.
+>    8501 --server.address 0.0.0.0`) y un `.dockerignore`.
 > 2. Copia en la imagen solo lo necesario: la página, `geoia/`, `requirements.txt` y las capas que la
 >    página usa. Nada de cuadernos, presentaciones ni `admin/`.
-> 3. Guarda la clave de Claude en **Secret Manager** y conéctala a Cloud Run como variable de entorno.
-> 4. Despliega con `gcloud run deploy` en la región `us-east1`, con 2 GB de memoria y acceso público.
-> 5. Al final, dame la dirección web y el comando para borrar el servicio cuando ya no lo use.
+> 3. Crea un grupo de recursos `rg-geoanalitica` en `eastus2` y despliega con
+>    `az containerapp up --source despliegue/ --ingress external --target-port 8501`, con 1 vCPU,
+>    2 GB de memoria y de 0 a 1 réplicas.
+> 4. Guarda la clave de Claude como **secreto** de la Container App
+>    (`az containerapp secret set`) y conéctala como variable de entorno con `secretref:`.
+> 5. Al final, dame la dirección web y el comando para borrar todo cuando ya no lo use.
 >
 > **Restricciones.**
 > - **No subas ninguna base de datos** (`*.sqlite`), ni `.env`, ni `datos/publicos/Data Points/`, ni
 >   `.streamlit/secrets.toml`. Revisa el `.dockerignore` antes de construir.
-> - No escribas la clave en ningún archivo.
-> - Pídeme confirmación antes de cada comando que cree algo en Google Cloud o que cueste dinero.
+> - **Pregúntame antes** de copiar `datos/generados/incidentes_reparados_v1.gpkg`: sale de datos que no
+>   son públicos.
+> - No escribas la clave en ningún archivo ni la muestres en la terminal.
+> - Pídeme confirmación antes de cada comando que cree algo en Azure o que cueste dinero.
 >
 > **Formato.** Explica cada comando en una línea antes de ejecutarlo.
 >
@@ -66,5 +81,5 @@ En la nube, la bitácora empieza vacía en cada arranque: es una demostración, 
 ## Para borrar todo después
 
 ```
-gcloud run services delete colegios-seguros --region us-east1
+az group delete --name rg-geoanalitica --yes
 ```

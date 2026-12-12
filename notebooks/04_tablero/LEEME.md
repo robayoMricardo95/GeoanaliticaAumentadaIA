@@ -34,9 +34,9 @@ de cada bloque).
 |---|---|---|---|
 | 1 | `paso_1_elementos.py` | **El catálogo**, a propósito desordenado: 15 bloques, uno por familia de elementos, con datos de juguete | textos y colores, mensajes, botones, `selectbox`, `multiselect`, `radio`, `pills`, `segmented_control`, `slider` de intervalo, `select_slider`, `dataframe` con `column_config`, `data_editor`, `metric` con tendencia, gráficos rápidos, `st.map`, `columns`, `tabs`, `expander`, `popover`, barra lateral, `status`, `progress`, `session_state`, CSS, `download_button`, `st.dialog`, `st.fragment` |
 | 2 | `paso_2_datos.py` | **Los datos conectados**: filtros en cadena a la izquierda (provincia → cantón → parroquia), filtros arriba (delito, meses, franja), la **tabla que filtra** todo con un clic, indicadores, **gráficos que se filtran entre sí**, descargas (CSV, Excel, PNG) y la **base de datos** (vistas guardadas y bitácora de lo que hizo el usuario) | `@st.cache_data`, `dataframe(on_select=…)`, `altair_chart(on_select=…)`, `selection_point`, `on_click=`, `sqlite3` |
-| 3 | `paso_3_mapas.py` | **Mapas que filtran**: cuatro capas (zonas, puntos, hexágonos 3D, calor), clic en una parroquia o en un lugar (cajero, colegio, UPC) con un círculo de N metros, y números, barras y tabla alrededor del mapa | `pydeck` (`GeoJsonLayer`, `ScatterplotLayer`, `HexagonLayer`, `HeatmapLayer`), `pydeck_chart(on_select=…)`, `go.zona_de_influencia` |
+| 3 | `paso_3_mapas.py` | **Mapas que filtran**: cuatro capas (zonas, puntos, hexágonos 3D, calor), clic en una parroquia o en un lugar (cajero, colegio, UPC, comercio) con un círculo de N metros, una zona **dibujada con el mouse** (rectángulo, polígono o círculo) y **hexágonos que se tocan**; en todos, el mapa a la izquierda y a la derecha los incidentes de adentro, la hora, los delitos, la población (Censo 2022, Quito urbano) y los lugares | `pydeck` (`GeoJsonLayer`, `ScatterplotLayer`, `HexagonLayer`, `HeatmapLayer`, `PolygonLayer`), `pydeck_chart(on_select=…)`, `folium` + `plugins.Draw` + `st_folium`, `go.zona_de_influencia` |
 | 4 | `paso_4_personalizar.py` | **Personalizar**: el mismo tablero con tres trajes (Institucional, Noche, Periódico): sin el menú de Streamlit, letras de Google Fonts, portada, tarjetas hechas a mano, gráficos y tabla con el mismo traje | CSS, `st.html`, `configure_*` de altair, `Styler` de pandas, `.streamlit/config.toml` |
-| 5 | `paso_5_ia.py` | **La IA dentro del tablero**: la ficha, la conexión con Claude, la personalidad (lector, tono, largo, esfuerzo), el informe que se escribe solo (**streaming**), el chat con memoria, la bitácora de la IA y las **secuencias de análisis** que se repiten en otra provincia | `anthropic` (`messages.stream`), `st.write_stream`, `st.chat_input`, `st.chat_message` |
+| 5 | `paso_5_ia.py` | **La IA dentro del tablero**: el mapa de la zona (al tocar una parroquia o un cantón, todo pasa a ser de ella), la ficha, la conexión con Claude, la personalidad (lector, tono, largo, esfuerzo), el informe que se escribe solo (**streaming**), el chat con memoria, la bitácora de la IA y las **secuencias de análisis** que se repiten en otra provincia | `anthropic` (`messages.stream`), `st.write_stream`, `st.chat_input`, `st.chat_message` |
 | 6 | `paso_6_tablero_ia.py` | **El tablero que hizo la IA** con `prompt_paso_6.md`: «Colegios seguros · Quito urbano», una historia en siete capítulos con incidentes, colegios, UPC y comercios de OpenStreetMap. En clase solo se muestra | todo lo anterior |
 
 ## Dos reglas de orden
@@ -63,7 +63,7 @@ herramienta usar (pertenencia, hexágonos, zonas de influencia) es el módulo 05
 
 - `prompt_paso_6.md`: el pedido con el que Claude Code hizo el paso 6, con las siete partes de un
   buen prompt (rol, contexto, objetivo, requisitos, restricciones, formato y verificación).
-- `prompt_nube.md`: el pedido para publicar el tablero en Google Cloud Run (solo la página; ninguna
+- `prompt_nube.md`: el pedido para publicar el tablero en Azure Container Apps (solo la página; ninguna
   base de datos ni claves). En clase se muestra el tablero ya publicado.
 
 ## La lista de chequeo

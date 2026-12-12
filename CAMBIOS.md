@@ -1674,3 +1674,72 @@ Formato: **fecha · módulo · qué cambió · por qué** (constitución, regla 
   - entran cuatro formas de filtrar, indicadores y gráficos, los tres trajes, la IA dentro del tablero, el prompt con Claude Code, el buen prompt, la nube con su prompt y la arquitectura en la nube;
   - salen los separadores, «de la capa 5 a la 6» y «el ciclo».
 - **Pendiente**: en las capas del INEC, «RUMIÑAHUI» se lee como «Rumiðahui». Está en `geoia`, que no se tocó.
+
+## 2026-12-12 · Módulo 04 · La nube es Azure; mapas que filtran en los pasos 3 y 5
+
+- **Por qué**: el autor tiene cuenta de Azure, no de Google Cloud. Pidió además que el mapa sirva para seleccionar: tocar o dibujar una zona y que todo lo de al lado se recalcule. El paso 5 se salía de la geoanalítica porque no tenía mapas.
+- **La nube**: `prompt_nube.md`, `LEEME.md` y las láminas 15 y 16 pasan de Cloud Run a **Azure Container Apps** (`az containerapp up`, secretos con `secretref:` o Key Vault, borrar todo con `az group delete`).
+- **Paso 3**, dos bloques nuevos con el mapa a la izquierda y el panel a la derecha:
+  - **dibujar una zona** (rectángulo, polígono o círculo) con `folium` + `plugins.Draw` + `st_folium`. Muestra los incidentes de adentro, las horas, los delitos, la población (Censo 2022, Quito urbano) y los lugares;
+  - **hexágonos que se tocan**: al hacer clic en un hexágono se prenden sus incidentes.
+- **Paso 3, comercios**: entran como lugar de interés.
+- **Paso 5**: el mapa de la zona. Al tocar un cantón o una parroquia, la ficha, las métricas, las horas y los delitos pasan a ser de ella.
+- **Comprobado**: AppTest de todos los bloques, la lista de chequeo con 6 de 6 y capturas con dibujo real del mouse.
+
+## 2026-12-12 · Módulo 05 · Rehecho: del modelo de lenguaje al tablero con agente
+
+- **Por qué**: el autor pidió una hora y media para enseñar agentes con LangChain y LangGraph, en este orden:
+  - teoría de LLM en láminas;
+  - LangChain;
+  - extracción;
+  - ReAct con herramientas;
+  - grafos con JSON;
+  - memoria e hilos.
+  Luego, una hora con un tablero de Streamlit **ya construido**, con este recorrido:
+  - mapa central;
+  - inventario de bases;
+  - selectores;
+  - chat con selectores;
+  - chat puro;
+  - una demostración de siete preguntas encadenadas.
+- **Cuaderno** (`scripts/construir_cuaderno_05.py`, que reemplaza al anterior):
+  - §0 entorno;
+  - §1 el modelo con LangChain: mensajes, tokens, parámetros, streaming, plantillas, de una frase a un JSON con `pydantic` y el abrebocas de documentos;
+  - §2 de funciones de tablas a herramientas y el ciclo ReAct a mano;
+  - §3 `create_agent` con una herramienta que dibuja y con las del tablero;
+  - §4 un grafo de LangGraph (entender → revisar → calcular o aclarar → redactar);
+  - §5 memoria e hilos con `InMemorySaver` y `SqliteSaver`;
+  - §6 cuidados (límite de pasos, los datos no son órdenes, costo);
+  - §7 del cuaderno al tablero.
+  Sin clave, cada celda usa el modelo de ensayo.
+- **Tablero nuevo** en `notebooks/05_agente/`:
+  - `motor.py` (back): datos, cálculos, dibujos, **8 herramientas** que devuelven texto y receta, y el agente con memoria SQLite;
+  - `pintar.py` (front);
+  - tres páginas: panel con selectores, chat con selectores y chat puro;
+  - `LEEME.md`.
+- **Láminas**: 19 más 3 anexos:
+  - qué es un LLM;
+  - tokens;
+  - embeddings;
+  - atención;
+  - entrenamiento y límites;
+  - parámetros;
+  - JSON;
+  - abrebocas de documentos;
+  - herramientas;
+  - ReAct;
+  - grafo;
+  - memoria;
+  - cuidados;
+  - front y back;
+  - los tres pasos;
+  - la demostración.
+- **Comprobado**:
+  - los dos cuadernos corren sin clave y quedaron firmados;
+  - las tres páginas y la demostración completa pasan AppTest sin clave, también al reabrir una conversación;
+  - hay capturas del panel, del chat y de los mapas.
+  - **No se probó contra Claude**, para no gastar la clave.
+- **Pendiente**:
+  - el filtro por circuitos;
+  - plotly no está instalado, así que los gráficos dinámicos usan Altair;
+  - en Esmeraldas, algunos mapas por mes muestran 3 clases porque hay muchos ceros.

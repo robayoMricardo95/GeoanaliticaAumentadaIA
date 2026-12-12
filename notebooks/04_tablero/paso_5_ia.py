@@ -3,7 +3,8 @@
 Cómo abrirlo (en la terminal, desde la carpeta del curso y con el entorno activado):
     streamlit run notebooks/04_tablero/paso_5_ia.py
 
-Qué es: el tablero le pasa a Claude una FICHA con las cifras que ya calculó y Claude escribe con
+Qué es: a la izquierda, el MAPA de la zona; al tocar una parroquia (o un cantón), todo se recalcula
+para ella. El tablero le pasa a Claude una FICHA con las cifras que ya calculó y Claude escribe con
 ellas: un informe que va apareciendo palabra por palabra, un chat que recuerda lo que se habló y un
 «estilo» que el usuario elige (para quién escribe, con qué tono y de qué largo). Todo queda en la
 base de datos: qué se preguntó, qué respondió, cuántos tokens costó y qué secuencia de análisis se
@@ -24,16 +25,20 @@ Revisión con la lista de chequeo del curso:
 """
 
 # ══════════════════════════════════════════════════════════════════════════════════════════════
-# BLOQUE 0 · LOS DATOS Y LA FICHA (lo único que verá Claude)
+# BLOQUE 0 · LOS DATOS, EL MAPA Y LA FICHA (lo único que verá Claude)
 # ──────────────────────────────────────────────────────────────────────────────────────────────
 # 🗣️ Antes de mostrar, explique:
-#   la ficha          un diccionario con las cifras YA calculadas por el tablero
+#   el mapa           las parroquias del cantón (o los cantones de la provincia), pintadas por
+#                     incidentes; al tocar una, la selección pasa a ser ESA zona (paso 3)
+#   la ficha          un diccionario con las cifras YA calculadas por el tablero para la zona
 #   json.dumps        la ficha convertida en texto para mandarla
 #   por qué así       la IA escribe bien, pero puede inventar números; con la ficha no necesita
-# 👀 Qué mirar: abra «La ficha»: eso, y nada más, es lo que sabrá Claude.
+# 👀 Qué mirar: toque una parroquia: cambian los números de la derecha y la ficha. Abra «La ficha»:
+#    eso, y nada más, es lo que sabrá Claude.
 # ══════════════════════════════════════════════════════════════════════════════════════════════
 
 import json                                                    # la ficha como texto
+import math                                                    # el acercamiento según el tamaño de la zona
 import os                                                      # el modelo, desde el .env
 import sqlite3                                                 # la base de datos
 import time                                                    # el texto simulado, palabra por palabra
@@ -41,7 +46,9 @@ import unicodedata                                             # ordenar sin til
 import uuid                                                    # el código de la sesión
 from datetime import datetime                                  # la hora de cada registro
 
+import altair as alt                                           # el gráfico de las horas
 import pandas as pd                                            # tablas
+import pydeck as pdk                                           # el mapa que se toca
 import streamlit as st                                         # el tablero
 from dotenv import load_dotenv                                 # leer el .env
 
@@ -72,15 +79,23 @@ def miles(numero):
 def leer_incidentes():
     capa = go.cargar_incidentes()
     return pd.DataFrame({
+        "lon": capa.geometry.x, "lat": capa.geometry.y,
         "mes": capa["fecha"].dt.month, "dia": capa["fecha"].dt.dayofweek,
         "hora": pd.to_numeric(capa["hora"].str[:2], errors="coerce").astype("Int64"),
         "delito": capa["delito"], "parroquia": capa["parroquia"].str.title(),
-        "codigo_provincia": capa["codigo_provincia"].astype(str), "codigo_canton": capa["codigo_canton"].astype(str)})
+        "codigo_provincia": capa["codigo_provincia"].astype(str), "codigo_canton": capa["codigo_canton"].astype(str),
+        "codigo_parroquia": capa["codigo_parroquia"].astype(str)})
 
 
 @st.cache_data
-def leer_indicadores(provincia, canton, delito):
-    return gb.indicadores(provincia, canton, tipo_delito=delito)
+def leer_zonas(nivel):
+    """Cantones o parroquias del INEC, con bordes livianos para el navegador."""
+    return gi.cargar_limites(nivel, simplificado=True)
+
+
+@st.cache_data
+def leer_indicadores(provincia, canton, parroquia, delito):
+    return gb.indicadores(provincia, canton, parroquia, tipo_delito=delito)
 
 
 @st.cache_data
@@ -96,19 +111,25 @@ def leer_cajeros():
                          "codigo_provincia": abril["codigo_provincia"].astype(str)})
 
 
-def armar_ficha(incidentes, provincia, nombre_canton, canton, delito):
-    """Las cifras de la selección, ya calculadas, con nombres que se entienden."""
-    codigo = gi.listar_provincias().set_index("provincia").loc[provincia, "codigo_provincia"]
-    seleccion = incidentes[incidentes["codigo_provincia"] == codigo]
+def filtrar(incidentes, codigo_provincia, canton, delito, zona_tocada=None):
+    """Los incidentes de la selección: provincia, cantón, delito y (si se tocó) la zona del mapa."""
+    seleccion = incidentes[incidentes["codigo_provincia"] == codigo_provincia]
     if canton:
         seleccion = seleccion[seleccion["codigo_canton"] == canton]
     if delito:
         seleccion = seleccion[seleccion["delito"] == delito]
-    datos = leer_indicadores(provincia, canton, delito)
+    if zona_tocada:                                            # (columna, código) de lo tocado en el mapa
+        seleccion = seleccion[seleccion[zona_tocada[0]] == zona_tocada[1]]
+    return seleccion
+
+
+def armar_ficha(seleccion, provincia, nombre_zona, canton, parroquia, delito):
+    """Las cifras de la selección, ya calculadas, con nombres que se entienden."""
+    datos = leer_indicadores(provincia, canton, parroquia, delito)
     ranking = leer_ranking(delito)
     por_hora = seleccion.groupby("hora").size()
     return {
-        "zona": nombre_canton if canton else provincia, "provincia": provincia,
+        "zona": nombre_zona, "provincia": provincia,
         "tipo_de_delito": delito.capitalize() if delito else "Todos", "periodo": "2014",
         "incidentes": int(len(seleccion)),
         "tasa_provincial_por_100000": datos["tasa"],
@@ -139,10 +160,66 @@ with st.sidebar:
     nombre_delito = st.selectbox("Tipo de delito", ["Todos"] + frecuencia.index.tolist(), format_func=str.capitalize)
     delito = None if nombre_delito == "Todos" else nombre_delito
 
-ficha = armar_ficha(incidentes, provincia, nombre_canton, canton, delito)
-ficha_en_texto = json.dumps(ficha, ensure_ascii=False, indent=1)
 st.title("🤖 Paso 5 · La IA dentro del tablero")
-st.caption(f"📍 {ficha['zona']} · {ficha['tipo_de_delito'].lower()} · {miles(ficha['incidentes'])} incidentes simulados")
+
+# ── El mapa: parroquias del cantón o cantones de la provincia, pintados por incidentes ──
+nivel, columna = ("parroquias", "codigo_parroquia") if canton else ("cantones", "codigo_canton")
+zonas = leer_zonas(nivel)
+zonas = zonas[zonas["codigo_canton"] == canton] if canton else zonas[zonas["codigo_provincia"] == codigo]
+de_la_seleccion = filtrar(incidentes, codigo, canton, delito)
+zonas = zonas.assign(incidentes=zonas[columna].map(de_la_seleccion.groupby(columna).size()).fillna(0).astype(int))
+clases = min(5, zonas["incidentes"].nunique())
+zonas["clase"] = pd.qcut(zonas["incidentes"].rank(method="first"), clases, labels=False) if clases > 1 else 0
+zonas["color"] = zonas["clase"].map(dict(enumerate([[255, 237, 160], [254, 178, 76], [253, 141, 60], [240, 59, 32], [189, 0, 38]])))
+zonas["texto"] = zonas["nombre_visible"] + ": " + zonas["incidentes"].map(miles) + " incidentes"
+
+clave_mapa = f"mapa5_{codigo}_{canton}_{nombre_delito}"     # cambia con la selección: se olvida el clic
+tocado = st.session_state.get(clave_mapa, {}).get("selection", {}).get("objects", {}).get("zonas", [])
+zona_tocada, parroquia, nombre_zona = None, None, nombre_canton if canton else provincia
+if tocado:                                                     # se tocó una zona: todo pasa a ser esa zona
+    propiedades = tocado[0].get("properties", tocado[0])
+    zona_tocada, nombre_zona = (columna, propiedades[columna]), propiedades["nombre_visible"]
+    if canton:
+        parroquia = propiedades[columna]
+    else:                                                      # un cantón de la provincia
+        canton = propiedades[columna]
+seleccion = filtrar(incidentes, codigo, canton, delito, zona_tocada)
+ficha = armar_ficha(seleccion, provincia, nombre_zona, canton, parroquia, delito)
+ficha_en_texto = json.dumps(ficha, ensure_ascii=False, indent=1)
+
+capas = [pdk.Layer("GeoJsonLayer", id="zonas", data=json.loads(zonas[[columna, "nombre_visible", "color", "texto", "geometry"]].to_json()),
+                   get_fill_color="properties.color", opacity=0.6, get_line_color=[255, 255, 255], line_width_min_pixels=1,
+                   pickable=True, auto_highlight=True)]
+if tocado:                                                     # el borde de lo tocado y sus incidentes, prendidos
+    forma = zonas.loc[zonas[columna] == zona_tocada[1], "geometry"]
+    capas.append(pdk.Layer("GeoJsonLayer", id="borde", data=json.loads(forma.to_json()), filled=False,
+                           get_line_color=[20, 33, 61], line_width_min_pixels=4))
+    capas.append(pdk.Layer("ScatterplotLayer", id="puntos", data=seleccion.dropna(subset=["lon"]), get_position=["lon", "lat"],
+                           get_fill_color=[20, 33, 61, 160], get_radius=20, radius_min_pixels=1.5))
+oeste, sur, este, norte = (zonas[zonas[columna] == zona_tocada[1]] if tocado else zonas).total_bounds
+lado = max(este - oeste, norte - sur, 0.01)
+vista = pdk.ViewState(longitude=(oeste + este) / 2, latitude=(sur + norte) / 2,
+                      zoom=min(14, math.log2(360 / lado) - 0.7))
+
+col_mapa, col_ficha = st.columns([3, 2])                       # el mapa a la izquierda, los números a la derecha
+with col_mapa:
+    st.pydeck_chart(pdk.Deck(layers=capas, initial_view_state=vista, map_style="light", tooltip={"text": "{texto}"}),
+                    on_select="rerun", selection_mode="single-object", key=clave_mapa, height=470)
+    st.caption("🖱️ Toque una zona: los números, la ficha, el informe y el chat pasan a ser de esa zona. "
+               "Tóquela de nuevo para volver.")
+with col_ficha:
+    st.markdown(f"##### 📍 {ficha['zona']} · {ficha['tipo_de_delito'].lower()}")
+    a, b = st.columns(2)
+    a.metric("Incidentes (simulados)", miles(ficha["incidentes"]), border=True)
+    b.metric("De noche (18 a 24 h)", f"{ficha['porcentaje_de_noche']} %".replace(".", ","), border=True)
+    horas = seleccion.groupby("hora").size().reindex(range(24), fill_value=0).rename_axis("hora").reset_index(name="incidentes")
+    st.altair_chart(alt.Chart(horas, title=f"¿A qué hora? · pico a las {ficha['hora_pico']}").mark_bar(color="#14213d").encode(
+        x=alt.X("hora:O", title=None), y=alt.Y("incidentes:Q", title=None), tooltip=["hora", "incidentes"]
+    ).properties(height=150), width="stretch")
+    delitos = pd.Series(ficha["delitos_mas_frecuentes"]).rename_axis("delito").reset_index(name="incidentes")
+    st.dataframe(delitos, hide_index=True, width="stretch", column_config={
+        "delito": "¿Qué pasa?", "incidentes": st.column_config.ProgressColumn(
+            "Incidentes", format="%d", min_value=0, max_value=int(max(delitos["incidentes"].max(), 1)) if len(delitos) else 1)})
 with st.expander("🧾 La ficha: lo único que ve Claude"):
     st.json(ficha)
 
@@ -347,7 +424,8 @@ else:
 
 
 def paso_filtrar(prov, resultados):
-    f = armar_ficha(incidentes, prov, "Todos", None, None)
+    codigo_p = provincias.loc[provincias["provincia"] == prov, "codigo_provincia"].iloc[0]
+    f = armar_ficha(filtrar(incidentes, codigo_p, None, None), prov, prov, None, None, None)
     resultados["provincia"] = prov
     return (f"📍 **{prov}**: {miles(f['incidentes'])} incidentes, tasa {miles(f['tasa_provincial_por_100000'] or 0)} "
             f"por 100 000 (país: {miles(f['tasa_nacional_por_100000'])}).")
@@ -363,7 +441,8 @@ def paso_cajeros(prov, resultados):
 
 
 def paso_delitos(prov, resultados):
-    f = armar_ficha(incidentes, prov, "Todos", None, None)
+    codigo_p = provincias.loc[provincias["provincia"] == prov, "codigo_provincia"].iloc[0]
+    f = armar_ficha(filtrar(incidentes, codigo_p, None, None), prov, prov, None, None, None)
     resultados["delitos_mas_frecuentes"] = f["delitos_mas_frecuentes"]
     return "🔎 " + " · ".join(f"{d} ({miles(n)})" for d, n in list(f["delitos_mas_frecuentes"].items())[:3])
 

@@ -204,9 +204,9 @@
   <div class="pasos-tablero">
     <div class="pt"><b>paso_1</b><span>El catálogo</span><i>Desordenado a propósito: 15 bloques, uno por familia</i><code>st.pills</code><code>st.slider</code><code>st.metric</code><code>st.popover</code><code>st.dialog</code></div>
     <div class="pt"><b>paso_2</b><span>Datos conectados</span><i>Tabla → indicadores → gráficos, todo se filtra junto; descargas y base de datos</i><code>on_select</code><code>@st.cache_data</code><code>altair</code><code>sqlite3</code></div>
-    <div class="pt"><b>paso_3</b><span>Mapas que filtran</span><i>Zonas, puntos, hexágonos y calor; clic en una zona o en un lugar</i><code>pydeck</code><code>HexagonLayer</code><code>zona_de_influencia</code></div>
+    <div class="pt"><b>paso_3</b><span>Mapas que filtran</span><i>Clic en una zona, un lugar o un hexágono; dibujar una zona con el mouse</i><code>pydeck</code><code>HexagonLayer</code><code>zona_de_influencia</code></div>
     <div class="pt estilo"><b>paso_4</b><span>Personalizar</span><i>Tres trajes: Institucional, Noche y Periódico</i><code>CSS</code><code>st.html</code><code>config.toml</code></div>
-    <div class="pt ia"><b>paso_5</b><span>IA adentro</span><i>Informe que se escribe solo, chat, personalidad y bitácora</i><code>anthropic</code><code>st.write_stream</code><code>st.chat_input</code></div>
+    <div class="pt ia"><b>paso_5</b><span>IA adentro</span><i>Mapa que elige la zona; informe que se escribe solo, chat y bitácora</i><code>anthropic</code><code>st.write_stream</code><code>st.chat_input</code></div>
     <div class="pt fin"><b>paso_6</b><span>Hecho con IA</span><i>«Colegios seguros»: una historia en siete capítulos. Solo se muestra</i><code>prompt_paso_6.md</code></div>
   </div>
   <div class="dos" style="grid-template-columns: 1.25fr 1fr; margin-top:0.5em; align-items:center">
@@ -262,12 +262,12 @@
     <div class="def e3"><div class="num">3</div><h4>Las barras</h4><p class="pregunta">Clic en «Hurto»: la línea y el calor muestran solo hurtos</p>
       <p><code>alt.selection_point</code> + <code>st.altair_chart(on_select="rerun")</code></p>
       <div class="ejemplo">Paso 2 · bloque 5</div></div>
-    <div class="def e3"><div class="num">4</div><h4>El mapa</h4><p class="pregunta">Clic en una parroquia, o en un cajero y un círculo de N metros</p>
-      <p><code>st.pydeck_chart(on_select="rerun")</code> + <code>go.zona_de_influencia</code></p>
-      <div class="ejemplo">Paso 3 · bloque 3</div></div>
+    <div class="def e3"><div class="num">4</div><h4>El mapa</h4><p class="pregunta">Tocar una zona, un lugar o un hexágono; o <b>dibujar</b> una zona con el mouse</p>
+      <p><code>pydeck_chart(on_select="rerun")</code> · <code>st_folium</code> + <code>plugins.Draw</code></p>
+      <div class="ejemplo">Paso 3 · bloques 3, 5 y 6</div></div>
   </div>
-  <figure style="margin-top:0.5em"><img src="figuras/paso3_mapa.jpg" alt="Paso 3: mapa de zonas con cajeros y el panel de números y barras" style="max-height:235px;border:none"></figure>
-  <aside class="notes">La idea clave: on_select="rerun". Al tocar, la página se vuelve a ejecutar y el widget dice qué se eligió; con eso se filtra la tabla con la que trabaja todo lo de abajo. En el paso 3, lo tocado se lee de la memoria de la sesión ANTES de dibujar el mapa, para resaltarlo y acercar la cámara. Para quitar la selección, el mapa cambia de nombre (key).</aside>
+  <figure style="margin-top:0.5em"><img src="figuras/paso3_dibujo.jpg" alt="Paso 3: una zona dibujada en Quito; a la derecha, incidentes, personas, la hora y los delitos de adentro" style="max-height:235px;border:none"></figure>
+  <aside class="notes">La idea clave: on_select="rerun". Al tocar, la página se vuelve a ejecutar y el widget dice qué se eligió; con eso se filtra la tabla con la que trabaja todo lo de abajo. En el paso 3, lo tocado se lee de la memoria de la sesión ANTES de dibujar el mapa, para resaltarlo y acercar la cámara. Para quitar la selección, el mapa cambia de nombre (key). Bloque 5: con la barra de dibujo de folium se traza un rectángulo, un polígono o un círculo; el panel de la derecha suma incidentes, personas del Censo 2022 (sectores de Quito urbano), la hora y los delitos de adentro. Bloque 6: los hexágonos se calculan con una fórmula, así que cualquier punto (incidente, lugar, sector) sabe en qué hexágono cae, sin unir capas.</aside>
 </section>
 
 <!-- ================================================================== 10 · INDICADORES Y GRÁFICOS -->
@@ -390,30 +390,30 @@ st.write_stream(escribir(…))</div></div>
 <section>
   <div class="cabecera"><span class="chip">En la nube</span><span class="donde">Que el jefe lo abra desde cualquier lugar</span><span class="cuaderno">🖥️ prompt_nube.md</span></div>
   <h2>La nube: una computadora que no se apaga</h2>
-  <p class="regla"><b>La nube:</b> computadoras de otra empresa (Google, Amazon, Microsoft) que se alquilan por minutos. <b>Cloud Run</b> de Google enciende el tablero cuando alguien lo abre y lo apaga cuando nadie lo usa.</p>
+  <p class="regla"><b>La nube:</b> computadoras de otra empresa (Microsoft, Amazon, Google) que se alquilan por minutos. <b>Azure Container Apps</b> enciende el tablero cuando alguien lo abre y lo apaga cuando nadie lo usa.</p>
   <div class="dos" style="grid-template-columns: 1fr 1.3fr">
     <div>
       <div class="caja"><h3>Lo que necesita (una vez)</h3><ol>
-        <li>Una <b>cuenta de Google</b> y un proyecto con facturación</li>
-        <li>La herramienta <code>gcloud</code> instalada</li>
-        <li>Iniciar sesión: <code>gcloud auth login</code></li></ol></div>
+        <li>Una <b>cuenta de Azure</b> con una suscripción activa</li>
+        <li>La herramienta <code>az</code> (CLI de Azure) instalada</li>
+        <li>Iniciar sesión: <code>az login</code></li></ol></div>
       <div class="caja mal" style="margin-top:0.4em"><h3>Lo que NO se sube</h3><p>La <b>base de datos</b>, el <code>.env</code> con las claves y <code>Data Points</code>. La clave va como <b>secreto</b> del servicio.</p></div>
     </div>
     <div class="caja bien"><h3>El prompt (resumen)</h3>
       <p><b>Rol:</b> ingeniero de despliegue que explica cada paso.</p>
-      <p><b>Objetivo:</b> publicar <code>paso_6_tablero_ia.py</code> en Cloud Run con una dirección pública.</p>
-      <p><b>Requisitos:</b> <code>Dockerfile</code>, solo la página, <code>geoia</code> y las capas que usa; la clave en Secret Manager.</p>
-      <p><b>Restricciones:</b> ninguna base de datos, ningún <code>.env</code>; <b>pedir confirmación</b> antes de todo lo que cueste.</p>
+      <p><b>Objetivo:</b> publicar <code>paso_6_tablero_ia.py</code> en Azure Container Apps con una dirección web.</p>
+      <p><b>Requisitos:</b> <code>Dockerfile</code>, solo la página, <code>geoia</code> y las capas que usa; la clave como <b>secreto</b> del servicio.</p>
+      <p><b>Restricciones:</b> ninguna base de datos, ningún <code>.env</code>; <b>preguntar</b> antes de subir los incidentes y antes de todo lo que cueste.</p>
       <p><b>Verificación:</b> abrir la dirección y mostrar la lista de archivos de la imagen.</p></div>
   </div>
-  <aside class="notes">En clase no se sube en vivo: se muestra el tablero ya publicado. El prompt completo está en notebooks/04_tablero/prompt_nube.md, con el comando para borrar el servicio. Cloud Run tiene una capa gratuita mensual que un tablero de clase casi nunca supera.</aside>
+  <aside class="notes">En clase no se sube en vivo: se muestra el tablero ya publicado. El prompt completo está en notebooks/04_tablero/prompt_nube.md, con el comando para borrar el servicio. Azure Container Apps tiene una capa gratuita mensual que un tablero de clase casi nunca supera. Los incidentes salen de Data Points (no público): el prompt obliga a preguntar antes de subirlos.</aside>
 </section>
 
 <!-- ================================================================== 16 · ARQUITECTURA -->
 <section>
   <div class="cabecera"><span class="chip">En la nube</span><span class="donde">Qué vive dónde</span><span class="cuaderno">🖥️ prompt_nube.md</span></div>
   <h2>La arquitectura del tablero en la nube</h2>
-  <svg class="arquitectura" viewBox="0 0 1200 470" role="img" aria-label="Arquitectura: navegador, Cloud Run con el contenedor, Secret Manager, API de Claude y lo que queda en la computadora">
+  <svg class="arquitectura" viewBox="0 0 1200 470" role="img" aria-label="Arquitectura: navegador, Azure Container Apps con el contenedor, los secretos, API de Claude y lo que queda en la computadora">
     <defs><marker id="punta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#5d6b7e"/></marker></defs>
     <g font-family="Inter">
       <rect x="20" y="150" width="190" height="150" rx="16" fill="#eef2f7" stroke="#c9d3df" stroke-width="2"/>
@@ -421,8 +421,8 @@ st.write_stream(escribir(…))</div></div>
       <text x="115" y="240" text-anchor="middle" font-size="19" font-weight="800" fill="#1e2a3b">El jefe</text>
       <text x="115" y="266" text-anchor="middle" font-size="14" fill="#5d6b7e">navegador o celular</text>
       <rect x="290" y="40" width="520" height="380" rx="20" fill="#f2f8f4" stroke="#3d7d5e" stroke-width="3"/>
-      <text x="310" y="74" font-size="20" font-weight="800" fill="#3d7d5e">☁️ Google Cloud Run</text>
-      <text x="310" y="98" font-size="14" fill="#5d6b7e">se enciende con la primera visita, se apaga sin visitas</text>
+      <text x="310" y="74" font-size="20" font-weight="800" fill="#3d7d5e">☁️ Azure Container Apps</text>
+      <text x="310" y="98" font-size="14" fill="#5d6b7e">se enciende con la primera visita, baja a cero sin visitas</text>
       <rect x="320" y="120" width="460" height="270" rx="14" fill="#fff" stroke="#9cc7ad" stroke-width="2" stroke-dasharray="7 5"/>
       <text x="340" y="150" font-size="16" font-weight="800" fill="#1e2a3b">📦 El contenedor (la imagen)</text>
       <g font-size="15" fill="#1e2a3b">
@@ -432,9 +432,9 @@ st.write_stream(escribir(…))</div></div>
         <rect x="340" y="322" width="420" height="42" rx="8" fill="#fdecea"/><text x="356" y="349" fill="#b03a2e">🚫 Sin base de datos · sin .env · sin Data Points</text>
       </g>
       <rect x="900" y="40" width="280" height="130" rx="16" fill="#f7f0e5" stroke="#b9802f" stroke-width="2"/>
-      <text x="1040" y="82" text-anchor="middle" font-size="18" font-weight="800" fill="#b9802f">🔐 Secret Manager</text>
+      <text x="1040" y="82" text-anchor="middle" font-size="18" font-weight="800" fill="#b9802f">🔐 Secretos del servicio</text>
       <text x="1040" y="110" text-anchor="middle" font-size="14" fill="#1e2a3b">ANTHROPIC_API_KEY</text>
-      <text x="1040" y="134" text-anchor="middle" font-size="13" fill="#5d6b7e">la clave nunca va en la imagen</text>
+      <text x="1040" y="134" text-anchor="middle" font-size="13" fill="#5d6b7e">o Key Vault · nunca en la imagen</text>
       <rect x="900" y="200" width="280" height="110" rx="16" fill="#eeeff8" stroke="#5a5fa8" stroke-width="2"/>
       <text x="1040" y="242" text-anchor="middle" font-size="18" font-weight="800" fill="#5a5fa8">🤖 API de Claude</text>
       <text x="1040" y="270" text-anchor="middle" font-size="13" fill="#5d6b7e">recibe solo la ficha con las cifras</text>
@@ -445,11 +445,11 @@ st.write_stream(escribir(…))</div></div>
       <g stroke="#5d6b7e" stroke-width="2.5" fill="none" marker-end="url(#punta)">
         <path d="M210 225 H312"/><path d="M782 150 C840 120 860 105 896 105"/><path d="M782 250 H896"/>
       </g>
-      <g font-size="13" fill="#5d6b7e"><text x="226" y="212">la abre</text><text x="226" y="250">por internet</text><text x="824" y="98">lee la clave</text><text x="824" y="238">pregunta</text></g>
+      <g font-size="13" fill="#5d6b7e"><text x="226" y="212">la abre</text><text x="226" y="250">…azurecontainerapps.io</text><text x="824" y="98">lee la clave</text><text x="824" y="238">pregunta</text></g>
     </g>
   </svg>
   <p class="frase">En la nube vive solo lo necesario para mostrar; lo privado se queda en casa.</p>
-  <aside class="notes">En la nube la bitácora empieza vacía en cada arranque: es una demostración. Para guardar de verdad hace falta una base en la nube (Cloud SQL, Firestore), que no es parte del curso. Community Cloud de Streamlit es gratis pero público; Cloud Run permite controlar quién entra.</aside>
+  <aside class="notes">En la nube la bitácora empieza vacía en cada arranque: es una demostración. Para guardar de verdad hace falta una base en la nube (Azure SQL, Cosmos DB), que no es parte del curso. Community Cloud de Streamlit es gratis pero público; Azure permite controlar quién entra (por ejemplo, con la cuenta de Microsoft de la institución).</aside>
 </section>
 
 <!-- ================================================================== 17 · CIERRE -->
@@ -502,7 +502,7 @@ st.write_stream(escribir(…))</div></div>
     <tr><td>Streaming</td><td>Recibir el texto de la IA a pedacitos, mientras se escribe</td></tr>
     <tr><td>API · token · ficha</td><td>La puerta para usar la IA desde un programa · el trozo de texto por el que se cobra · las cifras que recibe Claude</td></tr>
     <tr><td>Claude Code · prompt</td><td>Asistente de IA que trabaja en su carpeta · el pedido; uno bueno tiene siete partes</td></tr>
-    <tr><td>Nube · Cloud Run · contenedor</td><td>Computadoras alquiladas · el servicio de Google que enciende el tablero · la caja con todo lo que necesita</td></tr>
+    <tr><td>Nube · Azure Container Apps · contenedor</td><td>Computadoras alquiladas · el servicio de Microsoft que enciende el tablero · la caja con todo lo que necesita</td></tr>
   </table>
 </section>
 
@@ -519,7 +519,7 @@ st.write_stream(escribir(…))</div></div>
     </ul></div>
     <div class="caja"><h3>Para ir más lejos</h3><ul style="font-size:0.9em">
       <li>Anthropic: documentación de la API (streaming) y de Claude Code.</li>
-      <li>Google Cloud: Cloud Run y Secret Manager.</li>
+      <li>Microsoft Azure: Container Apps y Key Vault.</li>
       <li>OWASP: inyección SQL, qué es y cómo evitarla.</li>
     </ul></div>
   </div>

@@ -10,6 +10,7 @@ al script, la próxima vez que alguien lo ejecute el cambio **se pierde sin avis
 | `03_tratamiento.ipynb` y `_soluciones` | `scripts/construir_cuaderno_03.py` | En el script |
 | Módulo 04 (sin cuaderno) | Seis archivos `.py` en `notebooks/04_tablero/` | Directamente en cada `paso_N_….py` |
 | `05_agentes.ipynb` y `_soluciones` | `scripts/construir_cuaderno_05.py` | En el script |
+| Tablero del módulo 05 | `notebooks/05_agente/` (`motor.py`, `pintar.py` y tres páginas) | Directamente en cada `.py` |
 
 El script produce **dos** cuadernos: el del participante y el de soluciones (con el argumento
 `soluciones`). Por eso conviene editar el script: los dos quedan iguales y los ejercicios del
