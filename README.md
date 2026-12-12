@@ -18,7 +18,7 @@ Un módulo por día. Cada uno tiene una **presentación** (definiciones, ejemplo
 | 01 | Introducción a la geoanalítica | Su barrio en puntos, líneas y polígonos | [01_introduccion](presentaciones/01_introduccion/) | [01](notebooks/01_introduccion.ipynb) |
 | 02 | Datos y operaciones espaciales | ¿Dónde hay más robos por cada 100 000? | [02_operaciones](presentaciones/02_operaciones/) | [02](notebooks/02_operaciones.ipynb) |
 | 03 | Tratamiento de datos | Una dirección mal escrita cambia el mapa | [03_tratamiento](presentaciones/03_tratamiento/) | [03](notebooks/03_tratamiento.ipynb) |
-| 04 | Tableros en Streamlit | El jefe filtra y el mapa responde | [04_tableros](presentaciones/04_tableros/) | [04](notebooks/04_tableros.ipynb) |
+| 04 | Tableros en Streamlit | El jefe filtra y el mapa responde | [04_tableros](presentaciones/04_tableros/) | [04 · seis pasos `.py`](notebooks/04_tablero/) |
 | 05 🤖 | Agentes de IA para geoanalítica | Preguntar en español y recibir un mapa | [05_agentes](presentaciones/05_agentes/) | [05](notebooks/05_agentes.ipynb) |
 | 06 | Accesibilidad y cobertura | ¿Quién vive a 15 minutos de un hospital? | [06_accesibilidad](presentaciones/06_accesibilidad/) | [06](notebooks/06_accesibilidad.ipynb) |
 | 07 | Estadística espacial | ¿Los delitos se agrupan o es casualidad? | [07_estadistica](presentaciones/07_estadistica/) | [07](notebooks/07_estadistica.ipynb) |

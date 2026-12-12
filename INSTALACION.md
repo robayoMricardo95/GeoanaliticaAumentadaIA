@@ -53,6 +53,17 @@ probadas, también las de las dependencias, así que no llegan librerías nuevas
 Debe terminar con **"Entorno listo ✔"**. Con esto quedan las 36 librerías del curso, de los
 módulos 01 a 09.
 
+## 5. Bajar el modelo de embeddings (una sola vez, en casa)
+
+El módulo 03 (§2.6) usa un modelo gratuito de Hugging Face de **1,1 GB**. Bájelo en casa, no en la
+clase, donde 30 descargas a la vez saturan la red:
+
+```powershell
+.venv\Scripts\python.exe -c "from sentence_transformers import SentenceTransformer; SentenceTransformer('sentence-transformers/paraphrase-multilingual-mpnet-base-v2')"
+```
+
+Queda guardado en la carpeta `.cache\huggingface` de su usuario; después funciona sin internet.
+
 Además, dos cosas que no instala `requirements.txt`:
 
 - la carpeta **Data Points**, que se descarga de Google Drive (enlace en `datos/LEEME.md`);

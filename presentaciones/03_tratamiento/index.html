@@ -860,8 +860,9 @@
     El límite cuenta para el nivel de arriba (0,20 es "existen problemas").
     rapidfuzz (más tolerante a errores de tipeo) se descartó porque sería una librería nueva.
     Límite: cuenta palabras iguales; "NNUU" y "NACIONES UNIDAS" no suman. En el cuaderno §2.6, los embeddings
-    (Gemini, con clave) comparan significados: misma esquina escrita distinto 0,33 contando palabras, menos que
-    dos esquinas distintas de la Amazonas (0,41).
+    (modelo gratuito de Hugging Face, corre en la computadora) comparan significados. Con la dirección entera
+    fallan (miden "de qué habla", no qué esquina); calle por calle sí ganan: DIEZ = 10, E. ALFARO = ELOY ALFARO,
+    límite 0,70, 7 de 8 pares bien. Falla NNUU (sigla local): eso va en una regla.
     Similitud 1 entre dos cajeros distintos: misma dirección (un centro comercial); en el módulo 07 eso es un
     grupo real de puntos.
   </aside>

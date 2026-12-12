@@ -93,8 +93,8 @@ punto?** Trabajamos con los cajeros de 2020.
 | --- | --- | --- | --- |
 | 0 | Preparar el entorno | Las librerías y los datos | — |
 | 1 | **Diagnosticar**: cómo llega la base y qué tiene mal | Las cinco preguntas de calidad, con evidencia | ✏️ El diagnóstico de su provincia |
-| 2 | **Estandarizar direcciones** con reglas | Una sola forma de escribir cada dirección y cuánto se parecen dos; y con embeddings (§2.6) | ✏️ ¿Son la misma esquina? |
-| 3 | 🏠 **En casa:** estandarizar con IA (opcional) | Reglas frente a Claude, medido | ✏️ Reglas contra IA con su dirección |
+| 2 | **Estandarizar direcciones** con reglas | Una sola forma de escribir cada dirección y cuánto se parecen dos; y con embeddings de un modelo gratuito de Hugging Face (§2.6) | ✏️ ¿Son la misma esquina? |
+| 3 | 🏠 **En casa:** estandarizar con IA (opcional) | El pedido a Claude paso a paso y reglas frente a IA, medido | ✏️ Reglas contra IA con su dirección |
 | 4 | **Geocodificar**: de dirección a punto | Catálogo local, Nominatim y Google, medidos en metros | ✏️ Su dirección con tres herramientas |
 | 5 | **El semáforo**: cuánto le creemos a cada punto | Cada cajero con su color y su subcircuito | ✏️ El semáforo de su provincia |
 | 6 | 🏠 **En casa:** abrir la caja negra del módulo 02 | Cómo se pasaron los nombres a códigos y cómo se repararon las coordenadas | ✏️ La caja negra en su parroquia |
@@ -102,7 +102,7 @@ punto?** Trabajamos con los cajeros de 2020.
 | 8 | Comprobación | Lo hecho a mano da lo mismo que `geoia` | — |
 
 **La clase dura 2 horas:** en clase vemos §0, §1, §2, §4 y §5, y cerramos con la comprobación del §8. Las secciones marcadas con 🏠
-(§3 y §6) y el taller (§7) son para casa. §2.6 y §4.3 usan claves (de Gemini y de Google): sin ellas, avisan y siguen. Nada de lo que se ve en clase depende de ellas: se
+(§3 y §6) y el taller (§7) son para casa. §2.6 baja una sola vez un modelo gratuito de 1,1 GB (hágalo en casa, ver `INSTALACION.md`) y §4.3 usa la clave de Google: sin ellos, avisan y siguen. Nada de lo que se ve en clase depende de ellas: se
 pueden saltar sin que falle ninguna celda.
 
 ### Cómo leer este cuaderno
@@ -147,7 +147,9 @@ de otra forma:
 | `unicodedata` | Separar las letras de sus tildes | Quitar tildes sin perder la Ñ |
 | `scikit-learn` (`CountVectorizer`, `cosine_similarity`) | Convertir textos en conteos de palabras y medir cuánto se parecen | La similitud entre dos direcciones (§2) |
 | `shapely` (funciones vectorizadas) | Hacer la misma operación geométrica con miles de puntos a la vez | ¿Cada cajero cae en su provincia? (§5) |
-| `langchain-anthropic` | Conversar con Claude desde Python | `gt.estandarizar_direccion_ia(...)` la usa por dentro (§3, solo con clave) |
+| `sentence-transformers` | Bajar de Hugging Face un modelo de embeddings y usarlo en su computadora, gratis | Comparar direcciones por significado (§2.6) |
+| `anthropic` | Hablar con Claude desde Python (la librería oficial) | El pedido paso a paso (§3.3, solo con clave) |
+| `langchain-anthropic` | Otra forma de hablar con Claude | `gt.estandarizar_direccion_ia(...)` la usa por dentro (§3, solo con clave) |
 | `time` | Medir cuánto tarda una operación | Cronometrar el semáforo |
 | `geopy` y `python-dotenv` | Consultar geocodificadores (Nominatim, Google) y leer claves del archivo `.env` | §4 |
 """)
@@ -787,18 +789,26 @@ gt.estandarizar_direcciones(zona)[["direccion_limpia", "par_mas_parecido", "simi
 """)
 
 md("""
-### 2.6 Más allá de contar palabras: los embeddings (con clave)
+### 2.6 Más allá de contar palabras: embeddings con un modelo gratuito de Hugging Face
 
 **El límite del coseno de §2.3:** cuenta **palabras iguales**. Para él, "AV" y "AVENIDA", "10" y "DIEZ"
 o "NNUU" y "NACIONES UNIDAS" son palabras distintas, aunque digan lo mismo.
 
 **Un embedding** es una lista de números que un modelo de IA le asigna a un texto para representar su
-**significado**. El modelo aprendió de millones de textos, así que dos textos que dicen lo mismo con
-otras palabras reciben números parecidos. Después se comparan **con el mismo coseno** de §2.3: lo
-único que cambia es de dónde salen los números.
+**significado**. Dos textos que dicen lo mismo con otras palabras reciben números parecidos, y se
+comparan **con el mismo coseno** de §2.3: lo único que cambia es de dónde salen los números.
 
-**🔍 Primero, a mano, con embeddings de juguete de solo 2 números** (inventados por nosotros; un
-modelo real da miles):
+Qué vamos a hacer:
+
+1. **🔍 Un juguete:** embeddings de 2 números inventados, para ver la idea.
+2. **El modelo de verdad:** qué es, de dónde se baja y qué hace con un texto.
+3. **🔍 Palabra contra palabra:** ¿sabe que AV = AVENIDA y DIEZ = 10?
+4. **📦 Ocho pares de direcciones:** ¿le gana a contar palabras? Con la dirección entera y calle por calle.
+5. **Qué aprendimos:** cuándo sirve y cuándo no.
+
+#### 2.6.1 🔍 El juguete: embeddings de solo 2 números
+
+Los inventamos nosotros; un modelo real da cientos.
 """)
 py("""
 # Tres palabras, cada una con 2 números inventados: el 1.º = "cuánto habla de una vía", el 2.º = "de un parque"
@@ -808,7 +818,7 @@ parque = np.array([0.10, 0.95])                      # números muy distintos: h
 
 def coseno(a, b):
     \"\"\"La similitud del coseno de §2.3, escrita a mano: 1 = apuntan igual, 0 = nada en común.\"\"\"
-    return a @ b / (np.linalg.norm(a) * np.linalg.norm(b))   # @ = multiplicar y sumar; norm = el largo de la flecha
+    return float(a @ b / (np.linalg.norm(a) * np.linalg.norm(b)))   # @ = multiplicar y sumar; norm = el largo de la flecha
 
 print("avenida vs av:    ", round(coseno(avenida, av), 2))       # casi 1: significan lo mismo
 print("avenida vs parque:", round(coseno(avenida, parque), 2))   # bajo: significan cosas distintas
@@ -816,104 +826,226 @@ print("avenida vs parque:", round(coseno(avenida, parque), 2))   # bajo: signifi
 # Contando palabras (§2.3), "AVENIDA" y "AV" darían 0: son palabras distintas. Con embeddings, casi 1
 """)
 md("""
-**🔍 El mismo problema, con el método de §2.3:** dos formas de escribir la misma esquina.
+**El mismo problema, con el método de §2.3:** dos formas de escribir la misma esquina.
 """)
 py("""
 a = "Avenida Diez de Agosto esquina Colon"       # la misma esquina…
 b = "Av. 10 de Agosto y Colón"                   # …escrita de otra forma
 print(palabras_clase(a), palabras_clase(b))      # las palabras útiles de cada una (§2.2)
-conteos = CountVectorizer(tokenizer=str.split, lowercase=False).fit_transform(   # contar palabras (§2.3)…
-    [" ".join(palabras_clase(a)), " ".join(palabras_clase(b))])                  # …de las dos direcciones
-print("Similitud contando palabras:", round(cosine_similarity(conteos)[0, 1], 2))   # el coseno entre las dos
+print("Similitud contando palabras:", round(gt.similitud_direcciones(a, b), 2))   # los pasos 1 a 4 de una vez (§2.5)
 
 # AVENIDA, AV, ESQUINA, DE e Y ya se fueron como palabras vacías (§2.2). Quedan DIEZ, AGOSTO, COLON
 # frente a 10, AGOSTO, COLON: comparten 2 de 3 → 0,67. Es la misma esquina, pero "DIEZ" y "10" no
 # suman, porque se escriben distinto
 """)
 md("""
-**Con un modelo de verdad: la API de Gemini.** Usamos el modelo de embeddings de Google
-(`gemini-embedding-001`). Tres pasos:
+#### 2.6.2 El modelo de verdad: qué es y de dónde sale
 
-1. **La clave.** Se saca gratis en [aistudio.google.com/apikey](https://aistudio.google.com/apikey)
-   con una cuenta de Google y se pega en el archivo `.env` así: `GEMINI_API_KEY=su-clave`. **Nunca en
-   el código** ni en el cuaderno: quien vea el cuaderno vería la clave.
-2. **El pedido.** Se manda el texto a la API por internet (con `requests`, la librería para hablar con
-   páginas web) y la API devuelve la lista de números.
-3. **La comparación.** El coseno entre las dos listas.
+**Hugging Face** ([huggingface.co](https://huggingface.co)) es un sitio público donde
+universidades y empresas publican modelos de IA ya entrenados: es "el GitHub de los modelos". Cada
+modelo tiene una **ficha** (*model card*) que dice quién lo hizo, con qué se entrenó, en qué idiomas
+funciona y con qué licencia se puede usar.
 
-Sin clave, las celdas avisan y siguen.
+Usamos [`paraphrase-multilingual-mpnet-base-v2`](https://huggingface.co/sentence-transformers/paraphrase-multilingual-mpnet-base-v2):
 
-**🔍 Primero, una sola dirección:** qué se manda y qué vuelve.
+| Pregunta | Respuesta |
+| --- | --- |
+| ¿Para qué se entrenó? | Para reconocer **paráfrasis**: frases que dicen lo mismo con otras palabras |
+| ¿En qué idiomas? | Más de 50, incluido el español |
+| ¿Qué tan grande es? | 278 millones de números aprendidos (*parámetros*): 1,1 GB en disco |
+| ¿Qué devuelve? | **768 números** por texto, sea una palabra o una frase |
+| ¿Cuánto cuesta? | **Nada.** Licencia Apache 2.0: libre, también para uso comercial |
+| ¿Dónde corre? | **En su computadora.** Sin clave, sin internet después de bajarlo, y las direcciones de los cajeros **no salen de su máquina** |
+
+**Cómo se usa, en tres pasos:**
+
+1. **Bajarlo, una sola vez.** La librería `sentence-transformers` lo descarga de Hugging Face y lo
+   guarda en una carpeta de su usuario (`.cache/huggingface`). Las siguientes veces lo lee de ahí.
+2. **Pedirle los números:** `modelo.encode(texto)`.
+3. **Compararlos** con el coseno, igual que en el juguete.
+
+> ⏳ **La primera vez tarda:** baja 1,1 GB. Hágalo en casa antes de la clase (está en
+> `INSTALACION.md`). Si no hay internet ni el modelo bajado, las celdas avisan y siguen.
+
+**🔍 Primero, cargarlo y ver qué hace con una sola dirección:**
 """)
 py("""
-import os                                        # leer variables del sistema, como la clave
-import requests                                  # hablar con una API por internet
-from dotenv import load_dotenv                   # leer el archivo .env
+import os                                                     # variables del sistema
+os.environ["HF_HUB_DISABLE_SYMLINKS_WARNING"] = "1"           # Windows: apaga un aviso técnico de la descarga
+from sentence_transformers import SentenceTransformer         # la librería para usar modelos de embeddings
+from transformers.utils import logging as registro_hf        # para apagar la barra "Loading weights"…
+registro_hf.disable_progress_bar()                            # …(la de la descarga, la primera vez, sí se ve)
 
-load_dotenv(geoia.RAIZ / ".env")                 # 1 · cargar las claves del .env del curso
-clave_gemini = os.getenv("GEMINI_API_KEY")       #     la clave de Gemini; None si no está
-print("¿Hay clave de Gemini?", clave_gemini is not None)   # nunca imprima la clave misma
+NOMBRE_MODELO = "sentence-transformers/paraphrase-multilingual-mpnet-base-v2"   # el nombre del modelo en Hugging Face
+inicio = time.perf_counter()                                  # cronómetro
+try:
+    modelo = SentenceTransformer(NOMBRE_MODELO)               # 1 · bajarlo (solo la primera vez) y cargarlo en memoria
+    print(f"Modelo listo en {time.perf_counter() - inicio:.0f} s.",
+          "Números por texto:", modelo.get_sentence_embedding_dimension())
+except OSError:                                               # sin internet y sin el modelo bajado
+    modelo = None
+    print("ℹ️ No se pudo bajar el modelo (¿sin internet?). Las celdas de embeddings se saltan.")
 
-# La dirección de la API: el modelo de embeddings y la acción "embedContent" (dar el embedding de un texto)
-URL_EMBEDDING = "https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:embedContent"
+if modelo is not None:
+    numeros = modelo.encode("Av. 10 de Agosto y Colón")       # 2 · el embedding de una dirección
+    print(len(numeros), "números. Los 5 primeros:", np.round(numeros[:5], 3))   # cuántos son y los 5 primeros
+    # ¿Cómo "lee" el modelo? No por letras ni por palabras: por trozos que aprendió (tokens)
+    for texto in ["Avenida Diez de Agosto", "AMAZONAS N36 Y NNUU"]:
+        print(f"{texto!r:26} → {modelo.tokenizer.tokenize(texto)}")   # los trozos; ▁ marca dónde empieza una palabra
 
-if clave_gemini:                                 # solo con clave:
-    respuesta = requests.post(                   # 2 · el pedido (POST = mandar datos)…
-        URL_EMBEDDING,                           # …a esta dirección…
-        headers={"x-goog-api-key": clave_gemini},             # …la clave va en el encabezado, no en la dirección…
-        json={"content": {"parts": [{"text": "Av. 10 de Agosto y Colón"}]},   # …el texto…
-              "taskType": "SEMANTIC_SIMILARITY"},             # …y para qué lo queremos: comparar significados
-        timeout=30)                              # esperar hasta 30 segundos
-    respuesta.raise_for_status()                 # si la API respondió con error (clave mala, sin cupo), se detiene aquí
-    numeros = respuesta.json()["embedding"]["values"]   # la respuesta viene en JSON: la lista está en embedding → values
-    print(len(numeros), "números. Los 5 primeros:", np.round(numeros[:5], 3))   # cuántos son y los 5 primeros, con 3 decimales
-else:   # sin clave: avisa y sigue
-    print("ℹ️ Sin GEMINI_API_KEY en .env: se salta. Sáquela gratis en aistudio.google.com/apikey.")
-
-# Vuelve una lista de 3 072 números: el "significado" de la dirección. Uno por uno no dicen nada;
-# sirven para comparar con los de otra dirección
+# - 768 números: uno por uno no dicen nada; sirven para compararlos con los de otra dirección
+# - "Avenida", "de", "Agosto" son trozos que el modelo conoce: los vio millones de veces
+# - "NNUU" se parte en NN + UU: trozos sin significado. El modelo no tiene cómo saber que es
+#   NACIONES UNIDAS (es una sigla de Quito). Lo vamos a ver en los resultados
 """)
 md("""
-**📦 Después, cuatro pares: ¿los embeddings superan a contar palabras?** Dos pares son **la misma
-esquina** escrita distinto; dos son **lugares distintos**. Un buen método da **alto** a los primeros y
-**bajo** a los segundos.
+#### 2.6.3 🔍 Palabra contra palabra
+
+Las mismas parejas que contando palabras darían 0 (son palabras distintas). ¿El modelo sabe que
+significan lo mismo?
 """)
 py("""
-pares = [                                                       # (dirección 1, dirección 2, ¿es el mismo lugar?)
+parejas = [("AVENIDA", "AV"), ("DIEZ", "10"), ("COLÓN", "COLON"),   # tres que significan lo mismo
+           ("NNUU", "NACIONES UNIDAS"),                             # una sigla local
+           ("AVENIDA", "PARQUE")]                                   # y una que significa otra cosa
+if modelo is not None:
+    filas = []                                                      # una fila por pareja
+    for uno, otro in parejas:
+        e1, e2 = modelo.encode([uno, otro])                         # los dos embeddings de una vez
+        filas.append({"palabra 1": uno, "palabra 2": otro, "con embeddings": round(coseno(e1, e2), 2)})
+    display(pd.DataFrame(filas))
+
+# - AV = AVENIDA (0,68), DIEZ = 10 (0,81), COLÓN = COLON (0,93): el modelo sabe que son lo mismo
+# - AVENIDA y PARQUE: 0,41. Ojo: con un modelo real nada da 0, porque dos palabras en español
+#   siempre comparten algo. La escala es relativa: lo que importa es que lo igual quede arriba
+# - NNUU y NACIONES UNIDAS: 0,48, casi como AVENIDA y PARQUE. La sigla no la conoce (los trozos NN + UU)
+""")
+md("""
+#### 2.6.4 📦 Ocho pares de direcciones: ¿los embeddings le ganan a contar palabras?
+
+Cuatro pares son **la misma esquina** escrita distinto; cuatro son **esquinas distintas**. Un buen
+método da **alto** a las primeras y **bajo** a las segundas, con un límite que las separe.
+
+Probamos tres formas:
+
+| Columna | Qué compara |
+| --- | --- |
+| `contando palabras` | El método de §2.3 |
+| `embeddings, dirección entera` | Un embedding para toda la dirección |
+| `embeddings, calle por calle` | Una esquina **son dos calles**: se parte cada dirección en sus dos calles y se compara calle con calle |
+
+**🔍 Primero, cómo funciona "calle por calle" con un solo par.** Dos pasos:
+
+1. **Partir en dos calles**, con reglas: limpiar (§2.1), cortar en la primera "Y", "ESQ" o "ESQUINA",
+   y quitar el tipo de vía (AV, CALLE) y el número de casa (N32-45).
+2. **Emparejar:** cada calle busca su pareja más parecida en la otra dirección. La esquina vale lo que
+   vale **la peor pareja**: si una de las dos calles no tiene pareja, no es la misma esquina.
+""")
+py("""
+def dos_calles(texto):
+    \"\"\"Parte una esquina en sus calles, solo con reglas (versión de clase).\"\"\"
+    limpio = limpiar_direccion_clase(texto)                            # paso 1 de §2.1: "6 DE DICIEMBRE N32 45 Y E ALFARO"
+    limpio = re.sub(r"\\b[NSEO]\\d+(?: \\d+)?\\b", " ", limpio)           # fuera el número de casa: N32 45, E9 12, N36
+    calles = re.split(r"\\b(?:Y|ESQ|ESQUINA)\\b", limpio, maxsplit=1)    # cortar en la primera Y, ESQ o ESQUINA
+    calles = [re.sub(r"\\b(?:AV|AVENIDA|CALLE)\\b", " ", c) for c in calles]   # fuera el tipo de vía
+    return [" ".join(c.split()) for c in calles if c.strip()]           # sin espacios de más y sin pedazos vacíos
+
+def parecido_esquina(a, b):
+    \"\"\"Coseno calle por calle: la esquina vale lo que vale su peor pareja de calles.\"\"\"
+    tabla = np.array([[coseno(x, y) for y in modelo.encode(dos_calles(b))]   # una fila por calle de a,
+                      for x in modelo.encode(dos_calles(a))])                # una columna por calle de b
+    return float(min(tabla.max(axis=1).min(), tabla.max(axis=0).min()))      # la mejor pareja de cada calle; de esas, la peor
+
+a, b = "Av. 6 de Diciembre y Eloy Alfaro", "6 DE DICIEMBRE N32-45 Y E. ALFARO"   # la misma esquina
+print(dos_calles(a), dos_calles(b))                                  # 1 · las calles de cada una
+if modelo is not None:
+    tabla = pd.DataFrame([[round(coseno(x, y), 2) for y in modelo.encode(dos_calles(b))]
+                          for x in modelo.encode(dos_calles(a))],
+                         index=dos_calles(a), columns=dos_calles(b))  # 2 · cada calle de a contra cada calle de b
+    display(tabla)
+    print("Parecido de la esquina:", round(parecido_esquina(a, b), 2))
+
+# La tabla: 6 DE DICIEMBRE con 6 DE DICIEMBRE da 1; ELOY ALFARO con E ALFARO da alto (el modelo
+# entiende la inicial). Cada calle encontró su pareja → la esquina vale lo que vale la pareja más baja
+""")
+md("""
+**📦 Después, los ocho pares con los tres métodos:**
+""")
+py("""
+ocho_pares = [                                                  # (dirección 1, dirección 2, ¿es el mismo lugar?)
     ("Av. 10 de Agosto y Colón", "Avenida Diez de Agosto esquina Colon", "mismo lugar"),   # DIEZ = 10
     ("Amazonas y Naciones Unidas", "AMAZONAS N36 Y NNUU", "mismo lugar"),                  # NNUU = NACIONES UNIDAS
-    ("Av. Amazonas y Naciones Unidas", "Av. Amazonas y Colón", "distinto"),   # comparten la calle, no la esquina
-    ("Av. Shyris y Portugal", "Calle García Moreno y Sucre", "distinto"),     # nada en común
-]   # fin de la lista
+    ("Av. 6 de Diciembre y Eloy Alfaro", "6 DE DICIEMBRE N32-45 Y E. ALFARO", "mismo lugar"),   # E. = ELOY
+    ("Av. Shyris y Portugal", "SHYRIS E9-12 ESQ. PORTUGAL", "mismo lugar"),                # ESQ. en lugar de Y
+    ("Av. Amazonas y Naciones Unidas", "Av. Amazonas y Colón", "distinto"),     # comparten la calle, no la esquina
+    ("Av. Shyris y Portugal", "Calle García Moreno y Sucre", "distinto"),       # nada en común
+    ("Av. 6 de Diciembre y Eloy Alfaro", "Av. 10 de Agosto y Eloy Alfaro", "distinto"),   # comparten la segunda calle
+    ("Av. 10 de Agosto y Colón", "Av. 10 de Agosto y Orellana", "distinto"),    # comparten la primera calle
+]
+if modelo is not None:
+    filas = []                                                  # una fila por par
+    for uno, otro, verdad in ocho_pares:
+        e1, e2 = modelo.encode([uno, otro])                     # embeddings de las direcciones enteras
+        filas.append({"dirección 1": uno, "dirección 2": otro, "en verdad": verdad,
+                      "contando palabras": round(gt.similitud_direcciones(uno, otro), 2),   # §2.3
+                      "embeddings, dirección entera": round(coseno(e1, e2), 2),
+                      "embeddings, calle por calle": round(parecido_esquina(uno, otro), 2)})
+    comparacion_emb = pd.DataFrame(filas)
+    display(comparacion_emb)
+    # El resumen: en cada método, el más bajo de los "mismo lugar" y el más alto de los "distinto"
+    display(comparacion_emb.groupby("en verdad")[["contando palabras", "embeddings, dirección entera",
+                                                  "embeddings, calle por calle"]].agg(["min", "max"]))
+""")
+md("""
+**Cómo leer las dos tablas.** En la primera, cada fila es un par; en la segunda, para cada método, el
+valor más bajo (`min`) y el más alto (`max`) de cada grupo. **Un método sirve si el más bajo de "mismo
+lugar" queda por encima del más alto de "distinto"**: entonces existe un límite que los separa.
 
-def embedding(texto):
-    \"\"\"Pide a la API de Gemini el embedding de un texto (lo mismo de la celda de arriba).\"\"\"
-    respuesta = requests.post(URL_EMBEDDING, headers={"x-goog-api-key": clave_gemini},   # el mismo pedido de arriba…
-                              json={"content": {"parts": [{"text": texto}]}, "taskType": "SEMANTIC_SIMILARITY"},   # …con este texto
-                              timeout=30)   # hasta 30 segundos
-    respuesta.raise_for_status()                                # error de la API → se detiene
-    return np.array(respuesta.json()["embedding"]["values"])     # la lista de números, como arreglo de numpy
+#### 2.6.5 Qué aprendimos
 
-filas = []                                                      # aquí, una fila por par
-for uno, otro, verdad in pares:                                 # cada par: las dos direcciones y la respuesta correcta
-    conteos = CountVectorizer(tokenizer=str.split, lowercase=False).fit_transform(
-        [" ".join(palabras_clase(uno)), " ".join(palabras_clase(otro))])   # §2.3: contar palabras útiles
-    fila = {"dirección 1": uno, "dirección 2": otro, "en verdad": verdad,   # la fila de la tabla…
-            "contando palabras": round(cosine_similarity(conteos)[0, 1], 2)}   # el coseno de §2.3
-    if clave_gemini:                                            # con clave, el coseno entre los dos embeddings
-        fila["con embeddings"] = round(coseno(embedding(uno), embedding(otro)), 2)   # 2 pedidos a la API por par
-    filas.append(fila)                                          # guardar la fila
-if not clave_gemini:                                            # sin clave, avisar
-    print("ℹ️ Sin GEMINI_API_KEY: solo la columna 'contando palabras'.")
-pd.DataFrame(filas)                                             # la tabla: un par por fila
+1. **Contando palabras no separa.** "Amazonas y NNUU" (la misma esquina) saca 0,33 y dos esquinas
+   distintas de la 10 de Agosto sacan 0,67. Ningún límite funciona.
+2. **Con embeddings de la dirección entera, peor.** Las direcciones distintas que comparten una calle
+   salen **más** parecidas (6 de Diciembre y Eloy Alfaro frente a 10 de Agosto y Eloy Alfaro: 0,93) que
+   la misma esquina escrita distinto. El modelo mide **de qué habla** el texto (calles de Quito), no
+   **qué esquina** es.
+3. **Calle por calle, sí ganan.** Al comparar calle con calle, el modelo entiende que DIEZ = 10,
+   E. ALFARO = ELOY ALFARO y COLÓN = COLON. Con un límite de **0,70**, separa siete de los ocho pares.
+4. **El que falla es NNUU.** Es una sigla local; el modelo la parte en NN + UU y no sabe qué es. Eso se
+   arregla con una **regla**: un diccionario de abreviaturas (NNUU → NACIONES UNIDAS) antes del modelo.
+   **Reglas y modelo se complementan**: las reglas para lo local, el modelo para las variantes.
+5. **La escala cambia.** Con embeddings nada da 0, así que la escala de §2.4 (0,50 = aprueba) no sirve:
+   el límite propio (0,70) sale de mirar ejemplos como estos.
+6. **Costo cero.** Corre en su computadora: unos segundos para cargarlo (la primera vez, lo que tarde
+   la descarga) y después milisegundos por dirección, sin clave y sin mandar datos a nadie.
+""")
+manos_a_la_obra("¿el modelo reconoce su esquina?", """
+**Objetivo:** ver si el modelo reconoce dos formas de escribir una esquina que usted conoce.
 
-# Cómo leerla: en cada columna, ¿los "mismo lugar" quedan claramente ARRIBA de los "distinto"?
-# - contando palabras: NO. El par 2 (la misma esquina) saca 0,33 y el par 3 (dos esquinas distintas
-#   de la Amazonas) saca 0,41: con este método ningún límite los separa, porque NNUU ≠ NACIONES UNIDAS
-# - con embeddings: el modelo sabe que NNUU es NACIONES UNIDAS y DIEZ es 10, así que los pares del
-#   mismo lugar deberían quedar arriba. Mire si de verdad quedan por encima de los "distinto". Ojo: con
-#   embeddings TODO sale más alto (dos direcciones de Quito ya se parecen en algo), así que la escala de
-#   §2.4 (0,50 = aprueba) no sirve: hay que fijar un límite propio, mirando ejemplos como estos
+**Paso a paso**
+
+1. Ejecute la celda tal como está: compara dos formas de escribir América y Mariana de Jesús.
+2. Cambie `DIRECCION_1` y `DIRECCION_2` por una esquina suya: una forma "bonita" y otra con
+   abreviaturas, números en letras o sin tildes.
+3. Pruebe después dos esquinas **distintas** que compartan una calle.
+
+**Qué debería ver:** las calles que encontró la regla y los tres números: contando palabras, dirección
+entera y calle por calle.
+
+**Para pensar:** ¿con cuál de los tres métodos su esquina pasa el límite de 0,70? ¿Y las dos esquinas
+distintas?
+""", """
+# ✏️ Cambie los valores en MAYÚSCULAS
+DIRECCION_1 = "Av. América y Mariana de Jesús"        # la primera forma de escribir la esquina
+DIRECCION_2 = "AMERICA N31-120 ESQ. MARIANA DE JESUS"  # la segunda forma
+
+# --- de aquí para abajo no hace falta cambiar nada ---
+print("Calles:", dos_calles(DIRECCION_1), dos_calles(DIRECCION_2))   # lo que encontró la regla
+print("Contando palabras:           ", round(gt.similitud_direcciones(DIRECCION_1, DIRECCION_2), 2))
+if modelo is not None:
+    e1, e2 = modelo.encode([DIRECCION_1, DIRECCION_2])                # las dos direcciones enteras
+    print("Embeddings, dirección entera:", round(coseno(e1, e2), 2))
+    print("Embeddings, calle por calle: ", round(parecido_esquina(DIRECCION_1, DIRECCION_2), 2))
 """)
 
 # ============================================================== §3
@@ -966,16 +1098,142 @@ reglas = pd.DataFrame([gt.separar_campos(t) for t in muestra["direccion_desorden
 reglas[["calle_principal", "numero", "interseccion", "referencia", "canton"]].head(8)   # las mismas 8 de arriba, para compararlas con la respuesta correcta
 """)
 md("""
-### 3.3 Después, la IA (solo si hay clave)
+### 3.3 Después, la IA: el pedido a Claude, paso a paso
 
-Se valida en Python: si la respuesta trae una palabra que no está en el texto original, la dirección
-queda **para revisión**. Sin clave en `.env`, esta parte se salta con un aviso.
+**Dos modelos de IA distintos.** En §2.6 usamos un modelo que convierte texto en números. Aquí usamos
+otro tipo: un **modelo de lenguaje**, que lee una instrucción y **escribe** una respuesta.
+
+| | Modelo de embeddings (§2.6) | Claude (aquí) |
+| --- | --- | --- |
+| Qué hace | Convierte un texto en 768 números | Lee una instrucción y escribe una respuesta |
+| Dónde corre | En su computadora | En los servidores de Anthropic, por internet |
+| Tamaño | 1,1 GB: se baja una vez | Demasiado grande para bajarlo |
+| Qué devuelve | Números, para comparar | Texto; aquí, un formulario con 5 campos |
+| Clave y costo | Sin clave, gratis | `ANTHROPIC_API_KEY`; se paga por **tokens** (los trozos de texto que entran y salen) |
+| Sus datos | No salen de su máquina | Viajan a Anthropic |
+
+**El pedido tiene cuatro partes,** y las vamos a ver una por una antes de usar la función del curso:
+
+1. **La instrucción:** qué queremos y qué **no** puede hacer (inventar).
+2. **El formulario:** los 5 campos exactos que tiene que devolver, para que la respuesta se pueda
+   leer con Python y no sea un párrafo libre.
+3. **El envío:** la dirección va por internet a Claude; vuelve el formulario lleno y cuántos tokens
+   usó.
+4. **La revisión, en Python:** si un campo trae una palabra que **no está** en la dirección original,
+   no se acepta: queda **para revisión**.
+
+**🔍 Pasos 1 y 2: la instrucción y el formulario** (no necesitan clave; solo se arman):
 """)
 py("""
+import json                                       # leer el formulario que vuelve (viene como texto JSON)
+
+# 1 · La instrucción: qué hacer y, sobre todo, qué NO hacer
+INSTRUCCION = (
+    "Eres un asistente que separa direcciones de Ecuador en partes. "
+    "Devuelve SOLO lo que está escrito en el texto. Si una parte no aparece, déjala vacía. "   # la regla clave
+    "No completes números, intersecciones ni cantones que no estén escritos. "                # nada de adivinar
+    "Campos: calle_principal, numero (por ejemplo N36-152), interseccion (la calle que cruza), "
+    "referencia (frente a…, junto a…, donde era…) y canton.")
+
+# 2 · El formulario: 5 campos de texto, todos obligatorios y ninguno más (JSON Schema)
+CAMPOS = ["calle_principal", "numero", "interseccion", "referencia", "canton"]
+FORMULARIO = {
+    "type": "object",                                             # un formulario (campo → valor)…
+    "properties": {campo: {"type": "string"} for campo in CAMPOS},   # …cada campo es texto…
+    "required": CAMPOS,                                           # …todos tienen que venir…
+    "additionalProperties": False,                                # …y ninguno más
+}
+print(INSTRUCCION, "\\n")
+print(json.dumps(FORMULARIO, indent=2))                           # el formulario, como lo recibe Claude
+
+# ¿Por qué "no completes"? Si Claude ve "av amazonas y nnuu" sabe que NNUU es Naciones Unidas y que
+# está en Quito, y podría escribirlo. Parece útil, pero ya no sabríamos qué venía en el dato y qué
+# puso la IA. En calidad de datos, lo que no está escrito no se rellena: se marca
+""")
+md("""
+**🔍 Paso 3: el envío** (solo con clave de Claude en `.env`; sin clave, avisa y sigue). Se usa la
+librería oficial `anthropic`. Lo que se manda:
+
+- `model`: qué modelo de Claude usar (el de `MODELO_ESPECIALISTA` en `.env`).
+- `max_tokens`: el tope de lo que puede escribir; si lo alcanza, la respuesta queda cortada.
+- `system`: la instrucción del paso 1.
+- `messages`: la dirección, como mensaje del usuario.
+- `output_config`: el formulario del paso 2. La API **garantiza** que la respuesta lo cumpla.
+""")
+py("""
+import anthropic                                  # la librería oficial para hablar con Claude
+
+DIRECCION = "av. amazonas N36-152 esq. naciones unidas, frente al parque - QUITO"   # la del ejemplo de §3.1
+
+if gt.hay_clave_ia():                             # ¿hay clave de Claude y modelo en .env?
+    cliente = anthropic.Anthropic()               # lee ANTHROPIC_API_KEY (la clave nunca va en el código)
+    respuesta = cliente.messages.create(          # 3 · el envío:
+        model=os.environ["MODELO_ESPECIALISTA"],  #     qué modelo
+        max_tokens=2000,                          #     tope de lo que puede escribir
+        system=INSTRUCCION,                       #     la instrucción (paso 1)
+        messages=[{"role": "user", "content": DIRECCION}],                    # la dirección
+        output_config={"format": {"type": "json_schema", "schema": FORMULARIO}},   # el formulario (paso 2)
+    )
+    texto = next(b.text for b in respuesta.content if b.type == "text")   # la parte de texto de la respuesta
+    print("Lo que vuelve (texto JSON):", texto)
+    campos_ia = json.loads(texto)                 # de texto a diccionario de Python
+    for campo, valor in campos_ia.items():
+        print(f"  {campo:16} → {valor!r}")
+    print(f"Tokens: {respuesta.usage.input_tokens} de entrada (instrucción + formulario + dirección), "
+          f"{respuesta.usage.output_tokens} de salida")
+else:
+    print("ℹ️ Sin clave de Claude (.env): se salta el envío. El paso 4 funciona igual.")
+
+# Los tokens son lo que se cobra: el precio por millón de tokens está en la página de precios de
+# Anthropic. Una dirección usa unos cientos de tokens: miles de direcciones cuestan centavos o pocos
+# dólares, según el modelo. Por eso primero las reglas y la IA solo para lo que las reglas no resuelven
+""")
+md("""
+**🔍 Paso 4: la revisión, en Python** (no necesita clave). Una IA puede escribir cosas que no estaban
+en el texto. Para verlo, simulamos una respuesta "demasiado servicial" para `"av amazonas y nnuu,
+frente al parque"`: Claude sabe que NNUU es Naciones Unidas, conoce el número de esa esquina y sabe
+que es Quito… pero nada de eso está escrito.
+
+La regla: **cada palabra de cada campo tiene que estar en la dirección original** (después de limpiar,
+§2.1). Si no, el campo trae algo inventado.
+""")
+py("""
+texto_original = "av amazonas y nnuu, frente al parque"           # lo que venía en el dato
+respuesta_servicial = {"calle_principal": "AMAZONAS", "numero": "N36-152",   # una respuesta simulada que completa de más
+                       "interseccion": "NACIONES UNIDAS", "referencia": "FRENTE AL PARQUE", "canton": "QUITO"}
+
+palabras_originales = set(limpiar_direccion_clase(texto_original).split())   # las palabras que sí venían
+inventados = {}                                                    # campo → palabras que no venían
+for campo, valor in respuesta_servicial.items():
+    ajenas = set(limpiar_direccion_clase(valor).split()) - palabras_originales   # las del campo que NO están en el original
+    print(f"{campo:16} {valor!r:20} → {'✔ todo está en el texto' if not ajenas else '✘ no venía: ' + ', '.join(sorted(ajenas))}")
+    if ajenas:
+        inventados[campo] = ajenas
+print("\\nEstado:", "para revisión" if inventados else "aceptada")
+
+# numero, interseccion y canton traen palabras que no venían (N36, 152, NACIONES, UNIDAS, QUITO):
+# la dirección queda "para revisión". NNUU → NACIONES UNIDAS es correcto, pero no estaba escrito: la
+# regla no acepta ni lo correcto si no se puede comprobar en el dato
+""")
+md("""
+**📦 Después, la función del curso:** `gt.estandarizar_direccion_ia` hace los cuatro pasos de una vez.
+
+| Qué hace | Igual que arriba | Lo que agrega |
+| --- | --- | --- |
+| Instrucción | La misma | — |
+| Formulario | Los mismos 5 campos | Lo arma con `langchain-anthropic` (otra forma de pedir lo mismo) |
+| Envío | Con el modelo de `MODELO_ESPECIALISTA` | Espera hasta 30 s y reintenta 1 vez |
+| Revisión | Palabra por palabra contra el original | Acepta abreviaturas (AV = AVENIDA) y anota en `nota` qué palabra no venía |
+| Si algo falla | — | No se detiene: la dirección queda "para revisión" con la razón en `nota` |
+""")
+ver_funcion("gt.estandarizar_direccion_ia")
+py("""
 if gt.hay_clave_ia():                                # ¿hay clave de Claude en .env?
-    print(gt.estandarizar_direccion_ia(muestra["direccion_desordenada"].iloc[0]))   # la primera dirección, con IA
+    print(gt.estandarizar_direccion_ia(muestra["direccion_desordenada"].iloc[0]))   # la primera dirección de la muestra, con IA
 else:   # sin clave:
     print("ℹ️ Sin clave de Claude (.env): se salta la IA. Todo lo demás funciona igual.")   # avisa y sigue
+
+# estado → "aceptada" (todo lo que escribió está en el texto) o "para revisión"; nota → por qué
 """)
 md("### 3.4 Medir, no creer: ¿cuánto acierta cada método?\n\nEl porcentaje de campos bien separados por las reglas y, con clave, por la IA:")
 py("""

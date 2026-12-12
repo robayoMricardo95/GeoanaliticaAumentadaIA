@@ -1,6 +1,6 @@
 # Cómo editar los cuadernos del curso
 
-Los cuadernos 02, 03 y 04 **se generan con un script**. Si se editan a mano y nadie pasa el cambio
+Los cuadernos 02, 03 y 05 a 09 **se generan con un script**. Si se editan a mano y nadie pasa el cambio
 al script, la próxima vez que alguien lo ejecute el cambio **se pierde sin aviso**.
 
 | Cuaderno | Cómo se produce | Dónde se edita |
@@ -8,7 +8,7 @@ al script, la próxima vez que alguien lo ejecute el cambio **se pierde sin avis
 | `01_introduccion.ipynb` | A mano (no tiene script) | Directamente en el `.ipynb` |
 | `02_operaciones.ipynb` y `_soluciones` | `scripts/construir_cuaderno_02.py` | En el script |
 | `03_tratamiento.ipynb` y `_soluciones` | `scripts/construir_cuaderno_03.py` | En el script |
-| `04_tableros.ipynb` y `_soluciones` | `scripts/construir_cuaderno_04.py` | En el script |
+| Módulo 04 (sin cuaderno) | Seis archivos `.py` en `notebooks/04_tablero/` | Directamente en cada `paso_N_….py` |
 | `05_agentes.ipynb` y `_soluciones` | `scripts/construir_cuaderno_05.py` | En el script |
 
 El script produce **dos** cuadernos: el del participante y el de soluciones (con el argumento

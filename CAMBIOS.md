@@ -1577,3 +1577,100 @@ Formato: **fecha · módulo · qué cambió · por qué** (constitución, regla 
   - en la prueba, Google quedó a 2–11 m y Nominatim, solo por la calle, de unos 200 m a 6 km.
   - Se usan 6 consultas de Google y no se guardan.
 - **Láminas**: Google pasa de «en casa» a la clase; la lámina del coseno apunta al §2.6 y menciona el límite; el glosario suma «Embedding».
+
+## 2026-12-11 · Módulo 04 · Sin cuaderno: el tablero en seis capas `.py`
+
+- **Por qué**: el autor no ve cómo enseñar algo tan dinámico como Streamlit dentro de un cuaderno. Pidió archivos `.py` que se abran con `streamlit run` y vayan armando el tablero capa por capa, con la IA al final («para reducir el tiempo de desarrollo, pero sabiendo qué hago»).
+- **Nuevo `notebooks/04_tablero/`**. Cada capa es el tablero completo con una pieza más, marcada `# ← nuevo`, con todas sus líneas comentadas y un bloque ✏️ en MAYÚSCULAS:
+  - `capa_1_bases.py`: título, textos, definiciones y el botón de la regla de oro;
+  - `capa_2_filtros.py`: provincia → cantón, indicadores y la caché;
+  - `capa_3_mapa.py`: mapa con clic, pestañas y tabla;
+  - `capa_4_graficos.py`: barras, descarga en CSV, ranking y vistas guardadas en SQLite;
+  - `capa_5_personalizar.py`: colores, encabezado, tarjetas y los cajeros del 03 con su semáforo;
+  - `capa_6_ia.py`: un resumen para el jefe escrito por Claude y el pedido con el que se hizo.
+- **También en la carpeta**: `revisar.py` (la lista de chequeo desde la terminal) y `LEEME.md` (comandos, funciones de Streamlit y de `geoia` por capa, ejercicios y taller).
+- **Comprobado**: las seis capas corren sin errores con AppTest y la capa 6 pasa los seis puntos de la lista de chequeo. El botón de IA no se probó, para no gastar la clave.
+- **Fuera**: `04_tableros.ipynb`, `04_tableros_soluciones.ipynb` y `scripts/construir_cuaderno_04.py` (quedan en el historial de Git). README, `COMO_EDITAR.md` y `comparar_cuaderno.py` al día.
+- **Láminas**: cada lámina dice qué capa abrir; los separadores pasan a «Ahora, a la terminal», con el comando de cada capa. La lámina 9 lista las seis capas con sus funciones de Streamlit y el mapa de la clase usa capas.
+- **Pendiente**:
+  - `app/ejemplos/LEEME.md` todavía menciona el cuaderno 04 (`app/` no se toca sin permiso);
+  - `specs/004-…` también lo menciona.
+
+## 2026-12-11 · Módulo 03 · Embeddings gratis con Hugging Face y el pedido a Claude paso a paso
+
+- **Por qué**: el autor no quiere pagar embeddings a otros proveedores («deberíamos bajarnos cosas de Hugging Face») y encontró muy generales las partes del modelo de IA y de los embeddings.
+- **§2.6 · Embeddings con un modelo gratuito de Hugging Face**, sin Gemini:
+  - el modelo es `paraphrase-multilingual-mpnet-base-v2` (1,1 GB, 768 números, Apache 2.0) y corre en la computadora, sin clave y sin que los datos salgan de ella;
+  - una ficha del modelo: para qué se entrenó, idiomas, tamaño, licencia y dónde corre;
+  - 🔍 el juguete de 2 números, una dirección con sus tokens (NNUU se parte en NN + UU), y luego palabra contra palabra: AV = AVENIDA 0,68, DIEZ = 10 0,81 y NNUU = NACIONES UNIDAS solo 0,48;
+  - 📦 ocho pares con tres métodos: contando palabras, embeddings de la dirección entera y embeddings calle por calle, con la regla `dos_calles`;
+  - el resultado, honesto: con la dirección entera los embeddings fallan, porque miden de qué habla el texto y no qué esquina es (0,93 para dos esquinas distintas). Calle por calle sí ganan: con un límite de 0,70 separan 7 de los 8 pares, y falla NNUU, que se arregla con una regla;
+  - un ✏️ nuevo: «¿el modelo reconoce su esquina?».
+- **§3.3 · El pedido a Claude, paso a paso, antes de la función**:
+  - una tabla compara el modelo de embeddings con Claude: dónde corre, qué devuelve, costo y adónde van los datos;
+  - los pasos 1 y 2 muestran la instrucción y el formulario (JSON Schema);
+  - el paso 3 hace el envío con la librería `anthropic` (`output_config`) y muestra los tokens que usó; solo corre con clave;
+  - el paso 4 hace la revisión en Python con una respuesta «demasiado servicial» simulada, que sale para revisión, y no necesita clave;
+  - después, la tabla de lo que agrega `gt.estandarizar_direccion_ia`.
+- **Instalación**:
+  - `sentence-transformers==6.3.0` entra en `requirements.txt`, con sus dependencias fijadas en `restricciones.txt`;
+  - `INSTALACION.md` suma el paso 5: bajar el modelo en casa;
+  - `GEMINI_API_KEY` sale de `.env.ejemplo`.
+- **Láminas**: la nota de la lámina del coseno resume el resultado nuevo.
+
+## 2026-12-11 · Módulo 04 · La capa 6 es el tablero aumentado con IA; láminas sobre IA y el buen prompt
+
+- **Por qué**: el botón de la capa 6 fallaba con `AttributeError: 'ThinkingBlock' object has no attribute 'text'`. Además, el autor no veía «nada extraordinario» en ella. Pidió un tablero que superara todo lo hecho a mano, un prompt preparado y láminas sobre el buen prompt, los tipos de IA, Claude Code y sus beneficios.
+- **El error**: el modelo de `MODELO_ESPECIALISTA` piensa antes de responder, así que la primera parte de la respuesta es el razonamiento y no el texto. Ahora se junta solo la parte de texto, con `max_tokens=2000` y `effort: low`. Se comprobó con una respuesta simulada, sin gastar la clave.
+- **Nuevo `prompt_capa_6.md`**: el pedido a Claude Code con siete partes (rol, contexto, objetivo, requisitos, restricciones, formato y verificación). Cada parte dice por qué está.
+- **`capa_6_ia.py` reescrita** como el resultado de ese prompt:
+  - filtros nuevos: tipo de delito y rango de meses;
+  - cinco tarjetas que comparan: con el mes anterior, con el país del mismo delito, el puesto, la hora pico y los cajeros en verde;
+  - un mapa 3D con pydeck: una cuadrícula contada con pandas, 6 clases con `pd.qcut` y `ColumnLayer` sobre el fondo oscuro de CARTO, más los cajeros con su semáforo;
+  - pestañas ¿Dónde?, ¿Cuándo? (mes a mes y día × hora), ¿Qué? (delitos y parroquias con barras en la tabla) y ¿Frente al país? (la provincia resaltada y la línea del promedio);
+  - frases automáticas que leen los gráficos;
+  - resumen para el jefe y chat «Pregúntele a los datos». Claude solo recibe una ficha con las cifras, que se puede ver y descargar.
+- **Comprobado**:
+  - pasa los 6 puntos de `revisar.py`;
+  - AppTest con Pichincha, Quito, robo a motos, marzo a junio, Guayas y Galápagos, también en 2D, sin errores;
+  - capturas reales de las cinco pestañas.
+  - El chat y el resumen no se probaron contra Claude, para no gastar la clave.
+- **Láminas**: la lámina 14 pasa a ser cinco:
+  - 14, cinco formas de usar IA;
+  - 15, Claude Code: dónde está y qué gana;
+  - 16, el buen prompt en siete partes;
+  - 17, de la capa 5 a la capa 6, con la captura;
+  - 18, el ciclo especificar → generar → revisar → ajustar, con la gráfica de día × hora.
+  - Además, la numeración, el mapa de la clase y el glosario (prompt, API · token, pydeck) quedan al día.
+
+## 2026-12-11 · Módulo 04 · Rediseño: seis pasos bloque por bloque, base de datos útil, IA adentro y la nube
+
+- **Por qué**: el autor encontró el módulo «muy básico, muy seco, poco educativo». Pidió archivos muy comentados que se descomentan bloque por bloque en clase, un catálogo de elementos, datos conectados, mapas que filtran, personalización fuerte, IA dentro del tablero y un tablero hecho con un prompt que cuente una historia.
+- **Reemplaza** a las seis capas de las dos entradas anteriores. `capa_1..6*.py` y `prompt_capa_6.md` se borran; nunca estuvieron en Git.
+- **Nuevo `notebooks/04_tablero/`**. Cada paso trae bloques `BLOQUE N` con 🗣️ qué explicar, 👀 qué mirar y ✏️ qué probar, y cada bloque corre aunque los siguientes sigan comentados:
+  - `paso_1_elementos.py`: el catálogo, desordenado a propósito, en 15 bloques. Incluye texto y colores, mensajes, botones, selectores, píldoras, sliders de intervalo, tablas editables, métricas con tendencia, gráficos, columnas, pestañas, popover, barra lateral, estado, CSS, descargas, `st.dialog` y `st.fragment`;
+  - `paso_2_datos.py`: los datos conectados:
+    - provincia → cantón → parroquia en la barra lateral, y delitos, meses y franja arriba;
+    - la tabla, las barras y los indicadores se filtran entre sí;
+    - descargas en CSV, Excel y PNG;
+    - SQLite con vistas guardadas y una bitácora de uso;
+  - `paso_3_mapas.py`: el mapa filtra:
+    - capas de zonas, puntos, hexágonos y calor;
+    - clic en una zona o en un lugar (cajeros, colegios, UPC, hospitales) con un círculo de N metros de `go.zona_de_influencia`;
+    - un panel de números, barras y tablas al lado;
+  - `paso_4_personalizar.py`: tres trajes (Institucional, Noche y Periódico) con CSS, portada HTML, tarjetas, Altair con el mismo traje, una tabla con colores, hexágonos y `config.toml`;
+  - `paso_5_ia.py`: la ficha, la conexión, la personalidad, el informe con streaming, el chat, la tabla `ia` de la base y las **secuencias de análisis** (filtrar → cajeros → delitos → contar → historia), que se guardan y se repiten en otra provincia. Sin clave, el texto sale simulado;
+  - `paso_6_tablero_ia.py`: «Colegios seguros · Quito urbano», hecho con `prompt_paso_6.md`. Es una historia en siete capítulos: delitos cerca de colegios, distancia a la UPC y comercios de OSM. En clase solo se muestra.
+- **Reglas de orden**: provincias, cantones, parroquias y colegios en orden alfabético; tipos de delito del más frecuente al menos frecuente.
+- **Datos nuevos**: `datos/publicos/OSM/comercios.gpkg`, con 408 supermercados, centros comerciales y mercados de Quito urbano © OpenStreetMap (ODbL). Lo genera `scripts/descargar_comercios.py` (solo el autor) y está anotado en `fuente.md`.
+- **También**: `prompt_nube.md` (publicar solo la app en Cloud Run, sin la base ni el `.env`) y `LEEME.md` reescrito.
+- **Comprobado**:
+  - los pasos 1 a 5 corren bloque por bloque con AppTest;
+  - los seis pasan `revisar.py` (6 de 6);
+  - se probaron interacciones simuladas (clic en el mapa, vistas, secuencias y trajes) y se tomaron capturas de todos los pasos;
+  - la IA se probó sin clave (texto simulado).
+- **Láminas**: 17 más 3 anexos:
+  - se quedan el proyecto, el bosquejo, las tres memorias (la base de datos ahora guarda vistas, bitácora, preguntas a la IA y secuencias), la caché, los seis pasos y la DPA con las dos reglas de orden;
+  - entran cuatro formas de filtrar, indicadores y gráficos, los tres trajes, la IA dentro del tablero, el prompt con Claude Code, el buen prompt, la nube con su prompt y la arquitectura en la nube;
+  - salen los separadores, «de la capa 5 a la 6» y «el ciclo».
+- **Pendiente**: en las capas del INEC, «RUMIÑAHUI» se lee como «Rumiðahui». Está en `geoia`, que no se tocó.

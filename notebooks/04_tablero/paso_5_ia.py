@@ -1,0 +1,434 @@
+"""Paso 5 · La IA dentro del tablero: informe que se escribe solo, chat, personalidad y memoria.
+
+Cómo abrirlo (en la terminal, desde la carpeta del curso y con el entorno activado):
+    streamlit run notebooks/04_tablero/paso_5_ia.py
+
+Qué es: el tablero le pasa a Claude una FICHA con las cifras que ya calculó y Claude escribe con
+ellas: un informe que va apareciendo palabra por palabra, un chat que recuerda lo que se habló y un
+«estilo» que el usuario elige (para quién escribe, con qué tono y de qué largo). Todo queda en la
+base de datos: qué se preguntó, qué respondió, cuántos tokens costó y qué secuencia de análisis se
+siguió, para repetirla en otra provincia con un clic.
+
+Regla de la IA en el curso: Claude NO calcula. Recibe solo la ficha y la instrucción le prohíbe
+usar otras cifras. Si se le pregunta algo que no está en la ficha, lo dice.
+
+Sin clave en .env el tablero igual funciona: el informe y el chat muestran un texto SIMULADO
+(marcado como tal) para ver cómo se comporta la página sin gastar.
+
+CÓMO SE DA LA CLASE CON ESTE ARCHIVO
+    Comente desde el BLOQUE 1 hasta el final (Ctrl + K, Ctrl + C) y descomente bloque por bloque
+    (Ctrl + K, Ctrl + U). Cada bloque funciona aunque los siguientes estén comentados.
+
+Revisión con la lista de chequeo del curso:
+    python notebooks/04_tablero/revisar.py notebooks/04_tablero/paso_5_ia.py
+"""
+
+# ══════════════════════════════════════════════════════════════════════════════════════════════
+# BLOQUE 0 · LOS DATOS Y LA FICHA (lo único que verá Claude)
+# ──────────────────────────────────────────────────────────────────────────────────────────────
+# 🗣️ Antes de mostrar, explique:
+#   la ficha          un diccionario con las cifras YA calculadas por el tablero
+#   json.dumps        la ficha convertida en texto para mandarla
+#   por qué así       la IA escribe bien, pero puede inventar números; con la ficha no necesita
+# 👀 Qué mirar: abra «La ficha»: eso, y nada más, es lo que sabrá Claude.
+# ══════════════════════════════════════════════════════════════════════════════════════════════
+
+import json                                                    # la ficha como texto
+import os                                                      # el modelo, desde el .env
+import sqlite3                                                 # la base de datos
+import time                                                    # el texto simulado, palabra por palabra
+import unicodedata                                             # ordenar sin tildes
+import uuid                                                    # el código de la sesión
+from datetime import datetime                                  # la hora de cada registro
+
+import pandas as pd                                            # tablas
+import streamlit as st                                         # el tablero
+from dotenv import load_dotenv                                 # leer el .env
+
+import geoia                                                   # dónde están el .env y la base
+from geoia import introduccion as gi                           # provincias
+from geoia import operaciones as go                            # incidentes
+from geoia import tablero as gb                                # cantones, indicadores, ranking
+from geoia import tratamiento as gt                            # cajeros y ¿hay clave?
+
+st.set_page_config(page_title="Paso 5 · IA en el tablero", page_icon="🤖", layout="wide")
+load_dotenv(geoia.RAIZ / ".env")                               # las claves pasan al sistema, nunca al código
+MESES = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"]
+DIAS = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"]
+
+
+def en_orden_alfabetico(tabla, columna):
+    sin_tildes = lambda serie: serie.map(                      # noqa: E731
+        lambda texto: unicodedata.normalize("NFKD", texto).encode("ascii", "ignore").decode().lower())
+    return tabla.sort_values(columna, key=sin_tildes).reset_index(drop=True)
+
+
+def miles(numero):
+    """34821 → '34 821': solo el número lleva espacio de miles (las comas del texto no se tocan)."""
+    return f"{numero:,.0f}".replace(",", " ")
+
+
+@st.cache_data(show_spinner="Leyendo los incidentes…")
+def leer_incidentes():
+    capa = go.cargar_incidentes()
+    return pd.DataFrame({
+        "mes": capa["fecha"].dt.month, "dia": capa["fecha"].dt.dayofweek,
+        "hora": pd.to_numeric(capa["hora"].str[:2], errors="coerce").astype("Int64"),
+        "delito": capa["delito"], "parroquia": capa["parroquia"].str.title(),
+        "codigo_provincia": capa["codigo_provincia"].astype(str), "codigo_canton": capa["codigo_canton"].astype(str)})
+
+
+@st.cache_data
+def leer_indicadores(provincia, canton, delito):
+    return gb.indicadores(provincia, canton, tipo_delito=delito)
+
+
+@st.cache_data
+def leer_ranking(delito):
+    return gb.ranking_tasas(tipo_delito=delito)
+
+
+@st.cache_data(show_spinner="Leyendo los cajeros…")
+def leer_cajeros():
+    cajeros = gt.cargar_cajeros()
+    abril = cajeros[cajeros["mes"] == "2020-04-01"]
+    return pd.DataFrame({"semaforo": abril["semaforo"], "ubicacion": abril["ubicacion"].str.capitalize(),
+                         "codigo_provincia": abril["codigo_provincia"].astype(str)})
+
+
+def armar_ficha(incidentes, provincia, nombre_canton, canton, delito):
+    """Las cifras de la selección, ya calculadas, con nombres que se entienden."""
+    codigo = gi.listar_provincias().set_index("provincia").loc[provincia, "codigo_provincia"]
+    seleccion = incidentes[incidentes["codigo_provincia"] == codigo]
+    if canton:
+        seleccion = seleccion[seleccion["codigo_canton"] == canton]
+    if delito:
+        seleccion = seleccion[seleccion["delito"] == delito]
+    datos = leer_indicadores(provincia, canton, delito)
+    ranking = leer_ranking(delito)
+    por_hora = seleccion.groupby("hora").size()
+    return {
+        "zona": nombre_canton if canton else provincia, "provincia": provincia,
+        "tipo_de_delito": delito.capitalize() if delito else "Todos", "periodo": "2014",
+        "incidentes": int(len(seleccion)),
+        "tasa_provincial_por_100000": datos["tasa"],
+        "tasa_nacional_por_100000": round(float(ranking["incidentes"].sum() / ranking["poblacion"].sum() * 100_000), 1),
+        "puesto_nacional": f"{datos['puesto']} de {datos['provincias_con_tasa']}" if datos["puesto"] else "sin dato",
+        "incidentes_por_mes": {MESES[m - 1]: int(n) for m, n in seleccion.groupby("mes").size().items()},
+        "dia_con_mas_incidentes": DIAS[int(seleccion["dia"].value_counts().idxmax())] if len(seleccion) else None,
+        "hora_pico": f"{int(por_hora.idxmax()):02d}:00" if len(por_hora) else None,
+        "porcentaje_de_noche": round(float(seleccion["hora"].isin(range(18, 24)).mean() * 100), 1),
+        "delitos_mas_frecuentes": {k.capitalize(): int(v) for k, v in seleccion["delito"].value_counts().head(5).items()},
+        "parroquias_con_mas_incidentes": {k: int(v) for k, v in seleccion["parroquia"].value_counts().head(5).items()},
+        "porcentaje_cajeros_en_verde": datos["porcentaje_cajeros_verde"],
+        "nota": "incidentes simulados con fines de enseñanza",
+    }
+
+
+incidentes = leer_incidentes()
+provincias = en_orden_alfabetico(gi.listar_provincias(), "provincia")
+st.session_state.setdefault("provincia", "Pichincha")
+with st.sidebar:
+    st.markdown("## 🧭 La selección")
+    provincia = st.selectbox("Provincia", provincias["provincia"], key="provincia")
+    cantones = en_orden_alfabetico(gb.opciones_cantones(provincia), "nombre")
+    nombre_canton = st.selectbox("Cantón", ["Todos"] + cantones["nombre"].tolist())
+    canton = None if nombre_canton == "Todos" else cantones.loc[cantones["nombre"] == nombre_canton, "codigo"].iloc[0]
+    codigo = provincias.loc[provincias["provincia"] == provincia, "codigo_provincia"].iloc[0]
+    frecuencia = incidentes.loc[incidentes["codigo_provincia"] == codigo, "delito"].value_counts()
+    nombre_delito = st.selectbox("Tipo de delito", ["Todos"] + frecuencia.index.tolist(), format_func=str.capitalize)
+    delito = None if nombre_delito == "Todos" else nombre_delito
+
+ficha = armar_ficha(incidentes, provincia, nombre_canton, canton, delito)
+ficha_en_texto = json.dumps(ficha, ensure_ascii=False, indent=1)
+st.title("🤖 Paso 5 · La IA dentro del tablero")
+st.caption(f"📍 {ficha['zona']} · {ficha['tipo_de_delito'].lower()} · {miles(ficha['incidentes'])} incidentes simulados")
+with st.expander("🧾 La ficha: lo único que ve Claude"):
+    st.json(ficha)
+
+
+# ══════════════════════════════════════════════════════════════════════════════════════════════
+# BLOQUE 1 · DOS CONEXIONES: Claude y la base de datos
+# ──────────────────────────────────────────────────────────────────────────────────────────────
+# 🗣️ Antes de descomentar, explique:
+#   anthropic.Anthropic()     el cliente de Claude; lee ANTHROPIC_API_KEY del sistema (del .env).
+#                             La clave NUNCA se escribe en el código
+#   MODELO_ESPECIALISTA       el modelo, también desde el .env (por ejemplo claude-haiku-5-5)
+#   gt.hay_clave_ia()         ¿hay clave? Sin clave, el tablero sigue funcionando en modo simulado
+#   la tabla «ia»             cada pregunta y cada respuesta, con su zona, su hora y sus tokens
+#   token                     el pedacito de texto con que se cobra (≈ ¾ de palabra)
+# 👀 Qué mirar: la etiqueta verde (con clave) o gris (simulado).
+# ══════════════════════════════════════════════════════════════════════════════════════════════
+
+BASE = geoia.DATOS_GENERADOS / "tablero_04.sqlite"
+CON_CLAVE = gt.hay_clave_ia()
+st.session_state.setdefault("sesion", uuid.uuid4().hex[:8])
+
+
+def conectar():
+    conexion = sqlite3.connect(BASE)
+    conexion.execute("""CREATE TABLE IF NOT EXISTS ia (momento TEXT, sesion TEXT, tipo TEXT, zona TEXT,
+                        pregunta TEXT, respuesta TEXT, tokens_entrada INTEGER, tokens_salida INTEGER, simulado INTEGER)""")
+    conexion.execute("CREATE TABLE IF NOT EXISTS secuencias (nombre TEXT PRIMARY KEY, pasos TEXT, provincia TEXT, creada TEXT)")
+    return conexion
+
+
+def anotar(tipo, pregunta, respuesta, uso):
+    """Guarda una pregunta y su respuesta en la tabla ia."""
+    with conectar() as conexion:
+        conexion.execute("INSERT INTO ia VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)", (
+            datetime.now().isoformat(timespec="seconds"), st.session_state["sesion"], tipo, ficha["zona"],
+            pregunta, respuesta, uso.get("entrada", 0), uso.get("salida", 0), int(not CON_CLAVE)))
+
+
+if CON_CLAVE:
+    st.badge(f"Claude conectado · {os.environ['MODELO_ESPECIALISTA']}", icon="🟢", color="green")
+else:
+    st.badge("Sin clave en .env: modo simulado (no se gasta nada)", icon="⚪", color="gray")
+
+
+# ══════════════════════════════════════════════════════════════════════════════════════════════
+# BLOQUE 2 · PERSONALIZAR LA IA: para quién escribe, con qué tono y de qué largo
+# ──────────────────────────────────────────────────────────────────────────────────────────────
+# 🗣️ Antes de descomentar, explique:
+#   la instrucción del sistema (system)   lo que Claude debe ser y hacer; va APARTE de la pregunta
+#   piezas que elige el usuario           el lector, el tono, el largo y el formato
+#   esfuerzo (effort)                     cuánto «piensa» antes de escribir: low es rápido y barato
+#   las reglas fijas                      solo cifras de la ficha; si no está, decirlo; avisar
+#                                         que los datos son simulados. Eso NO lo cambia el usuario
+# 👀 Qué mirar: abra «La instrucción que recibe Claude» y cambie el lector: el texto cambia.
+# ══════════════════════════════════════════════════════════════════════════════════════════════
+
+LECTORES = {
+    "👮 Jefe de policía": "un jefe de policía que decide patrullajes; quiere horas, lugares y una acción",
+    "🏛️ Alcaldía": "una autoridad municipal; quiere prioridades, comparación con el país y presupuesto",
+    "📰 Periodista": "un periodista; quiere una historia clara con el dato más llamativo primero",
+    "🏘️ Vecino": "un vecino sin formación técnica; quiere saber qué pasa cerca y cómo cuidarse",
+}
+with st.sidebar:
+    st.markdown("## 🎚️ La personalidad de la IA")
+    lector = st.selectbox("¿Para quién escribe?", list(LECTORES))
+    tono = st.segmented_control("Tono", ["Formal", "Cercano", "Directo"], default="Directo") or "Directo"
+    palabras = st.slider("Largo del informe (palabras)", 80, 400, 180, step=20)
+    formato = st.radio("Formato", ["Viñetas", "Párrafos"], horizontal=True)
+    esfuerzo = st.select_slider("Cuánto piensa antes de escribir", ["low", "medium", "high"], value="low")
+
+REGLAS = ("Usa SOLO las cifras de la ficha; no inventes ninguna. Si algo no está en la ficha, di "
+          "'Eso no está en los datos del tablero'. Recuerda que los incidentes son simulados. Escribe en español.")
+instruccion = (f"Eres analista de seguridad ciudadana en Ecuador. Escribes para {LECTORES[lector]}. "
+               f"Tono {tono.lower()}. Unas {palabras} palabras, en {formato.lower()}. " + REGLAS)
+with st.expander("🧠 La instrucción que recibe Claude (system)"):
+    st.code(instruccion, language="text", wrap_lines=True)
+
+
+# ══════════════════════════════════════════════════════════════════════════════════════════════
+# BLOQUE 3 · EL INFORME QUE SE ESCRIBE SOLO (streaming)
+# ──────────────────────────────────────────────────────────────────────────────────────────────
+# 🗣️ Antes de descomentar, explique:
+#   streaming                    Claude manda el texto a pedacitos, mientras lo escribe: el usuario
+#                                lee desde el primer segundo en lugar de esperar 15
+#   cliente.messages.stream(…)   el pedido con streaming; flujo.text_stream entrega los pedacitos
+#   una función con yield        un «generador»: entrega pedazos uno por uno
+#   st.write_stream(generador)   los va pegando en la página, como una máquina de escribir
+#   usage                        al final, cuántos tokens entraron y salieron (se anota en la base)
+# 👀 Qué mirar: el texto aparece de a poco. Después, el informe queda guardado y se puede bajar.
+# ══════════════════════════════════════════════════════════════════════════════════════════════
+
+
+def escribir(sistema, mensajes, uso, simulado=None):
+    """Generador: entrega el texto de Claude a pedacitos (o un texto simulado si no hay clave)."""
+    if not CON_CLAVE:                                          # sin clave: simular la máquina de escribir
+        texto = simulado or (
+            f"**(Simulado, sin clave)** En {ficha['zona']} hubo {miles(ficha['incidentes'])} incidentes en 2014. "
+            f"El {ficha['porcentaje_de_noche']} % ocurrió de noche y la hora pico fue las {ficha['hora_pico']}. "
+            f"El día más cargado fue el {ficha['dia_con_mas_incidentes']}. Con clave, aquí escribiría Claude "
+            f"para «{lector}» en tono {tono.lower()}.")
+        for palabra in texto.split(" "):
+            time.sleep(0.03)
+            yield palabra + " "
+        uso.update(entrada=0, salida=0)
+        return
+    import anthropic                                           # la librería oficial (solo si hay clave)
+    cliente = anthropic.Anthropic()
+    with cliente.messages.stream(model=os.environ["MODELO_ESPECIALISTA"], max_tokens=4000,
+                                 output_config={"effort": esfuerzo}, system=sistema, messages=mensajes) as flujo:
+        yield from flujo.text_stream                           # cada pedacito de texto, apenas llega
+        final = flujo.get_final_message()
+    uso.update(entrada=final.usage.input_tokens, salida=final.usage.output_tokens)
+
+
+st.markdown("### 📝 El informe")
+if st.button("✍️ Escribir el informe", type="primary"):
+    uso = {}
+    pedido = f"Ficha del tablero:\n{ficha_en_texto}\n\nEscribe el informe."
+    informe = st.write_stream(escribir(instruccion, [{"role": "user", "content": pedido}], uso))
+    anotar("informe", f"Informe para {lector}, tono {tono}", informe, uso)
+    st.session_state["informe"] = (informe, uso)
+elif "informe" in st.session_state:                            # queda visible aunque se toque otra cosa
+    st.markdown(st.session_state["informe"][0])
+if "informe" in st.session_state:
+    informe, uso = st.session_state["informe"]
+    st.caption(f"Escrito por IA con la ficha · tokens: {uso.get('entrada', 0)} de entrada, {uso.get('salida', 0)} de salida · revise las cifras antes de enviarlo")
+    st.download_button("⬇️ Bajar el informe (Markdown)", f"# Informe · {ficha['zona']}\n\n{informe}\n".encode("utf-8"),
+                       file_name=f"informe_{ficha['zona']}.md", mime="text/markdown", on_click="ignore")
+
+
+# ══════════════════════════════════════════════════════════════════════════════════════════════
+# BLOQUE 4 · EL CHAT QUE RECUERDA
+# ──────────────────────────────────────────────────────────────────────────────────────────────
+# 🗣️ Antes de descomentar, explique:
+#   st.chat_input                  la caja de escribir, fija abajo
+#   st.chat_message("user")        la burbuja de quien pregunta; "assistant" la de Claude
+#   la memoria del chat            se le manda a Claude TODA la conversación cada vez: así entiende
+#                                  «¿y en la noche?» después de «¿cuántos robos hubo?»
+#   la ficha va en el system       una sola vez, junto con la personalidad
+# 👀 Qué mirar: pregunte «¿cuál es la hora pico?» y después «¿y el día?»: entiende el contexto.
+#    Pregunte algo que no está (por ejemplo, el clima): dice que no está en los datos.
+# ══════════════════════════════════════════════════════════════════════════════════════════════
+
+st.markdown("### 💬 Pregúntele a los datos")
+st.session_state.setdefault("chat", [])
+if st.session_state.get("chat_zona") != ficha["zona"]:        # cambió la zona: conversación nueva
+    st.session_state["chat"], st.session_state["chat_zona"] = [], ficha["zona"]
+for mensaje in st.session_state["chat"]:
+    st.chat_message(mensaje["role"]).markdown(mensaje["content"])
+if pregunta := st.chat_input("Por ejemplo: ¿a qué hora conviene reforzar el patrullaje?"):
+    st.chat_message("user").markdown(pregunta)
+    st.session_state["chat"].append({"role": "user", "content": pregunta})
+    sistema_chat = instruccion + " Responde en 3 frases como máximo.\n\nFicha del tablero:\n" + ficha_en_texto
+    uso = {}
+    with st.chat_message("assistant"):
+        respuesta = st.write_stream(escribir(sistema_chat, st.session_state["chat"], uso))
+    st.session_state["chat"].append({"role": "assistant", "content": respuesta})
+    anotar("chat", pregunta, respuesta, uso)
+
+
+# ══════════════════════════════════════════════════════════════════════════════════════════════
+# BLOQUE 5 · LA BITÁCORA DE LA IA: qué se preguntó, qué respondió y cuánto costó
+# ──────────────────────────────────────────────────────────────────────────────────────────────
+# 🗣️ Antes de descomentar, explique:
+#   pd.read_sql            leer la tabla ia como una tabla de pandas
+#   para qué sirve         saber qué preguntan los usuarios (¿qué les preocupa?), reutilizar un
+#                          buen informe, auditar lo que dijo la IA y controlar el gasto en tokens
+#   ¿y Power BI?           un tablero comercial no guarda las preguntas ni las respuestas en una
+#                          base propia que usted pueda consultar
+# ══════════════════════════════════════════════════════════════════════════════════════════════
+
+st.markdown("### 🗂️ La bitácora de la IA")
+with conectar() as conexion:
+    registro = pd.read_sql("SELECT * FROM ia ORDER BY momento DESC", conexion)
+if registro.empty:
+    st.caption("Todavía no hay preguntas ni informes.")
+else:
+    b1, b2, b3 = st.columns(3)
+    b1.metric("Preguntas e informes", len(registro), border=True)
+    b2.metric("Tokens usados", miles(registro["tokens_entrada"].sum() + registro["tokens_salida"].sum()), border=True)
+    b3.metric("Zonas consultadas", registro["zona"].nunique(), border=True)
+    st.dataframe(registro[["momento", "tipo", "zona", "pregunta", "respuesta", "tokens_salida", "simulado"]].head(20),
+                 hide_index=True, width="stretch", height=240,
+                 column_config={"respuesta": st.column_config.TextColumn("Respuesta", width="large")})
+    st.download_button("⬇️ Bajar toda la bitácora (CSV)", registro.to_csv(index=False).encode("utf-8"),
+                       file_name="bitacora_ia.csv", mime="text/csv", on_click="ignore")
+
+
+# ══════════════════════════════════════════════════════════════════════════════════════════════
+# BLOQUE 6 · LAS SECUENCIAS DE ANÁLISIS: grabar unos pasos y repetirlos en otra provincia
+# ──────────────────────────────────────────────────────────────────────────────────────────────
+# 🗣️ Antes de descomentar, explique:
+#   una secuencia       una LISTA DE PASOS con nombre: filtrar, analizar cajeros, delitos más
+#                       frecuentes, contar en la zona y contar la historia
+#   PASOS               un diccionario: nombre del paso → función que lo hace para una provincia
+#   grabar              cada clic agrega un paso; «Guardar» la escribe en la tabla secuencias
+#   repetir             se elige la secuencia y OTRA provincia: los mismos pasos, otros datos
+#   el límite           aquí los pasos son fijos y los elige una persona. Que la IA elija sola
+#                       qué herramienta usar (buffers, hexágonos, pertenencia) es el módulo 05
+# 👀 Qué mirar: grabe los 5 pasos con Pichincha, guárdela y repítala con Guayas.
+# ══════════════════════════════════════════════════════════════════════════════════════════════
+
+
+def paso_filtrar(prov, resultados):
+    f = armar_ficha(incidentes, prov, "Todos", None, None)
+    resultados["provincia"] = prov
+    return (f"📍 **{prov}**: {miles(f['incidentes'])} incidentes, tasa {miles(f['tasa_provincial_por_100000'] or 0)} "
+            f"por 100 000 (país: {miles(f['tasa_nacional_por_100000'])}).")
+
+
+def paso_cajeros(prov, resultados):
+    codigo_p = provincias.loc[provincias["provincia"] == prov, "codigo_provincia"].iloc[0]
+    cajeros = leer_cajeros()
+    cajeros = cajeros[cajeros["codigo_provincia"] == codigo_p]
+    semaforo = cajeros["semaforo"].value_counts(normalize=True).mul(100).round(0)
+    resultados["cajeros_por_semaforo_%"] = semaforo.to_dict()
+    return f"🏧 {len(cajeros)} cajeros · " + " · ".join(f"{c} {p:.0f} %" for c, p in semaforo.items())
+
+
+def paso_delitos(prov, resultados):
+    f = armar_ficha(incidentes, prov, "Todos", None, None)
+    resultados["delitos_mas_frecuentes"] = f["delitos_mas_frecuentes"]
+    return "🔎 " + " · ".join(f"{d} ({miles(n)})" for d, n in list(f["delitos_mas_frecuentes"].items())[:3])
+
+
+def paso_contar(prov, resultados):
+    codigo_p = provincias.loc[provincias["provincia"] == prov, "codigo_provincia"].iloc[0]
+    cajeros = leer_cajeros()
+    ubicacion = cajeros.loc[cajeros["codigo_provincia"] == codigo_p, "ubicacion"].value_counts()
+    poblacion = leer_ranking(None).set_index("provincia")["poblacion"].get(prov)
+    resultados["conteo"] = {"cajeros_en_agencia (oficinas)": int(ubicacion.get("Agencia", 0)),
+                            "cajeros_en_isla": int(ubicacion.get("Isla", 0)),
+                            "personas_INEC_2017": None if pd.isna(poblacion) else int(poblacion)}
+    return "🧮 " + " · ".join(f"{k}: {miles(v)}" if v is not None else f"{k}: sin dato" for k, v in resultados["conteo"].items())
+
+
+def paso_historia(prov, resultados):
+    uso = {}
+    pedido = f"Resultados de los pasos anteriores:\n{json.dumps(resultados, ensure_ascii=False)}\n\nCuenta la historia hasta aquí."
+    sistema = instruccion.replace("la ficha", "los resultados")
+    delitos = ", ".join(list(resultados.get("delitos_mas_frecuentes", {}))[:2]) or "sin dato"
+    simulado = (f"**(Simulado, sin clave)** En {prov} los delitos más frecuentes son {delitos.lower()}. "
+                f"Con clave, Claude contaría aquí la historia con todos los resultados de la secuencia.")
+    texto = "".join(escribir(sistema, [{"role": "user", "content": pedido}], uso, simulado))
+    anotar("historia", f"Secuencia en {prov}", texto, uso)
+    return "📖 " + texto
+
+
+PASOS = {"Filtrar la provincia": paso_filtrar, "Analizar los cajeros": paso_cajeros,
+         "Delitos más frecuentes": paso_delitos, "Contar en la zona": paso_contar, "Contar la historia": paso_historia}
+
+st.markdown("### 🔁 Secuencias de análisis")
+st.markdown(f"**Grabar** con {provincia}: toque los pasos en el orden en que los haría a mano")
+st.session_state.setdefault("pasos", [])
+botones = st.columns(len(PASOS))
+for columna, nombre_paso in zip(botones, PASOS):
+    if columna.button(nombre_paso, key=f"agregar_{nombre_paso}", width="stretch"):
+        st.session_state["pasos"].append(nombre_paso)
+s1, s2 = st.columns(2)
+with s1, st.container(border=True):
+    st.markdown("**La secuencia grabada**")
+    st.write(" → ".join(f"`{p}`" for p in st.session_state["pasos"]) or "_Toque los pasos en orden._")
+    nombre_secuencia = st.text_input("Nombre de la secuencia", placeholder="Cajeros y delitos")
+    g1, g2 = st.columns(2)
+    if g1.button("💾 Guardar", disabled=not (nombre_secuencia and st.session_state["pasos"])):
+        with conectar() as conexion:
+            conexion.execute("INSERT OR REPLACE INTO secuencias VALUES (?, ?, ?, ?)", (
+                nombre_secuencia, json.dumps(st.session_state["pasos"], ensure_ascii=False), provincia,
+                datetime.now().isoformat(timespec="seconds")))
+        st.toast(f"Secuencia «{nombre_secuencia}» guardada", icon="💾")
+    if g2.button("🧹 Empezar de nuevo"):
+        st.session_state["pasos"] = []
+        st.rerun()
+with s2, st.container(border=True):
+    st.markdown("**Repetir en otra provincia**")
+    with conectar() as conexion:
+        secuencias = pd.read_sql("SELECT * FROM secuencias ORDER BY creada DESC", conexion)
+    if secuencias.empty:
+        st.caption("Guarde una secuencia a la izquierda.")
+    else:
+        elegida = st.selectbox("Secuencia", secuencias["nombre"])
+        otra = st.selectbox("¿Dónde repetirla?", provincias["provincia"], index=int(provincias.index[provincias["provincia"] == "Guayas"][0]))
+        if st.button("▶️ Repetir", type="primary"):
+            pasos = json.loads(secuencias.set_index("nombre").loc[elegida, "pasos"])
+            resultados = {}
+            for nombre_paso in pasos:
+                with st.status(nombre_paso, expanded=True) as estado:
+                    st.markdown(PASOS[nombre_paso](otra, resultados))
+                    estado.update(state="complete")

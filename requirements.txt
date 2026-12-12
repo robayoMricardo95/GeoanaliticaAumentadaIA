@@ -37,6 +37,8 @@ optuna==5.0.0
 shap==0.54.1
 torch==2.15.0
 torch_geometric==2.8.1
+# Embeddings con un modelo gratuito de Hugging Face (módulo 03, §2.6)
+sentence-transformers==6.3.0
 
 # --- Agentes de IA ---
 langchain==1.4.8
