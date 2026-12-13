@@ -630,3 +630,16 @@
 .refresco-coro .caja { font-size: 0.46em; padding: 8px 14px; margin-bottom: 8px; }
 .refresco-coro .caja h3 { margin: 0 0 0.2em; }
 .refresco-coro .caja p { margin: 0; }
+
+/* ===== Ficha de un método (constitución, regla 25.2): un dibujo y seis filas ===== */
+.ficha-metodo { display: grid; grid-template-columns: 0.95fr 1.3fr; gap: 22px; align-items: center; }
+.ficha-metodo svg { width: 100%; height: auto; max-height: 390px; display: block; }
+.ficha-metodo .filas { display: grid; gap: 5px; font-size: 0.47em; line-height: 1.3; }
+.ficha-metodo .fila { display: grid; grid-template-columns: 112px 1fr; gap: 10px; align-items: baseline;
+  background: #fff; border: 1px solid var(--linea); border-left: 5px solid var(--acento);
+  border-radius: 9px; padding: 5px 12px; }
+.ficha-metodo .fila .r { color: var(--suave); font-weight: 800; text-transform: uppercase;
+  font-size: 0.82em; letter-spacing: 0.03em; }
+.ficha-metodo .fila.limite { border-left-color: #c0392b; background: #fdf3f2; }
+.ficha-metodo .fila.lee { border-left-color: #3d7d5e; background: #f1f8f3; }
+.ficha-metodo .pie-dibujo { font-size: 0.42em; color: var(--suave); text-align: center; margin: 4px 0 0; }

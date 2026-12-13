@@ -1743,3 +1743,90 @@ Formato: **fecha · módulo · qué cambió · por qué** (constitución, regla 
   - el filtro por circuitos;
   - plotly no está instalado, así que los gráficos dinámicos usan Altair;
   - en Esmeraldas, algunos mapas por mes muestran 3 clases porque hay muchos ceros.
+
+## 2026-12-12 · Módulo 04 · Tres pasos: catálogo, un tablero sencillo y el prompt que cuenta una historia
+
+- **Qué cambió**:
+  - `paso_2_datos.py` pasa a ser «Mi primer tablero», de unas 90 líneas de código: filtros
+    provincia → cantón → delito, tres cifras, dos gráficos, una tabla, un mapa con
+    `go.mapa_de_puntos`, `go.mapa_de_grupos` y `go.mapa_de_calor` vía `st_folium`, la memoria de la
+    sesión (`st.session_state`), una pregunta a Claude en menos de diez líneas y la descarga CSV;
+  - se borran los pasos 3 (mapa pydeck que filtra), 4 (diez cambios de CSS) y 5 (IA con
+    bitácora); sus versiones completas siguen en `extras/`;
+  - `paso_6_tablero_ia.py` y `prompt_paso_6.md` pasan a `paso_3_tablero_ia.py` y
+    `prompt_paso_3.md`; el prompt pide una historia por capítulos con al menos seis funciones de
+    `geoia` de tres módulos, una tabla de funciones usadas y una sola pieza explicada;
+  - el paso 1 suma un tercer mapa (folium + `st_folium`) y numera sus bloques del 0 al 12;
+  - láminas: 10 más 3 anexos, con una lámina propia de `st.session_state`.
+- **Por qué**: el módulo era demasiado extenso y profundo para personas que nunca habían usado
+  Streamlit; la clase dura unas 2 h 15.
+
+## 2026-12-12 · Todos · Constitución v5.0.0: sencillez ante todo
+
+- **Qué cambió**: la regla 24 se redefine (la presentación lleva el qué y el porqué; el cuaderno,
+  el cómo; la complejidad vive en `geoia/`) y se agregan las reglas 24.3 a 24.6 y 25.2 (tres
+  niveles de resumen, primero se ve, presupuesto de minutos con lectura del cuaderno en 15 a 30
+  minutos, ejemplo que se entiende sin pensar y la ficha de cada método en la presentación). La
+  plantilla del plan de spec-kit suma esas puertas y se crea `CLAUDE.md` en la raíz.
+- **Por qué**: el autor pidió que todo el curso sea sencillo de programar, de leer y de explicar;
+  los módulos 06 a 09 se revisan con estas reglas (06 dura 1 h y 07, 2 h).
+
+## 2026-12-12 · Módulo 06 · Sencillez: una hora, un juguete por método y la ficha en las láminas
+
+- **Qué cambió**:
+  - **Cuaderno** (`scripts/construir_cuaderno_06.py`): §1 red de juguete de cinco esquinas (A–E)
+    y después la red de Quito; §2 la ruta a mano y con la función; §3 hasta dónde se llega con
+    500 m en el juguete, 5 minutos a mano y los anillos de 5, 10 y 15; §4 una UPC y tres sectores,
+    toda la ciudad (77,1 %) y las zonas desatendidas; §5 el agente y el tablero; §6 taller. Las
+    tres formas de isócrona, Google y los scripts para otra ciudad pasan a «Para ir más lejos».
+    Se quitaron AppTest, subprocess y la tabla de cobertura por minutos. Lectura: unos 18 minutos.
+  - **Láminas**: tres fichas nuevas (Dijkstra, isócrona, población cubierta) con su dibujo de
+    juguete: qué es y de dónde viene, cómo funciona, para qué y cuándo, qué datos, limitaciones
+    y cómo se lee. Se quitó «Sus propios insumos»; chips, separadores y mapa de la clase al día.
+  - `presentaciones/comun/estilos.css`: componente `.ficha-metodo`, para usar en todos los módulos.
+- **Por qué**: constitución v5.0.0 (reglas 24.5, 24.6 y 25.2); el 06 dura 1 h.
+
+## 2026-12-12 · Módulo 07 · Sencillez: siete zonas a mano y cinco fichas en las láminas
+
+- **Qué cambió**:
+  - **Cuaderno** (`scripts/construir_cuaderno_07.py`), con la secuencia del blog del autor
+    (RPubs 875560): §1 patrones y escala; §2 torre/alfil/reina, **siete zonas A–G** con su matriz
+    de pesos entera (unos y ceros, y por filas) y después las parroquias; §3 **Moran a mano** con
+    las siete zonas (z, vecinas, producto; I = 0,41, igual que `esda`) y después las 1 021
+    parroquias, tasa frente a conteo y el diagrama; §4 **LISA de las siete zonas** (C y G
+    Alto-Alto, E Alto-Bajo) y después las parroquias, falsos descubrimientos y Getis-Ord; §5
+    HDBSCAN; §6 ECU 911 en tres celdas; §7 agente y tablero; §8 taller; «Para ir más lejos».
+    Salen AppTest, el modelo de ensayo del agente, los cronómetros, los errores frecuentes (están
+    en las láminas) y dos ✏️ (otro criterio; categoría real). Lectura: unos 30 minutos.
+  - **Láminas**: cinco fichas con dibujo propio (autocorrelación, matriz de pesos, I de Moran con
+    el diagrama de las siete zonas, LISA y Getis-Ord, HDBSCAN): qué es y de dónde viene, cómo
+    funciona, para qué y cuándo, qué datos, limitaciones y cómo se lee. Las láminas de resultados
+    de las parroquias y del ECU 911 se mantienen; chips, separadores, mapa de la clase y
+    bibliografía (Tobler 1970, Cliff y Ord 1973, Ester y otros 1996, RPubs 875560) al día.
+- **Por qué**: constitución v5.0.0; el 07 dura 2 h con todas las definiciones en la presentación.
+
+## 2026-12-12 · Módulos 04 y 05 · El código de los tableros, paso a paso y con cada parámetro explicado
+
+- **Qué cambió**: los pasos del 04 (`paso_1_elementos.py`, `paso_2_datos.py`, `paso_3_tablero_ia.py`)
+  y del 05 (`paso_1_panel.py`, `paso_2_chat_selectores.py`, `paso_3_chat.py`, `pintar.py`) se
+  reescribieron con el mismo formato:
+  - 🗂️ encima de cada tabla que se carga: sus columnas y dos filas de verdad (incidentes,
+    provincias, cantones, inventario, lugares, historial del agente);
+  - 🔧 cada función con un parámetro por línea y, al lado, para qué sirve (`index`, `format_func`,
+    `key`, `on_change`, `width`…);
+  - sin líneas comprimidas: los `x if … else …`, los `or` de respaldo, los `**comun`, el `setdefault`
+    y las asignaciones dobles pasan a `if` y a pasos de una operación cada uno;
+  - el paso 2 del 05 filtra los cantones por código, como el paso 1 (no por nombre).
+  - paso 2 del 04: el autor quitó el bloque 5 («Mis vistas guardadas»); la pregunta a Claude
+    (ahora bloque 5) usa LangChain (`ChatPromptTemplate` | `ChatAnthropic`), como el módulo 05,
+    en lugar de la librería `anthropic`; las tablas de delitos y de cantones se arman con
+    `pd.DataFrame({nombres, números})` en vez de `rename_axis` + `reset_index`. LEEME y láminas al día.
+  - paso 2 del 04, el botón de Claude respondía vacío: Haiku 5.5 piensa por defecto y gastaba los
+    400 tokens pensando (`stop_reason = max_tokens`, 0 de texto). Ahora va con
+    `thinking={"type": "disabled"}`, y se ve trabajar: `st.status` con los pasos, la respuesta
+    escrita en vivo con `.stream` + `st.write_stream` y un `st.toast` al terminar.
+- **Por qué**: el autor no recordaba para qué servía cada parámetro y las líneas resumidas eran
+  difíciles de seguir. El límite de líneas significa quitar lo inútil, nunca comprimir.
+- **Comprobado**: los pasos del 04 pasan `revisar.py` (6/6) y los siete archivos corren en AppTest
+  sin errores, sin clave (`ANTHROPIC_API_KEY=""`), en todos los análisis y en dos preguntas de la
+  demostración.

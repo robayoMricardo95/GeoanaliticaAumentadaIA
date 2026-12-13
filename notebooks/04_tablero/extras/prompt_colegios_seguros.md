@@ -1,6 +1,6 @@
-# El prompt del paso 6 · «Colegios seguros · Quito urbano»
+# El prompt original de «Colegios seguros · Quito urbano» (sin preguntas: todo decidido de antemano)
 
-Este es el pedido con el que **Claude Code** construyó `paso_6_tablero_ia.py`. Claude Code es el
+Este es el pedido con el que **Claude Code** construyó `paso_3_tablero_ia.py`. Claude Code es el
 asistente de programación de Anthropic que trabaja dentro de la carpeta del curso: lee los archivos,
 escribe el código, lo ejecuta y lo corrige.
 
@@ -19,7 +19,7 @@ Se pega completo en Claude Code, abierto en la carpeta del curso (en VS Code o e
 
 ## 2 · Contexto: qué ya existe
 
-> Estoy en el curso «Geoanalítica aumentada con IA». En `notebooks/04_tablero/` están los pasos 1 a 5
+> Estoy en el curso «Geoanalítica aumentada con IA». En `notebooks/04_tablero/` están los pasos 1 y 2
 > hechos a mano (elementos, datos conectados, mapas que filtran, personalización e IA). Los datos y los
 > cálculos están en el paquete `geoia`:
 > - `go.cargar_incidentes()`: 140 479 incidentes **simulados** de 2014 (fecha, hora, delito, códigos
@@ -34,7 +34,7 @@ Se pega completo en Claude Code, abierto en la carpeta del curso (en VS Code o e
 
 ## 3 · Objetivo: qué quiero lograr
 
-> Crea `paso_6_tablero_ia.py`: «¿Qué tan seguros son los alrededores de los colegios de Quito?».
+> Crea `paso_3_tablero_ia.py`: «¿Qué tan seguros son los alrededores de los colegios de Quito?».
 > Una sola página que se lea de arriba abajo como un reportaje, en **siete capítulos**: la ciudad,
 > a la puerta del colegio, qué tan lejos está la UPC, los imanes (comercios), un colegio, la lista
 > de prioridad y la IA lo cuenta. Un jefe debe entender el titular en 10 segundos y salir con una
@@ -87,7 +87,7 @@ Se pega completo en Claude Code, abierto en la carpeta del curso (en VS Code o e
 
 ## 7 · Verificación: cómo sé que está bien
 
-> Ejecuta `python notebooks/04_tablero/revisar.py notebooks/04_tablero/paso_6_tablero_ia.py` y
+> Ejecuta `python notebooks/04_tablero/revisar.py notebooks/04_tablero/paso_3_tablero_ia.py` y
 > corrige hasta que los seis puntos salgan ✔. Ábrelo con `streamlit run`, cambia el radio a 500 m y
 > el horario a «Horario escolar», y revisa que todos los capítulos cambien sin errores.
 
@@ -97,8 +97,8 @@ Se pega completo en Claude Code, abierto en la carpeta del curso (en VS Code o e
 
 ## Después del prompt: lo que hace usted
 
-1. **Leer** lo que escribió: con los pasos 1 a 5, cada pieza ya le resulta conocida.
-2. **Abrirlo** (`streamlit run notebooks/04_tablero/paso_6_tablero_ia.py`) y jugar con los controles.
+1. **Leer** lo que escribió: con los pasos 1 y 2, cada pieza ya le resulta conocida.
+2. **Abrirlo** (`streamlit run notebooks/04_tablero/paso_3_tablero_ia.py`) y jugar con los controles.
 3. **Pedir cambios** en lenguaje natural: «agrega los hospitales al capítulo 4», «el titular en verde
    cuando baje del 50 %».
 4. **Dudar de los hallazgos**: los incidentes son simulados y OpenStreetMap no tiene todos los

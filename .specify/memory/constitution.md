@@ -190,8 +190,20 @@ cálculos nuevos; nadie queda bloqueado por no tener una clave de API.
 23. El público es poco técnico. Todo texto visible (cuadernos, tablero, presentaciones, respuestas
     y errores) está en español sencillo, y cada término técnico se define en una frase la primera
     vez que aparece en el módulo.
-24. Cada cuaderno sigue el orden: definiciones breves, intuición, código de las funciones,
-    resultado y cómo consultarlo desde el agente.
+24. **Sencillez ante todo.** Quien toma el curso quiere aprender qué es cada método, para qué
+    sirve, cuándo se usa y cómo se usa; no la lógica complicada que hay detrás. Por eso:
+    - la **presentación** lleva el **qué** y el **porqué**: todas las definiciones, cuándo se usa,
+      para qué, sus limitaciones y cómo se lee el resultado (regla 25.2);
+    - el **cuaderno** lleva el **cómo**: ejemplos sencillos, fáciles de leer, de aplicar y de
+      programar, que muestran cómo se hace, cómo se ajusta y cómo se personaliza. No repite
+      definiciones: a lo sumo las recuerda en una línea y remite a la lámina;
+    - la **complejidad vive en `geoia/`**: lo largo o difícil (preparar datos, cálculos con muchos
+      pasos, mapas largos) se escribe como función del curso, porque la usarán el tablero y el
+      agente. En el cuaderno se ve primero en pequeño y después se llama en una línea.
+
+    El orden de cada sección del cuaderno es: recordatorio en una línea → 🔍 el ejemplo pequeño →
+    📦 con todos los datos → cómo se ajusta (los parámetros que importan) → el resultado leído en
+    palabras. Lo del agente y el tablero va al final del módulo y es corto.
 
     24.1 **Primero con poquitos, después con todos.** Antes de cada operación sobre la base
     completa (relación espacial, unión por código, unión espacial, distancia, buffer,
@@ -205,6 +217,34 @@ cálculos nuevos; nadie queda bloqueado por no tener una clave de API.
     (cargar y limpiar datos, cambiar de sistema, dibujar mapas largos, fabricar una malla) o cuando
     la usan el tablero o el agente. El porqué de cada resultado va en comentarios del código; el
     Markdown se limita a una introducción corta.
+
+    24.3 **Tres niveles de resumen.** El resumen va siempre antes del código y dice qué se quiere
+    lograr; quien lee solo el resumen entiende qué se hizo y por qué.
+    - **Nivel 1 · acción corta:** una introducción breve, el código mínimo y el resultado.
+    - **Nivel 2 · varios problemas:** una lista numerada «problema → cómo se resuelve» y un código
+      corto con cada línea marcada `# 1`, `# 2`…
+    - **Nivel 3 · problema largo:** el objetivo y la estrategia en pasos; el código queda escondido
+      en un desplegable «Por dentro», y a la vista solo la llamada corta y el resultado, con un
+      aviso para ver la función completa.
+
+    24.4 **Primero se ve, después se guarda.** Lo que es contenido de la clase se muestra primero
+    con el código desnudo (shapely, geopandas, scikit-learn…), una cosa por línea; después entra la
+    función del curso, con una tabla corta de qué agrega. Cada objeto espacial que se construye,
+    se dibuja.
+
+    24.5 **El tiempo manda.** Antes de construir o rehacer un módulo se escribe su presupuesto de
+    minutos (láminas, cada sección del cuaderno y un colchón) y se recorta lo que no cabe. El autor
+    debe poder leer el cuaderno completo en **15 a 30 minutos**; si tarda más, el cuaderno está
+    demasiado largo o demasiado difícil. Duración de la clase por módulo: 01 a 03, 2 h 30; 04,
+    2 h 15; 05, 2 h 30; **06, 1 h**; **07, 2 h**; 08 y 09, 2 h 30. Los «Manos a la obra» y los
+    talleres son para casa. Lo que sobra va a una carpeta `extras/` o se elimina.
+
+    24.6 **Un ejemplo que se entiende sin pensar.** Cada método se presenta con el ejemplo más
+    pequeño que lo muestra funcionando (una malla de 3 × 3, siete zonas, diez estaciones, una
+    sola parroquia), dibujado, antes de aplicarlo a los datos del curso. Si para entender el
+    ejemplo hay que leer lógica de programación (bucles anidados, diccionarios, funciones
+    auxiliares), el ejemplo se simplifica o la lógica pasa a `geoia/`.
+
 25. Cada presentación es una página web (un `index.html` por módulo, sin servidor propio) con el
     mismo estilo de las charlas de la SEE, y cubre los conceptos del módulo antes del código.
     Puede cargar librerías de presentación (reveal.js) y fuentes desde internet (CDN) y usar la
@@ -219,6 +259,21 @@ cálculos nuevos; nadie queda bloqueado por no tener una clave de API.
       **cita con fines educativos**: imagen pequeña, solo en las presentaciones y con la fuente y
       el titular de los derechos visibles en la misma lámina. El autor asume el riesgo de un
       reclamo al publicar en GitHub y GitHub Pages, y la retira si se lo piden.
+
+    25.2 **Qué lleva la presentación.** Todo concepto se define en una lámina antes de usarse
+    (si viene de un módulo anterior, con una lámina «Refresco» corta). Cada método tiene su
+    **ficha**:
+    - **qué es**, con una definición general y sencilla, y de dónde viene (quién lo propuso,
+      cuándo y para qué problema) cuando ayuda a entenderlo;
+    - **para qué sirve** y **cuándo se usa** (y cuándo no);
+    - **qué datos necesita** (puntos, polígonos, una variable continua, conteos…);
+    - **cómo funciona**, con una figura propia y un ejemplo de juguete que se vea (no solo una
+      fórmula): por ejemplo, una malla que se pinta, un árbol que se parte, una curva que se ajusta;
+    - **sus limitaciones** y supuestos;
+    - **cómo se lee el resultado**, con el ejemplo del cuaderno y las mismas cifras.
+
+    Las láminas de definiciones muestran sus fuentes. Cada lámina toma como referencia una
+    sección del cuaderno (chip «📓 Cuaderno §N»).
 
     Todas se citan con su fuente y su licencia en cada lugar donde se usen. Las figuras que
     muestran datos reales de delitos se rehacen con datos simulados, salvo las que salen de datos
@@ -370,4 +425,13 @@ cuadernos y versiones ya entregadas.
   - regla 24.1: en los cuadernos, primero con poquitos y después con todos;
   - regla 24.2: código sencillo, sin funciones para lo simple, y el porqué en comentarios.
 
-**Versión**: 4.7.0 | **Ratificada**: 2026-11-03 | **Última enmienda**: 2026-12-08
+- **2026-12-12 · v5.0.0** (MAYOR: se redefine la regla 24):
+  - regla 24: sencillez ante todo; la presentación lleva el qué y el porqué, el cuaderno el cómo y
+    la complejidad vive en `geoia/`; nuevo orden de cada sección del cuaderno;
+  - nuevas reglas 24.3 (tres niveles de resumen), 24.4 (primero se ve, después se guarda), 24.5
+    (presupuesto de minutos y lectura del cuaderno en 15 a 30 minutos; 06 dura 1 h y 07, 2 h) y
+    24.6 (un ejemplo que se entiende sin pensar);
+  - nueva regla 25.2: la ficha de cada método en la presentación (qué es, para qué, cuándo, qué
+    datos, cómo funciona con una figura, limitaciones y cómo se lee el resultado).
+
+**Versión**: 5.0.0 | **Ratificada**: 2026-11-03 | **Última enmienda**: 2026-12-12

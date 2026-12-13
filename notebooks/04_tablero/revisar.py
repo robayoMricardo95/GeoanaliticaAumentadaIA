@@ -1,7 +1,7 @@
 """La lista de chequeo del curso: seis preguntas antes de mostrarle una página al jefe.
 
 Cómo usarla (en la terminal, desde la carpeta del curso):
-    python notebooks/04_tablero/revisar.py notebooks/04_tablero/paso_6_tablero_ia.py
+    python notebooks/04_tablero/revisar.py notebooks/04_tablero/paso_3_tablero_ia.py
 
 Sirve para cualquier página de Streamlit, la haya escrito usted o la IA. Abre la página sin
 navegador (con AppTest), cambia de provincia y revisa el código. Cada fila dice ✔ o ✘ y, si falla,

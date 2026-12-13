@@ -1,407 +1,456 @@
-"""Paso 2 · Los datos conectados: filtros, tabla, indicadores y gráficos que se mueven juntos.
+"""Paso 2 · Mi primer tablero: los incidentes con filtros, cifras, gráficos, mapa e IA.
 
 Cómo abrirlo (en la terminal, desde la carpeta del curso y con el entorno activado):
     streamlit run notebooks/04_tablero/paso_2_datos.py
 
-Qué es: las piezas del paso 1, ahora ORDENADAS y conectadas con los incidentes del módulo 02.
-Todo depende de todo: los filtros de la barra lateral y los de arriba eligen las filas; la tabla
-filtra con un clic; los indicadores y los gráficos se recalculan con lo que quedó; un clic en una
-barra filtra los gráficos de abajo. Al final se guarda la vista y queda registrado qué hizo el
-usuario (algo que Power BI no hace por sí solo).
+Qué es: las piezas del paso 1, ahora conectadas con los incidentes del módulo 02. Todo depende
+de los filtros de la barra lateral: las cifras, los gráficos, la tabla y el mapa se recalculan
+con lo que quedó.
 
-CÓMO SE DA LA CLASE CON ESTE ARCHIVO
-    Igual que en el paso 1: comente desde el BLOQUE 1 hasta el final (Ctrl + K, Ctrl + C), explique
-    las definiciones de cada bloque y descoméntelo (Ctrl + K, Ctrl + U). Guarde y mire la página.
-    Cada bloque funciona aunque los siguientes estén comentados.
+CÓMO LEER ESTE ARCHIVO
+    Cada BLOQUE es una parte de la página. Su encabezado dice qué es cada función (📖), qué mirar
+    en la página (👀) y qué probar (✏️).
+    🗂️ Cada tabla que se carga trae, encima, sus columnas y dos filas de ejemplo.
+    🔧 Cada función va con UN parámetro por línea y, al lado, para qué sirve. No hace falta
+       saberse los parámetros de memoria: están escritos ahí.
 
-DOS REGLAS DE ORDEN QUE SE CUMPLEN EN TODO EL MÓDULO
-    · Provincias, cantones y parroquias: SIEMPRE en orden alfabético (se encuentran sin pensar).
-    · Tipos de delito: del MÁS FRECUENTE al menos frecuente (lo importante, primero).
+LA IDEA QUE SE LLEVA
+    No hace falta saberse Streamlit de memoria. Con estas piezas ya puede LEER lo que arma la IA
+    en el paso 3 y pedirle cambios con sus propias palabras.
+
+¿Quiere más? extras/ trae versiones completas: datos_completos.py (más filtros y descargas),
+mapas_avanzados.py (mapas que filtran con un clic), tres_trajes.py (estilos) e ia_completa.py.
 
 Revisión con la lista de chequeo del curso:
     python notebooks/04_tablero/revisar.py notebooks/04_tablero/paso_2_datos.py
 """
 
 # ══════════════════════════════════════════════════════════════════════════════════════════════
-# BLOQUE 0 · LEER LOS DATOS UNA SOLA VEZ (la caché)
+# BLOQUE 0 · LA PÁGINA Y LOS DATOS (leídos una sola vez)
 # ──────────────────────────────────────────────────────────────────────────────────────────────
-# 🗣️ Antes de mostrar, explique:
-#   @st.cache_data       «guarde el resultado de esta función». La primera vez lee 140 000 filas
-#                        (unos segundos); las siguientes, por la regla de oro, lo saca de memoria
+# 📖 Qué es cada cosa:
+#   st.set_page_config   el título de la PESTAÑA del navegador, su ícono y el ancho de la página
+#   st.title             el título grande DENTRO de la página (son dos títulos distintos)
+#   @st.cache_data       «guarde lo que devuelve esta función». La primera vez lee 140 000 filas
+#                        (unos segundos); después, por la regla de oro, lo saca de la memoria
 #   go.cargar_incidentes la función del curso (módulo 02): la página no lee archivos por su cuenta
-#   tabla simple         de la capa se guarda solo lo que usa el tablero: más liviano y más rápido
-#   códigos como texto   "17" y no 17: el código DPA es un nombre, no un número (01 ≠ 1)
-#   en_orden_alfabetico  ordena sin que las tildes molesten (Bolívar va antes que Cañar)
 # 👀 Qué mirar: la primera carga muestra «Leyendo…»; al tocar cualquier cosa ya no.
 # ══════════════════════════════════════════════════════════════════════════════════════════════
 
-import io                                                      # un archivo en memoria (la imagen PNG)
-import json                                                    # guardar filtros como texto
-import sqlite3                                                 # la base de datos de un solo archivo
-import unicodedata                                             # quitar tildes para ordenar
-import uuid                                                    # un identificador para cada sesión
-from datetime import datetime                                  # la hora de cada acción
+import os                                                      # leer la clave de Claude del sistema
+import time                                                    # pausas cortas mientras Claude «trabaja» (bloque 5)
 
-import altair as alt                                           # gráficos con más control
-import matplotlib                                              # dibujar la imagen PNG para descargar
 import pandas as pd                                            # tablas
 import streamlit as st                                         # el tablero
+from dotenv import load_dotenv                                 # pasar las claves del .env al sistema
+from langchain_anthropic import ChatAnthropic                  # Claude dentro de LangChain (bloque 5)
+from langchain_core.prompts import ChatPromptTemplate          # la plantilla de la pregunta, con huecos (bloque 5)
+from streamlit_folium import st_folium                         # poner un mapa de folium en la página
 
-import geoia                                                   # dónde guardar la base de datos
-from geoia import introduccion as gi                           # la lista de provincias
-from geoia import operaciones as go                            # los incidentes (módulo 02)
-from geoia import tablero as gb                                # cantones y parroquias de cada zona
+import geoia                                                   # la carpeta del curso (geoia.RAIZ)
+from geoia import introduccion as gi                           # la lista de provincias (módulo 01)
+from geoia import operaciones as go                            # los incidentes y sus mapas (módulo 02)
+from geoia import tablero as gb                                # los cantones de cada provincia
 
-matplotlib.use("Agg")                                          # dibujar sin ventana
-import matplotlib.pyplot as plt                                # noqa: E402
-
-st.set_page_config(page_title="Paso 2 · Datos conectados", page_icon="🔗", layout="wide")
-
-MESES = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"]
-FRANJAS = {"🌙 Madrugada": range(0, 6), "🌅 Mañana": range(6, 12),   # la hora de cada franja
-           "🌞 Tarde": range(12, 18), "🌆 Noche": range(18, 24)}
+load_dotenv(geoia.RAIZ / ".env")                               # la clave va en el .env, nunca en el código
 COLOR = "#ff6b35"                                              # el color que resalta
 
-
-def en_orden_alfabetico(tabla, columna):
-    """Ordena por nombre sin que las tildes cambien el orden (Bolívar, Cañar, Carchi…)."""
-    sin_tildes = lambda serie: serie.map(                      # noqa: E731
-        lambda texto: unicodedata.normalize("NFKD", texto).encode("ascii", "ignore").decode().lower())
-    return tabla.sort_values(columna, key=sin_tildes).reset_index(drop=True)
-
-
-def miles(numero):
-    """34821 → '34 821': solo el número lleva espacio de miles (las comas del texto no se tocan)."""
-    return f"{numero:,.0f}".replace(",", " ")
+# Va antes de cualquier otro st que dibuje algo
+st.set_page_config(
+    page_title="Paso 2 · Mi tablero",                          # page_title: el texto de la pestaña del navegador
+    page_icon="🔗",                                            # page_icon: el ícono de la pestaña
+    layout="wide",                                             # layout: "wide" usa todo el ancho; "centered", una columna al centro
+)
+st.title("🔗 Paso 2 · Mi primer tablero")                       # el título grande de la página
+st.caption("Incidentes simulados de 2014 (módulo 02). Todo lo que se ve depende de los filtros.")   # texto chico, gris
 
 
-@st.cache_data(show_spinner="Leyendo 140 000 incidentes (solo la primera vez)…")
+@st.cache_data(
+    show_spinner="Leyendo 140 000 incidentes (solo la primera vez)…",   # show_spinner: el aviso mientras lee
+)
 def leer_incidentes():
-    """Los incidentes del módulo 02 como tabla simple: fecha, hora, delito y códigos DPA."""
-    capa = go.cargar_incidentes()                              # la capa del curso
-    hora = pd.to_numeric(capa["hora"].str[:2], errors="coerce")   # "19:30" → 19 (vacía → sin hora)
-    return pd.DataFrame({
-        "mes": capa["fecha"].dt.month,                         # 1 a 12
-        "dia": capa["fecha"].dt.dayofweek,                     # 0 = lunes
-        "hora": hora.astype("Int64"),
-        "delito": capa["delito"].str.capitalize(),             # ROBO A MOTOS → Robo a motos
-        "codigo_provincia": capa["codigo_provincia"].astype(str),
-        "codigo_canton": capa["codigo_canton"].astype(str),
-        "codigo_parroquia": capa["codigo_parroquia"].astype(str),
-    })
+    return go.cargar_incidentes()                              # la función del curso (módulo 02)
 
 
-@st.cache_data
-def leer_provincias():
-    """Las 24 provincias con su código, en orden alfabético."""
-    return en_orden_alfabetico(gi.listar_provincias(), "provincia")
-
-
-@st.cache_data
-def leer_cantones(provincia):
-    return en_orden_alfabetico(gb.opciones_cantones(provincia), "nombre")
-
-
-@st.cache_data
-def leer_parroquias(canton):
-    return en_orden_alfabetico(gb.opciones_parroquias(canton), "nombre")
-
-
-st.title("🔗 Paso 2 · Los datos conectados")
-st.caption("Incidentes simulados de 2014 (módulo 02). Todo lo que se ve depende de los filtros.")
+# 🗂️ LA TABLA DE INCIDENTES: 140 479 filas, una por incidente (simulados, 2014). Columnas que se usan:
+#     id_incidente  fecha       hora   delito        provincia  canton   parroquia  codigo_provincia  codigo_canton  geometry
+#     1             2014-12-07  05:00  ROBO A MOTOS  PICHINCHA  QUITO    QUITO      "17"              "1701"         POINT (-78.549 -0.355)
+#     2             2014-02-25  21:00  ROBO A MOTOS  LOS RIOS   QUEVEDO  QUEVEDO    "12"              "1205"         POINT (-79.480 -1.043)
+#   · los nombres vienen en MAYÚSCULAS y sin tildes; los códigos son TEXTO ("17", no 17)
+#   · geometry: el punto del incidente en el mapa (longitud, latitud; EPSG:4326)
+#   · trae otras columnas (subcircuito, origen, estado_coordenadas…) que aquí no se usan
 incidentes = leer_incidentes()
 
 
 # ══════════════════════════════════════════════════════════════════════════════════════════════
-# BLOQUE 1 · FILTROS EN CADENA EN LA BARRA LATERAL: provincia → cantón → parroquia
+# BLOQUE 1 · LOS FILTROS EN LA BARRA LATERAL: provincia → cantón → delito
 # ──────────────────────────────────────────────────────────────────────────────────────────────
-# 🗣️ Antes de descomentar, explique:
-#   filtro en cadena   las opciones del cantón DEPENDEN de la provincia elegida (DPA: 2 → 4 → 6 dígitos)
-#   key="provincia"    el nombre del filtro en la memoria de la sesión (sirve para guardar vistas)
+# 📖 Qué es cada cosa:
+#   filtro en cadena   las opciones del cantón DEPENDEN de la provincia elegida
 #   "Todos"            la primera opción: no filtrar ese nivel
-#   seleccion          la tabla que queda después de cada filtro; TODO lo de abajo usa esta tabla
-# 👀 Qué mirar: cambie a Azuay: los cantones ya no son los de Pichincha.
+#   seleccion          la tabla que queda después de los filtros; TODO lo de abajo usa esta tabla
+#   el código          se filtra por CÓDIGO y no por nombre, porque las dos tablas escriben los
+#                      nombres distinto: la lista dice «Bolívar» y los incidentes «BOLIVAR».
+#                      El código («02») es igual en las dos.
+# 👀 Qué mirar: cambie a Azuay: los cantones ya no son los de Pichincha y los delitos cambian de orden.
 # ══════════════════════════════════════════════════════════════════════════════════════════════
 
-provincias = leer_provincias()
-st.session_state.setdefault("provincia", "Pichincha")          # con qué provincia abre
+# ── 1.1 La provincia ─────────────────────────────────────────────────────────────────────────
+# 🗂️ LA TABLA DE PROVINCIAS (módulo 01): 24 filas, dos columnas
+#     codigo_provincia   provincia
+#     "01"               Azuay
+#     "02"               Bolívar
+provincias = gi.listar_provincias()
+
+# Ordenar por nombre
+provincias = provincias.sort_values(
+    "provincia",                                               # la columna por la que se ordena
+    key=lambda s: s.str.normalize("NFKD"),                     # key: compara sin tildes ni ñ («Cañar» como «Canar»);
+)                                                              #      sin esto, Carchi saldría antes que Cañar
+
+nombres_provincias = provincias["provincia"].tolist()          # solo los nombres: ["Azuay", "Bolívar", …]
+lugar_pichincha = nombres_provincias.index("Pichincha")        # en qué lugar de la lista está (se cuenta desde 0)
+
+with st.sidebar:                                               # todo lo de adentro va a la barra de la izquierda
+    st.markdown("## 🧭 Filtros")
+    # st.selectbox: una lista desplegable. Devuelve lo elegido, por ejemplo "Pichincha"
+    provincia = st.selectbox(
+        "Provincia",                                           # etiqueta: el texto que se ve encima
+        nombres_provincias,                                    # opciones: lo que se puede elegir
+        index=lugar_pichincha,                                 # index: cuál viene elegida al abrir (su lugar en la lista).
+    )                                                          #        Sin index abriría en Azuay, la primera (lugar 0)
+
+# La fila de la provincia elegida, y de ella su código
+fila_provincia = provincias[provincias["provincia"] == provincia]   # una tabla de UNA fila
+codigo_provincia = fila_provincia["codigo_provincia"].iloc[0]       # .iloc[0]: el valor de esa fila → "17"
+
+# Los incidentes de esa provincia: las filas cuyo codigo_provincia es "17" (en Pichincha, 38 131)
+seleccion = incidentes[incidentes["codigo_provincia"] == codigo_provincia]
+
+# ── 1.2 El cantón ────────────────────────────────────────────────────────────────────────────
+# 🗂️ LA TABLA DE CANTONES de la provincia ELEGIDA (en Pichincha, 8 filas), ya en orden. Dos columnas:
+#     codigo   nombre
+#     "1702"   Cayambe
+#     "1703"   Mejia
+cantones = gb.opciones_cantones(provincia)
+
 with st.sidebar:
-    st.markdown("## 🧭 ¿Dónde?")
-    provincia = st.selectbox("Provincia", provincias["provincia"], key="provincia")
-    codigo_provincia = provincias.loc[provincias["provincia"] == provincia, "codigo_provincia"].iloc[0]
-    cantones = leer_cantones(provincia)
-    opciones_canton = ["Todos"] + cantones["nombre"].tolist()
-    if st.session_state.get("canton") not in opciones_canton:  # cambió la provincia: el cantón vuelve a "Todos"
-        st.session_state["canton"] = "Todos"
-    nombre_canton = st.selectbox("Cantón", opciones_canton, key="canton")
-    canton = None if nombre_canton == "Todos" else cantones.loc[cantones["nombre"] == nombre_canton, "codigo"].iloc[0]
-    parroquias = leer_parroquias(canton) if canton else pd.DataFrame(columns=["codigo", "nombre"])
-    opciones_parroquia = ["Todas"] + parroquias["nombre"].tolist()
-    if st.session_state.get("parroquia") not in opciones_parroquia:
-        st.session_state["parroquia"] = "Todas"
-    nombre_parroquia = st.selectbox("Parroquia", opciones_parroquia, key="parroquia", disabled=canton is None)
-    parroquia = None if nombre_parroquia == "Todas" else parroquias.loc[parroquias["nombre"] == nombre_parroquia, "codigo"].iloc[0]
+    canton = st.selectbox(
+        "Cantón",                                              # etiqueta
+        ["Todos"] + cantones["nombre"].tolist(),               # opciones: "Todos" primero, después los cantones.
+    )                                                          # Sin index: abre en la primera, "Todos"
 
-seleccion = incidentes[incidentes["codigo_provincia"] == codigo_provincia]   # provincia…
-if canton:
-    seleccion = seleccion[seleccion["codigo_canton"] == canton]                # …cantón…
-if parroquia:
-    seleccion = seleccion[seleccion["codigo_parroquia"] == parroquia]          # …parroquia
-zona = nombre_parroquia if parroquia else (nombre_canton if canton else provincia)
-st.sidebar.caption(f"📍 {zona}: {miles(len(seleccion))} incidentes")
+if canton != "Todos":                                          # si eligió un cantón, se filtra otra vez
+    fila_canton = cantones[cantones["nombre"] == canton]       # la fila del cantón elegido
+    codigo_canton = fila_canton["codigo"].iloc[0]              # Quito → "1701"
+    seleccion = seleccion[seleccion["codigo_canton"] == codigo_canton]
+
+# El nombre del lugar para los títulos de abajo: el cantón, si eligió uno; si no, la provincia
+if canton == "Todos":
+    zona = provincia
+else:
+    zona = canton
+
+# ── 1.3 El delito ────────────────────────────────────────────────────────────────────────────
+# value_counts(): cada delito y cuántas veces aparece, del más frecuente al menos. En Pichincha:
+#     ROBO A PERSONAS   8 573
+#     HURTO             6 661
+frecuencia = seleccion["delito"].value_counts()
+delitos_en_orden = frecuencia.index.tolist()                   # solo los nombres, en ese orden
+
+with st.sidebar:
+    delito = st.selectbox(
+        "Delito",                                              # etiqueta
+        ["Todos"] + delitos_en_orden,                          # opciones: "Todos" y los delitos, del más frecuente al menos
+        format_func=str.capitalize,                            # format_func: cambia solo cómo SE VE cada opción
+    )                                                          # (ROBO A MOTOS → Robo a motos); devuelve el texto
+                                                               # original, "ROBO A MOTOS", y con ese se filtra
+
+if delito != "Todos":
+    seleccion = seleccion[seleccion["delito"] == delito]
+
+# ── 1.4 ¿Quedó algo? ─────────────────────────────────────────────────────────────────────────
+if seleccion.empty:                                            # .empty: True si no quedó ninguna fila
+    st.info("No hay incidentes con estos filtros.")
+    st.stop()                                                  # st.stop(): no dibuja nada de lo que sigue
+
+cantidad = f"{len(seleccion):,}".replace(",", " ")             # 38131 → "38,131" → "38 131"
+st.sidebar.caption(f"📍 {zona}: {cantidad} incidentes")
 
 
 # ══════════════════════════════════════════════════════════════════════════════════════════════
-# BLOQUE 2 · FILTROS ARRIBA: qué delito, qué meses, qué hora
+# BLOQUE 2 · LAS CIFRAS DE LO QUE QUEDÓ
 # ──────────────────────────────────────────────────────────────────────────────────────────────
-# 🗣️ Antes de descomentar, explique:
-#   arriba vs. al costado   al costado va el DÓNDE (cambia poco); arriba, el QUÉ y el CUÁNDO (se juega más)
-#   st.multiselect + format_func   cada delito con su cantidad entre paréntesis, ordenados por frecuencia
-#   st.select_slider        un intervalo de meses: devuelve (desde, hasta)
-#   st.segmented_control    la franja del día: un solo clic
-#   st.container(border=True)  la caja que agrupa los filtros de arriba
-# 👀 Qué mirar: los delitos están del más frecuente al menos frecuente DE ESTA ZONA.
+# 📖 Qué es cada cosa:
+#   st.columns(3)        tres columnas; una tarjeta en cada una
+#   st.metric            el número grande; delta = la nota de abajo; chart_data = la mini-tendencia
+# 👀 Qué mirar: cambie el delito: los tres números cambian.
 # ══════════════════════════════════════════════════════════════════════════════════════════════
 
-frecuencia = seleccion["delito"].value_counts()                # ordenados por frecuencia (regla)
-st.session_state.setdefault("franja", "Todas")                 # el valor inicial va a la memoria (una vista guardada lo cambia)
-with st.container(border=True):
-    f1, f2, f3 = st.columns([3, 2, 2])
-    delitos = f1.multiselect("🔎 Tipo de delito (vacío = todos)", frecuencia.index.tolist(), key="delitos",
-                             format_func=lambda d: f"{d} ({miles(frecuencia.get(d, 0))})")
-    desde, hasta = f2.select_slider("🗓️ Meses de 2014", options=MESES, value=("Ene", "Dic"), key="meses")   # value con DOS meses = intervalo
-    franja = f3.segmented_control("⏱️ Franja del día", ["Todas"] + list(FRANJAS), key="franja")
+# Incidentes por mes, de enero (1) a diciembre (12)
+por_mes = seleccion["fecha"].dt.month.value_counts()           # .dt.month: el mes de cada fecha; value_counts: cuántos en cada mes
+por_mes = por_mes.reindex(
+    range(1, 13),                                              # los 12 meses, en orden: 1, 2, …, 12
+    fill_value=0,                                              # fill_value: un mes sin incidentes queda en 0
+)
 
-if delitos:
-    seleccion = seleccion[seleccion["delito"].isin(delitos)]
-seleccion = seleccion[seleccion["mes"].between(MESES.index(desde) + 1, MESES.index(hasta) + 1)]
-if franja and franja != "Todas":
-    seleccion = seleccion[seleccion["hora"].isin(list(FRANJAS[franja]))]
-if seleccion.empty:
-    st.info("No hay incidentes con estos filtros: quite un delito o amplíe los meses.")
-    st.stop()
+# Incidentes por hora: de "19:30" se toman los 2 primeros caracteres, "19"
+por_hora = seleccion["hora"].str[:2].value_counts()            # cuántos en cada hora; la hora con más queda primera
+hora_pico = por_hora.index[0]                                  # la primera: la hora con más incidentes, por ejemplo "10"
+parte_pico = por_hora.iloc[0] / len(seleccion)                 # qué parte del total pasa en esa hora, por ejemplo 0,08
+
+k1, k2, k3 = st.columns(3)                                     # tres columnas del mismo ancho
+
+# st.metric: una tarjeta con un número grande
+k1.metric(
+    "Incidentes en 2014",                                      # etiqueta: el texto de arriba
+    cantidad,                                                  # valor: el número grande ("38 131")
+    border=True,                                               # border: un marco alrededor de la tarjeta
+    chart_data=por_mes.tolist(),                               # chart_data: los 12 valores de la mini-tendencia
+    chart_type="area",                                         # chart_type: "line", "area" o "bar"
+)
+k2.metric(
+    "Por día",                                                 # etiqueta
+    f"{len(seleccion) / 365:.1f}",                             # valor: incidentes ÷ 365 días, con un decimal
+    border=True,                                               # border
+)
+k3.metric(
+    "Hora pico",                                               # etiqueta
+    f"{hora_pico}:00 h",                                       # valor: "10:00 h"
+    f"{parte_pico:.0%} del total",                             # delta: la nota de abajo ("8% del total")
+    delta_color="off",                                         # delta_color: "off" la deja en gris (sin verde ni rojo)
+    border=True,                                               # border
+)
 
 
 # ══════════════════════════════════════════════════════════════════════════════════════════════
-# BLOQUE 3 · LA TABLA QUE FILTRA: clic en una o varias filas
+# BLOQUE 3 · GRÁFICOS Y TABLA
 # ──────────────────────────────────────────────────────────────────────────────────────────────
-# 🗣️ Antes de descomentar, explique:
-#   la unidad de la tabla      si no hay cantón: una fila por cantón; con cantón: una por parroquia
-#   on_select="rerun"          al hacer clic en una fila, la página se vuelve a ejecutar…
-#   selection_mode="multi-row" …y se pueden marcar varias filas (casillas a la izquierda)
-#   evento.selection.rows      los números de las filas marcadas: con eso se filtra TODO lo de abajo
-#   key con los filtros        si cambian los filtros, la tabla cambia y la selección se borra
-# 👀 Qué mirar: marque dos cantones; todo lo de abajo cambia. Desmarque y vuelve.
-#    La tabla va en orden alfabético; clic en el encabezado «Incidentes» para ordenar por cantidad.
+# 📖 Qué es cada cosa:
+#   st.bar_chart / st.line_chart   los gráficos rápidos del paso 1, ahora con los datos de verdad
+#   st.dataframe + ProgressColumn  la tabla con una barra dentro de cada celda
+# 👀 Qué mirar: elija un cantón: la tabla pasa de cantones a parroquias.
 # ══════════════════════════════════════════════════════════════════════════════════════════════
 
-if canton:                                                     # la unidad: parroquias del cantón…
-    unidad, codigo_unidad, nombres = "Parroquia", "codigo_parroquia", parroquias
-else:                                                          # …o cantones de la provincia
-    unidad, codigo_unidad, nombres = "Cantón", "codigo_canton", cantones
-conteo = seleccion.groupby(codigo_unidad).agg(
-    incidentes=("mes", "size"),
-    noche=("hora", lambda h: h.isin(list(FRANJAS["🌆 Noche"])).mean()),
-    principal=("delito", lambda d: d.value_counts().index[0]))
-tabla = nombres.rename(columns={"codigo": codigo_unidad, "nombre": unidad}).merge(
-    conteo, left_on=codigo_unidad, right_index=True)           # nombre + conteo, en orden alfabético
-tabla = en_orden_alfabetico(tabla, unidad)
+g1, g2, g3 = st.columns(3)
 
-st.markdown(f"#### 📋 {'Cantones' if unidad == 'Cantón' else 'Parroquias'} de {zona} · marque filas para filtrar todo")
-evento = st.dataframe(
-    tabla[[unidad, "incidentes", "noche", "principal"]], hide_index=True, width="stretch", height=260,
-    on_select="rerun", selection_mode="multi-row",
-    key=f"tabla_{codigo_provincia}_{canton}_{parroquia}_{len(seleccion)}",
-    column_config={
-        "incidentes": st.column_config.ProgressColumn("Incidentes", format="%d", min_value=0,
-                                                      max_value=int(tabla["incidentes"].max())),
-        "noche": st.column_config.ProgressColumn("% en la noche", format="percent", min_value=0, max_value=1),
-        "principal": "Delito más frecuente"})
-filas = evento.selection.rows
-elegidas = tabla.iloc[filas] if filas else tabla               # sin marcas = todas
-if filas:
-    seleccion = seleccion[seleccion[codigo_unidad].isin(elegidas[codigo_unidad])]
-    zona = ", ".join(elegidas[unidad])
-    st.markdown(" ".join(f":orange-background[📌 {n}]" for n in elegidas[unidad]))
+# Los 8 delitos más frecuentes, como tabla de dos columnas. Se arma en tres pasos:
+#   1. la columna delito, una fila por incidente:   ROBO A PERSONAS, HURTO, HURTO, …
+#   2. value_counts() la resume: cada delito UNA vez, con cuántas veces aparece (de más a menos)
+#   3. pd.DataFrame pone eso en una tabla de dos columnas con nombre
+#     delito            incidentes
+#     Robo a personas   8573
+#     Hurto             6661
+nombres_delito = seleccion["delito"].str.capitalize()          # 1 · ROBO A MOTOS → Robo a motos
+conteo_delito = nombres_delito.value_counts().head(8)          # 2 · los 8 más frecuentes y cuántos hay
+delitos = pd.DataFrame({                                       # 3 · la tabla, columna por columna
+    "delito": conteo_delito.index,                             #     .index: los nombres  (Robo a personas, Hurto, …)
+    "incidentes": conteo_delito.values,                        #     .values: los números (8573, 6661, …)
+})
+
+g1.markdown("**Los delitos que más se repiten**")
+# st.bar_chart: un gráfico de barras
+g1.bar_chart(
+    delitos,                                                   # data: la tabla de arriba
+    x="delito",                                                # x: la columna de las categorías
+    y="incidentes",                                            # y: la columna de los números
+    horizontal=True,                                           # horizontal: barras acostadas (se leen mejor los nombres largos)
+    sort="-incidentes",                                        # sort: el signo − ordena de la más larga a la más corta
+    color=COLOR,                                               # color: el color de las barras
+    x_label="",                                                # x_label: el título del eje (vacío = sin título)
+    y_label="",                                                # y_label
+)
+
+g2.markdown("**Mes a mes (1 = enero)**")
+# st.line_chart: un gráfico de líneas
+g2.line_chart(
+    por_mes,                                                   # data: los 12 meses del bloque 2
+    color=COLOR,                                               # color de la línea
+    x_label="",                                                # x_label: sin título
+    y_label="",                                                # y_label: sin título
+)
+
+# La tabla de la derecha: por cantón si no eligió cantón; por parroquia si eligió uno
+if canton == "Todos":
+    unidad = "canton"                                          # el nombre de la columna en los incidentes
+    titulo = "cantón"                                          # cómo se escribe en el título
+else:
+    unidad = "parroquia"
+    titulo = "parroquia"
+
+# Cuántos incidentes en cada cantón (o parroquia). Los mismos tres pasos de la tabla de delitos:
+#   1. la columna canton, una fila por incidente:   QUITO, QUITO, MEJIA, QUITO, …   (38 131 filas)
+#   2. value_counts() la resume: cada cantón UNA vez, con cuántos incidentes tiene (de más a menos)
+#          Quito       34821
+#          Rumiñahui   1409
+#   3. pd.DataFrame pone eso en una tabla de dos columnas con nombre
+#          Lugar       Incidentes
+#          Quito       34821
+#          Rumiñahui   1409
+nombres_lugar = seleccion[unidad].str.title()                  # 1 · QUITO → Quito (solo cambia cómo se ve)
+conteo_lugar = nombres_lugar.value_counts()                    # 2 · cuántos en cada uno, de más a menos
+tabla = pd.DataFrame({                                         # 3 · la tabla, columna por columna
+    "Lugar": conteo_lugar.index,                               #     .index: los nombres  (Quito, Rumiñahui, …)
+    "Incidentes": conteo_lugar.values,                         #     .values: los números (34821, 1409, …)
+})
+
+# Para la barra de cada celda: el número más alto de la tabla será la barra llena
+maximo = int(tabla["Incidentes"].max())                        # en Pichincha, 34821 (Quito)
+
+g3.markdown(f"**Por {titulo}**")
+# st.dataframe: una tabla que se puede ordenar y recorrer
+g3.dataframe(
+    tabla,                                                     # data: la tabla de arriba
+    hide_index=True,                                           # hide_index: no mostrar la columna 0, 1, 2…
+    height=300,                                                # height: alto en píxeles (si hay más filas, se recorre)
+    column_config={                                            # column_config: cómo se ve cada columna
+        "Incidentes": st.column_config.ProgressColumn(         # ProgressColumn: una barra dentro de la celda
+            format="%d",                                       # format: "%d" muestra el número entero
+            max_value=maximo,                                  # max_value: con este valor la barra queda llena
+        ),
+    },
+)
 
 
 # ══════════════════════════════════════════════════════════════════════════════════════════════
-# BLOQUE 4 · LOS INDICADORES DE LO QUE QUEDÓ
+# BLOQUE 4 · EL MAPA, CON LAS FUNCIONES DEL MÓDULO 02
 # ──────────────────────────────────────────────────────────────────────────────────────────────
-# 🗣️ Antes de descomentar, explique:
-#   un indicador = un número + una comparación + una tendencia
-#   chart_data          la mini-tendencia mes a mes, debajo del número
-#   delta               el último mes frente al anterior; delta_color="inverse": subir es malo
-#   por qué después de la tabla   porque usan la selección que dejó la tabla
-# 👀 Qué mirar: marque una fila en la tabla: los cuatro números cambian.
+# 📖 Qué es cada cosa:
+#   go.mapa_de_puntos   cada incidente en su lugar; con muchos, una muestra fija (maximo=2000)
+#   go.mapa_de_grupos   al alejarse, los puntos se juntan en un número
+#   go.mapa_de_calor    una mancha que se intensifica donde hay más incidentes
+#   st_folium           pone el mapa de folium en la página, con el fondo de OpenStreetMap
+# 👀 Qué mirar: las mismas funciones del cuaderno del módulo 02; aquí solo se elige cuál usar.
+# ✏️ Pruebe: cambie maximo=2000 por 500, o height=480 por 700.
 # ══════════════════════════════════════════════════════════════════════════════════════════════
 
-por_mes = seleccion.groupby("mes").size().reindex(range(MESES.index(desde) + 1, MESES.index(hasta) + 2), fill_value=0)
-por_hora = seleccion.groupby("hora").size()
-principal = seleccion["delito"].value_counts()
-cambio = (por_mes.iloc[-1] - por_mes.iloc[-2]) / por_mes.iloc[-2] * 100 if len(por_mes) > 1 and por_mes.iloc[-2] else None
-dias = (pd.Timestamp(2014, MESES.index(hasta) + 1, 1) + pd.offsets.MonthEnd(0) - pd.Timestamp(2014, MESES.index(desde) + 1, 1)).days + 1
+st.markdown(f"#### 🗺️ Dónde pasan · {zona}")
+# st.radio: botones redondos; se elige uno. Devuelve el texto elegido, por ejemplo "Puntos"
+forma = st.radio(
+    "Forma del mapa",                                          # etiqueta
+    ["Puntos", "Grupos", "Calor"],                             # opciones
+    horizontal=True,                                           # horizontal: en fila, no uno debajo del otro
+)
 
-k1, k2, k3, k4 = st.columns(4)
-k1.metric("Incidentes", miles(len(seleccion)), None if cambio is None else f"{cambio:+.0f} % último mes",
-          delta_color="inverse", border=True, chart_data=por_mes.tolist(), chart_type="area")
-k2.metric("Por día", f"{len(seleccion) / dias:.1f}", border=True, help=f"{dias} días entre {desde} y {hasta}.")
-k3.metric("Hora pico", f"{int(por_hora.idxmax()):02d}:00 h" if not por_hora.empty else "—",
-          f"{por_hora.max() / len(seleccion) * 100:.0f} % del total" if not por_hora.empty else None,
-          delta_color="off", border=True, chart_data=por_hora.reindex(range(24), fill_value=0).tolist(), chart_type="bar")
-nombre = principal.index[0]
-k4.metric("Delito más frecuente", nombre if len(nombre) <= 24 else nombre[:22] + "…",   # nombres largos: recortados…
-          f"{principal.iloc[0] / len(seleccion) * 100:.0f} % del total", delta_color="off", border=True,
-          help=nombre)                                         # …y completos en el signo ?
+if forma == "Puntos":
+    mapa = go.mapa_de_puntos(
+        seleccion,                                             # los incidentes que quedaron
+        maximo=2000,                                           # maximo: con más, dibuja una muestra fija de 2 000
+    )                                                          # (un color por delito; cada uno se prende y apaga)
+elif forma == "Grupos":
+    mapa = go.mapa_de_grupos(seleccion)                        # los incidentes que quedaron
+else:
+    mapa = go.mapa_de_calor(seleccion)                         # los incidentes que quedaron
+
+# st_folium: pone el mapa de folium en la página
+st_folium(
+    mapa,                                                      # el mapa de arriba
+    height=480,                                                # height: alto en píxeles
+    use_container_width=True,                                  # use_container_width: ocupa todo el ancho
+    returned_objects=[],                                       # returned_objects: [] = mover el mapa NO vuelve a
+)                                                              # ejecutar la página (si no, cada arrastre recarga)
 
 
 # ══════════════════════════════════════════════════════════════════════════════════════════════
-# BLOQUE 5 · GRÁFICOS QUE SE FILTRAN ENTRE SÍ (altair)
+# BLOQUE 5 · UNA PREGUNTA A CLAUDE CON LAS CIFRAS DE LA PANTALLA (con LangChain)
 # ──────────────────────────────────────────────────────────────────────────────────────────────
-# 🗣️ Antes de descomentar, explique:
-#   altair                 gráficos por capas: datos + marca (barra, línea, cuadro) + codificación (x, y, color)
-#   alt.selection_point    «el usuario puede hacer clic en una barra»
-#   on_select="rerun"      el clic vuelve a ejecutar la página y dice qué barra se eligió
-#   filtrado cruzado       la barra elegida filtra la línea del tiempo y el mapa de calor de al lado
-#   menú ⋯ del gráfico     guardar como PNG o SVG
-# 👀 Qué mirar: clic en «Hurto»: la línea y el calor muestran solo hurtos. Clic afuera: todo vuelve.
+# 📖 Qué es cada cosa (lo mismo que se usa en el módulo 05):
+#   ficha                 un texto corto con las cifras de lo que quedó: es lo ÚNICO que ve Claude
+#   ChatPromptTemplate    la pregunta con un HUECO entre llaves, {ficha}; se llena al preguntar
+#   ChatAnthropic         Claude dentro de LangChain; lee ANTHROPIC_API_KEY del .env
+#   plantilla | modelo    la CADENA: la plantilla arma la pregunta y se la pasa a Claude
+#   .stream(...)          llena el hueco y pregunta; la respuesta llega en pedazos, mientras se escribe
+#   st.status             la caja que muestra los pasos mientras Claude trabaja
+#   st.write_stream       escribe cada pedazo apenas llega, como si Claude tecleara
+#   st.toast              un aviso en la esquina cuando termina
+#   sin clave             la página no falla: muestra la pregunta que se habría enviado
+# 👀 Qué mirar: cambie de zona y vuelva a preguntar: la respuesta cambia con las cifras.
 # ══════════════════════════════════════════════════════════════════════════════════════════════
 
-st.markdown("#### 📊 Clic en una barra para filtrar los gráficos de la derecha")
-top = principal.head(10).rename_axis("delito").reset_index(name="incidentes")
-clic = alt.selection_point(fields=["delito"], name="clic")
-barras = alt.Chart(top).mark_bar(cornerRadiusEnd=4).encode(
-    y=alt.Y("delito", sort="-x", title=None, axis=alt.Axis(labelLimit=260)),
-    x=alt.X("incidentes", title=None),
-    color=alt.condition(clic, alt.value(COLOR), alt.value("#c9d3de")),
-    tooltip=["delito", "incidentes"]).add_params(clic).properties(height=330)
-izquierda, derecha = st.columns([5, 6])
-with izquierda:
-    respuesta = st.altair_chart(barras, on_select="rerun", key="barras", width="stretch")
-elegido = [p["delito"] for p in respuesta.selection.get("clic", []) if "delito" in p]
-detalle = seleccion[seleccion["delito"].isin(elegido)] if elegido else seleccion
-with derecha:
-    titulo = elegido[0] if elegido else "todos los delitos"
-    tiempo = detalle.groupby("mes").size().reset_index(name="incidentes")
-    tiempo["mes"] = tiempo["mes"].map(lambda m: MESES[m - 1])
-    linea = alt.Chart(tiempo).encode(x=alt.X("mes", sort=MESES, title=None), y=alt.Y("incidentes", title=None))
-    st.altair_chart((linea.mark_area(color=COLOR, opacity=0.15) + linea.mark_line(color=COLOR, point=True))
-                    .properties(height=150, title=f"Mes a mes · {titulo}"), width="stretch")
-    calor = detalle.groupby(["dia", "hora"]).size().reset_index(name="incidentes")
-    calor["día"] = calor["dia"].map(dict(enumerate(["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"])))
-    st.altair_chart(alt.Chart(calor).mark_rect().encode(
-        x=alt.X("hora:O", title=None), y=alt.Y("día", sort=["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"], title=None),
-        color=alt.Color("incidentes", scale=alt.Scale(scheme="orangered"), legend=None),
-        tooltip=["día", "hora", "incidentes"]).properties(height=150, title=f"Día y hora · {titulo}"), width="stretch")
+# La ficha: lo único que ve Claude. Por ejemplo:
+#   "Pichincha, todos: 38131 incidentes en 2014, hora pico 10:00, por mes [3365, 2925, …]."
+ficha = (
+    f"{zona}, {delito.lower()}: {len(seleccion)} incidentes en 2014, "
+    f"hora pico {hora_pico}:00, por mes {por_mes.tolist()}."
+)
+
+# 1 · La plantilla: dos mensajes. El de "system" dice QUIÉN responde y CÓMO; el de "human", QUÉ se pregunta.
+plantilla = ChatPromptTemplate.from_messages([
+    ("system", "Explicas cifras de seguridad a un alcalde, en tres frases simples y sin tecnicismos."),
+    ("human", "¿Qué dicen estas cifras? {ficha}"),             # {ficha}: el hueco que se llena al preguntar
+])
+
+st.markdown("#### 🤖 Pregúntele a Claude")
+if st.button("✍️ ¿Qué dicen estas cifras? (Claude)"):
+    if os.environ.get("ANTHROPIC_API_KEY"):                    # ¿hay clave en el .env?
+        # ── La parte divertida: se VE trabajar a Claude ──────────────────────────────────────
+        # st.status: una caja que dice qué está pasando. Lo que se escribe adentro aparece como
+        # una lista de pasos; al final la caja cambia de título y se pone verde.
+        with st.status(
+            "🤖 Claude está leyendo las cifras…",              # label: el título de la caja mientras trabaja
+            expanded=True,                                     # expanded: abierta, para ver los pasos
+        ) as estado:                                           # estado: la caja, para cambiarla al final
+            st.write(f"📋 Armando la pregunta con las cifras de {zona}…")
+            time.sleep(0.6)                                    # una pausa corta, solo para que se alcance a leer
+
+            # 2 · El modelo
+            modelo = ChatAnthropic(
+                model=os.environ["MODELO_ESPECIALISTA"],       # model: qué modelo responde; sale del .env
+                max_tokens=400,                                # max_tokens: el largo máximo (400 tokens ≈ 300 palabras)
+                thinking={"type": "disabled"},                 # thinking: que responda directo, sin «pensar» antes.
+            )                                                  # Si piensa, gasta los 400 tokens pensando y responde vacío
+            # 3 · La cadena: plantilla → modelo
+            cadena = plantilla | modelo
+
+            st.write("📨 Enviándole la pregunta a Claude…")
+            time.sleep(0.6)
+            st.write("✍️ Claude está escribiendo:")
+
+            # 4 · Preguntar, pero con .stream en lugar de .invoke: la respuesta llega en PEDAZOS
+            #     (unas pocas palabras cada uno) a medida que Claude la escribe, no toda al final.
+            pedazos = cadena.stream(
+                {"ficha": ficha},                              # el diccionario que llena el hueco {ficha}
+            )
+
+            # Cada pedazo es un mensaje; de cada uno solo interesa su texto (.text).
+            # Esta función los entrega uno por uno (yield = «entregue este y siga con el próximo»).
+            def solo_el_texto():
+                for pedazo in pedazos:
+                    yield pedazo.text
+
+            # st.write_stream: escribe en la página cada pedazo apenas llega, como si tecleara
+            st.write_stream(solo_el_texto())
+
+            estado.update(
+                label="✅ Claude respondió",                   # label: el nuevo título de la caja
+                state="complete",                              # state: "complete" la pone verde
+                expanded=True,                                 # expanded: sigue abierta para leer la respuesta
+            )
+        # st.toast: un aviso que aparece un momento en la esquina (se ve aunque la página esté arriba)
+        st.toast(
+            "Claude ya respondió: baje para leerlo",           # el texto del aviso
+            icon="🤖",                                         # icon: el dibujito del aviso
+        )
+    else:
+        # Sin clave: se muestra la pregunta ya llena, tal como la recibiría Claude
+        mensajes = plantilla.invoke({"ficha": ficha}).to_messages()
+        st.info(f"Sin clave en el .env. Esto es lo que vería Claude: {mensajes[1].content}")
 
 
-# ══════════════════════════════════════════════════════════════════════════════════════════════
-# BLOQUE 6 · LLEVARSE LOS DATOS: tabla, imagen y ficha
-# ──────────────────────────────────────────────────────────────────────────────────────────────
-# 🗣️ Antes de descomentar, explique:
-#   CSV               las filas filtradas, para Excel
-#   Excel (.xlsx)     varias hojas en un solo archivo: el resumen y el detalle
-#   PNG               una imagen del gráfico, hecha con matplotlib, para pegar en un informe
-#   on_click="ignore" bajar un archivo NO vuelve a ejecutar la página
-# 👀 Qué mirar: abra el Excel: una hoja con el resumen y otra con los meses.
-# ══════════════════════════════════════════════════════════════════════════════════════════════
+# # ══════════════════════════════════════════════════════════════════════════════════════════════
+# # BLOQUE 6 · LLEVARSE LOS DATOS
+# # ──────────────────────────────────────────────────────────────────────────────────────────────
+# # 📖 st.download_button: un botón que baja un archivo
+# # 👀 Qué mirar: ábralo en Excel: son exactamente las filas que quedaron con los filtros.
+# # ══════════════════════════════════════════════════════════════════════════════════════════════
 
-st.markdown("#### ⬇️ Llevarse lo que se ve")
-d1, d2, d3 = st.columns(3)
-d1.download_button("Filas filtradas (CSV)", seleccion.to_csv(index=False).encode("utf-8"),
-                   file_name=f"incidentes_{zona}.csv", mime="text/csv", on_click="ignore", width="stretch")
-libro = io.BytesIO()
-with pd.ExcelWriter(libro) as excel:                           # un Excel con dos hojas
-    tabla.drop(columns=[codigo_unidad]).to_excel(excel, sheet_name="resumen", index=False)
-    por_mes.rename(index=lambda m: MESES[m - 1]).rename("incidentes").to_excel(excel, sheet_name="meses")
-d2.download_button("Resumen (Excel)", libro.getvalue(), file_name=f"resumen_{zona}.xlsx",
-                   mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                   on_click="ignore", width="stretch")
-figura, eje = plt.subplots(figsize=(7, 3.6))                   # la imagen del gráfico de barras
-eje.barh(top["delito"][::-1], top["incidentes"][::-1], color=COLOR)
-eje.set_title(f"Delitos más frecuentes · {zona}", loc="left", fontsize=11)
-eje.spines[["top", "right"]].set_visible(False)
-figura.tight_layout()
-imagen = io.BytesIO()
-figura.savefig(imagen, format="png", dpi=160)
-plt.close(figura)
-d3.download_button("Gráfico (PNG)", imagen.getvalue(), file_name=f"delitos_{zona}.png",
-                   mime="image/png", on_click="ignore", width="stretch")
+# sin_punto = seleccion.drop(columns="geometry")                 # el CSV lleva la tabla, sin la columna del punto
+# archivo = sin_punto.to_csv(index=False).encode("utf-8")        # la tabla como texto CSV; utf-8: tildes y ñ bien
 
-
-# ══════════════════════════════════════════════════════════════════════════════════════════════
-# BLOQUE 7 · LA BASE DE DATOS: vistas guardadas y lo que hizo el usuario
-# ──────────────────────────────────────────────────────────────────────────────────────────────
-# 🗣️ Antes de descomentar, explique:
-#   sqlite3              una base de datos en UN archivo (datos/generados/tablero_04.sqlite); sin servidor
-#   vista guardada       un NOMBRE + los FILTROS (no los datos): al abrirla, los filtros vuelven
-#   on_click=función     la función se ejecuta ANTES de dibujar la página: así puede cambiar los filtros
-#   bitácora             cada cambio de filtros queda escrito: quién, cuándo y qué miró
-#   ¿por qué importa?    con la bitácora se sabe qué zonas consultan más, qué delitos preocupan y
-#                        qué vistas se usan; un tablero comercial no lo guarda en su propia base
-# 👀 Qué mirar: guarde «Quito de noche», cambie todo, ábrala: los filtros vuelven solos.
-# ══════════════════════════════════════════════════════════════════════════════════════════════
-
-BASE = geoia.DATOS_GENERADOS / "tablero_04.sqlite"
-
-
-def conectar():
-    """Abre la base y crea las tablas si no existen."""
-    conexion = sqlite3.connect(BASE)
-    conexion.execute("CREATE TABLE IF NOT EXISTS vistas (nombre TEXT PRIMARY KEY, filtros TEXT, creada TEXT)")
-    conexion.execute("CREATE TABLE IF NOT EXISTS bitacora (momento TEXT, sesion TEXT, accion TEXT, detalle TEXT)")
-    return conexion
-
-
-def registrar(accion, detalle):
-    """Escribe una fila en la bitácora."""
-    with conectar() as conexion:
-        conexion.execute("INSERT INTO bitacora VALUES (?, ?, ?, ?)",
-                         (datetime.now().isoformat(timespec="seconds"), st.session_state["sesion"], accion,
-                          json.dumps(detalle, ensure_ascii=False)))
-
-
-def abrir_vista(nombre):
-    """Pone los filtros de la vista en la memoria de la sesión (antes de dibujar los filtros)."""
-    with conectar() as conexion:
-        texto = conexion.execute("SELECT filtros FROM vistas WHERE nombre = ?", (nombre,)).fetchone()[0]
-    for clave, valor in json.loads(texto).items():
-        st.session_state[clave] = tuple(valor) if clave == "meses" else valor
-    registrar("abrir vista", {"nombre": nombre})
-
-
-st.session_state.setdefault("sesion", uuid.uuid4().hex[:8])   # un código por cada persona que abre la página
-filtros = {"provincia": provincia, "canton": nombre_canton, "parroquia": nombre_parroquia,
-           "delitos": delitos, "meses": [desde, hasta], "franja": franja}
-if st.session_state.get("ultimos_filtros") != filtros:         # ¿cambió algo desde la última vez?
-    registrar("filtrar", filtros)
-    st.session_state["ultimos_filtros"] = filtros
-
-st.divider()
-st.markdown("#### 💾 Vistas guardadas y bitácora")
-v1, v2 = st.columns(2)
-with v1, st.container(border=True):
-    st.markdown("**Guardar lo que estoy mirando**")
-    nombre_vista = st.text_input("Nombre de la vista", placeholder="Quito de noche")
-    if st.button("💾 Guardar vista", disabled=not nombre_vista):
-        with conectar() as conexion:
-            conexion.execute("INSERT OR REPLACE INTO vistas VALUES (?, ?, ?)",
-                             (nombre_vista, json.dumps(filtros, ensure_ascii=False), datetime.now().isoformat(timespec="seconds")))
-        registrar("guardar vista", {"nombre": nombre_vista})
-        st.toast(f"Vista «{nombre_vista}» guardada", icon="💾")
-    with conectar() as conexion:
-        vistas = pd.read_sql("SELECT nombre, creada FROM vistas ORDER BY creada DESC", conexion)
-    if not vistas.empty:
-        elegida = st.selectbox("Abrir una vista", vistas["nombre"])
-        st.button("📂 Abrir", on_click=abrir_vista, args=(elegida,))
-with v2, st.container(border=True):
-    st.markdown("**Lo que se hizo en este tablero**")
-    with conectar() as conexion:
-        bitacora = pd.read_sql("SELECT * FROM bitacora ORDER BY momento DESC LIMIT 500", conexion)
-    mias = bitacora[bitacora["sesion"] == st.session_state["sesion"]]
-    st.caption(f"Esta sesión: {len(mias)} acciones · todas las sesiones: {bitacora['sesion'].nunique()} personas")
-    st.dataframe(mias[["momento", "accion", "detalle"]].head(8), hide_index=True, width="stretch", height=200)
-    zonas = bitacora.loc[bitacora["accion"] == "filtrar", "detalle"].map(lambda d: json.loads(d)["provincia"])
-    if not zonas.empty:
-        st.bar_chart(zonas.value_counts().head(5), horizontal=True, height=160, color=COLOR,
-                     x_label="Veces consultada", y_label="")
+# st.download_button(
+#     "⬇️ Bajar las filas filtradas (CSV)",                       # etiqueta: el texto del botón
+#     archivo,                                                   # data: lo que se baja (el archivo de arriba)
+#     file_name=f"incidentes_{zona}.csv",                        # file_name: el nombre con que se guarda
+#     mime="text/csv",                                           # mime: el tipo de archivo
+#     on_click="ignore",                                         # on_click: "ignore" = bajar NO vuelve a ejecutar la página
+# )

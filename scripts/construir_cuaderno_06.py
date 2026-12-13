@@ -9,6 +9,10 @@ Uso, desde la carpeta del curso:
   la cobertura se hacen primero a mano con una ruta, una esquina o tres sectores, y después con la
   función del curso.
 - Código sencillo (regla 24.2): networkx y geopandas directo; el porqué en comentarios del código.
+- Sencillez ante todo (constitución v5.0.0, reglas 24 a 24.6): la clase dura 1 hora; el cuaderno
+  se lee en unos 20 minutos. Las definiciones (red, Dijkstra, isócrona, cobertura y sus límites)
+  están en la presentación; aquí, el cómo. Una red de juguete de cinco esquinas muestra el método
+  antes de la red de Quito.
 """
 
 import sys
@@ -59,241 +63,152 @@ md("""
 
 **Geoanalítica aumentada con IA** · Sociedad Ecuatoriana de Estadística · Ricardo Robayo Martínez
 
-Este es el **cuaderno de práctica** del módulo 06. Va de la mano con la presentación: cada lámina
-dice a qué sección venir (📓 **Cuaderno §N**). Las definiciones, los ejemplos y las fuentes están en
-la presentación; aquí está el código.
+Este es el **cuaderno de práctica** del módulo 06. Las definiciones (qué es una red, cómo busca
+Dijkstra la ruta, qué es una isócrona y sus límites) están en la presentación; aquí está **cómo se
+hace**. Cada lámina dice a qué sección venir (📓 **Cuaderno §N**).
 
 | § | Sección | ✏️ Para practicar en casa |
 | --- | --- | --- |
 | 0 | Preparar el entorno | — |
-| 1 | Las calles como red | ✏️ Compare las dos redes |
-| 2 | La ruta más corta y la más rápida | ✏️ Su propia ruta |
+| 1 | Las calles como red | — |
+| 2 | La ruta más corta | ✏️ Su propia ruta |
 | 3 | Isócronas: lo alcanzable en X minutos | ✏️ La isócrona de su lugar |
 | 4 | Población cubierta y zonas desatendidas | ✏️ Otro servicio, otro modo |
-| 5 | El agente gana un especialista | — |
-| 6 | La página del tablero | — |
-| 7 | Sus propios insumos: otra ciudad, otra zona | ✏️ Prepare su zona |
-| 8 | Taller: ¿dónde pondría la próxima UPC? | 🧩 Taller con revisión automática |
+| 5 | El agente y el tablero | — |
+| 6 | Taller: ¿dónde pondría la próxima UPC? | 🧩 Taller con revisión automática |
 
-### Cómo leer este cuaderno
-
-- **Primero el resumen, después el código.** Antes de cada celda se dice qué queremos lograr. Si hay
-  varios problemas, van numerados y cada línea del código lleva su número (`# 1`, `# 2`…).
-- **🔧 Celdas plegadas.** Cuando el código es largo (gráficos, mapas con varias capas), la celda se
-  ejecuta igual, pero el código queda escondido: se abre con un clic en la barra de la celda.
-- **🔎 Ver la función.** Las funciones principales del curso traen el aviso; `ver_codigo(...)` muestra
-  su código, con colores, para quien quiera adentrarse.
-- **🔍 Primero con poquitos, 📦 después con todos.** Antes de usar la función del curso sobre toda la
-  ciudad, el mismo cálculo a mano con una ruta, una esquina o tres sectores. Cómo leer cada resultado
-  va en los comentarios del código (`# …`).
-
-**Sin internet.** Las redes de calles de Quito urbano (OpenStreetMap) y la población del Censo
-2022 por sector censal (INEC) ya vienen en `datos/publicos/`. Nada se descarga en clase.
-
-**En casa (opcional):** los ✏️ **Manos a la obra** y el 🧩 **taller** son para practicar. Primero
-ejecute la celda tal como viene y después cambie **solo los valores en MAYÚSCULAS**.
+**Cómo leer este cuaderno:** cada sección empieza con un ejemplo pequeño (🔍) y después usa la
+función del curso con toda la ciudad (📦). Cómo leer cada resultado va en los comentarios del código
+(`# …`). Las redes de calles de Quito urbano (OpenStreetMap) y la población del Censo 2022 ya están
+en `datos/publicos/`: nada se descarga en clase.
 """)
 
 # ============================================================== §0
 md("""
 ## 0. Preparar el entorno
 
-### Las librerías de hoy: para qué sirve cada una
-
-| Librería | Para qué sirve | Cómo la usamos hoy |
-| --- | --- | --- |
-| `osmnx` | Descargar calles de OpenStreetMap y trabajar con ellas como red | Esquina más cercana a un punto, dibujar una ruta (§1–§2) |
-| `networkx` | Algoritmos de redes: caminos más cortos, alcances | Dijkstra desde uno o varios orígenes (§2–§4) |
-| `shapely` | Geometrías: envolventes, buffers, uniones | Dibujar las isócronas (§3) |
-| `pyarrow` | Leer y escribir GeoParquet, un formato compacto | Las redes se guardan así (§1, §7) |
-| `geopandas` / `folium` | Tablas con geometría y mapas interactivos | Todos los mapas |
-| `geoia.accesibilidad` (`ga6`) | Las funciones oficiales del módulo | `ga6.ruta_mas_corta(...)`, `ga6.cobertura(...)` |
-""")
-md("""
-**Qué hace la celda de abajo**
-
-1. Trae las librerías de la tabla.
-2. Oculta los avisos técnicos y muestra los números completos (sin `e+`).
-3. Prepara `ver_codigo(...)`, que muestra con colores el código de cualquier función del curso.
-4. Dice qué redes de calles y qué capas de población hay en el disco.
+| Librería | Para qué sirve hoy |
+| --- | --- |
+| `networkx` | Redes: el camino más corto y lo alcanzable desde un punto (§1–§3) |
+| `osmnx` | Las calles de OpenStreetMap como red: la esquina más cercana a un punto (§2–§3) |
+| `geoia.accesibilidad` (`ga6`) | Las funciones del curso: ruta, isócrona y cobertura |
 """)
 py("""
-import subprocess
-import sys
-import time
 import warnings
 
 import geopandas as gpd
+import matplotlib.pyplot as plt
 import networkx as nx
 import osmnx as ox
 import pandas as pd
 import shapely
-from IPython.display import display
-from streamlit.testing.v1 import AppTest
 
-from geoia import RAIZ
 from geoia import accesibilidad as ga6
-from geoia import agentes as ga
 from geoia.tools import HERRAMIENTAS_ACCESIBILIDAD
 
-# 2 · Sin avisos técnicos y con números completos
-warnings.filterwarnings("ignore")
-pd.set_option("display.float_format", lambda x: f"{x:.6f}".rstrip("0").rstrip("."))
+warnings.filterwarnings("ignore")                 # sin avisos técnicos
 
 
-# Ver el código de una función del curso, con colores
-def ver_codigo(funcion):
+def ver_codigo(funcion):                          # muestra, con colores, el código de una función del curso
     import inspect
     from IPython.display import Markdown
-    salto = chr(10)
-    return Markdown("```python" + salto + inspect.getsource(funcion) + salto + "```")
-
-
-# 4 · Lo que hay en el disco
-print("Redes:", ", ".join(p.name for p in ga6.CARPETA_REDES.glob("red_*")))
-print("Población:", ", ".join(p.name for p in ga6.CARPETA_CENSO.glob("sectores_*.gpkg")))
+    return Markdown("```python\\n" + inspect.getsource(funcion) + "\\n```")
 """)
 
 # ============================================================== §1
 md("""
 ## 1. Las calles como red
 
-En el módulo 02 las vías eran **líneas para dibujar**. Hoy son una **red**: esquinas (nodos) unidas
-por tramos (aristas), y cada tramo tiene un **peso**: metros o minutos.
+Una **red** son esquinas (nodos) unidas por tramos (aristas); cada tramo tiene un **peso**: metros o
+minutos (lámina «Las calles como red»).
 
-### 1.1 Cargar las dos redes
+### 1.1 🔍 Una red de juguete: cinco esquinas
 
-Se leen del disco (no se descargan) y quedan en memoria para todo el cuaderno. Cronometramos la
-carga y vemos el resumen de cada red: esquinas, tramos y kilómetros.
+Armamos la red a mano, la dibujamos y le pedimos el camino de menos metros de **A** a **E**.
 """)
-ver_funcion("ga6.cargar_red")
 py("""
-inicio = time.perf_counter()
-red_a_pie = ga6.cargar_red("a_pie")
+juguete = nx.Graph()                               # una red vacía
+juguete.add_edge("A", "B", metros=300)             # add_edge(esquina, esquina, peso): un tramo
+juguete.add_edge("B", "C", metros=200)
+juguete.add_edge("C", "E", metros=150)
+juguete.add_edge("B", "E", metros=400)
+juguete.add_edge("A", "D", metros=250)
+juguete.add_edge("D", "C", metros=600)
+
+posicion = {"A": (0, 0), "B": (1, 0), "C": (2, 0), "D": (1, -1), "E": (2, 1)}   # dónde dibujar cada esquina
+nx.draw(juguete, posicion, with_labels=True, node_color="#f2c14e", node_size=700)
+nx.draw_networkx_edge_labels(juguete, posicion, edge_labels=nx.get_edge_attributes(juguete, "metros"))
+plt.show()
+
+camino = nx.shortest_path(juguete, "A", "E", weight="metros")          # Dijkstra: el de menos metros
+metros = nx.shortest_path_length(juguete, "A", "E", weight="metros")
+print(camino, metros, "m")
+
+# A → B → C → E suma 300 + 200 + 150 = 650 m. A → B → E tiene menos tramos pero suma 700 m:
+# el camino más corto es el de menos PESO, no el de menos esquinas.
+""")
+md("""
+### 1.2 📦 La red de Quito urbano
+
+La misma idea, con casi 200 000 tramos. Cada tramo sabe su largo (`length`, en metros) y su tiempo
+(`minutos`): a pie se camina a 4,5 km/h; en auto, la velocidad sale del tipo de vía, **sin tráfico**.
+Dibujamos solo los tramos alrededor de la Plaza Grande.
+""")
+py("""
+red_a_pie = ga6.cargar_red("a_pie")                # se lee del disco, no se descarga
 red_auto = ga6.cargar_red("auto")
-print(f"Cargadas en {time.perf_counter() - inicio:.1f} s")
-pd.DataFrame([ga6.resumen_red("a_pie"), ga6.resumen_red("auto")])
-""")
-md("""
-### 1.2 Un tramo por dentro
+display(pd.DataFrame([ga6.resumen_red("a_pie"), ga6.resumen_red("auto")]))
 
-Cada tramo sabe su largo (`length`, en metros) y su tiempo (`minutos`). A pie se camina a 4,5 km/h;
-en auto la velocidad sale del tipo de vía, **sin tráfico**: los tiempos en auto son optimistas.
-Tomamos el primer tramo de la red en auto y miramos cuatro de sus datos: tipo de vía, largo,
-velocidad y minutos.
-""")
-py("""
-u, v, datos = next(iter(red_auto.edges(data=True)))
-{clave: datos[clave] for clave in ("highway", "length", "speed_kph", "minutos")}
-""")
-md("""
-### 1.3 La red alrededor de la Plaza Grande
+_, tramos = ox.graph_to_gdfs(red_a_pie)            # la red como tabla: un tramo por fila
+lat, lon, _ = ga6.ubicar(ga6.PLAZA_GRANDE)
+cerca = tramos.cx[lon - 0.004:lon + 0.004, lat - 0.004:lat + 0.004]   # .cx[…]: un cuadrado de unas 4 cuadras
+cerca[["highway", "length", "minutos", "geometry"]].explore(color="#2c5d8a")
 
-Dibujamos solo los tramos cercanos (la red completa tiene casi 200 000):
-
-1. **La red como tabla:** un tramo por fila, con su geometría.
-2. **Dónde está la Plaza Grande:** su latitud y longitud.
-3. **Recortamos** un cuadrado de unas cuatro cuadras por lado alrededor de ella.
-4. **El mapa** de esos tramos.
-""")
-py("""
-_, aristas = ox.graph_to_gdfs(red_a_pie)                                     # 1
-lat, lon, _ = ga6.ubicar(ga6.PLAZA_GRANDE)                                    # 2
-cerca = aristas.cx[lon - 0.004:lon + 0.004, lat - 0.004:lat + 0.004]          # 3
-print(f"{len(cerca)} tramos a pie cerca de la Plaza Grande")
-cerca[["highway", "length", "minutos", "geometry"]].explore(color="#2c5d8a")  # 4
-""")
-manos_a_la_obra("compare las dos redes", """
-**Objetivo:** ver qué calles existen a pie y no en auto.
-
-**Paso a paso:**
-1. Ejecute la celda tal como está: cuenta los tramos por tipo de vía en la red a pie.
-2. Cambie `MODO` por `"auto"` y compare.
-
-**Qué debería ver:** a pie aparecen `footway`, `steps` y `pedestrian` (veredas, gradas, calles
-peatonales); en auto, no.
-""", """
-# ✏️ Cambie los valores en MAYÚSCULAS
-MODO = "a_pie"   # o "auto"
-
-# --- de aquí para abajo no hace falta cambiar nada ---
-_, tramos = ox.graph_to_gdfs(ga6.cargar_red(MODO))
-tramos["highway"].value_counts().head(10)
+# La red a pie tiene más tramos que la de auto: veredas, gradas y calles peatonales.
 """)
 
 # ============================================================== §2
 md("""
-## 2. La ruta más corta y la más rápida
+## 2. La ruta más corta
 
-`ga6.ruta_mas_corta` busca la esquina más cercana a cada punto y pide a la red el camino de menor
-peso (algoritmo de Dijkstra). Los puntos pueden ser coordenadas, el nombre de un hospital, UPC o
-colegio, o una dirección de Quito.
+### 2.1 🔍 A mano: de la Plaza Grande al parque La Carolina, a pie
 
-### 2.1 De la Plaza Grande al parque La Carolina, a pie
-
-**🔍 Primero a mano**, con networkx: la esquina más cercana a cada punto y el camino de menos metros
-entre las dos.
+Lo mismo que en la red de juguete, con dos pasos más: buscar la **esquina más cercana** a cada punto
+y sumar los tramos del camino.
 """)
 py("""
 lat_1, lon_1, _ = ga6.ubicar(ga6.PLAZA_GRANDE)
 lat_2, lon_2, _ = ga6.ubicar(ga6.PARQUE_LA_CAROLINA)
 esquina_1 = ox.distance.nearest_nodes(red_a_pie, lon_1, lat_1)   # la esquina más cercana (primero longitud)
 esquina_2 = ox.distance.nearest_nodes(red_a_pie, lon_2, lat_2)
-camino = nx.shortest_path(red_a_pie, esquina_1, esquina_2, weight="length")   # Dijkstra: el de menos metros
-tramos = ox.routing.route_to_gdf(red_a_pie, camino, weight="length")         # los tramos del camino, como tabla
-print(f"{len(camino)} esquinas · {len(tramos)} tramos · {tramos['length'].sum():.0f} m · "
-      f"{tramos['minutos'].sum():.0f} minutos")
+camino = nx.shortest_path(red_a_pie, esquina_1, esquina_2, weight="length")   # Dijkstra, como en A → E
+tramos_ruta = ox.routing.route_to_gdf(red_a_pie, camino, weight="length")     # los tramos del camino
+print(f"{tramos_ruta['length'].sum():.0f} m · {tramos_ruta['minutos'].sum():.0f} minutos")
 
-# El camino es una lista de esquinas; entre cada par hay un tramo, por eso hay un tramo menos.
-# Los metros y los minutos son la suma de los tramos: unos 7,6 km y 101 minutos caminando.
+# Unos 7,6 km y 101 minutos caminando: la suma de los tramos del camino.
 """)
 md("""
-**📦 Con la función del curso:** lo mismo, más la línea recta, el cociente y cuánto hay de cada punto
-a su esquina. La tabla y, abajo, el mapa:
+### 2.2 📦 Con la función del curso
+
+`ga6.ruta_mas_corta` hace lo mismo y agrega la línea recta y el **cociente** red ÷ recta. Acepta
+coordenadas, el nombre de un hospital, UPC o colegio, o una dirección de Quito. Se ajusta con
+`modo` (`"a_pie"` o `"auto"`) y `criterio` (`"distancia"` o `"tiempo"`).
 """)
 ver_funcion("ga6.ruta_mas_corta")
 py("""
 ruta = ga6.ruta_mas_corta(ga6.PLAZA_GRANDE, ga6.PARQUE_LA_CAROLINA, modo="a_pie")
-ruta.drop(columns="geometry").T
+display(ruta[["metros_red", "minutos", "metros_recta", "cociente"]])
+ruta.explore(color="#c0392b", style_kwds={"weight": 5})   # una línea gruesa y roja
 
-# metros_red, minutos     → lo mismo que a mano: por las calles, a 4,5 km/h
-# metros_recta            → la línea recta entre los dos puntos, como en el módulo 02
-# cociente                → metros_red ÷ metros_recta: la ruta real es 1,14 veces la recta
-# metros_a_esquina_...    → del punto a la esquina más cercana; si pasa de 500 m, "aviso" lo dice
+# cociente = metros_red ÷ metros_recta: la ruta real es 1,14 veces la línea recta del módulo 02.
 """)
-md("""
-**Frente al mapa sencillo del módulo 02 (§4.3) cambia:** es una línea, no puntos ni polígonos; se
-pinta de un solo color (`color=`) y más gruesa (`style_kwds={"weight": 5}`).
-""")
-py("""
-ruta.explore(color="#c0392b", style_kwds={"weight": 5})
-""")
-md("""
-La ruta por las calles es más larga que la línea recta: el **cociente** red / recta dice cuánto.
-Ese es el argumento de todo el módulo: el círculo del buffer promete más de lo que se recorre.
-
-### 2.2 En auto: ¿la más corta es la más rápida?
-
-La misma ruta, dos veces: buscando la de menos metros y la de menos minutos.
-""")
+md("En auto, la ruta de menos metros y la de menos minutos no siempre son la misma:")
 py("""
 en_auto = pd.concat([ga6.ruta_mas_corta(ga6.PLAZA_GRANDE, ga6.PARQUE_LA_CAROLINA, "auto", criterio)
                      for criterio in ("distancia", "tiempo")])
-en_auto[["criterio", "metros_red", "minutos", "cociente"]]
+en_auto[["criterio", "metros_red", "minutos"]]
 
-# distancia → busca la de menos metros · tiempo → la de menos minutos (cada tramo, a la velocidad de su vía)
-# La de menos minutos es unos 70 m más larga, pero se gana unos segundos por avenidas más rápidas.
-# Sin tráfico: en hora pico, los minutos reales son más.
-""")
-md("""
-### 2.3 Opcional: comparar con Google (con tráfico)
-
-Con `GOOGLE_MAPS_API_KEY` en `.env` (y la **Routes API** activada en su proyecto de Google Cloud),
-se comparan los minutos sin tráfico con los de Google. Por los términos de Google, su resultado
-**no se guarda ni se dibuja** sobre OpenStreetMap: solo la tabla. Sin clave, la fila lo dice.
-""")
-py("""
-ga6.comparar_con_google(ga6.PLAZA_GRANDE, ga6.PARQUE_LA_CAROLINA)
+# La de menos minutos es unos 70 m más larga, pero va por avenidas más rápidas. Sin tráfico.
 """)
 manos_a_la_obra("su propia ruta", """
 **Objetivo:** medir una ruta que usted conozca.
@@ -322,26 +237,29 @@ mia.explore(color="#c0392b", style_kwds={"weight": 5})
 md("""
 ## 3. Isócronas: lo alcanzable en X minutos
 
-Una **isócrona** es la mancha de todo lo alcanzable en el mismo tiempo desde un punto. Sigue las
-calles: se estira por las avenidas y se corta en las quebradas.
+### 3.1 🔍 En la red de juguete: ¿hasta dónde llego con 500 m desde A?
 
-### 3.1 Anillos de 5, 10 y 15 minutos a pie
+En vez de un camino a un destino, todas las esquinas a las que se llega sin pasar de un límite.
+""")
+py("""
+alcance = nx.single_source_dijkstra_path_length(juguete, "A", cutoff=500, weight="metros")
+print(alcance)
 
-**🔍 Primero a mano, 5 minutos** desde el Hospital Eugenio Espejo: qué esquinas se alcanzan y el
-polígono que las envuelve.
+# {esquina: metros para llegar}. Con 500 m se llega a A, D (250), B (300) y C (500); E queda afuera.
+# La isócrona es la mancha que envuelve esas esquinas.
+""")
+md("""
+### 3.2 🔍 En Quito: 5 minutos a pie desde el Hospital Eugenio Espejo
+
+La misma línea, con minutos en lugar de metros; después, el polígono que envuelve las esquinas.
 """)
 py("""
 lat, lon, _ = ga6.ubicar("Hospital Eugenio Espejo")
 origen = ox.distance.nearest_nodes(red_a_pie, lon, lat)
 tiempos = nx.single_source_dijkstra_path_length(red_a_pie, origen, cutoff=5, weight="minutos")
-print(len(tiempos), "esquinas a 5 minutos o menos")      # tiempos = {esquina: minutos para llegar}
-
-esquinas = gpd.GeoDataFrame(
-    {"minutos": list(tiempos.values())},
-    geometry=[shapely.Point(red_a_pie.nodes[n]["x"], red_a_pie.nodes[n]["y"]) for n in tiempos],
-    crs=4326,
-)
-mancha = gpd.GeoSeries([esquinas.union_all().convex_hull], crs=4326)   # el polígono más simple que las envuelve
+puntos = [shapely.Point(red_a_pie.nodes[n]["x"], red_a_pie.nodes[n]["y"]) for n in tiempos]
+esquinas = gpd.GeoDataFrame({"minutos": list(tiempos.values())}, geometry=puntos, crs=4326)
+mancha = gpd.GeoSeries([esquinas.union_all().convex_hull], crs=4326)   # el polígono que las envuelve
 mapa = mancha.explore(style_kwds={"fillOpacity": 0.2})
 esquinas.explore(m=mapa, column="minutos", cmap="viridis_r", marker_kwds={"radius": 4})
 
@@ -349,43 +267,19 @@ esquinas.explore(m=mapa, column="minutos", cmap="viridis_r", marker_kwds={"radiu
 # La mancha no es un círculo: se estira por donde las calles siguen y se corta donde no hay paso.
 """)
 md("""
-**📦 Con la función del curso:** 5, 10 y 15 minutos a la vez, con un polígono más ajustado (cóncavo)
-y el área del círculo del mismo tiempo para comparar. La tabla y, abajo, el mapa:
+### 3.3 📦 Con la función del curso: 5, 10 y 15 minutos
+
+`ga6.isocrona` dibuja varios anillos a la vez, con un polígono más ajustado (cóncavo), y compara con
+el círculo del mismo tiempo. Se ajusta con la lista de `minutos` y el `modo`.
 """)
 ver_funcion("ga6.isocrona")
 py("""
 anillos = ga6.isocrona("Hospital Eugenio Espejo", [5, 10, 15])
-anillos.drop(columns="geometry")
-
-# area_km2        → el área de la isócrona: lo que de verdad se alcanza por las calles
-# area_buffer_km2 → el círculo del mismo tiempo (4,5 km/h × 15 min = 1 125 m de radio): lo que
-#                   "promete" el buffer. A 15 minutos, la isócrona es la mitad del círculo
-""")
-md("""
-**Frente al mapa sencillo del módulo 02 (§4.3) cambia:** `column="minutos"` pinta cada anillo según su
-tiempo, `cmap="viridis_r"` da la escala de colores (más oscuro, más cerca) y `fillOpacity` deja ver
-las calles debajo.
-""")
-py("""
+display(anillos[["minutos", "area_km2", "area_buffer_km2"]])
 anillos.explore(column="minutos", cmap="viridis_r", style_kwds={"fillOpacity": 0.3})
-""")
-md("""
 
-### 3.2 Tres formas de dibujar la misma isócrona
-
-- **convexa:** el polígono más simple que envuelve las esquinas alcanzadas: rellena huecos a los
-  que no se llega;
-- **cóncava:** se ajusta mejor a la forma (la del curso por defecto);
-- **calles:** las calles alcanzadas con un margen de 40 m: la más fiel.
-
-Las tres, para 15 minutos desde el mismo hospital: su área y el mapa.
-""")
-py("""
-formas = ga6.comparar_metodos_isocrona("Hospital Eugenio Espejo", 15)
-display(formas[["metodo", "area_km2"]])
-# convexa (2,2 km²) rellena huecos; cóncava (2,0) y calles (2,0) casi coinciden; el buffer (4,0)
-# es el doble: el círculo promete el doble de lo que se camina en 15 minutos.
-formas.explore(column="metodo", style_kwds={"fillOpacity": 0.15})   # column con texto: un color por método
+# area_buffer_km2 es el círculo del mismo tiempo (4,5 km/h × 15 min = 1 125 m de radio).
+# A 15 minutos, la isócrona es la mitad del círculo: el buffer promete el doble de lo que se camina.
 """)
 manos_a_la_obra("la isócrona de su lugar", """
 **Objetivo:** ver hasta dónde se llega desde un lugar que usted conozca.
@@ -411,87 +305,53 @@ zona.explore(column="minutos", cmap="viridis_r", style_kwds={"fillOpacity": 0.3}
 md("""
 ## 4. Población cubierta y zonas desatendidas
 
-La pregunta de negocio: **¿cuánta gente vive a 15 minutos caminando de una UPC?**
+La pregunta: **¿cuánta gente vive a 15 minutos caminando de una UPC?** La población sale del Censo
+2022 por sector censal (unas 400 personas por sector).
 
-1. Un solo cálculo desde **todas** las UPC a la vez da las esquinas alcanzables.
-2. Una rejilla de puntos cada 50 m cubre la ciudad: un punto está cubierto si queda a menos de
-   60 m de una calle alcanzada.
-3. Cada sector censal aporta su población en proporción a sus puntos cubiertos.
+### 4.1 🔍 Una UPC y tres sectores
 
-**Supuesto, en voz alta:** la gente está repartida de forma pareja dentro de cada sector (unas 400
-personas). No es cierto del todo, pero a esta escala el error es pequeño.
-
-### 4.1 La población del Censo 2022
+La isócrona de 15 minutos de la UPC de Santo Domingo y tres sectores: uno adentro, uno cortado por el
+borde y uno afuera. Cada sector aporta su gente **en proporción a la parte que queda adentro**.
 """)
 py("""
-sectores = ga6.cargar_poblacion_sectores()
-print(f"{len(sectores):,} sectores · {sectores['poblacion'].sum():,} habitantes".replace(",", " "))
-sectores.head()
-
-# codigo_sector → 12 dígitos: parroquia (6) + zona (3) + sector (3) · codigo_zona → los 9 primeros
-# poblacion     → personas censadas en el sector (unas 400 en promedio) · geometry → su polígono
-""")
-md("""
-### 4.2 La cobertura de las UPC
-
-**🔍 Primero con una UPC y tres sectores.** La isócrona de 15 minutos de la UPC de Santo Domingo
-(junto a la Plaza Grande) y tres sectores censales: uno adentro, uno cortado por el borde y uno
-afuera. Cada sector aporta su población en proporción a la parte que queda adentro.
-""")
-py("""
-mancha = ga6.isocrona("Policia Comunitaria Santo Domingo", 15).to_crs(32717)       # en metros, para medir áreas
+sectores = ga6.cargar_poblacion_sectores()                                           # Censo 2022, por sector
+mancha = ga6.isocrona("Policia Comunitaria Santo Domingo", 15).to_crs(32717)         # en metros, para medir áreas
 tres = sectores[sectores["codigo_sector"].isin(["170150237005", "170150235006", "170150257002"])].to_crs(32717)
-tres["fraccion"] = tres.intersection(mancha.geometry.iloc[0]).area / tres.area     # qué parte del sector queda adentro
+tres["fraccion"] = tres.intersection(mancha.geometry.iloc[0]).area / tres.area     # qué parte queda adentro
 tres["poblacion_cubierta"] = (tres["poblacion"] * tres["fraccion"]).round()
-mapa = mancha.explore(style_kwds={"fillOpacity": 0.15})
 display(tres[["codigo_sector", "poblacion", "fraccion", "poblacion_cubierta"]])
+mapa = mancha.explore(style_kwds={"fillOpacity": 0.15})
 tres.explore(m=mapa, column="fraccion", cmap="Greens", tooltip=["codigo_sector", "poblacion", "fraccion"])
 
-# 170150237005 → fraccion 1: todo el sector queda adentro, sus 335 personas quedan cubiertas
-# 170150235006 → fraccion 0,5: la mitad adentro; se cuenta la mitad de su gente (supuesto: repartida pareja)
-# 170150257002 → fraccion 0: afuera de ESTA UPC. Con todas las UPC (abajo) sí queda cubierto, por otra
+# fraccion 1 → todo adentro: cuenta toda su gente · 0,5 → la mitad (supuesto: la gente está pareja)
+# fraccion 0 → afuera de ESTA UPC; con todas las UPC (abajo) puede quedar cubierto por otra.
 """)
 md("""
-**📦 Con la función del curso**, para todas las UPC a la vez y toda la ciudad. En lugar de recortar
-polígonos usa una rejilla de puntos cada 50 m (más rápido, mismo resultado): lo cronometramos.
+### 4.2 📦 Todas las UPC y toda la ciudad
+
+`ga6.cobertura` hace lo mismo para todas las UPC a la vez. Se ajusta con el `servicio` (`"upc"`,
+`"hospitales"` o `"colegios"`), los `minutos` y el `modo`.
 """)
 ver_funcion("ga6.cobertura")
 py("""
-inicio = time.perf_counter()
 upc = ga6.cobertura("upc", 15, "a_pie")
-print(f"Calculada en {time.perf_counter() - inicio:.1f} s")
-{clave: upc[clave] for clave in ("puntos", "poblacion_total", "poblacion_cubierta",
-                                 "poblacion_no_cubierta", "porcentaje")}
+{clave: upc[clave] for clave in ("puntos", "poblacion_total", "poblacion_cubierta", "porcentaje")}
 
-# puntos            → cuántas UPC hay en Quito urbano (los orígenes)
-# poblacion_total   → toda la gente de los sectores · poblacion_cubierta → a 15 minutos o menos de una UPC
-# porcentaje        → cubierta ÷ total: unas 3 de cada 4 personas
-""")
-md("### 4.3 Las zonas desatendidas\n\nLas 10 zonas censales con más gente fuera de los 15 minutos:")
-ver_funcion("ga6.zonas_desatendidas")
-py("""
-ga6.zonas_desatendidas("upc", 15, cantidad=10).drop(columns="geometry")
-
-# Una fila por zona censal (un grupo de sectores), de más a menos gente sin cobertura.
-# poblacion_cubierta + poblacion_sin_cobertura = poblacion · porcentaje_cubierto = qué parte llega
-# 170150999 → agrupa el área dispersa de la parroquia: pocas casas muy repartidas
-# Las de 0 % → ninguna calle a 15 minutos de una UPC pasa por ellas: ahí iría la próxima
+# puntos → cuántas UPC hay · poblacion_cubierta → a 15 minutos o menos de alguna
+# porcentaje → cubierta ÷ total: unas 3 de cada 4 personas
 """)
 md("""
-**Frente al mapa sencillo del módulo 02 (§4.3) cambia:** tres capas con `m=mapa` (el área cubierta en
-azul, las zonas desatendidas pintadas por su población sin cobertura con `column=` y `cmap="Reds"`, y
-las UPC como puntos negros), cada una con `name=` y el selector de capas.
-""")
-py("""
-ga6.mapa_cobertura("upc", 15)
-""")
-md("### 4.4 La cobertura nunca baja al dar más tiempo\n\nLa misma cobertura con 5, 10, 15 y 20 minutos:")
-py("""
-pd.DataFrame([{"minutos": m, "porcentaje": ga6.cobertura("upc", m)["porcentaje"]}
-              for m in (5, 10, 15, 20)])
+### 4.3 Las zonas desatendidas
 
-# Cada fila suma gente: quien llega en 5 minutos también llega en 10. El salto más grande es de 5 a
-# 10 minutos; de 15 a 20 se gana poco: los que faltan viven lejos de cualquier UPC.
+Las 10 zonas censales con más gente fuera de los 15 minutos, y el mapa: el área cubierta en azul, las
+zonas desatendidas en rojo y las UPC como puntos.
+""")
+py("""
+display(ga6.zonas_desatendidas("upc", 15, cantidad=10).drop(columns="geometry"))
+ga6.mapa_cobertura("upc", 15)
+
+# Una fila por zona censal, de más a menos gente sin cobertura. Las de 0 % no tienen ninguna calle a
+# 15 minutos de una UPC: ahí iría la próxima.
 """)
 manos_a_la_obra("otro servicio, otro modo", """
 **Objetivo:** comparar la cobertura de hospitales y colegios, a pie y en auto.
@@ -515,119 +375,21 @@ ga6.zonas_desatendidas(SERVICIO, MINUTOS, MODO, cantidad=5).drop(columns="geomet
 
 # ============================================================== §5
 md("""
-## 5. El agente gana un especialista
+## 5. El agente y el tablero
 
-El equipo del módulo 05 suma un especialista, **accesibilidad**, con 4 herramientas de solo
-lectura. El coordinador no se reescribe: solo se agrega al registro `ESPECIALISTAS`. Primero, los
-especialistas del registro y las herramientas nuevas:
+Las funciones de hoy ya son **herramientas** del agente (especialista **accesibilidad**): en el chat
+del tablero se puede preguntar «¿cuánta gente vive a 15 minutos a pie de una UPC?». La página
+**06 · Accesibilidad** del tablero (`streamlit run app/main.py` → Análisis) junta servicio, modo y
+minutos con el mapa de cobertura. Las herramientas nuevas:
 """)
 py("""
-for nombre, (descripcion, _) in ga.ESPECIALISTAS.items():
-    print(f"• {nombre}: {descripcion[:110]}…")
-print()
 for herramienta in HERRAMIENTAS_ACCESIBILIDAD:
     print(f"🧰 {herramienta.name}: {herramienta.description.splitlines()[0]}")
 """)
+
+# ============================================================== §6 · Taller
 md("""
-Sin clave, un modelo de ensayo sigue un guion fijo y deja ver la delegación:
-
-1. **Quién pregunta:** la persona le pregunta al coordinador cuánta gente vive a 15 minutos a pie de
-   una UPC.
-2. **A quién se la pasa:** al especialista **accesibilidad**.
-3. **Qué herramienta usa:** `poblacion_cubierta`, con el servicio y los minutos.
-4. **Qué devuelve:** el resumen de la herramienta, que el coordinador convierte en respuesta.
-""")
-oculto("el equipo con los dos guiones del modelo de ensayo", """
-equipo = ga.crear_coordinador(
-    ga.ModeloEnsayo.con_guion([
-        ("herramienta", "accesibilidad", {"pregunta": "¿Cuánta gente vive a 15 min a pie de una UPC?"}),
-        ("responder", "Según el especialista, unas 1,37 millones de personas.")]),
-    modelo_especialista=ga.ModeloEnsayo.con_guion([
-        ("herramienta", "poblacion_cubierta", {"servicio": "upc", "minutos": 15}),
-        ("responder", "Listo.")]))
-""")
-py("""
-respuesta = ga.preguntar(equipo, "¿Cuánta gente vive a 15 min a pie de una UPC?",
-                         ga.nueva_conversacion(), registrar=False)
-for llamada in respuesta.llamadas:
-    print(f"{llamada.especialista} → {llamada.herramienta}: {llamada.resumen[:200]}…")
-""")
-
-# ============================================================== §6
-md("""
-## 6. La página del tablero
-
-La página **06 · Accesibilidad** (sección Análisis) junta todo: servicio, modo y minutos en la
-barra lateral; cobertura y zonas desatendidas; y una pestaña de rutas. Aquí la abrimos con AppTest y
-vemos los indicadores que dibuja:
-""")
-py("""
-pagina = AppTest.from_file(str(RAIZ / "app" / "pages" / "06_accesibilidad.py"), default_timeout=240).run()
-[(m.label, m.value) for m in pagina.metric]
-""")
-md("Para usarla de verdad: `streamlit run app/main.py` → **Análisis** → **06 · Accesibilidad**.")
-
-# ============================================================== §7
-md("""
-## 7. Sus propios insumos: otra ciudad, otra zona
-
-Todo lo que usamos hoy se puede **volver a generar** con un script, para Quito o para **cualquier
-parroquia o cantón del Ecuador**. Es su caja de herramientas:
-
-| Insumo | Script | Para otra zona |
-| --- | --- | --- |
-| Redes de calles (OpenStreetMap) | `python scripts/descargar_redes.py` | `--parroquia 090150` · `--canton 0101` · `--modos bicicleta` |
-| Población por sector censal (INEC, Censo 2022) | `python scripts/preparar_censo.py` | `--codigo 0901` (Guayaquil) · `--codigo 17` (Pichincha) |
-
-Cada script deja junto a los datos un `fuente.md` con el origen, la fecha, la licencia y las cifras.
-El catálogo completo de fuentes, con todos los enlaces, está en `datos/FUENTES.md`.
-
-### 7.1 La ayuda de cada script
-
-Ejecutamos cada script con `--help` y mostramos lo que responde: sus opciones.
-""")
-py("""
-for script in ("descargar_redes.py", "preparar_censo.py"):
-    ayuda = subprocess.run([sys.executable, str(RAIZ / "scripts" / script), "--help"],
-                           capture_output=True, text=True, encoding="utf-8", cwd=RAIZ)
-    print(ayuda.stdout)
-""")
-md("### 7.2 De dónde salieron los datos de hoy\n\nEl `fuente.md` de la red a pie y el de la población:")
-py("""
-print((ga6.CARPETA_REDES / "red_a_pie" / "fuente.md").read_text(encoding="utf-8"))
-print((ga6.CARPETA_CENSO / f"fuente_{ga6.ZONA}.md").read_text(encoding="utf-8"))
-""")
-manos_a_la_obra("prepare su zona", """
-**Objetivo:** tener las calles y la población de **su** ciudad.
-
-**Paso a paso (en la terminal, con internet):**
-1. Busque el código DPA de su parroquia o cantón: `gi.cargar_limites("parroquias")` o
-   `gi.cargar_limites("cantones")`.
-2. Descargue las calles: `python scripts/descargar_redes.py --canton CODIGO_CANTON` (≈ 2 a 5 min).
-3. Prepare la población: `python scripts/preparar_censo.py --codigo CODIGO_CANTON` (descarga una
-   vez 595 MB del INEC).
-4. Ejecute la celda de abajo con su código: carga su red desde su carpeta.
-
-**Qué debería ver:** el resumen de su red. Si todavía no la descargó, un mensaje dice qué script
-correr.
-""", """
-# ✏️ Cambie los valores en MAYÚSCULAS
-CODIGO = "0101"   # su cantón (4 dígitos) o parroquia (6 dígitos)
-
-# --- de aquí para abajo no hace falta cambiar nada ---
-carpeta = ga6.CARPETA_REDES / f"red_a_pie_{CODIGO}"
-if (carpeta / "aristas.parquet").exists():
-    suya = ga6.cargar_red("a_pie", zona=CODIGO)
-    print(f"Red de {CODIGO}: {suya.number_of_nodes():,} esquinas y "
-          f"{suya.number_of_edges():,} tramos".replace(",", " "))
-else:
-    print(f"Todavía no existe {carpeta.name}. Ejecute en la terminal:\\n"
-          f"  python scripts/descargar_redes.py --canton {CODIGO}")
-""")
-
-# ============================================================== §8 · Taller
-md("""
-## 8. 🧩 Taller (en casa): ¿dónde pondría la próxima UPC?
+## 6. 🧩 Taller (en casa): ¿dónde pondría la próxima UPC?
 
 **Parte A.** Responda con lo que aprendió (revisión ✔ / ✘ sin revelar el valor):
 """)
@@ -679,11 +441,21 @@ ga6.revisar_propuesta(PROPUESTA)
 """)
 
 md("""
+## Para ir más lejos (en casa)
+
+- **Con tráfico:** con `GOOGLE_MAPS_API_KEY` en `.env`,
+  `ga6.comparar_con_google(ga6.PLAZA_GRANDE, ga6.PARQUE_LA_CAROLINA)` compara los minutos sin
+  tráfico con los de Google (solo la tabla: por sus términos, no se guarda ni se dibuja).
+- **Tres formas de dibujar la isócrona** (convexa, cóncava y por calles):
+  `ga6.comparar_metodos_isocrona("Hospital Eugenio Espejo", 15)`.
+- **Otra ciudad:** `python scripts/descargar_redes.py --canton 0101` baja las calles y
+  `python scripts/preparar_censo.py --codigo 0101` prepara la población; después,
+  `ga6.cargar_red("a_pie", zona="0101")`. El origen de cada dato queda en su `fuente.md`.
+
 ## Cierre
 
 Hoy las calles dejaron de ser líneas: son una **red** que responde cuánto se tarda, hasta dónde se
-llega y a cuánta gente se atiende. **Fuera de alcance:** el problema del viajante (recorrer muchos
-puntos en el mejor orden) y el tráfico en tiempo real; los tiempos en auto son optimistas.
+llega y a cuánta gente se atiende. Los tiempos en auto son optimistas (sin tráfico).
 """)
 
 nb = nbf.v4.new_notebook()

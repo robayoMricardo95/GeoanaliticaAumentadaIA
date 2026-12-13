@@ -24,7 +24,7 @@ az extension add --name containerapp --upgrade
 
 | Se sube | No se sube |
 |---|---|
-| La página (`paso_6_tablero_ia.py`) y el paquete `geoia` | La base de datos `datos/generados/*.sqlite` |
+| La página (`paso_3_tablero_ia.py`) y el paquete `geoia` | La base de datos `datos/generados/*.sqlite` |
 | Las capas públicas que usa (límites del INEC, OSM, población) | El archivo `.env` con las claves |
 | `requirements.txt` | `datos/publicos/Data Points/` (no es público) |
 
@@ -43,7 +43,7 @@ En la nube, la bitácora empieza vacía en cada arranque: es una demostración, 
 > **Rol.** Actúa como ingeniero de despliegue que explica cada paso a alguien que nunca usó la nube.
 >
 > **Contexto.** En esta carpeta está el curso «Geoanalítica aumentada con IA». Quiero publicar
-> `notebooks/04_tablero/paso_6_tablero_ia.py` (Streamlit) en **Azure Container Apps**. Ya ejecuté
+> `notebooks/04_tablero/paso_3_tablero_ia.py` (Streamlit) en **Azure Container Apps**. Ya ejecuté
 > `az login` y elegí mi suscripción. La página usa el paquete `geoia` y las capas de
 > `datos/publicos/` (OSM, límites del INEC, población) y lee la clave de Claude desde variables de
 > entorno (`ANTHROPIC_API_KEY`, `MODELO_ESPECIALISTA`).

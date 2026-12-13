@@ -22,7 +22,8 @@ from pathlib import Path
 import nbformat
 
 RAIZ = Path(__file__).resolve().parent.parent
-NOMBRES = {"02": "02_operaciones", "03": "03_tratamiento", "05": "05_agentes"}   # el 04 no tiene cuaderno: son .py
+NOMBRES = {"02": "02_operaciones", "03": "03_tratamiento", "05": "05_agentes", "06": "06_accesibilidad",
+           "07": "07_estadistica", "08": "08_geoestadistica", "09": "09_modelos"}   # el 04 no tiene cuaderno: son .py
 
 
 def _fuentes(ruta: Path) -> list[tuple[str, str]]:

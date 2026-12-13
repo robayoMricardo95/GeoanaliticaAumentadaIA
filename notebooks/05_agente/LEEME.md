@@ -1,8 +1,7 @@
 # Módulo 05 · El tablero con agente
 
-La segunda hora del módulo 05. El cuaderno `05_agentes.ipynb` arma las piezas una por una (modelo,
-herramientas, agente, grafo, memoria); aquí están **juntas en un tablero que ya funciona**. En clase
-no se programa: se abre cada página y se recorre.
+El cuaderno `05_agentes.ipynb` arma las piezas una por una (modelo, herramientas, agente, grafo,
+memoria); aquí están **juntas en un tablero que ya funciona**. Se abre cada página y se usa.
 
 ## Cómo abrir una página
 

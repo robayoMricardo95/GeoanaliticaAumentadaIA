@@ -42,6 +42,18 @@
 
 [Gates determined based on constitution file]
 
+Puertas didácticas obligatorias (constitución, reglas 24 a 25.2), para todo módulo del curso:
+
+- [ ] **Presupuesto de minutos** escrito (láminas + cada sección + colchón) y dentro de la duración
+      del módulo (regla 24.5).
+- [ ] El autor puede **leer el cuaderno en 15 a 30 minutos** (regla 24.5).
+- [ ] Cada método tiene su **ficha en la presentación**: qué es, para qué, cuándo, qué datos, cómo
+      funciona con una figura, limitaciones y cómo se lee el resultado (regla 25.2).
+- [ ] El cuaderno solo enseña **el cómo**: ejemplo pequeño dibujado → todos los datos → cómo se
+      ajusta → resultado en palabras; sin definiciones repetidas (reglas 24, 24.1, 24.6).
+- [ ] La lógica complicada está en `geoia/`, no en el cuaderno (reglas 24 y 24.2).
+- [ ] Cada sección usa su nivel de resumen (regla 24.3).
+
 ## Project Structure
 
 ### Documentation (this feature)
