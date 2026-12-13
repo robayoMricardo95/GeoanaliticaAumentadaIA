@@ -1,7 +1,7 @@
 """Paso 2 · Un chat con selectores: el agente ya elige la herramienta, pero los selectores mandan.
 
 Cómo abrirlo:
-    streamlit run notebooks/05_agente/paso_2_chat_selectores.py
+    streamlit run notebooks/05_agente/extras/paso_2_chat_selectores.py
 
 Qué es: un primer chat. A la izquierda siguen los selectores (zona, delito y lugares); lo elegido se
 PEGA a cada pregunta como contexto. Claude lee la pregunta y el contexto, elige una de las 8

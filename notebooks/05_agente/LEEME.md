@@ -1,68 +1,43 @@
 # Módulo 05 · El tablero con agente
 
-El cuaderno `05_agentes.ipynb` arma las piezas una por una (modelo, herramientas, agente, grafo,
-memoria); aquí están **juntas en un tablero que ya funciona**. Se abre cada página y se usa.
+El cuaderno `05_agentes.ipynb` arma las piezas una por una. Aquí están juntas, en dos pasos:
 
-## Cómo abrir una página
+| Paso | Archivo | Min | Qué es |
+|---|---|---|---|
+| 1 | `paso_1_agente.py` | 15 | **Mi primer agente**: el cuaderno en un tablero pequeño. Un chat al que se le pregunta en secuencia |
+| 2 | `prompt_paso_2.md` | 10 | **El agente grande**: el prompt para que Claude Code lo construya con las herramientas que usted elija |
+| — | `extras/` | — | Un agente grande ya hecho (motor con 8 herramientas y tres páginas), como ejemplo de llegada. Ver `extras/LEEME.md` |
+
+## Cómo abrirlo
 
 En la terminal, desde la carpeta del curso y con el entorno activado:
 
 ```
-streamlit run notebooks/05_agente/paso_1_panel.py
-streamlit run notebooks/05_agente/paso_2_chat_selectores.py
-streamlit run notebooks/05_agente/paso_3_chat.py
+streamlit run notebooks/05_agente/paso_1_agente.py
 ```
 
-Para pasar a la siguiente, cierre con **Ctrl + C** en la terminal y abra la otra.
+Necesita la clave de Claude en `.env` (ver `notebooks/04_tablero/LEEME.md`, sección 5). Sin clave,
+la página lo dice y no se cae.
 
-**Sin clave de Claude todo funciona:** los chats siguen el guion de la demostración (un modelo de
-ensayo, sin internet y sin costo) y lo dicen arriba. Con la clave en `.env` (ver `INSTALACION.md`),
-Claude elige las herramientas y escribe las conclusiones.
+## Las seis partes de `paso_1_agente.py`
 
-## Cómo está armado: el back y el front
+Cada parte está marcada en el código con su número. Son las del cuaderno, ordenadas:
 
-| Archivo | Parte | Qué hace |
+| Parte | Qué hace | Del cuaderno |
 |---|---|---|
-| `motor.py` | **Back** | Todo lo que calcula y decide, en cinco partes: 1 · los datos (se leen una sola vez), 2 · los cálculos (tasas, meses, hexágonos, cercanía y cruces), 3 · los dibujos, 4 · las **8 herramientas** del agente y 5 · el agente con su memoria |
-| `pintar.py` | **Front** | Recibe una **receta** (qué dibujo y con qué parámetros) y la pinta en Streamlit: mapa folium, gráfico altair, doce mapas o dos mapas pydeck |
-| `paso_1_panel.py` | Front | **Panel con selectores**: inventario de bases, lugares de interés, provincia, cantón, delito y el análisis. Sin modelo: llama a las herramientas directo. A la derecha, «lo que leería el agente» |
-| `paso_2_chat_selectores.py` | Front | **Chat con selectores**: los selectores fijan la zona y el delito, y se le pregunta al agente. Es un paso intermedio («no es la manera más correcta»): los selectores mandan sobre la conversación |
-| `paso_3_chat.py` | Front | **Chat puro**: la conversación manda. Memoria en `datos/generados/agente_05.sqlite`, conversaciones guardadas en la barra lateral y los botones de la demostración |
+| ① La página y los datos | Lee los incidentes una sola vez (`@st.cache_data`) | §2 |
+| ② El modelo y el system prompt | `ChatAnthropic` y las cuatro partes: rol, tarea, formato, límites | §0 y §1 |
+| ③ Las herramientas | `contar_incidentes` y `hora_pico`: funciones con `@tool` | §4 |
+| ④ El grafo | pensar ⇄ actuar con `StateGraph`, `ToolNode` y `tools_condition` | §5.5 |
+| ⑤ La memoria | `InMemorySaver` y un hilo por pestaña; máximo 10 vueltas por pregunta | §6 |
+| ⑥ El chat | Pinta lo conversado desde la memoria y pasa cada pregunta por el grafo | Módulo 04 |
 
-**El front pregunta y pinta; el back decide y calcula.** El panel y el agente usan las mismas
-herramientas: lo que la persona hace con clics, el agente lo hace eligiendo.
+## Pruebe en secuencia
 
-## Las 8 herramientas
+1. ¿Cuántos incidentes hubo en Manabí?
+2. ¿Y en Guayas?
+3. ¿Y solo hurtos? ¿A qué hora pasan más?
 
-| Herramienta | Qué calcula | Qué dibuja |
-|---|---|---|
-| `ver_inventario` | Las bases: qué tienen, dónde y cuántas filas | Una tabla |
-| `tasas_por_zona` | Incidentes, personas (Censo 2022) y tasa por 100 000 por provincia, cantón o parroquia | Mapa coroplético, 5 clases por cuantiles |
-| `tendencia_mensual` | La tasa mes a mes de las zonas más críticas | Gráfico de líneas interactivo |
-| `mapas_por_mes` | La tasa de cada mes | Doce mapas en hilera, con los mismos cortes |
-| `hexagonos_y_calor` | Incidentes en hexágonos iguales | Hexágonos 3D y mapa de calor |
-| `calor_por_mes` | Incidentes por mes | Mapa de calor que se mueve mes a mes |
-| `incidentes_cerca_de` | Incidentes a N metros de cajeros, colegios, UPC, hospitales o comercios; su patrón de horas | Mapa con las zonas y los incidentes |
-| `cruce_de_lugares` | Dónde se cruzan las zonas de dos grupos de lugares (Quito urbano): incidentes, km², por km² y % de noche | Mapa del cruce |
+En gris, debajo de cada pregunta, se ve qué herramientas usó y con qué valores.
 
-## La demostración (paso 3, barra lateral)
-
-Siete preguntas, cada una apoyada en la anterior:
-
-1. ¿Qué provincias tienen la tasa de incidentes más alta?
-2. La tendencia mes a mes de las más críticas.
-3. Un mapa coroplético por mes, los 12 en hilera.
-4. Por parroquias, con doble clic en Esmeraldas.
-5. Un mapa de hexágonos y uno de calor de Quito.
-6. Un mapa de calor dinámico, que se mueva mes a mes.
-7. ¿Dónde se cruzan mercados y centros comerciales con colegios? ¿Cuántos incidentes caen ahí?
-
-## Para practicar en casa
-
-- Repita la demostración con su provincia (con clave, escriba las preguntas en el chat).
-- En el paso 1, cambie los lugares A y B y mire el cruce.
-- Abra `motor.py`, parte 4, y lea la descripción de una herramienta: es lo que Claude lee para
-  decidir.
-
-**Datos:** incidentes simulados de 2014 (módulo 02), población del Censo 2022 (INEC), límites del
-INEC, cajeros del módulo 03 (simulados) y lugares © colaboradores de OpenStreetMap (ODbL).
+**Datos:** incidentes simulados de 2014 (módulo 02).

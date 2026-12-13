@@ -1,7 +1,7 @@
 """Paso 3 · El chat del analista: solo conversación, con memoria, hilos y dibujos.
 
 Cómo abrirlo:
-    streamlit run notebooks/05_agente/paso_3_chat.py
+    streamlit run notebooks/05_agente/extras/paso_3_chat.py
 
 Qué es: no hay selectores. El usuario conversa («¿qué provincias tienen la tasa más alta?»,
 «ahora en el tiempo», «hagámoslo por parroquias», «doble clic en Esmeraldas»…) y el agente decide,

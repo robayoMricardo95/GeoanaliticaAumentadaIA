@@ -1830,3 +1830,41 @@ Formato: **fecha · módulo · qué cambió · por qué** (constitución, regla 
 - **Comprobado**: los pasos del 04 pasan `revisar.py` (6/6) y los siete archivos corren en AppTest
   sin errores, sin clave (`ANTHROPIC_API_KEY=""`), en todos los análisis y en dos preguntas de la
   demostración.
+
+## 2026-12-12 · Módulo 05 · Rehecho: del chiste al grafo de cinco nodos
+
+- **Qué cambió**:
+  - **Cuaderno** (`scripts/construir_cuaderno_05.py`, unos 105 min): §0 crear el modelo y desarmar la
+    respuesta («cuéntame un chiste», sus partes, `invoke`/`batch`, la respuesta vacía por `thinking`);
+    §1 roles, system prompt de cuatro renglones y plantillas; §2 preguntarle a los datos (resumen,
+    que escriba el código, que analice); §3 que no invente (la misma pregunta sin y con datos);
+    §4 herramientas; **§5 LangGraph** (estado, calculadora, flecha que decide, nodos a la vez, Claude
+    como nodo, cinco nodos sobre Quito, pensar ⇄ actuar); §6 memoria e hilos.
+  - Sin modelo de ensayo: el cuaderno habla con Claude (la clave en `.env`; cuesta menos de un centavo).
+    Se quitan el streaming, la extracción de JSON y el abrebocas de documentos.
+  - **Tablero**: `notebooks/05_agente/paso_1_agente.py` (seis partes ① a ⑥, unas 50 líneas de lógica)
+    y `prompt_paso_2.md` para que la IA construya el agente grande. El agente anterior (motor y tres
+    páginas) pasa a `notebooks/05_agente/extras/`.
+  - **Láminas**: una ficha por idea (modelo, costos, riesgos y barandas, la respuesta, roles, system
+    prompt, plantillas, datos, herramienta, LangGraph, mezclar lógicas, cinco nodos, pensar ⇄ actuar,
+    memoria, el tablero y el prompt).
+- **Por qué**: el cuaderno anterior empezaba muy arriba y no explicaba lo básico (qué devuelve el
+  modelo, los roles, el system prompt). LangGraph pasa a ser el centro porque junta todo lo demás.
+- **Hallazgos usados en clase**: sin datos, Claude dijo «alrededor de 33 UPC» en Quito (OpenStreetMap
+  tiene 195); con `max_tokens=60` y el pensamiento encendido, responde vacío; con ejemplos en el
+  docstring, creyó que solo había esas cuatro provincias.
+- **Comprobado**: los dos cuadernos se ejecutan sin errores (con clave) y están firmados;
+  `paso_1_agente.py` corre en AppTest con y sin clave y recuerda la provincia entre preguntas; las
+  tres páginas de `extras/` siguen corriendo; ninguna lámina se desborda.
+
+## 2026-12-13 · Módulo 06 · Mapas reales en las láminas
+
+- **Qué cambió**: tres láminas del 06 dejan el dibujo esquemático y muestran el mapa de
+  OpenStreetMap: el círculo de 15 minutos frente a lo alcanzable a pie desde la Plaza Grande
+  (apertura), la ruta a pie hasta La Carolina frente a la línea recta (§2) y las 15 zonas urbanas
+  con más gente sin UPC a 15 minutos (§4.3). Las genera `presentaciones/figuras_06.py` con las
+  funciones de `geoia.accesibilidad`; el fondo se descarga una vez y queda en la imagen.
+- **Por qué**: el esquema no se entendía; sobre el mapa de Quito se ve la quebrada, la avenida y
+  los bordes de la ciudad.
+- **Comprobado**: ninguna lámina se desborda. El área dispersa (zona 999) no se pinta: son laderas
+  casi vacías que taparían el mapa; sigue en la tabla.

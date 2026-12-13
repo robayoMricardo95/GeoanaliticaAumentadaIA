@@ -38,20 +38,7 @@
   <h2>El círculo promete; la calle cumple</h2>
   <div class="dos" style="grid-template-columns: 1fr 1fr; align-items:center">
     <div>
-      <svg viewBox="0 0 420 300" role="img" aria-label="Un círculo de 1 125 m frente a la forma irregular de lo alcanzable por las calles">
-        <rect x="0" y="0" width="420" height="300" fill="#f6f8fa"/>
-        <g stroke="#d4dae0" stroke-width="2">
-          <path d="M20 60 H400 M20 120 H400 M20 180 H400 M20 240 H400 M80 20 V280 M150 20 V280 M220 20 V280 M290 20 V280 M360 20 V280"/>
-        </g>
-        <path d="M250 20 Q235 150 270 280" stroke="#9fc5a8" stroke-width="22" fill="none" opacity="0.7"/>
-        <circle cx="210" cy="150" r="118" fill="#2c5d8a" fill-opacity="0.10" stroke="#2c5d8a" stroke-width="3" stroke-dasharray="8 6"/>
-        <path d="M210 150 L210 40 L222 120 L236 150 L222 182 L210 262 L190 182 L110 186 L150 150 L80 120 L190 118 Z"
-              fill="#c0392b" fill-opacity="0.28" stroke="#c0392b" stroke-width="3"/>
-        <circle cx="210" cy="150" r="7" fill="#0f1e33"/>
-        <text x="300" y="44" font-size="15" fill="#2c5d8a">círculo (buffer)</text>
-        <text x="24" y="290" font-size="15" fill="#c0392b">lo que se alcanza por las calles</text>
-        <text x="258" y="270" font-size="13" fill="#3d7d5e">quebrada</text>
-      </svg>
+      <img src="figuras/circulo_frente_a_calles.jpg" alt="Sobre el mapa de Quito: el círculo de 15 minutos alrededor de la Plaza Grande y, adentro, la mancha irregular de lo que se alcanza caminando por las calles" style="max-height:440px">
     </div>
     <div class="caja"><h3>15 minutos caminando desde la Plaza Grande</h3>
       <p>El buffer del módulo 02 dibuja un círculo de <b>1 125 m</b> (4,5 km/h × 15 min): <b>3,98 km²</b>.</p>
@@ -200,22 +187,18 @@
 <section>
   <div class="cabecera"><span class="chip e3">2 · Rutas</span><span class="donde">La más corta, la más rápida y la recta</span><span class="cuaderno">📓 Cuaderno §2</span></div>
   <h2>De la Plaza Grande al parque La Carolina</h2>
-  <div class="cadena" style="grid-template-columns: 1fr auto 1fr auto 1fr">
-    <div class="eslabon"><span class="paso-cadena">1 · Ubicar</span><div class="def e3"><p class="pregunta">La esquina más cercana a cada punto</p></div></div>
-    <div class="flecha">→</div>
-    <div class="eslabon"><span class="paso-cadena">2 · Dijkstra</span><div class="def e3"><p class="pregunta">El camino de menor peso: metros o minutos</p></div></div>
-    <div class="flecha">→</div>
-    <div class="eslabon"><span class="paso-cadena">3 · Comparar</span><div class="def e3"><p class="pregunta">Con la línea recta: el cociente red / recta</p></div></div>
-  </div>
-  <table class="compacta" style="margin-top:0.5em">
-    <tr><th>Ruta</th><th>Por las calles</th><th>Minutos</th><th>Línea recta</th><th>Cociente</th></tr>
-    <tr><td>A pie</td><td>7 574 m</td><td>101</td><td>6 640 m</td><td>1,14</td></tr>
-    <tr><td>En auto, la más corta</td><td>8 206 m</td><td>11,0</td><td>6 640 m</td><td>1,24</td></tr>
-    <tr><td>En auto, la más rápida</td><td>8 278 m</td><td>10,8</td><td>6 640 m</td><td>1,25</td></tr>
-  </table>
-  <div class="dos" style="margin-top:0.4em">
-    <div class="caja"><h3>Corta ≠ rápida</h3><p>En auto, la más rápida es 72 m más larga: toma una vía más veloz.</p></div>
-    <div class="caja"><h3>Para ir más lejos: con tráfico</h3><p>Con su clave de Google, <code>ga6.comparar_con_google</code> compara los minutos. Por sus términos, la ruta de Google <b>no se guarda ni se dibuja</b>.</p></div>
+  <div class="dos" style="grid-template-columns: 0.9fr 1.1fr; align-items:center">
+    <img src="figuras/ruta_frente_a_recta.jpg" alt="Sobre el mapa de Quito: la ruta a pie por las calles, en rojo, y la línea recta, punteada en azul, de la Plaza Grande al parque La Carolina" style="max-height:440px">
+    <div>
+      <table class="compacta">
+        <tr><th>Ruta</th><th>Por las calles</th><th>Minutos</th><th>Recta</th><th>Cociente</th></tr>
+        <tr><td>A pie</td><td>7 574 m</td><td>101</td><td>6 640 m</td><td>1,14</td></tr>
+        <tr><td>Auto, la más corta</td><td>8 206 m</td><td>11,0</td><td>6 640 m</td><td>1,24</td></tr>
+        <tr><td>Auto, la más rápida</td><td>8 278 m</td><td>10,8</td><td>6 640 m</td><td>1,25</td></tr>
+      </table>
+      <div class="caja" style="margin-top:0.5em"><h3>Corta ≠ rápida</h3><p>En auto, la más rápida es 72 m más larga: toma una vía más veloz.</p></div>
+      <div class="caja" style="margin-top:0.5em"><h3>Para ir más lejos: con tráfico</h3><p>Con su clave de Google, <code>ga6.comparar_con_google</code> compara los minutos. La ruta de Google <b>no se guarda ni se dibuja</b>.</p></div>
+    </div>
   </div>
   <p class="fuente">Fuente: Dijkstra, E. W. (1959). A note on two problems in connexion with graphs. <i>Numerische Mathematik</i>, 1, 269–271.</p>
   <aside class="notes">En auto los tiempos son sin tráfico. Para Google hay que activar la Routes API en el proyecto de Google Cloud de cada uno; sin clave, la fila de Google dice "opcional".</aside>
@@ -349,22 +332,23 @@
 <section>
   <div class="cabecera"><span class="chip e2">4 · Cobertura</span><span class="donde">La pregunta de negocio</span><span class="cuaderno">📓 Cuaderno §4.3</span></div>
   <h2>¿Dónde vive la gente sin UPC cerca?</h2>
-  <div class="dos">
-    <div class="caja"><h3>Las zonas censales más desatendidas</h3>
-      <table class="compacta">
-        <tr><th>Zona</th><th>Población</th><th>Sin UPC a 15 min</th></tr>
-        <tr><td>170150999 (área dispersa)</td><td>8 966</td><td>8 838</td></tr>
-        <tr><td>170150136</td><td>6 287</td><td>5 137</td></tr>
-        <tr><td>170150386</td><td>4 893</td><td>4 893</td></tr>
-        <tr><td>170150383</td><td>4 957</td><td>4 760</td></tr>
-        <tr><td>170150013</td><td>4 748</td><td>4 748</td></tr>
-      </table></div>
-    <div class="caja bien"><h3>El argumento</h3>
-      <p><b>407 424 personas</b> de Quito urbano viven a más de 15 minutos caminando de una UPC.</p>
-      <p>Con el mapa de zonas, la pregunta deja de ser "¿necesitamos otra UPC?" y pasa a ser "¿<b>dónde</b>?".</p></div>
+  <div class="dos" style="grid-template-columns: auto 1fr; align-items:center">
+    <img src="figuras/zonas_sin_upc.jpg" alt="Mapa de Quito urbano: en azul lo que está a 15 minutos a pie de una UPC; en rojo las 15 zonas urbanas con más gente sin UPC, casi todas en los bordes de la ciudad" style="max-height:500px">
+    <div>
+      <div class="caja"><h3>Las zonas censales más desatendidas</h3>
+        <table class="compacta" style="font-size:0.8em">
+          <tr><th>Zona</th><th>Población</th><th>Sin UPC a 15 min</th></tr>
+          <tr><td>170150999 (área dispersa)</td><td>8 966</td><td>8 838</td></tr>
+          <tr><td>170150136</td><td>6 287</td><td>5 137</td></tr>
+          <tr><td>170150386</td><td>4 893</td><td>4 893</td></tr>
+          <tr><td>170150383</td><td>4 957</td><td>4 760</td></tr>
+          <tr><td>170150013</td><td>4 748</td><td>4 748</td></tr>
+        </table></div>
+      <div class="caja bien" style="margin-top:0.5em"><h3>El argumento</h3>
+        <p><b>407 424 personas</b> viven a más de 15 minutos caminando de una UPC. Las zonas con más gente sin UPC están en los <b>bordes</b> de la ciudad. La pregunta pasa de "¿necesitamos otra UPC?" a "¿<b>dónde</b>?".</p></div>
+    </div>
   </div>
-  <p class="frase">Una zona censal agrupa unos 10 sectores: se lee mejor en el mapa que 4 758 sectores sueltos.</p>
-  <aside class="notes">El código de zona tiene 9 dígitos (provincia 2 + cantón 2 + parroquia 2 + zona 3). La zona 999 agrupa el área dispersa de la parroquia. El taller del cuaderno pide proponer una UPC nueva y la revisión cuenta la gente nueva que cubriría.</aside>
+  <aside class="notes">El código de zona tiene 9 dígitos (provincia 2 + cantón 2 + parroquia 2 + zona 3). La zona 999 agrupa el área dispersa de la parroquia (laderas casi vacías): no se pinta en el mapa porque taparía todo. El taller del cuaderno pide proponer una UPC nueva y la revisión cuenta la gente nueva que cubriría.</aside>
 </section>
 
 <!-- ================================================================== 12 · EL AGENTE Y EL TABLERO -->

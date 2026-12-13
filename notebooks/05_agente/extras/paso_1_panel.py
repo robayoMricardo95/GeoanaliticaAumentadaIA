@@ -1,7 +1,7 @@
 """Paso 1 · El panel: elegir las bases, la zona y el análisis con selectores (todavía sin IA).
 
 Cómo abrirlo (en la terminal, desde la carpeta del curso y con el entorno activado):
-    streamlit run notebooks/05_agente/paso_1_panel.py
+    streamlit run notebooks/05_agente/extras/paso_1_panel.py
 
 Qué es: el tablero «de siempre», pero armado sobre el MOTOR del agente (motor.py). A la izquierda,
 el inventario de bases y la zona; en el centro, el mapa o el gráfico; a la derecha, el texto con las
