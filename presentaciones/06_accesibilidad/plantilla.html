@@ -36,17 +36,18 @@
 <section>
   <div class="cabecera"><span class="chip">Apertura</span><span class="donde">La pregunta del módulo</span></div>
   <h2>El círculo promete; la calle cumple</h2>
-  <div class="dos" style="grid-template-columns: 1fr 1fr; align-items:center">
+  <div class="dos" style="grid-template-columns: 1.3fr 0.7fr; align-items:center">
+    <img src="figuras/circulo_frente_a_calles.jpg" alt="Sobre el mapa de Quito: el círculo de 15 minutos alrededor de la Plaza Grande y, adentro, la mancha irregular de lo que se alcanza caminando por las calles" style="max-height:550px">
     <div>
-      <img src="figuras/circulo_frente_a_calles.jpg" alt="Sobre el mapa de Quito: el círculo de 15 minutos alrededor de la Plaza Grande y, adentro, la mancha irregular de lo que se alcanza caminando por las calles" style="max-height:440px">
-    </div>
-    <div class="caja"><h3>15 minutos caminando desde la Plaza Grande</h3>
-      <p>El buffer del módulo 02 dibuja un círculo de <b>1 125 m</b> (4,5 km/h × 15 min): <b>3,98 km²</b>.</p>
-      <p>Por las calles se alcanzan <b>1,96 km²</b>: la mitad. Las avenidas estiran la mancha; las quebradas la cortan.</p>
+      <div class="caja"><h3>15 minutos a pie desde la Plaza Grande</h3>
+        <p><b>Círculo</b> (el buffer del módulo 02): radio de 1 125 m, <b>3,98 km²</b>.</p>
+        <p><b>Por las calles</b>: <b>1,96 km²</b>, la mitad. La avenida estira la mancha; la quebrada la corta.</p></div>
+      <div class="caja bien" style="margin-top:0.5em"><h3>La pregunta del módulo</h3>
+        <p>¿A cuánta gente llega de verdad una UPC caminando?</p>
+        <p>Al final de la clase: <b>407 424 personas</b> de Quito urbano viven a más de 15 minutos.</p></div>
     </div>
   </div>
-  <p class="frase">"Hay 407 000 personas a más de 15 minutos de una UPC" convence más que "necesitamos otra UPC".</p>
-  <aside class="notes">Esta es la pregunta de negocio del módulo. El círculo sirve como primera aproximación, pero exagera: promete llegar a lugares a los que no se llega caminando. El dibujo es un esquema; las cifras son las reales del cuaderno §3.</aside>
+  <aside class="notes">El círculo sirve como primera aproximación, pero exagera: promete llegar a lugares a los que no se llega caminando. Las cifras son las del cuaderno §3; las 407 424 personas salen del cuaderno §4.4 (Censo 2022 más las UPC de OpenStreetMap).</aside>
 </section>
 
 <!-- ================================================================== 3 · LA CLASE DE HOY -->
@@ -83,12 +84,32 @@
         <svg viewBox="0 0 60 60"><circle cx="20" cy="20" r="7" fill="#3d7d5e"/><circle cx="40" cy="20" r="7" fill="#3d7d5e"/><circle cx="30" cy="38" r="7" fill="#a9cdb8"/><path d="M8 56 q12 -12 24 0 M28 56 q12 -12 24 0" fill="none" stroke="#3d7d5e" stroke-width="3"/></svg></div>
       <h4>Cobertura</h4>
       <div class="bloque"><span class="rotulo">¿Qué es?</span>Cuánta gente vive a X minutos de un servicio.</div>
-      <div class="bloque"><span class="rotulo">Veremos</span>Censo 2022, zonas desatendidas y el agente.</div>
-      <div class="pie-etapa">📓 Cuaderno §4–§6</div>
+      <div class="bloque"><span class="rotulo">Veremos</span>Censo 2022 y zonas desatendidas.</div>
+      <div class="pie-etapa">📓 Cuaderno §4</div>
     </div>
   </div>
   <p class="frase fragment">Cada paso usa el anterior: sin red no hay rutas; sin rutas, no hay isócronas; sin isócronas, no hay cobertura.</p>
   <aside class="notes">Contar la clase en un minuto, una tarjeta por clic. Cada bloque de láminas tiene el color de su tarjeta.</aside>
+</section>
+
+<!-- ================================================================== 3b · LOS DATOS DE HOY -->
+<section>
+  <div class="cabecera"><span class="chip">La clase de hoy</span><span class="donde">De dónde sale cada cifra</span></div>
+  <h2>Los datos de hoy: tres fuentes</h2>
+  <div class="tres">
+    <div class="caja"><h3>🗺️ Calles</h3>
+      <p><b>OpenStreetMap</b>: todas las calles de Quito urbano por donde se puede caminar (también las peatonales y las escaleras), con su largo en metros. Es la <b>red</b>.</p>
+      <p>68 289 esquinas · 5 748 km de calles</p></div>
+    <div class="caja"><h3>📍 Servicios</h3>
+      <p><b>OpenStreetMap</b>: dónde están las UPC, los centros de salud y los colegios.</p>
+      <p>182 UPC · 431 de salud · 515 colegios</p></div>
+    <div class="caja"><h3>👥 Población</h3>
+      <p><b>INEC, Censo 2022</b>: cuánta gente vive en cada <b>sector censal</b>, el área más pequeña que publica el INEC (unas pocas manzanas).</p>
+      <p>4 758 sectores · 1 775 989 personas → <b>373 por sector en promedio</b></p></div>
+  </div>
+  <p class="frase">Calles + servicios dicen <b>a dónde</b> se llega. Con la población se sabe <b>a cuánta gente</b>: de ahí salen las 407 424 personas.</p>
+  <p class="nota">Ya vienen en el repositorio (<code>datos/publicos/</code>): la clase funciona sin internet. Solo se usan totales por sector, ningún dato de personas.</p>
+  <aside class="notes">373 = 1 775 989 ÷ 4 758. La mitad de los sectores tiene menos de 348 personas; 8 de cada 10 tienen entre 229 y 522. Las UPC, los centros de salud y los colegios se cuentan dentro de Quito urbano (parroquia INEC 170150). Catálogo completo: datos/FUENTES.md.</aside>
 </section>
 
 <!-- ================================================================== 4 · JOHN SNOW -->
@@ -112,32 +133,24 @@
 <section>
   <div class="cabecera"><span class="chip e1">1 · La red</span><span class="donde">Las cuatro piezas</span><span class="cuaderno">📓 Cuaderno §1</span></div>
   <h2>Las calles como red</h2>
-  <div class="cadena" style="grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr">
-    <div class="eslabon"><span class="paso-cadena">Nodo</span>
-      <div class="def e1"><h4>Una esquina</h4><div class="ejemplo">Amazonas y Naciones Unidas</div></div></div>
-    <div class="flecha">+</div>
-    <div class="eslabon"><span class="paso-cadena">Arista</span>
-      <div class="def e1"><h4>Un tramo de calle</h4><div class="ejemplo">La Amazonas entre dos esquinas</div></div></div>
-    <div class="flecha">+</div>
-    <div class="eslabon"><span class="paso-cadena">Peso</span>
-      <div class="def e1"><h4>Lo que cuesta recorrerlo</h4><div class="ejemplo">120 m o 2 minutos</div></div></div>
-    <div class="flecha">=</div>
-    <div class="eslabon"><span class="paso-cadena">Grafo</span>
-      <div class="def e2"><h4>Todas las calles</h4><div class="ejemplo">Quito urbano</div></div></div>
+  <div class="ficha-metodo">
+    <div><img src="figuras/calles_como_grafo.jpg" alt="Calles alrededor de la Plaza Grande: las esquinas son puntos amarillos (nodos) y los tramos de calle son líneas azules (aristas); un tramo de 101 metros está marcado en rojo" style="max-height:410px"></div>
+    <div class="filas">
+      <div class="fila"><span class="r">Nodo</span><span>Una <b>esquina</b> (punto amarillo).</span></div>
+      <div class="fila"><span class="r">Arista</span><span>Un <b>tramo</b> de calle entre dos esquinas (línea azul).</span></div>
+      <div class="fila"><span class="r">Peso</span><span>Lo que <b>cuesta</b> recorrer el tramo: 101 m, o 1,4 minutos a pie (101 ÷ 75 m por minuto).</span></div>
+      <div class="fila lee"><span class="r">Grafo</span><span><b>Todo junto</b>. Quito urbano a pie: 68 289 esquinas y 5 748 km de calles.</span></div>
+    </div>
   </div>
-  <table class="compacta" style="margin-top:0.5em">
-    <tr><th>Red</th><th>Esquinas</th><th>Tramos</th><th>Km de calle</th><th>Tiempo por tramo</th></tr>
-    <tr><td>A pie</td><td>68 289</td><td>193 802</td><td>≈ 5 748</td><td>4,5 km/h (incluye veredas y gradas)</td></tr>
-    <tr><td>En auto</td><td>30 385</td><td>76 093</td><td>≈ 3 916</td><td>Por tipo de vía, <b>sin tráfico</b>: optimista</td></tr>
-  </table>
-  <p class="fuente">Fuente: © colaboradores de OpenStreetMap (ODbL), descargado con osmnx (Boeing, 2025). Se leen del disco en unos 2 s.</p>
-  <aside class="notes">Una calle de doble sentido son dos aristas (ida y vuelta). Los kilómetros cuentan cada calle una vez. Las redes pesan 12 y 5 MB en GeoParquet.</aside>
+  <p class="frase">La misma idea del módulo 05: nodos unidos por flechas. Allí cada nodo era una tarea; aquí, una esquina.</p>
+  <p class="fuente">Fuente: © colaboradores de OpenStreetMap (ODbL), descargado con osmnx (Boeing, 2025).</p>
+  <aside class="notes">75 m por minuto = 4,5 km/h, el paso de una persona caminando. En el cuaderno la red tiene 193 802 aristas: una calle de doble sentido cuenta dos veces (ida y vuelta), por eso hay más aristas que esquinas. La red en auto tiene 30 385 esquinas y su peso depende del tipo de vía, sin tráfico. El dibujo muestra solo las calles; la red a pie tiene además calles peatonales, escaleras y senderos.</aside>
 </section>
 
 <!-- ================================================================== 5b · FICHA DIJKSTRA -->
 <section>
   <div class="cabecera"><span class="chip e1">1 · La red</span><span class="donde">Ficha del método</span><span class="cuaderno">📓 Cuaderno §1.1 y §2</span></div>
-  <h2>Dijkstra: el camino de menor peso</h2>
+  <h2>Dijkstra: el camino de menor peso, de A a E</h2>
   <div class="ficha-metodo">
     <div>
     <svg viewBox="0 0 380 320" role="img" aria-label="Red de juguete de cinco esquinas: el camino más corto de A a E pasa por B y C y suma 650 metros">
@@ -160,15 +173,16 @@
     <p class="pie-dibujo">La red de juguete del cuaderno (§1.1): cinco esquinas y seis tramos.</p>
     </div>
     <div class="filas">
-      <div class="fila"><span class="r">Qué es</span><span>Un algoritmo que busca el camino de <b>menor peso</b> entre dos esquinas de una red. Lo ideó Edsger Dijkstra en 1956, en unos 20 minutos en un café de Ámsterdam, para mostrar una computadora nueva con rutas entre ciudades holandesas; lo publicó en 1959.</span></div>
-      <div class="fila"><span class="r">Cómo funciona</span><span>Sale del origen y avanza siempre por la esquina <b>más barata</b> que todavía no visitó, anotando cuánto cuesta llegar a cada una. Cuando llega al destino, ese costo ya es el mínimo.</span></div>
-      <div class="fila"><span class="r">Para qué y cuándo</span><span>Rutas a pie o en auto, tiempo a un servicio, lo alcanzable desde un punto (isócronas). Cuando lo que importa es el recorrido real y no la línea recta.</span></div>
-      <div class="fila"><span class="r">Qué datos</span><span>Una red con <b>pesos</b> en cada tramo (metros o minutos) y dos puntos, que se llevan a su esquina más cercana.</span></div>
-      <div class="fila limite"><span class="r">Limitaciones</span><span>Los pesos no pueden ser negativos. Solo sabe lo que dice la red: en auto, <b>sin tráfico</b>; si OpenStreetMap no tiene una calle, no existe. Un punto lejos de toda calle (más de 500 m) da una ruta engañosa.</span></div>
-      <div class="fila lee"><span class="r">Cómo se lee</span><span>El camino más corto es el de menos <b>peso</b>, no el de menos esquinas: A → B → E tiene menos tramos pero suma 700 m. El <b>cociente</b> red ÷ recta dice cuánto más se recorre que la línea recta.</span></div>
+      <div class="fila"><span class="r">Qué es</span><span>El algoritmo que encuentra el camino que <b>menos cuesta</b> (metros o minutos) entre dos esquinas.</span></div>
+      <div class="fila"><span class="r">Cómo funciona</span><span>Desde A, avanza siempre a la esquina <b>más barata</b> que aún no visitó y anota cuánto cuesta llegar. Al tocar E, ese costo es el mínimo.</span></div>
+      <div class="fila"><span class="r">Para qué</span><span>Rutas a pie o en auto. Es la base de las isócronas.</span></div>
+      <div class="fila"><span class="r">Qué datos</span><span>La red con pesos y los dos puntos.</span></div>
+      <div class="fila limite"><span class="r">Limitaciones</span><span>Solo sabe lo que dice la red: sin tráfico; si falta una calle en OpenStreetMap, no existe.</span></div>
+      <div class="fila lee"><span class="r">Cómo se lee</span><span>Gana el de menos <b>peso</b>, no el de menos tramos: A → B → E tiene 2 tramos y suma 700 m; A → B → C → E tiene 3 y suma 650 m.</span></div>
     </div>
   </div>
-  <aside class="notes">La anécdota del café es del propio Dijkstra (entrevista de 2001, Communications of the ACM, 2010). En el cuaderno, la red de juguete se arma a mano con networkx y después se usa la misma línea, nx.shortest_path, sobre los 193 802 tramos de Quito.</aside>
+  <p class="gancho">💡 Dato curioso: Dijkstra lo inventó en 1956 en unos 20 minutos, tomando un café en una terraza de Ámsterdam, sin papel ni lápiz. Buscaba un problema que cualquiera entendiera para mostrar una computadora nueva, la ARMAC: la ruta más corta entre ciudades holandesas.</p>
+  <aside class="notes">La anécdota es del propio Dijkstra (entrevista de 2001, publicada en Communications of the ACM, 2010). Lo publicó en 1959. En el cuaderno, la red de juguete se arma a mano con networkx y después se usa la misma línea, nx.shortest_path, sobre la red de Quito.</aside>
 </section>
 
 <!-- ================================================================== 6 · AL CUADERNO §0–§1 -->
@@ -196,12 +210,14 @@
         <tr><td>Auto, la más corta</td><td>8 206 m</td><td>11,0</td><td>6 640 m</td><td>1,24</td></tr>
         <tr><td>Auto, la más rápida</td><td>8 278 m</td><td>10,8</td><td>6 640 m</td><td>1,25</td></tr>
       </table>
+      <div class="caja" style="margin-top:0.5em"><h3>El cociente: cuánto más se camina</h3>
+        <p>Por las calles ÷ línea recta = 7 574 ÷ 6 640 = <b>1,14</b>. A pie se recorre un <b>14 % más</b> que en línea recta.</p></div>
       <div class="caja" style="margin-top:0.5em"><h3>Corta ≠ rápida</h3><p>En auto, la más rápida es 72 m más larga: toma una vía más veloz.</p></div>
-      <div class="caja" style="margin-top:0.5em"><h3>Para ir más lejos: con tráfico</h3><p>Con su clave de Google, <code>ga6.comparar_con_google</code> compara los minutos. La ruta de Google <b>no se guarda ni se dibuja</b>.</p></div>
     </div>
   </div>
+  <p class="nota">Para ir más lejos: con una clave de Google, <code>ga6.comparar_con_google</code> da los minutos en auto <b>con el tráfico</b> de ese momento.</p>
   <p class="fuente">Fuente: Dijkstra, E. W. (1959). A note on two problems in connexion with graphs. <i>Numerische Mathematik</i>, 1, 269–271.</p>
-  <aside class="notes">En auto los tiempos son sin tráfico. Para Google hay que activar la Routes API en el proyecto de Google Cloud de cada uno; sin clave, la fila de Google dice "opcional".</aside>
+  <aside class="notes">En auto los tiempos son sin tráfico. Para Google hay que activar la Routes API en el proyecto de Google Cloud de cada uno; sin clave, la fila de Google dice "opcional". Las condiciones de Google no permiten guardar sus rutas ni dibujarlas fuera de Google Maps: por eso solo se comparan los minutos.</aside>
 </section>
 
 <!-- ================================================================== 7b · FICHA ISÓCRONA -->
@@ -231,34 +247,34 @@
     <p class="pie-dibujo">La misma red de juguete: ¿hasta dónde se llega con 500 m desde A? (§3.1)</p>
     </div>
     <div class="filas">
-      <div class="fila"><span class="r">Qué es</span><span>La mancha de todo lo que se alcanza desde un punto en el mismo tiempo (<i>iso</i> = igual, <i>cronos</i> = tiempo). Francis Galton dibujó en 1881 el primer mapa de isócronas: los días de viaje desde Londres a todo el mundo.</span></div>
-      <div class="fila"><span class="r">Cómo funciona</span><span>Dijkstra desde el origen, pero sin destino: se detiene al pasar el límite (5, 10, 15 minutos) y se envuelven con un polígono las esquinas alcanzadas.</span></div>
-      <div class="fila"><span class="r">Para qué y cuándo</span><span>Ver a quién llega un servicio (UPC, hospital, colegio) o qué tiene cerca un lugar; la «ciudad de 15 minutos» (Carlos Moreno, 2016) se mide así. Mejor que un círculo cuando hay quebradas, avenidas o calles sin salida.</span></div>
-      <div class="fila"><span class="r">Qué datos</span><span>La red con pesos en minutos, un punto de partida y los límites de tiempo.</span></div>
-      <div class="fila limite"><span class="r">Limitaciones</span><span>Depende de la velocidad supuesta (4,5 km/h a pie; en auto, sin tráfico) y de cómo se dibuje: la convexa rellena huecos y exagera. El límite (15 min) lo elige quien analiza.</span></div>
-      <div class="fila lee"><span class="r">Cómo se lee</span><span>Se compara con el círculo del mismo tiempo: a 15 minutos del Hospital Eugenio Espejo se alcanzan <b>1,97 km²</b>; el círculo promete <b>3,98</b>, el doble.</span></div>
+      <div class="fila"><span class="r">Qué es</span><span>Todo lo que se alcanza desde un punto en el mismo tiempo (<i>iso</i> = igual, <i>cronos</i> = tiempo).</span></div>
+      <div class="fila"><span class="r">Cómo funciona</span><span>Dijkstra <b>sin destino</b>: se detiene al llegar al límite (por ejemplo, 15 minutos) y envuelve con un polígono las esquinas alcanzadas.</span></div>
+      <div class="fila"><span class="r">Para qué</span><span>Saber a quién llega un servicio. Mejor que el círculo cuando hay quebradas, avenidas o calles sin salida.</span></div>
+      <div class="fila"><span class="r">Qué datos</span><span>La red con pesos en minutos, un punto y el límite de tiempo.</span></div>
+      <div class="fila limite"><span class="r">Limitaciones</span><span>Supone una velocidad fija (4,5 km/h a pie; en auto, sin tráfico) y no ve las subidas.</span></div>
+      <div class="fila lee"><span class="r">Cómo se lee</span><span>Desde el Hospital Eugenio Espejo, en 15 minutos se alcanzan <b>1,97 km²</b>; el círculo promete <b>3,98</b>.</span></div>
     </div>
   </div>
-  <aside class="notes">Galton, F. (1881), «On the construction of isochronic passage-charts», Proceedings of the Royal Geographical Society. Moreno, C. et al. (2021), «Introducing the 15-Minute City», Smart Cities. En el cuaderno: primero la red de juguete (500 m desde A), después 5 minutos desde el hospital a mano y al final ga6.isocrona con 5, 10 y 15 minutos.</aside>
+  <p class="gancho">💡 Dato curioso: Francis Galton dibujó el primer mapa de isócronas en 1881: cuántos días se tardaba en viajar desde Londres a cualquier lugar del mundo.</p>
+  <aside class="notes">Galton, F. (1881), «On the construction of isochronic passage-charts», Proceedings of the Royal Geographical Society. La «ciudad de 15 minutos» (Carlos Moreno, 2016) se mide con isócronas. En el cuaderno: primero la red de juguete (500 m desde A), después 5 minutos desde el hospital a mano y al final ga6.isocrona con 5, 10 y 15 minutos.</aside>
 </section>
 
 <!-- ================================================================== 8 · ISÓCRONAS -->
 <section>
-  <div class="cabecera"><span class="chip e4">3 · Isócronas</span><span class="donde">Lo alcanzable en X minutos</span><span class="cuaderno">📓 Cuaderno §3</span></div>
+  <div class="cabecera"><span class="chip e4">3 · Isócronas</span><span class="donde">15 minutos a pie desde el Hospital Eugenio Espejo</span><span class="cuaderno">📓 Cuaderno §3</span></div>
   <h2>Tres formas de dibujar la misma isócrona</h2>
-  <div class="tres">
-    <div class="caja mal"><h3>Convexa · 2,16 km²</h3><p>El polígono más simple que envuelve las esquinas alcanzadas. <b>Exagera</b>: rellena huecos a los que no se llega.</p></div>
+  <img src="figuras/tres_formas.jpg" alt="Tres mapas del mismo lugar con el círculo punteado: la isócrona convexa (la más grande), la cóncava (ajustada) y la de calles (solo las calles alcanzadas)" style="max-height:290px;display:block;margin:0 auto">
+  <div class="tres" style="margin-top:0.3em">
+    <div class="caja mal"><h3>Convexa · 2,15 km²</h3><p>La <b>más grande</b>: une las esquinas más lejanas con líneas rectas y rellena huecos a los que no se llega. Exagera.</p></div>
     <div class="caja"><h3>Cóncava · 1,97 km²</h3><p>Se ajusta a la forma. Es la del curso por defecto.</p></div>
-    <div class="caja bien"><h3>Calles · 1,98 km²</h3><p>Las calles alcanzadas con un margen de 40 m. La más fiel a lo que se recorre.</p></div>
+    <div class="caja bien"><h3>Por calles · 1,98 km²</h3><p>Solo las calles alcanzadas, con 40 m a cada lado. La más fiel.</p></div>
   </div>
-  <table class="compacta" style="margin-top:0.5em">
+  <table class="compacta" style="margin-top:0.4em">
     <tr><th>Desde el Hospital Eugenio Espejo, a pie</th><th>5 min</th><th>10 min</th><th>15 min</th></tr>
     <tr><td>Isócrona (cóncava)</td><td>0,06 km²</td><td>0,80 km²</td><td>1,97 km²</td></tr>
-    <tr><td>Círculo del mismo tiempo</td><td>0,44 km²</td><td>1,77 km²</td><td>3,98 km²</td></tr>
+    <tr><td>Círculo (buffer): radio = 75 m por minuto × minutos</td><td>375 m → 0,44 km²</td><td>750 m → 1,77 km²</td><td>1 125 m → 3,98 km²</td></tr>
   </table>
-  <p class="gancho">"El círculo es el mapa del optimista: supone que se puede caminar en línea recta por encima de las casas."</p>
-  <p class="frase-pie fragment"><b>En el cuaderno (§3.2), primero a mano:</b> desde el Hospital Eugenio Espejo, a pie, en 5 minutos se llega a <b>62 esquinas</b>; el polígono más simple que las envuelve es la isócrona convexa. Después, la función del curso hace los tres anillos. Las tres formas se comparan en casa: «Para ir más lejos».</p>
-  <aside class="notes">Mismo origen que el cuaderno (§3): el Hospital Eugenio Espejo. A 15 minutos, la isócrona es la mitad del círculo. Los anillos quedan anidados: 15 contiene a 10, que contiene a 5. Áreas medidas en EPSG:32717.</aside>
+  <aside class="notes">El área del círculo es π × radio²: con 1 125 m da 3,98 km². A los 5 minutos la isócrona es muy pequeña (0,06 km²) porque el hospital queda lejos de su esquina más cercana. Áreas medidas en EPSG:32717. En el cuaderno (§3.2), primero a mano: en 5 minutos se llega a 62 esquinas.</aside>
 </section>
 
 <!-- ================================================================== 9 · AL CUADERNO §2–§3 -->
@@ -275,77 +291,62 @@
 
 <!-- ================================================================== 9b · FICHA COBERTURA -->
 <section>
-  <div class="cabecera"><span class="chip e2">4 · Cobertura</span><span class="donde">Ficha del método</span><span class="cuaderno">📓 Cuaderno §4.1</span></div>
+  <div class="cabecera"><span class="chip e2">4 · Cobertura</span><span class="donde">Ficha del método</span><span class="cuaderno">📓 Cuaderno §4.1 y §4.2</span></div>
   <h2>Población cubierta: personas, no puntos</h2>
   <div class="ficha-metodo">
     <div>
-    <svg viewBox="0 0 380 320" role="img" aria-label="Tres sectores censales frente a una isócrona: uno adentro, uno a la mitad y uno afuera">
-      <path d="M40 60 Q120 20 210 50 Q260 110 230 190 Q190 280 90 260 Q20 210 40 60 Z" fill="#c0392b" fill-opacity="0.12" stroke="#c0392b" stroke-width="2.5"/>
-      <rect x="55" y="80" width="120" height="80" rx="6" fill="#3d7d5e" fill-opacity="0.75"/>
-      <rect x="170" y="150" width="125" height="80" rx="6" fill="#3d7d5e" fill-opacity="0.38" stroke="#3d7d5e" stroke-width="2"/>
-      <rect x="285" y="40" width="80" height="80" rx="6" fill="#e3e7ec" stroke="#9aa6b4" stroke-width="2"/>
-      <g font-size="14" font-weight="700" text-anchor="middle">
-        <text x="115" y="117" fill="#fff">adentro</text><text x="115" y="137" fill="#fff">1 × 335 = 335</text>
-        <text x="232" y="185" fill="#1e2a3b">a la mitad</text><text x="232" y="205" fill="#1e2a3b">0,5 × 376 = 188</text>
-        <text x="325" y="75" fill="#5d6b7e">afuera</text><text x="325" y="95" fill="#5d6b7e">0 × 911</text></g>
-      <text x="40" y="300" font-size="14" fill="#c0392b" font-weight="700">isócrona de 15 min de una UPC</text>
-    </svg>
-    <p class="pie-dibujo">Una UPC y tres sectores del Censo 2022 (§4.1).</p>
+    <img src="figuras/un_sector_tres_casos.jpg" alt="Mapa: la mancha de 15 minutos de la UPC Santo Domingo y tres sectores censales; uno queda todo adentro, otro a la mitad y otro afuera" style="max-height:420px">
+    <p class="pie-dibujo">Una UPC y tres sectores del Censo 2022 (§4.2).</p>
     </div>
     <div class="filas">
-      <div class="fila"><span class="r">Qué es</span><span>Cuánta gente vive dentro de la isócrona de un servicio. Como el censo da la población por <b>sector</b> y no por casa, cada sector aporta en proporción a la parte que queda adentro (<b>interpolación por área</b>, Goodchild y Lam, 1980).</span></div>
-      <div class="fila"><span class="r">Cómo funciona</span><span>Isócrona de cada servicio → qué parte de cada sector queda adentro → población × fracción → se suma. Con todas las UPC a la vez, una persona cuenta una sola vez.</span></div>
-      <div class="fila"><span class="r">Para qué y cuándo</span><span>Decidir dónde poner un servicio nuevo, comparar servicios (UPC, salud, colegios) o modos (a pie, en auto). Cuando la pregunta es «¿a cuánta gente?» y no «¿cuántos puntos?».</span></div>
-      <div class="fila"><span class="r">Qué datos</span><span>Las isócronas y la población por zona pequeña (sectores censales de unas 400 personas).</span></div>
-      <div class="fila limite"><span class="r">Limitaciones</span><span>Supone que la gente está <b>repartida pareja</b> en cada sector. Mide distancia, no capacidad: una UPC cerca puede estar saturada. El umbral (15 min) es una decisión, no un dato.</span></div>
-      <div class="fila lee"><span class="r">Cómo se lee</span><span>77,1 % de Quito urbano vive a 15 minutos a pie de una UPC: <b>407 424 personas</b> no. Las zonas con 0 % son candidatas a una UPC nueva.</span></div>
+      <div class="fila"><span class="r">Qué es</span><span>Cuánta gente vive dentro de la isócrona de un servicio.</span></div>
+      <div class="fila"><span class="r">Cómo funciona</span><span>El censo dice cuánta gente vive en cada sector, no en qué casa. Si la <b>mitad</b> del sector queda adentro, se cuenta la <b>mitad</b> de su gente: 50 % × 376 = 188.</span></div>
+      <div class="fila"><span class="r">Para qué</span><span>Decidir dónde poner una UPC, un centro de salud o un colegio: cuando la pregunta es «¿a cuánta gente llego?».</span></div>
+      <div class="fila"><span class="r">Qué datos</span><span>Las isócronas y la población del Censo 2022 por sector.</span></div>
+      <div class="fila limite"><span class="r">Limitaciones</span><span>Supone la gente <b>repartida pareja</b> en el sector. Mide distancia, no capacidad: una UPC cercana puede estar saturada.</span></div>
+      <div class="fila lee"><span class="r">Cómo se lee</span><span>Con las 182 UPC: <b>77,1 %</b> de Quito urbano vive a 15 minutos a pie (1 368 565 de 1 775 989); <b>407 424</b> no. Lo calcula <code>ga6.cobertura</code> (§4.4).</span></div>
     </div>
   </div>
-  <aside class="notes">Goodchild, M. F. y Lam, N. S.-N. (1980), «Areal interpolation: a variant of the traditional spatial problem», Geo-Processing, 1. La función del curso usa una rejilla de puntos cada 50 m en lugar de recortar polígonos: mismo resultado (77,1 % frente a 77,2 %) en segundos.</aside>
+  <aside class="notes">El reparto por área se llama interpolación por área: Goodchild, M. F. y Lam, N. S.-N. (1980), «Areal interpolation: a variant of the traditional spatial problem», Geo-Processing, 1. El sector de afuera (0 %) no está cubierto por ESTA UPC; con todas las UPC a la vez puede quedar cubierto por otra.</aside>
 </section>
 
 <!-- ================================================================== 10 · COBERTURA -->
 <section>
-  <div class="cabecera"><span class="chip e2">4 · Cobertura</span><span class="donde">Cuánta gente vive a X minutos</span><span class="cuaderno">📓 Cuaderno §4.2</span></div>
+  <div class="cabecera"><span class="chip e2">4 · Cobertura</span><span class="donde">Toda la ciudad a la vez</span><span class="cuaderno">📓 Cuaderno §4.3 y §4.4</span></div>
   <h2>Población cubierta: tres pasos</h2>
-  <div class="cadena" style="grid-template-columns: 1fr auto 1fr auto 1fr">
-    <div class="eslabon"><span class="paso-cadena">1 · Todos a la vez</span><div class="def e2"><p class="pregunta">Dijkstra desde las 182 UPC juntas: las esquinas a 15 min</p></div></div>
-    <div class="flecha">→</div>
-    <div class="eslabon"><span class="paso-cadena">2 · Una rejilla</span><div class="def e2"><p class="pregunta">Puntos cada 50 m: cubierto si está a menos de 60 m de una calle alcanzada</p></div></div>
-    <div class="flecha">→</div>
-    <div class="eslabon"><span class="paso-cadena">3 · Repartir</span><div class="def e2"><p class="pregunta">Cada sector censal aporta su población según sus puntos cubiertos</p></div></div>
+  <img src="figuras/cobertura_en_tres_pasos.jpg" alt="Tres mapas de un barrio del borde de Quito: las calles a 15 minutos de una UPC en rojo; los puntos cada 50 metros, verdes si están cerca de una calle roja; y los sectores pintados según la parte cubierta" style="max-height:265px;display:block;margin:0 auto">
+  <div class="tres" style="margin-top:0.3em">
+    <div class="caja"><h3>1 · ¿A qué calles se llega?</h3><p>Dijkstra sale de las <b>182 UPC a la vez</b> y pinta de rojo las calles a 15 minutos o menos de alguna.</p></div>
+    <div class="caja"><h3>2 · ¿Qué casas quedan cerca?</h3><p>Puntos cada 50 m hacen de <b>casas de muestra</b>. Un punto está cubierto si tiene una calle roja a menos de 60 m (media cuadra).</p></div>
+    <div class="caja"><h3>3 · ¿Cuánta gente?</h3><p>Cada sector: <b>% de puntos cubiertos × su población</b>, como en la lámina anterior. Se suma toda la ciudad.</p></div>
   </div>
-  <table class="compacta" style="margin-top:0.5em">
-    <tr><th>A pie, Quito urbano (1 775 989 hab.)</th><th>5 min</th><th>10 min</th><th>15 min</th></tr>
-    <tr><td>UPC (182 puntos)</td><td>24,5 %</td><td>58,9 %</td><td>77,1 %</td></tr>
-    <tr><td>Salud (431 puntos: hospitales, clínicas y centros)</td><td>33,8 %</td><td>61,3 %</td><td>76,0 %</td></tr>
-    <tr><td>Colegios (515 puntos)</td><td>44,0 %</td><td>75,5 %</td><td>87,5 %</td></tr>
+  <table class="compacta" style="margin-top:0.4em">
+    <tr><th>A pie, Quito urbano (1 775 989 personas)</th><th>5 min</th><th>10 min</th><th>15 min</th></tr>
+    <tr><td>UPC (182)</td><td>24,5 %</td><td>58,9 %</td><td>77,1 %</td></tr>
+    <tr><td>Salud (431: hospitales, clínicas y centros)</td><td>33,8 %</td><td>61,3 %</td><td>76,0 %</td></tr>
+    <tr><td>Colegios (515)</td><td>44,0 %</td><td>75,5 %</td><td>87,5 %</td></tr>
   </table>
-  <p class="intro"><b>Supuesto que hay que reconocer:</b> la gente está repartida de forma pareja dentro de cada sector (unas 400 personas). No es
-    del todo cierto, pero a esta escala el error es pequeño. Todo el cálculo tarda unos 4 s.</p>
-  <p class="frase-pie fragment"><b>En el cuaderno (§4.1), primero una UPC y tres sectores:</b> con los 15 min de la UPC Santo Domingo, un sector queda <b>adentro</b> (aporta sus 335 personas), otro <b>a la mitad</b> (188 de 376) y otro <b>afuera</b> (0 de 911). Después, todas las UPC y toda la ciudad.</p>
-  <p class="fuente">Fuentes: INEC, Censo de Población y Vivienda 2022, base por sector censal y cartografía censal 2022; servicios de OpenStreetMap.</p>
-  <aside class="notes">En auto, sin tráfico, la cobertura sube a ≈ 95 % en 15 min. La cobertura nunca baja al aumentar el tiempo. La primera versión unía las isócronas como polígonos y tardaba más de un minuto; la rejilla da el mismo resultado (77,1 % frente a 77,2 %) en segundos.</aside>
+  <aside class="notes">El barrio del dibujo es la zona censal 170150136, en el borde oriental. Los puntos reemplazan a recortar los polígonos: dan el mismo resultado (77,1 % frente a 77,2 %) en unos 4 segundos en vez de más de un minuto. En auto, sin tráfico, la cobertura sube a ≈ 95 % en 15 minutos.</aside>
 </section>
 
 <!-- ================================================================== 11 · ZONAS DESATENDIDAS -->
 <section>
-  <div class="cabecera"><span class="chip e2">4 · Cobertura</span><span class="donde">La pregunta de negocio</span><span class="cuaderno">📓 Cuaderno §4.3</span></div>
+  <div class="cabecera"><span class="chip e2">4 · Cobertura</span><span class="donde">La pregunta de negocio</span><span class="cuaderno">📓 Cuaderno §4.5</span></div>
   <h2>¿Dónde vive la gente sin UPC cerca?</h2>
   <div class="dos" style="grid-template-columns: auto 1fr; align-items:center">
     <img src="figuras/zonas_sin_upc.jpg" alt="Mapa de Quito urbano: en azul lo que está a 15 minutos a pie de una UPC; en rojo las 15 zonas urbanas con más gente sin UPC, casi todas en los bordes de la ciudad" style="max-height:500px">
     <div>
       <div class="caja"><h3>Las zonas censales más desatendidas</h3>
         <table class="compacta" style="font-size:0.8em">
-          <tr><th>Zona</th><th>Población</th><th>Sin UPC a 15 min</th></tr>
-          <tr><td>170150999 (área dispersa)</td><td>8 966</td><td>8 838</td></tr>
-          <tr><td>170150136</td><td>6 287</td><td>5 137</td></tr>
-          <tr><td>170150386</td><td>4 893</td><td>4 893</td></tr>
-          <tr><td>170150383</td><td>4 957</td><td>4 760</td></tr>
-          <tr><td>170150013</td><td>4 748</td><td>4 748</td></tr>
+          <tr><th>Zona</th><th>Población</th><th>Sin UPC a 15 min</th><th>% cubierto</th></tr>
+          <tr><td>170150999 (área dispersa)</td><td>8 966</td><td>8 838</td><td>1,4 %</td></tr>
+          <tr><td>170150136</td><td>6 287</td><td>5 137</td><td>18,3 %</td></tr>
+          <tr><td>170150386</td><td>4 893</td><td>4 893</td><td>0 %</td></tr>
+          <tr><td>170150383</td><td>4 957</td><td>4 760</td><td>4,0 %</td></tr>
+          <tr><td>170150013</td><td>4 748</td><td>4 748</td><td>0 %</td></tr>
         </table></div>
       <div class="caja bien" style="margin-top:0.5em"><h3>El argumento</h3>
-        <p><b>407 424 personas</b> viven a más de 15 minutos caminando de una UPC. Las zonas con más gente sin UPC están en los <b>bordes</b> de la ciudad. La pregunta pasa de "¿necesitamos otra UPC?" a "¿<b>dónde</b>?".</p></div>
+        <p><b>407 424 personas</b> viven a más de 15 minutos caminando de una UPC. <b>32 zonas</b> tienen 0 % cubierto: <b>98 032 personas</b>. Están en los <b>bordes</b> de la ciudad: ahí iría la próxima UPC.</p></div>
     </div>
   </div>
   <aside class="notes">El código de zona tiene 9 dígitos (provincia 2 + cantón 2 + parroquia 2 + zona 3). La zona 999 agrupa el área dispersa de la parroquia (laderas casi vacías): no se pinta en el mapa porque taparía todo. El taller del cuaderno pide proponer una UPC nueva y la revisión cuenta la gente nueva que cubriría.</aside>
@@ -353,7 +354,7 @@
 
 <!-- ================================================================== 12 · EL AGENTE Y EL TABLERO -->
 <section>
-  <div class="cabecera"><span class="chip e2">4 · Cobertura</span><span class="donde">El agente y el tablero</span><span class="cuaderno">📓 Cuaderno §5</span></div>
+  <div class="cabecera"><span class="chip e2">4 · Cobertura</span><span class="donde">El agente y el tablero · en casa</span><span class="cuaderno">📓 Para ir más lejos</span></div>
   <h2>El equipo suma un especialista</h2>
   <div class="dos" style="grid-template-columns: 1.1fr 1fr; align-items:center">
     <svg viewBox="0 0 460 250" role="img" aria-label="El coordinador reparte entre dos especialistas">
@@ -378,15 +379,14 @@
   <aside class="notes">Las 4 herramientas son de solo lectura y responden con mensajes claros ante parámetros inválidos. El conjunto de evaluación suma una pregunta por herramienta nueva.</aside>
 </section>
 
-<!-- ================================================================== 14 · AL CUADERNO §4–§6 -->
+<!-- ================================================================== 14 · AL CUADERNO §4 -->
 <section class="separador" data-background-gradient="linear-gradient(135deg, #0f1e33 0%, #1c3557 100%)">
   <p class="numero">Ahora, al cuaderno</p>
-  <h1>📓 Cuaderno §4 a §6 · Cobertura</h1>
+  <h1>📓 Cuaderno §4 · Cobertura</h1>
   <p class="que">Una UPC y tres sectores; después, toda la ciudad y las zonas desatendidas.</p>
   <div class="ruta-nb">
-    <div><b>§4</b>Una UPC y tres sectores, toda la ciudad y las zonas desatendidas</div>
-    <div><b>§5</b>El especialista "accesibilidad" y la página del tablero</div>
-    <div><b>§6</b>🧩 Taller (en casa): ¿dónde pondría la próxima UPC?</div>
+    <div><b>§4</b>La población, una UPC y tres sectores, varias UPC a la vez, toda la ciudad y las zonas desatendidas</div>
+    <div><b>§5</b>🧩 Taller (en casa): ¿dónde pondría la próxima UPC?</div>
   </div>
   <span class="vuelta">Volvemos a la presentación para el cierre</span>
 </section>
@@ -412,17 +412,17 @@
   <h2>Mapa de la clase</h2>
   <table class="mapa-clase">
     <tr><th>Láminas</th><th>Tema</th><th>En clase: cuaderno</th><th>✏️ En casa: Manos a la obra</th></tr>
-    <tr class="solo"><td>2–3</td><td>Apertura y la clase de hoy</td><td>— solo presentación</td><td></td></tr>
-    <tr><td>4–6</td><td>John Snow, la red y la ficha de Dijkstra</td><td class="nb">§0 y §1</td><td>—</td></tr>
-    <tr><td>8–10</td><td>Rutas, la ficha de la isócrona y sus tres formas</td><td class="nb">§2 y §3</td><td>§2 · Su propia ruta · §3 · La isócrona de su lugar</td></tr>
-    <tr><td>12–15</td><td>La ficha de la cobertura, la población cubierta, las zonas desatendidas y el agente</td><td class="nb">§4 y §5</td><td>§4 · Otro servicio, otro modo</td></tr>
-    <tr><td>—</td><td>🧩 Taller: ¿dónde pondría la próxima UPC?</td><td>—</td><td>§6 · Taller con revisión automática</td></tr>
-    <tr class="solo"><td>17</td><td>Cierre</td><td>— solo presentación</td><td></td></tr>
+    <tr class="solo"><td>2–4</td><td>Apertura, la clase de hoy y los datos</td><td>— solo presentación</td><td></td></tr>
+    <tr><td>5–7</td><td>John Snow, la red y la ficha de Dijkstra</td><td class="nb">§0 y §1</td><td>—</td></tr>
+    <tr><td>9–11</td><td>Rutas, la ficha de la isócrona y sus tres formas</td><td class="nb">§2 y §3</td><td>§2 · Su propia ruta · §3 · La isócrona de su lugar</td></tr>
+    <tr><td>13–16</td><td>La ficha de la cobertura, la población cubierta, las zonas desatendidas y el agente</td><td class="nb">§4</td><td>§4 · Otro servicio, otro modo · el agente («Para ir más lejos»)</td></tr>
+    <tr><td>—</td><td>🧩 Taller: ¿dónde pondría la próxima UPC?</td><td>—</td><td>§5 · Taller con revisión automática</td></tr>
+    <tr class="solo"><td>18</td><td>Cierre</td><td>— solo presentación</td><td></td></tr>
   </table>
   <p class="intro" style="margin-top:0.4em"><b>Sin internet:</b> las redes y la población ya vienen en <code>datos/publicos/</code>. En el <b>taller</b>, la revisión
     dice ✔, ✘ o "pendiente" sin revelar el valor; la propuesta de UPC da ✔ desde 10 000 personas nuevas cubiertas.</p>
   <p class="frase">La presentación explica el porqué; el cuaderno, el cómo.</p>
-  <aside class="notes">Láminas 7, 11 y 16 son los separadores "Ahora, al cuaderno". Presupuesto de la clase (1 h): láminas 20 min, cuaderno 30 min (§1 5, §2 8, §3 8, §4 9), agente y cierre 5 min, colchón 5 min. Soluciones del taller en notebooks/06_accesibilidad_soluciones.ipynb. Para otra ciudad: scripts/descargar_redes.py y scripts/preparar_censo.py (cuaderno, «Para ir más lejos»).</aside>
+  <aside class="notes">Láminas 8, 12 y 17 son los separadores "Ahora, al cuaderno". Presupuesto de la clase (1 h): láminas 20 min, cuaderno 32 min (§1 9, §2 7, §3 7, §4 9), cierre 3 min, colchón 5 min. El agente queda para casa. Soluciones del taller en notebooks/06_accesibilidad_soluciones.ipynb. Para otra ciudad: scripts/descargar_redes.py y scripts/preparar_censo.py (cuaderno, «Para ir más lejos»).</aside>
 </section>
 
 <!-- ================================================================== 17 · GLOSARIO -->
@@ -438,8 +438,8 @@
     <tr><td>Isócrona</td><td>Zona de todo lo alcanzable en el mismo tiempo desde un punto</td></tr>
     <tr><td>Envolvente convexa · cóncava</td><td>Polígono que rodea puntos sin entrantes · ajustado a su forma</td></tr>
     <tr><td>Cobertura</td><td>Parte de la población que vive a X minutos de un servicio</td></tr>
-    <tr><td>Sector · zona censal</td><td>Área de unas 400 personas del censo · grupo de unos 10 sectores</td></tr>
-    <tr><td>Rejilla</td><td>Puntos ordenados cada 50 m con que se mide qué parte de un sector está cubierta</td></tr>
+    <tr><td>Sector · zona censal</td><td>Área más pequeña del censo (373 personas en promedio en Quito urbano) · grupo de unos 10 sectores</td></tr>
+    <tr><td>Rejilla</td><td>Puntos cada 50 m, como casas de muestra, para medir qué parte de un sector está cubierta</td></tr>
     <tr><td>GeoParquet</td><td>Formato compacto para guardar tablas con geometría</td></tr>
     <tr><td>Problema del viajante</td><td>Recorrer muchos puntos en el mejor orden (fuera del alcance del módulo)</td></tr>
   </table>

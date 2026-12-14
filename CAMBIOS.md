@@ -1868,3 +1868,30 @@ Formato: **fecha · módulo · qué cambió · por qué** (constitución, regla 
   los bordes de la ciudad.
 - **Comprobado**: ninguna lámina se desborda. El área dispersa (zona 999) no se pinta: son laderas
   casi vacías que taparían el mapa; sigue en la tabla.
+
+## 2026-12-13 · Módulo 06 · Cuaderno rehecho paso a paso y láminas aclaradas
+
+- **Qué cambió**:
+  - **Cuaderno**: una idea por celda. Cada función se explica la primera vez, con cada argumento.
+    Antes de cada función del curso, el mismo cálculo a mano:
+    - la red como dos tablas (esquinas y tramos) y los kilómetros contados a mano antes de
+      `resumen_red`;
+    - la ruta en cuatro pasos (esquina más cercana, camino, tramos, línea recta y cociente);
+    - la isócrona en cinco pasos, con su círculo;
+    - la población por sector;
+    - una UPC con tres sectores;
+    - varias UPC a la vez en la red de juguete (`multi_source_dijkstra_path_length`);
+    - las zonas con 0 % contadas a mano.
+  - El agente pasa a «Para ir más lejos» y el taller queda como §5 (en casa).
+  - **Láminas**:
+    - lámina nueva con las tres fuentes de datos;
+    - mapas reales del grafo, las tres formas de la isócrona, un sector y los tres pasos de la
+      cobertura;
+    - fichas más cortas, con Dijkstra y Galton como datos curiosos;
+    - el cociente, calculado a la vista;
+    - 373 personas por sector en promedio, en lugar de «unas 400».
+- **Por qué**: el cuaderno metía de 5 a 7 pasos por celda y escondía los datos detrás de
+  funciones; las láminas tenían esquemas que no se entendían y cifras sin origen.
+- **Comprobado**: los dos cuadernos se ejecutan sin errores y están firmados. Las cifras coinciden
+  con las láminas (7 574 m, 1,14, 77,1 %, 407 424 personas, 32 zonas con 98 032 personas). El
+  taller da ✔ y ninguna lámina se desborda.
