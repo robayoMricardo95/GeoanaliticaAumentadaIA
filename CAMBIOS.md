@@ -1895,3 +1895,36 @@ Formato: **fecha · módulo · qué cambió · por qué** (constitución, regla 
 - **Comprobado**: los dos cuadernos se ejecutan sin errores y están firmados. Las cifras coinciden
   con las láminas (7 574 m, 1,14, 77,1 %, 407 424 personas, 32 zonas con 98 032 personas). El
   taller da ✔ y ninguna lámina se desborda.
+
+## 2026-12-13 · Módulo 07 · Cuaderno rehecho paso a paso, más métodos para puntos y el caso de los cajeros
+
+- **Qué cambió**:
+  - **Cuaderno**: mismo estilo que el 06 rehecho. Una idea por celda, cada función explicada la
+    primera vez y cada método primero a mano, con un ejemplo pequeño (🔍), antes de la función del
+    curso (📦):
+    - tres mallas y la escala (densidad por sector y por zona);
+    - torre, alfil y reina en una malla de 3 × 3; la matriz de pesos entera de siete zonas;
+    - la tasa de Cumbayá calculada a mano;
+    - el I de Moran a mano (0,41) y el barajado a mano, 999 veces (p ≈ 0,02), antes de `esda`;
+    - los cuadrantes de LISA y el Gi* de las siete zonas antes de las parroquias.
+  - **Métodos nuevos para puntos** (§5): el vecino más cercano (índice R de Clark y Evans) y
+    DBSCAN, además de HDBSCAN. Primero con diez puntos; después, el **caso real de los cajeros de
+    Quito**: 1 488 cajeros, R = 0,16 (muy agrupados); DBSCAN a 300 m da 53 grupos y HDBSCAN,
+    51 grupos (Centro Histórico, El Condado, Quitumbe, Mall El Jardín, Villaflora).
+  - El variograma pasa al módulo 08 (geoestadística). El agente pasa a «Para ir más lejos»; el
+    taller queda como §7 (en casa).
+  - Los mapas de las parroquias se dibujan con los bordes simplificados (de 80 MB a unos 2 MB por
+    mapa).
+  - **Láminas**:
+    - fichas nuevas de vecino más cercano y de DBSCAN y HDBSCAN;
+    - dos láminas con mapas reales de los cajeros sobre OpenStreetMap
+      (`presentaciones/figuras_07.py`): los grupos de HDBSCAN y DBSCAN a 200, 300 y 500 m;
+    - chips, «La clase de hoy», mapa de la clase y glosario alineados con el cuaderno nuevo;
+    - presupuesto de 2 h 30.
+- **Por qué**: el cuaderno estaba demasiado comprimido. Además, el autor pidió más metodologías y
+  un caso real para jugar con los grupos de puntos.
+- **Comprobado**:
+  - los dos cuadernos se ejecutan sin errores, están firmados y pesan 15 MB cada uno;
+  - el taller da ✔ en las soluciones;
+  - las cifras de las láminas coinciden con las del cuaderno;
+  - ninguna lámina se desborda.
