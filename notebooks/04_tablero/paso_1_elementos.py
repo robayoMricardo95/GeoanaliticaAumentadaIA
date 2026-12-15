@@ -66,7 +66,7 @@ st.caption("Paso 1 · las piezas sueltas, sin orden y con datos de juguete")   #
 st.header("1 · Textos")                                        # título de sección
 st.subheader("Tamaños, colores y énfasis")                     # un nivel más abajo
 st.markdown("Un párrafo con **negrita**, *cursiva*, `código` y un [enlace](https://streamlit.io).")   # [texto](dirección) = enlace
-st.markdown("#### Un título de nivel 4 ")                      # 4 almohadillas
+st.markdown("# Un título de nivel 4 ")                      # 4 almohadillas
 st.markdown("##### y uno de nivel 5")                          # 5 almohadillas: más chico
 st.markdown("Colores: :red[peligro] · :orange[atención] · :green[bien] · :blue[dato] · :rainbow[arcoíris]")
 st.markdown("Resaltados: :red-background[robo] · :blue-background[Pichincha] · :green-background[en verde]")
@@ -91,7 +91,7 @@ st.divider()                                                   # la línea que c
 # ══════════════════════════════════════════════════════════════════════════════════════════════
 
 st.header("2 · Mensajes")
-# Las cuatro cajas reciben lo mismo: el texto y, con icon=, un emoji propio. Solo cambia el color.
+# # Las cuatro cajas reciben lo mismo: el texto y, con icon=, un emoji propio. Solo cambia el color.
 st.success(
     "Los datos se leyeron bien.",                              # el texto
     icon="✅",                                                 # icon: el emoji de la caja
@@ -116,6 +116,7 @@ st.divider()
 
 st.header("3 · Botones e interruptores")
 st.write("Esta página se ejecutó a las", time.strftime("%H:%M:%S"))   # st.write: muestra lo que le den; la hora cambia en cada clic
+
 izquierda, derecha = st.columns(2)                             # 2 columnas del mismo ancho
 
 if izquierda.button(
@@ -153,9 +154,10 @@ st.divider()
 st.header("4 · Selectores")
 PROVINCIAS = sorted(["Pichincha", "Guayas", "Azuay", "Manabí", "Loja", "El Oro"])   # sorted: siempre alfabético
 DELITOS = ["Robo a personas", "Robo a domicilio", "Robo de carros", "Robo a motos"]   # ya van por frecuencia
-lugar_pichincha = PROVINCIAS.index("Pichincha")                # en qué lugar de la lista está (se cuenta desde 0)
+lugar_pichincha = PROVINCIAS.index("Loja")                # en qué lugar de la lista está (se cuenta desde 0)
 
 c1, c2, c3 = st.columns(3)
+
 provincia = c1.selectbox(
     "Provincia",                                               # etiqueta: el texto de encima
     PROVINCIAS,                                                # opciones: lo que se puede elegir
@@ -182,7 +184,7 @@ vista = st.segmented_control(
     ["Mapa", "Tabla", "Gráfico"],                              # opciones: botones pegados
     default="Mapa",                                            # default: la que viene elegida
 )
-# Cada selector devolvió una variable; con ellas el resto del tablero filtra (eso se hace en el paso 2)
+# # Cada selector devolvió una variable; con ellas el resto del tablero filtra (eso se hace en el paso 2)
 st.write(f"Eligió **{provincia}**, {len(delitos)} delitos, nivel **{nivel}**, franjas {franja} y vista **{vista}**.")
 st.divider()
 
@@ -280,7 +282,7 @@ st.dataframe(
     },
 )
 
-# La tabla editable: la provincia, más dos columnas vacías para que el usuario escriba
+# # La tabla editable: la provincia, más dos columnas vacías para que el usuario escriba
 para_editar = juguete[["provincia"]].assign(meta=0, comentario="")   # assign: agrega columnas (meta = 0, comentario vacío)
 metas = st.data_editor(
     para_editar,                                               # data: la tabla que se puede editar
@@ -307,7 +309,7 @@ t1, t2, t3, t4 = st.columns(4)                                 # una tarjeta por
 
 t1.metric(
     "Incidentes",                                              # etiqueta: el texto de arriba
-    "470",                                                     # valor: el número grande
+    "Numero: 470",                                                     # valor: el número grande
     "+12 %",                                                   # delta: el cambio, abajo
     delta_color="inverse",                                     # delta_color: "inverse" = subir es MALO (rojo)
     border=True,                                               # border: un marco alrededor
