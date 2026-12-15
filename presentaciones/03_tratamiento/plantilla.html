@@ -75,15 +75,15 @@
         <svg viewBox="0 0 70 60"><rect x="6" y="14" width="58" height="12" rx="3" fill="#eeeff8" stroke="#5a5fa8" stroke-width="2"/><rect x="6" y="34" width="40" height="12" rx="3" fill="#5a5fa8"/></svg></div>
       <h4>Estandarizar direcciones</h4>
       <div class="bloque"><span class="rotulo">¿Qué es?</span>Llevar las mil formas de escribir una esquina a <b>una sola</b>.</div>
-      <div class="bloque"><span class="rotulo">Veremos</span>Reglas y la similitud entre dos direcciones.</div>
-      <div class="pie-etapa">📓 Cuaderno §2</div>
+      <div class="bloque"><span class="rotulo">Veremos</span>Contar palabras, embeddings y un pedido a Claude.</div>
+      <div class="pie-etapa">📓 Cuaderno §2–§3</div>
     </div>
     <div class="etapa e4 fragment">
       <div class="tope"><span class="num">3</span>
         <svg viewBox="0 0 60 60"><rect x="18" y="4" width="24" height="52" rx="8" fill="#1e2a3b"/><circle cx="30" cy="16" r="6" fill="#d73027"/><circle cx="30" cy="30" r="6" fill="#fdae61"/><circle cx="30" cy="44" r="6" fill="#1a9850"/></svg></div>
       <h4>Geocodificar y el semáforo</h4>
       <div class="bloque"><span class="rotulo">¿Qué es?</span>Pasar de dirección a punto, y decir <b>cuánto le creemos</b>.</div>
-      <div class="bloque"><span class="rotulo">Veremos</span>Tres geocodificadores y los seis filtros del semáforo de calidad.</div>
+      <div class="bloque"><span class="rotulo">Veremos</span>Nominatim frente a Google, y el semáforo de calidad.</div>
       <div class="pie-etapa">📓 Cuaderno §4–§5</div>
     </div>
     <div class="etapa e2 fragment">
@@ -91,16 +91,15 @@
         <svg viewBox="0 0 60 60"><rect x="8" y="20" width="44" height="32" rx="3" fill="#1e2a3b"/><path d="M8 20 L20 6 H52 L52 20" fill="#3d7d5e"/><text x="30" y="43" text-anchor="middle" font-family="Inter" font-size="18" font-weight="800" fill="#fff">?</text></svg></div>
       <h4>🏠 Para casa</h4>
       <div class="bloque"><span class="rotulo">¿Qué es?</span>Lo opcional, con el cuaderno y a su ritmo.</div>
-      <div class="bloque"><span class="rotulo">Incluye</span>Direcciones con IA (§3), la caja negra del <b>módulo 02</b> (§6) y el taller (§7).</div>
-      <div class="pie-etapa">📓 Cuaderno §3, §6 y §7</div>
+      <div class="bloque"><span class="rotulo">Incluye</span>El taller: ¿cuánto le creemos a los cajeros de Guayas?</div>
+      <div class="pie-etapa">📓 Cuaderno §6</div>
     </div>
   </div>
   <p class="frase fragment">Al final, cada punto del mapa dirá <b>de dónde salió</b> y <b>cuánto se le puede creer</b>.</p>
   <aside class="notes">Contar la clase en un minuto, una tarjeta por clic. Puente con el módulo 02: allí usamos los datos ya
     corregidos y cerramos preguntando si la zona que declara cada registro coincide con donde cae su punto; hoy
     vemos cómo se corrigen y cuánto les creemos. Cada bloque de láminas tiene el color de su tarjeta.
-    La clase dura 2 horas: en el cuaderno, §0, §1, §2 (con los embeddings de §2.6), §4 (con Google, §4.3) y §5. La IA, la caja negra y el
-    taller quedan para casa; nada de lo que se ve en clase depende de ellos.</aside>
+    En clase: cuaderno §0 a §5. El taller (§6) queda para casa.</aside>
 </section>
 
 <!-- ================================================================== 4 · CINCO PREGUNTAS -->
@@ -205,7 +204,7 @@
 
 <!-- ================================================================== 9 · SIMILITUD -->
 <section>
-  <div class="cabecera"><span class="chip e3">2 · Estandarizar direcciones</span><span class="donde">¿Cuánto se parecen?</span><span class="cuaderno">📓 Cuaderno §2.3 a §2.6</span></div>
+  <div class="cabecera"><span class="chip e3">2 · Estandarizar direcciones</span><span class="donde">¿Cuánto se parecen?</span><span class="cuaderno">📓 Cuaderno §2.3 a §2.5</span></div>
   <h2>La similitud del coseno</h2>
   <p class="regla"><b>Similitud del coseno:</b> cada dirección se vuelve una lista de conteos de palabras; la similitud mide cuánto apuntan en la misma dirección. Va de <b>0</b> (nada en común) a <b>1</b> (iguales).</p>
   <div class="dos" style="grid-template-columns: 1.15fr 1fr; align-items:center">
@@ -226,64 +225,95 @@
   <aside class="notes">
     El límite cuenta para el nivel de arriba (0,20 es "existen problemas").
     rapidfuzz (más tolerante a errores de tipeo) se descartó porque sería una librería nueva.
-    Límite: cuenta palabras iguales; "NNUU" y "NACIONES UNIDAS" no suman. En el cuaderno §2.6, los embeddings
-    (modelo gratuito de Hugging Face, corre en la computadora) comparan significados. Con la dirección entera
-    fallan (miden "de qué habla", no qué esquina); calle por calle sí ganan: DIEZ = 10, E. ALFARO = ELOY ALFARO,
-    límite 0,70, 7 de 8 pares bien. Falla NNUU (sigla local): eso va en una regla.
+    Límite: solo cuenta palabras iguales. Da pie a la lámina siguiente: los embeddings.
     Similitud 1 entre dos cajeros distintos: misma dirección (un centro comercial); en el módulo 07 eso es un
     grupo real de puntos.
   </aside>
 </section>
 
-<!-- ================================================================== 10 · AL CUADERNO §2 -->
-<section class="separador" data-background-gradient="linear-gradient(135deg, #0f1e33 0%, #1c3557 100%)">
-  <p class="numero">Ahora, al cuaderno</p>
-  <h1>📓 Cuaderno §2 · Las direcciones</h1>
-  <p class="que">Limpiamos y comparamos direcciones con reglas.</p>
-  <div class="ruta-nb">
-    <div><b>§2</b>Los cuatro pasos en código, la similitud, la escala, los pares dentro de cada subcircuito y los embeddings (§2.6)</div>
-    <div><b>🏠 §3</b>En casa: reglas frente a Claude, con una muestra de respuesta conocida</div>
+<!-- ================================================================== 10 · EMBEDDINGS -->
+<section>
+  <div class="cabecera"><span class="chip e3">2 · Estandarizar direcciones</span><span class="donde">Comparar por significado</span><span class="cuaderno">📓 Cuaderno §2.6</span></div>
+  <h2>Embeddings: lo parecido queda cerca</h2>
+  <p class="regla"><b>Embedding:</b> convertir un texto en una lista de números. Los textos que <b>significan algo parecido</b> quedan con números <b>parecidos</b>: en un mapa, quedan cerca.</p>
+  <div class="dos" style="grid-template-columns: 1.1fr 1fr; align-items:center">
+    <figure><img src="figuras/embeddings.jpg" alt="Seis frases en un plano: animales, muebles y realeza forman tres grupos" style="max-height:470px;border:none"><figcaption>Resultado real del modelo que usamos en el cuaderno</figcaption></figure>
+    <div>
+      <p class="intro">Nadie le dijo cuáles son animales, muebles o reyes. <b>Lo aprendió leyendo.</b></p>
+      <table>
+        <tr><th>Con direcciones</th><th>Parecido</th></tr>
+        <tr><td>Frente al hospital · Al lado de la clínica</td><td class="num"><b>0,75</b></td></tr>
+        <tr><td>Frente al hospital · Frente al estadio</td><td class="num"><b>0,44</b></td></tr>
+      </table>
+      <p class="frase" style="margin-top:0.6em">Contar palabras mira <b>cómo está escrito</b>. Un embedding mira <b>qué quiere decir</b>.</p>
+    </div>
   </div>
-  <span class="vuelta">Volvemos a la presentación en la lámina 11 · Geocodificar</span>
+  <aside class="notes">Preguntar antes: ¿qué frases deberían quedar juntas? El modelo da 768 números por frase; aquí se resumen en dos para poder dibujarlos, así que los ejes no tienen nombre: solo importa quién queda cerca de quién. Se usan frases y no palabras sueltas porque este modelo se entrenó con frases. Se compara con el mismo coseno de la lámina anterior. Límite: no conoce siglas locales como NNUU.</aside>
 </section>
 
-<!-- ================================================================== 11 · GEOCODIFICAR -->
+<!-- ================================================================== 11 · HUGGING FACE -->
+<section>
+  <div class="cabecera"><span class="chip e3">2 · Estandarizar direcciones</span><span class="donde">¿De dónde sale el modelo?</span><span class="cuaderno">📓 Cuaderno §2.6</span></div>
+  <h2>Hugging Face: la biblioteca de modelos</h2>
+  <p class="regla"><b>Hugging Face:</b> una página donde empresas, universidades y personas publican modelos de IA ya entrenados. Muchos son gratis: se busca uno, se baja y se usa.</p>
+  <table style="margin-top:0.7em">
+    <tr><th colspan="2">El modelo que usamos</th></tr>
+    <tr><td>Nombre</td><td><code>paraphrase-multilingual-mpnet-base-v2</code></td></tr>
+    <tr><td>Qué tipo es</td><td>De <b>similitud de frases</b>: entra una frase, salen 768 números. No conversa ni escribe</td></tr>
+    <tr><td>Idiomas</td><td>50, con el español</td></tr>
+    <tr><td>Costo</td><td>Gratis. Pesa 1,1 GB, se baja una vez y corre en su computadora</td></tr>
+    <tr><td>Librería</td><td><code>sentence_transformers</code></td></tr>
+  </table>
+  <p class="frase" style="margin-top:0.8em;font-size:0.8em">🔗 <a href="https://huggingface.co/sentence-transformers/paraphrase-multilingual-mpnet-base-v2" target="_blank">huggingface.co/sentence-transformers/paraphrase-multilingual-mpnet-base-v2</a></p>
+  <aside class="notes">Abrir el enlace y mostrar la página: arriba el nombre, el tipo (Sentence Similarity) y la licencia (Apache 2.0). Diferencia con Claude: este modelo solo compara; Claude escribe.</aside>
+</section>
+
+<!-- ================================================================== 12 · AL CUADERNO §2 -->
+<section class="separador" data-background-gradient="linear-gradient(135deg, #0f1e33 0%, #1c3557 100%)">
+  <p class="numero">Ahora, al cuaderno</p>
+  <h1>📓 Cuaderno §2 y §3 · Las direcciones</h1>
+  <p class="que">Comparamos direcciones y le pedimos a Claude que escriba bien una.</p>
+  <div class="ruta-nb">
+    <div><b>§2</b>Limpiar, contar palabras y comparar con embeddings</div>
+    <div><b>§3</b>Claude en tres líneas: conectarse, pedir y leer la respuesta</div>
+  </div>
+  <span class="vuelta">Volvemos a la presentación en la lámina 13 · Geocodificar</span>
+</section>
+
+<!-- ================================================================== 13 · GEOCODIFICAR -->
 <section>
   <div class="cabecera"><span class="chip e4">3 · Geocodificar y el semáforo</span><span class="donde">De dirección a punto</span><span class="cuaderno">📓 Cuaderno §4</span></div>
-  <h2>Geocodificar: tres herramientas</h2>
+  <h2>Geocodificar: dos herramientas</h2>
   <p class="regla"><b>Geocodificar:</b> convertir una dirección escrita en un punto del mapa. De "Av. Amazonas y Naciones Unidas, Quito" a (−78,48; −0,18).</p>
-  <div class="tres herramientas">
+  <p class="intro"><b>Una sola librería para las dos: GeoPy.</b> Se conecta con muchos servicios de mapas y los usa a todos igual. Cada respuesta trae la <b>dirección completa</b>, la <b>latitud</b> y la <b>longitud</b>.</p>
+  <div class="dos herramientas">
     <div class="def e4"><h4>Google <span class="etiqueta pago">de pago</span></h4>
       <p><b>Para qué sirve:</b> el más preciso; entiende esquinas, referencias y lugares conocidos.</p>
       <p class="bien">✔ <b>Beneficio:</b> en nuestra prueba, 15 de 15 esquinas a una mediana de <b>7 m</b>.</p>
       <p class="mal">✘ <b>Límites:</b> pide clave y tarjeta; sus términos limitan guardar los resultados.</p>
-      <div class="ejemplo"><b>Costo:</b> 10 000 consultas gratis al mes; después ≈ USD 5 por cada 1 000.<br><b>En el curso:</b> en clase, 5 esquinas de Quito cara a cara con Nominatim (§4.3)</div></div>
+      <p><b>Cómo se usa:</b> <code>from geopy.geocoders import GoogleV3</code></p>
+      <div class="ejemplo"><b>Costo:</b> 10 000 consultas gratis al mes; después ≈ USD 5 por cada 1 000.<br><b>En el curso:</b> cinco cajeros de nuestra base (§4.2)</div></div>
     <div class="def e4"><h4>Nominatim <span class="etiqueta gratis">gratis</span></h4>
       <p><b>Para qué sirve:</b> el geocodificador de OpenStreetMap, para consultas sueltas.</p>
       <p class="bien">✔ <b>Beneficio:</b> gratis y abierto, sin clave.</p>
       <p class="mal">✘ <b>Límites:</b> una consulta por segundo, sin cargas masivas; no entiende "calle X y calle Y".</p>
-      <div class="ejemplo"><b>Costo:</b> USD 0, citando a OpenStreetMap.<br><b>En el curso:</b> una demo con resultados guardados (§4.2)</div></div>
-    <div class="def e2"><h4>Catálogo local <span class="etiqueta gratis">gratis</span></h4>
-      <p><b>Para qué sirve:</b> buscar la dirección entre los cajeros en verde que ya tenemos.</p>
-      <p class="bien">✔ <b>Beneficio:</b> sin internet y siempre da lo mismo.</p>
-      <p class="mal">✘ <b>Límites:</b> solo conoce sus 8 149 direcciones.</p>
-      <div class="ejemplo"><b>Costo:</b> USD 0.<br><b>En el curso:</b> el que usan el cuaderno, el tablero y el agente (§4.1)</div></div>
+      <p><b>Cómo se usa:</b> <code>from geopy.geocoders import Nominatim</code></p>
+      <div class="ejemplo"><b>Costo:</b> USD 0, citando a OpenStreetMap.<br><b>En el curso:</b> los mismos cinco cajeros (§4.1)</div></div>
   </div>
   <p class="fuente">Precios de Google Maps Platform a diciembre de 2026 (verificar antes de clase en mapsplatform.google.com/pricing). Política de uso de Nominatim: operations.osmfoundation.org.</p>
   <aside class="notes">
     Regla de oro de cualquier geocodificador: si no hay una dirección parecida, "sin resultado"; nunca el centro del
-    cantón. Catálogo: similitud ≥ 0,50 con una dirección del mismo cantón; "la casa de mi tía" da 0,35 en Quito porque
-    "TÍA" es un supermercado: por eso hay umbral. Google: desde marzo de 2025 cada servicio tiene su cupo gratis
+    cantón. Google: desde marzo de 2025 cada servicio tiene su cupo gratis
     mensual (la geocodificación, 10 000) en lugar del crédito de USD 200; luego unos USD 5 por cada 1 000 consultas,
-    con descuentos por volumen. Para el §4.3 el participante crea su clave en Google Cloud (pide tarjeta) y la pone en
+    con descuentos por volumen. Para el §4.2 el participante crea su clave en Google Cloud (pide tarjeta) y la pone en
     .env como GOOGLE_MAPS_API_KEY; nunca en el código. Las columnas lon y lat de Agencias_competencia.xlsx salieron de Google: no se usan
     como verdad.
   </aside>
 </section>
 
-<!-- ================================================================== 12 · NOMINATIM -->
+<!-- ================================================================== 14 · NOMINATIM -->
 <section>
-  <div class="cabecera"><span class="chip e4">3 · Geocodificar y el semáforo</span><span class="donde">Un geocodificador siempre responde algo</span><span class="cuaderno">📓 Cuaderno §4.2</span></div>
+  <div class="cabecera"><span class="chip e4">3 · Geocodificar y el semáforo</span><span class="donde">Siempre se mide</span><span class="cuaderno">📓 Cuaderno §4</span></div>
   <h2>¿Cuánto se equivoca un geocodificador?</h2>
   <div class="dos" style="grid-template-columns: 1.05fr 1fr; align-items:center">
     <figure><img src="figuras/nominatim.jpg" alt="Nominatim frente a la esquina real" style="max-height:590px;border:none"></figure>
@@ -291,18 +321,18 @@
       <p class="intro">15 esquinas de Quito urbano. Verde: la esquina real. Rojo: lo que respondió Nominatim. <b>Cada línea es el error.</b></p>
       <div class="caja mal"><h3>"Calle X y calle Y"</h3><p><b>0 de 15</b> esquinas encontradas: Nominatim no entiende los cruces.</p></div>
       <div class="caja" style="margin-top:0.4em"><h3>Solo la calle</h3><p><b>15 de 15</b>, pero en un punto cualquiera de la calle: la mitad queda a más de <b>473 m</b> de la esquina.</p></div>
-      <div class="caja bien" style="margin-top:0.4em"><h3>Con Google (§4.3)</h3><p>5 esquinas de Quito: Google las encuentra todas, a <b>2–11 m</b>; Nominatim, solo por la calle, a cientos de metros o varios km. En el ejercicio, Google y el catálogo quedan a 29 m; Nominatim, a 55 km.</p></div>
+      <div class="caja bien" style="margin-top:0.4em"><h3>Con Google (cuaderno §4.2)</h3><p>Cinco cajeros de nuestra base: Google encuentra los <b>5</b>, cuatro a menos de <b>60 m</b>. Nominatim encuentra <b>1</b>, a 240 m.</p></div>
       <p class="frase">Siempre hay que medir qué tan lejos quedó.</p>
     </div>
   </div>
   <aside class="notes">
     Nominatim se consultó una sola vez (scripts/demo_nominatim.py): 15 cruces simulados, una consulta por
-    segundo, con un nombre de cliente genérico. En clase se usan los resultados guardados en datos/publicos/Nominatim
-    (licencia ODbL). En el §4.3, con la clave del curso, 5 esquinas cara a cara (6 consultas a Google), medidas en metros y en segundos.
+    segundo, con un nombre de cliente genérico. En el cuaderno §4, otros cinco puntos: cajeros de la base, con los dos
+    servicios en vivo. Se eligieron esquinas conocidas; con otras direcciones Google también falla.
   </aside>
 </section>
 
-<!-- ================================================================== 13 · SEMÁFORO -->
+<!-- ================================================================== 15 · SEMÁFORO -->
 <section>
   <div class="cabecera"><span class="chip e4">3 · Geocodificar y el semáforo</span><span class="donde">Cuánto le creemos a cada punto</span><span class="cuaderno">📓 Cuaderno §5</span></div>
   <h2>El semáforo: cada punto baja una escalera</h2>
@@ -314,11 +344,11 @@
     <div class="peldano fragment" style="margin-left:12%"><span class="n">4</span><span class="q">¿Se arregla poniendo el signo menos o el punto decimal?</span><span class="si naranja">Sí → 🟠 <b>baja</b> · dos arreglos posibles → 🟣 <b>revisión</b></span></div>
     <div class="peldano fragment" style="margin-left:16%"><span class="n">5</span><span class="q">Ninguna funcionó</span><span class="si rojo">→ 🔴 <b>sin corregir</b>: no entra al análisis</span></div>
   </div>
-  <p class="frase-pie fragment"><b>Del módulo 02:</b> el peldaño 1 es la pregunta <b>dentro</b>; el 3, la <b>distancia en metros</b>. <b>En el cuaderno (§5.1), cuatro cajeros reales:</b> OF. URDESA 1 se queda en el 1 🟢 · MALECON 3 en el 3 🟡 (a 0,9 m del borde) · PHARMACYS EL BOSQUE en el 4 🟠 (le faltaba el signo menos) · AGENCIA LA LIBERTAD llega al 5 🔴 (a 35 km de Santa Elena).</p>
+  <p class="frase-pie fragment"><b>Del módulo 02:</b> el peldaño 1 es la pregunta <b>dentro</b>; el 3, la <b>distancia en metros</b>. <b>En el cuaderno (§5), cuatro cajeros reales:</b> OF. URDESA 1 se queda en el 1 🟢 · MALECON 3 en el 3 🟡 (a 0,9 m del borde) · PHARMACYS EL BOSQUE en el 4 🟠 (le faltaba el signo menos) · AGENCIA LA LIBERTAD llega al 5 🔴 (a 35 km de Santa Elena).</p>
   <p class="gancho">"Las coordenadas son como los chismes: hay que preguntar de dónde salieron antes de creerlas."</p>
   <aside class="notes">
-    Mostrar un peldaño por clic. El último clic trae los cuatro cajeros del cuaderno (§5.1), uno por peldaño:
-    se ven primero a mano y después la función les da el mismo color (§5.5). Otro ejemplo para contar: un cajero de Guayas con latitud -219000. Peldaño 1: no, no cae
+    Mostrar un peldaño por clic. El último clic trae los cuatro cajeros del cuaderno (§5.1):
+    se ve dónde cae cada uno y después la función les da su color (§5.2). Otro ejemplo para contar: un cajero de Guayas con latitud -219000. Peldaño 1: no, no cae
     en Guayas. Peldaño 2: ¿tiene otro mes bueno? Si no, peldaño 3: no está cerca del borde. Peldaño 4: poniendo el
     punto decimal (-2,19) cae en Guayas → naranja. Detalles: rango de Ecuador continental (latitud −5,016
     a 1,682; longitud −81,084 a −75,187; Galápagos fuera a propósito). Herencia con la mediana, no el promedio.
@@ -328,35 +358,9 @@
   </aside>
 </section>
 
-<!-- ================================================================== 14 · VERSIONES -->
+<!-- ================================================================== 16 · CADA PUNTO SU COLOR -->
 <section>
-  <div class="cabecera"><span class="chip e4">3 · Geocodificar y el semáforo</span><span class="donde">El peldaño 4 por dentro</span><span class="cuaderno">📓 Cuaderno §5.4</span></div>
-  <h2>¿Dónde iba el punto decimal?</h2>
-  <p class="regla"><b>Lo que intentamos:</b> la base dice que un cajero de <b>Guayas</b> tiene latitud <code>-219000</code>. Al número le falta el punto decimal. Probamos todas las posiciones posibles y nos quedamos con la que <b>cae en Guayas</b>.</p>
-  <div class="dos" style="grid-template-columns: 1fr 1fr; align-items:center">
-    <table class="versiones">
-      <tr><th>Si el punto va así…</th><th>la latitud sería</th><th>¿cae en Guayas?</th></tr>
-      <tr><td><code>0.219</code></td><td class="num">0,219</td><td class="no">✘ fuera de Guayas</td></tr>
-      <tr><td><code>0.0219</code></td><td class="num">0,0219</td><td class="no">✘ fuera de Guayas</td></tr>
-      <tr><td><code>-0.219</code></td><td class="num">−0,219</td><td class="no">✘ fuera de Guayas</td></tr>
-      <tr><td><code>-0.0219</code></td><td class="num">−0,0219</td><td class="no">✘ fuera de Guayas</td></tr>
-      <tr class="elegida"><td><code>-2.19</code></td><td class="num"><b>−2,19</b></td><td class="ok">✔ sí: es Guayas</td></tr>
-      <tr><td><code>-0.00219</code> y más ceros</td><td class="num">casi 0</td><td class="no">✘ fuera de Guayas</td></tr>
-    </table>
-    <figure><img src="figuras/versiones_latitud.jpg" alt="Las versiones de la latitud en el mapa" style="max-height:430px;border:none"></figure>
-  </div>
-  <p class="frase">Se prueban todas a la vez, para miles de puntos, sin bucles.</p>
-  <aside class="notes">
-    Si dos versiones igual de sencillas cayeran en Guayas, el punto sería ambiguo y va a revisión (morado). Se prefiere
-    la corrección más pequeña: primero cambiar un signo, después mover el punto. La longitud se corrige con otra regla:
-    quitar signos y puntos, poner el punto después de los dos primeros dígitos y el signo menos (toda la longitud
-    continental empieza con −7X u −8X; no sirve para Galápagos).
-  </aside>
-</section>
-
-<!-- ================================================================== 15 · CADA PUNTO SU COLOR -->
-<section>
-  <div class="cabecera"><span class="chip e4">3 · Geocodificar y el semáforo</span><span class="donde">El resultado</span><span class="cuaderno">📓 Cuaderno §5.5 a §5.8</span></div>
+  <div class="cabecera"><span class="chip e4">3 · Geocodificar y el semáforo</span><span class="donde">El resultado</span><span class="cuaderno">📓 Cuaderno §5.2 y §5.3</span></div>
   <h2>Cada punto con su color <span class="simulado">simulado</span></h2>
   <div class="dos" style="grid-template-columns: 1fr 1fr; align-items:center">
     <figure><img src="figuras/semaforo_nacional.jpg" alt="Mapa del semáforo de calidad" style="max-height:520px"><figcaption>El mapa muestra abril; la tabla, los cuatro meses</figcaption></figure>
@@ -382,39 +386,38 @@
 
 
 
-<!-- ================================================================== 16 · AL CUADERNO §4–§5 -->
+<!-- ================================================================== 17 · AL CUADERNO §4–§5 -->
 <section class="separador" data-background-gradient="linear-gradient(135deg, #0f1e33 0%, #1c3557 100%)">
   <p class="numero">Ahora, al cuaderno</p>
   <h1>📓 Cuaderno §4 y §5 · Geocodificar y el semáforo</h1>
-  <p class="que">Del catálogo local al semáforo completo, paso por paso.</p>
+  <p class="que">De la dirección al punto, y del punto a su color.</p>
   <div class="ruta-nb">
-    <div><b>§4</b>El catálogo local, Nominatim en el mapa y Nominatim frente a Google con 5 esquinas</div>
-    <div><b>§5</b>Los peldaños del semáforo en código, los 25 028 registros con su color y el mapa de Guayas</div>
-    <div><b>🏠 §6</b>En casa: la caja negra del módulo 02</div>
+    <div><b>§4</b>Cinco cajeros con Nominatim y con Google: ¿quién queda más cerca?</div>
+    <div><b>§5</b>Cuatro cajeros, después toda la base con su color, y el mapa de Guayas</div>
+    <div><b>🏠 §6</b>En casa: el taller</div>
   </div>
-  <span class="vuelta">Volvemos a la presentación en la lámina 17 · Cierre</span>
+  <span class="vuelta">Volvemos a la presentación en la lámina 18 · Cierre</span>
 </section>
 
-<!-- ================================================================== 17 · CIERRE -->
+<!-- ================================================================== 18 · CIERRE -->
 <section class="portada cierre" data-background-gradient="linear-gradient(135deg, #0f1e33 0%, #1c3557 100%)">
   <h1>Antes de analizar, revisar</h1>
   <div class="valor-grid">
     <div class="valor-card"><h4>1 · Cinco preguntas</h4><p>Completitud, validez, unicidad, consistencia y exactitud: <b>diagnosticar</b> antes de mapear.</p></div>
     <div class="valor-card"><h4>2 · Con tablas</h4><p>Se corrige contra una <b>tabla oficial</b> o una tabla visible, nunca a mano.</p></div>
-    <div class="valor-card"><h4>3 · Direcciones</h4><p>Reglas y <b>similitud</b> para comparar, y siempre medir cuánto acierta cada método. La IA, en casa (§3).</p></div>
+    <div class="valor-card"><h4>3 · Direcciones</h4><p>Contar palabras mira <b>cómo está escrito</b>; un embedding, <b>qué quiere decir</b>.</p></div>
     <div class="valor-card"><h4>4 · Geocodificar</h4><p>Un geocodificador siempre responde algo: <b>hay que medir</b> qué tan lejos quedó.</p></div>
     <div class="valor-card"><h4>5 · El semáforo</h4><p>Cada punto dice <b>de dónde salió</b> y cuánto se le puede creer.</p></div>
     <div class="valor-card"><h4>6 · Próxima clase</h4><p>Estos datos limpios pasan a un <b>tablero</b> en Streamlit.</p></div>
   </div>
   <aside class="notes">
-    Para casa: la IA para direcciones (§3), la caja negra del módulo 02 (§6) y el taller
-    (§7). Herramientas nuevas del agente: contar_calidad_coordenadas, estandarizar_direccion y geocodificar_direccion (ya
+    Para casa: el taller (§6). Herramientas nuevas del agente: contar_calidad_coordenadas, estandarizar_direccion y geocodificar_direccion (ya
     son 11). En el módulo 07, los puntos verdes y amarillos se usan para buscar grupos reales, sin los grupos falsos
     del centroide.
   </aside>
 </section>
 
-<!-- ================================================================== 18 · MAPA DE LA CLASE -->
+<!-- ================================================================== 19 · MAPA DE LA CLASE -->
 <section>
   <div class="cabecera"><span class="chip">Cierre</span><span class="donde">Cómo usar juntas la presentación y el cuaderno</span></div>
   <h2>Mapa de la clase</h2>
@@ -422,25 +425,24 @@
     <tr><th>Láminas</th><th>Tema</th><th>En clase: cuaderno</th><th>✏️ En casa: Manos a la obra</th></tr>
     <tr class="solo"><td>2–3</td><td>Apertura y la clase de hoy</td><td>— solo presentación</td><td></td></tr>
     <tr><td>4–6</td><td>Las cinco preguntas, el diagnóstico y corregir con tablas</td><td class="nb">§0 y §1</td><td>§1 · El diagnóstico de su provincia</td></tr>
-    <tr><td>8–9</td><td>Estandarizar direcciones y la similitud</td><td class="nb">§2</td><td>§2 · ¿Son la misma esquina?</td></tr>
-    <tr><td>11–12</td><td>Geocodificar: el catálogo, Nominatim y Google</td><td class="nb">§4</td><td>§4 · Su dirección con tres herramientas</td></tr>
-    <tr><td>13–15</td><td>El semáforo de calidad</td><td class="nb">§5 y §8</td><td>§5 · El semáforo de su provincia</td></tr>
-    <tr class="solo"><td>17</td><td>Cierre</td><td>— solo presentación</td><td></td></tr>
-    <tr><td>—</td><td>🏠 Direcciones con IA · la caja negra del módulo 02</td><td>—</td><td>§3 y §6</td></tr>
-    <tr><td>—</td><td>🧩 Taller: ¿cuánto le creemos a los cajeros de Guayas?</td><td>—</td><td>§7 · Taller con revisión automática</td></tr>
+    <tr><td>8–11</td><td>Estandarizar direcciones, la similitud y los embeddings</td><td class="nb">§2 y §3</td><td>§2 · ¿Son la misma esquina?</td></tr>
+    <tr><td>13–14</td><td>Geocodificar: Nominatim y Google</td><td class="nb">§4</td><td>Pruebe con su dirección</td></tr>
+    <tr><td>15–16</td><td>El semáforo de calidad</td><td class="nb">§5</td><td>El mapa de su provincia</td></tr>
+    <tr class="solo"><td>18</td><td>Cierre</td><td>— solo presentación</td><td></td></tr>
+    <tr><td>—</td><td>🧩 Taller: ¿cuánto le creemos a los cajeros de Guayas?</td><td>—</td><td>§6 · Con revisión automática</td></tr>
   </table>
   <p class="intro" style="margin-top:0.4em"><b>✏️ Para practicar en casa</b> (opcional): cada ejercicio trae el paso a paso. En el <b>taller</b>,
     <code>gt.revisar</code> dice ✔, ✘ o "pendiente" sin revelar la respuesta.</p>
   <p class="frase">La presentación explica el porqué; el cuaderno, el cómo.</p>
   <aside class="notes">
-    Láminas 7, 10 y 16 son los separadores "Ahora, al cuaderno". La clase dura 2 horas. Taller: cajeros de Guayas. Referencia: 40 ·
+    Láminas 7, 12 y 17 son los separadores "Ahora, al cuaderno". La clase dura 2 horas. Taller: cajeros de Guayas. Referencia: 40 ·
     1 524 · 1,34 % · Banco del Pacífico · 1 093. Soluciones en notebooks/03_tratamiento_soluciones.ipynb. La base
     está modificada con un factor de simulación: se evalúa el método, no a ninguna institución. La pregunta 6 se comenta al inicio
     de la próxima clase.
   </aside>
 </section>
 
-<!-- ================================================================== 19 · GLOSARIO -->
+<!-- ================================================================== 20 · GLOSARIO -->
 <section>
   <div class="cabecera"><span class="chip">Glosario</span><span class="donde">Módulo 03</span></div>
   <h2>Glosario</h2>
@@ -453,6 +455,8 @@
     <tr><td>Palabras vacías</td><td>Palabras que no ayudan a ubicar una dirección ("de", "sector")</td></tr>
     <tr><td>Similitud del coseno</td><td>Cuánto se parecen dos textos según sus palabras: de 0 a 1</td></tr>
     <tr><td>Embedding</td><td>Lista de números que un modelo de IA le da a un texto según su significado; se compara con el mismo coseno</td></tr>
+    <tr><td>Hugging Face</td><td>Página donde se publican modelos de IA ya entrenados, muchos gratis</td></tr>
+    <tr><td>GeoPy</td><td>Librería de Python que se conecta con servicios de mapas como Nominatim y Google</td></tr>
     <tr><td>Geocodificar</td><td>Convertir una dirección en un punto del mapa</td></tr>
     <tr><td>Semáforo de calidad</td><td>Etiqueta que dice cómo se ganó un punto su lugar en el mapa</td></tr>
     <tr><td>Herencia</td><td>Usar el punto bueno del mismo cajero en otro mes, con la mediana</td></tr>
@@ -463,7 +467,7 @@
   </table>
 </section>
 
-<!-- ================================================================== 20 · BIBLIOGRAFÍA -->
+<!-- ================================================================== 21 · BIBLIOGRAFÍA -->
 <section>
   <div class="cabecera"><span class="chip">Bibliografía</span><span class="donde">Para seguir aprendiendo</span></div>
   <h2>Bibliografía</h2>
@@ -475,6 +479,8 @@
     </ul></div>
     <div class="caja"><h3>Fuentes citadas</h3><ul style="font-size:0.85em">
       <li>Documentación de scikit-learn: <code>CountVectorizer</code>, <code>cosine_similarity</code>.</li>
+      <li>Hugging Face. Ficha del modelo <code>paraphrase-multilingual-mpnet-base-v2</code>.</li>
+      <li>GeoPy. Documentación · geopy.readthedocs.io</li>
       <li>OpenStreetMap Foundation. Política de uso de Nominatim.</li>
       <li>INEC. División Político Administrativa (tabla de cantones y parroquias).</li>
       <li>Anthropic. Documentación de Claude (salida estructurada).</li>

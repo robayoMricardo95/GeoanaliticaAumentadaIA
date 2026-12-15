@@ -1928,3 +1928,32 @@ Formato: **fecha · módulo · qué cambió · por qué** (constitución, regla 
   - el taller da ✔ en las soluciones;
   - las cifras de las láminas coinciden con las del cuaderno;
   - ninguna lámina se desborda.
+
+## 2026-12-14 · Módulo 03 · De §2.6 en adelante, mucho más corto, y lámina de embeddings
+
+- **Qué cambió**:
+  - **Cuaderno**: §0 a §2.5 quedan como se dieron en clase. Lo demás se rehízo:
+    - embeddings (§2.6): qué es Hugging Face, qué modelo se usa y su enlace; seis frases fáciles y
+      después tres direcciones;
+    - Claude (§3) en cuatro líneas;
+    - geocodificación (§4) con cinco cajeros de la propia base: qué es GeoPy, cada argumento explicado,
+      un `for` con un segundo de espera en lugar de `RateLimiter`, y un marcador de quién ganó y por
+      cuántos metros;
+    - semáforo (§5) en cuatro celdas;
+    - el taller pasa a §6.
+  - **Se quitó**: los peldaños del semáforo uno por uno, el catálogo local, la comparación de reglas
+    con IA, la caja negra del módulo 02 y la comprobación final.
+  - **Láminas**: lámina nueva de embeddings después de la similitud del coseno; geocodificar pasa de
+    tres herramientas a dos, con su librería (GeoPy). Lámina nueva de Hugging Face. Se quitó
+    «¿Dónde iba el punto decimal?».
+- **Por qué**: el autor lo encontró incomprensible y demasiado pesado para la clase.
+- **Comprobado**: los dos cuadernos se ejecutan y el taller da ✔. La celda de Claude se dejó sin
+  ejecutar, para no gastar la clave.
+
+## 2026-12-14 · Módulo 04 · El prompt, protagonista de la presentación
+
+- **Qué cambió**: las láminas 7 (memoria de la sesión) y 8 (mapa e IA) se unen en «Esto es lo que
+  vamos a construir», con la imagen del tablero y sus secciones. El prompt pasa de una lámina a seis:
+  su estructura, cuatro láminas con las indicaciones a la izquierda y extractos literales a la
+  derecha, y un ejemplo de respuestas con su resultado.
+- **Por qué**: es la parte más valiosa del módulo y tenía muy poco espacio.

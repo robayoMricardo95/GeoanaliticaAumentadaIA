@@ -25,6 +25,23 @@
     .codigo-corto { font-family: "JetBrains Mono", monospace; font-size: 0.7em; background: #0f1e33; color: #e6edf7;
                     border-radius: 10px; padding: 10px 14px; margin: 0.3em 0 0; white-space: pre; line-height: 1.45; }
     .codigo-corto .c { color: #8fa3bf; }
+    /* el prompt: indicaciones a la izquierda, extracto literal a la derecha */
+    .prompt-dos { grid-template-columns: 1fr 1.15fr !important; align-items: start; }
+    .reveal table.indicaciones { font-size: 0.5em; margin: 0; }
+    .reveal table.indicaciones td { padding: 8px 12px; vertical-align: top; }
+    .reveal table.indicaciones td:first-child { white-space: nowrap; }
+    .reveal table.indicaciones i { color: var(--suave); }
+    .extracto { background: #0f1e33; color: #d5deeb; border-radius: 14px; padding: 14px 22px; font-size: 0.54em; line-height: 1.45; }
+    .extracto p { margin: 0.55em 0; } .extracto b { color: #ffd166; }
+    .extracto code { color: #7bd88f; background: none; font-size: 0.92em; }
+    .extracto i { font-style: normal; font-weight: 800; font-size: 0.8em; background: #2b7a8b; color: #fff; border-radius: 6px; padding: 1px 8px; margin-right: 5px; }
+    .extracto .rot { font-size: 0.75em; letter-spacing: 0.08em; text-transform: uppercase; color: #8fa3bf; font-weight: 700; }
+    .anatomia { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 0.4em 0; }
+    .an { background: var(--caja); border: 1px solid var(--linea); border-top: 7px solid var(--e1); border-radius: 14px; padding: 12px 16px; }
+    .an.fuerte { border-top-color: #e0a800; background: #fff7e6; }
+    .an i { font-style: normal; font-weight: 800; color: var(--suave); font-size: 0.6em; margin-right: 8px; }
+    .an b { font-size: 0.72em; } .an span { display: block; font-size: 0.54em; margin-top: 4px; }
+    .secciones { font-size: 0.62em; font-weight: 700; line-height: 2.1; margin: 0 0 0 1.4em; }
   </style>
 </head>
 <body>
@@ -188,76 +205,149 @@
   <aside class="notes">Al cambiar de provincia, el selector de cantón recibe otra lista de opciones y vuelve solo a "Todos". Todo lo de abajo trabaja con una sola tabla, "seleccion": la que quedó después de los filtros.</aside>
 </section>
 
-<!-- ================================================================== 7 · LA MEMORIA DE LA SESIÓN -->
+<!-- ================================================================== 7 · LO QUE VAMOS A CONSTRUIR -->
 <section>
-  <div class="cabecera"><span class="chip e1">Lo mínimo de Streamlit</span><span class="donde">Lo que la página recuerda</span><span class="cuaderno">🖥️ Paso 1 · bloque 12</span></div>
-  <h2>La memoria de la sesión: <code>st.session_state</code></h2>
-  <p class="regla"><b>El problema:</b> con cada clic el archivo se ejecuta de nuevo, y una variable normal vuelve a su valor inicial. <b>La solución:</b> un diccionario que sobrevive a cada clic mientras la pestaña esté abierta.</p>
-  <div class="dos" style="grid-template-columns: 1fr 1fr; align-items:start">
-    <div class="caja mal"><h3>Sin memoria: se olvida</h3>
-<div class="codigo-corto" style="font-size:0.62em">vistas = []                  # vuelve a estar vacía
-if st.button("Guardar"):
-    vistas.append(zona)      # dura un solo clic
-st.write(vistas)</div></div>
-    <div class="caja bien"><h3>Con memoria: se acumula</h3>
-<div class="codigo-corto" style="font-size:0.62em">if "vistas" not in st.session_state:
-    st.session_state["vistas"] = []   # UNA sola vez
-if st.button("Guardar"):
-    st.session_state["vistas"].append(zona)
-st.write(st.session_state["vistas"])</div></div>
+  <div class="cabecera"><span class="chip e3">El tablero</span><span class="donde">El resultado, antes de empezar</span><span class="cuaderno">🖥️ Paso 2</span></div>
+  <h2>Esto es lo que vamos a construir</h2>
+  <div class="dos" style="grid-template-columns: 3.2fr 1fr; align-items:center">
+    <figure><img src="figuras/paso2_tablero.jpg" alt="El tablero del paso 2: filtros a la izquierda, tres cifras, dos gráficos, una tabla y el mapa" style="max-height:530px"></figure>
+    <ol class="secciones">
+      <li>Filtros</li><li>Cifras</li><li>Gráficos y tabla</li><li>Mapa</li><li>Pregunta a Claude</li><li>Descarga</li>
+    </ol>
   </div>
-  <p class="frase">Es lo mismo que usa un chat con IA para recordar la conversación: en el módulo 05 la lista se llama <code>mensajes</code>.</p>
-  <aside class="notes">Demostración en el paso 1, bloque 12: guardar una vista en la ventana emergente y ver que sigue ahí después de otros clics. Cerrar la pestaña lo borra: para que dure hay que guardarlo en una base de datos (extras/ia_completa.py lo hace con SQLite).</aside>
+  <aside class="notes">Solo mostrar la imagen y nombrar las secciones en el orden de la página: son los bloques 1 a 6 del archivo paso_2_datos.py. La pregunta a Claude y la descarga quedan más abajo, fuera de la imagen. Después, abrir el tablero de verdad.</aside>
 </section>
 
-<!-- ================================================================== 8 · MAPA E IA CON LO QUE YA EXISTE -->
+<!-- ================================================================== 8 · LA ESTRUCTURA DEL PROMPT -->
 <section>
-  <div class="cabecera"><span class="chip e2">Mapa e IA</span><span class="donde">Funciones que ya existen, en pocas líneas</span><span class="cuaderno">🖥️ Paso 2 · bloques 4 y 5</span></div>
-  <h2>El mapa y la IA, con lo que ya existe</h2>
-  <div class="dos" style="grid-template-columns: 1fr 1.2fr; align-items:center">
-    <div>
-      <p class="intro" style="font-size:0.55em;margin:0 0 0.2em"><b>El mapa:</b> las funciones del módulo 02, puestas en la página</p>
-<div class="codigo-corto" style="font-size:0.42em">forma = st.radio("Forma del mapa", ["Puntos", "Grupos", "Calor"])
-if forma == "Puntos":
-    mapa = go.mapa_de_puntos(seleccion, maximo=2000)
-...
-st_folium(mapa, height=480, returned_objects=[])</div>
-      <p class="intro" style="font-size:0.55em;margin:0.5em 0 0.2em"><b>La IA:</b> una pregunta con las cifras de la pantalla, con LangChain</p>
-<div class="codigo-corto" style="font-size:0.42em">ficha = f"{zona}: {len(seleccion)} incidentes, hora pico…"
-plantilla = ChatPromptTemplate.from_messages([
-    ("human", "¿Qué dicen estas cifras? {ficha}")])
-cadena = plantilla | ChatAnthropic(model=os.environ["MODELO_ESPECIALISTA"])
-st.markdown(cadena.invoke({"ficha": ficha}).text)</div>
-    </div>
-    <figure><img src="figuras/paso2_tablero.jpg" alt="Paso 2: filtros, tres cifras, gráficos, la tabla por cantón y el mapa de puntos" style="max-height:430px;border:1px solid #dfe4ec;border-radius:10px"></figure>
+  <div class="cabecera"><span class="chip e2">El prompt</span><span class="donde">Cómo está armado</span><span class="cuaderno">🖥️ Paso 3 · prompt_paso_3.md</span></div>
+  <h2>El prompt, por dentro: ocho secciones</h2>
+  <div class="anatomia">
+    <div class="an fuerte"><i>0</i><b>Preguntas</b><span>Pregúntame antes de programar</span></div>
+    <div class="an"><i>1</i><b>Rol</b><span>Quién eres</span></div>
+    <div class="an"><i>2</i><b>Contexto</b><span>Qué existe ya y debes usar</span></div>
+    <div class="an"><i>3</i><b>Objetivo</b><span>Qué archivo quiero y qué debe lograr</span></div>
+    <div class="an"><i>4</i><b>Requisitos</b><span>Lo que tiene que llevar</span></div>
+    <div class="an"><i>5</i><b>Restricciones</b><span>Lo que no puedes hacer</span></div>
+    <div class="an"><i>6</i><b>Formato</b><span>Cómo me lo entregas</span></div>
+    <div class="an"><i>7</i><b>Verificación</b><span>Cómo compruebas que quedó bien</span></div>
   </div>
-  <aside class="notes">El mapa no se programa: se llama la misma función del cuaderno del módulo 02, y st_folium la pone en la página con el fondo de OpenStreetMap. Con muchos incidentes, mapa_de_puntos dibuja una muestra fija y lo avisa. La clave de Claude sale del .env; sin clave, la página muestra la ficha que se habría enviado. Claude recibe solo la ficha, nunca los datos completos.</aside>
+  <p class="frase">Es lo mismo que le explicaría a una persona nueva en su primer día de trabajo.</p>
+  <aside class="notes">El mapa de las cinco láminas que siguen. El prompt se pega completo en Claude Code, abierto en la carpeta del curso. Estas ocho secciones sirven para cualquier encargo a una IA, no solo para tableros.</aside>
 </section>
 
-<!-- ================================================================== 9 · EL PROMPT QUE PREGUNTA PRIMERO -->
+<!-- ================================================================== 9 · SECCIÓN 0: LAS PREGUNTAS -->
 <section>
-  <div class="cabecera"><span class="chip e2">Construir con IA</span><span class="donde">Claude Code arma un tablero que cuenta una historia</span><span class="cuaderno">🖥️ Paso 3 · prompt_paso_3.md</span></div>
-  <h2>Un prompt que pregunta primero y cuenta una historia</h2>
-  <div class="dos" style="grid-template-columns: 1.35fr 1fr; align-items:start">
-    <table class="compacta">
-      <tr><th>Sección</th><th>Aquí pido… · por qué</th></tr>
-      <tr><td><b>0 · Preguntas</b></td><td><b>Al menos cinco</b>: el problema, las preguntas del análisis, la zona, los mapas y el estilo · sale <b>distinto</b> cada vez</td></tr>
-      <tr><td><b>1 · 2 · Rol y contexto</b></td><td>Analista y desarrollador; el paso 2, <code>extras/</code> y las funciones de <code>geoia</code> por módulo · reutiliza lo visto</td></tr>
-      <tr><td><b>3 · Objetivo</b></td><td>Un capítulo por pregunta, con <b>al menos seis funciones</b> de tres módulos · junta el curso</td></tr>
-      <tr><td><b>4 · 5 · Requisitos y restricciones</b></td><td>Hallazgo con cifra, qué hacer primero; las reglas del curso</td></tr>
-      <tr><td><b>6 · Formato</b></td><td>La tabla de funciones usadas y <b>una pieza explicada</b> en cinco líneas · un punto de entrada</td></tr>
-      <tr><td><b>7 · Verificación</b></td><td><code>revisar.py</code> hasta 6 de 6 ✔</td></tr>
+  <div class="cabecera"><span class="chip e2">El prompt</span><span class="donde">Sección 0 · Las preguntas</span><span class="cuaderno">🖥️ Paso 3 · prompt_paso_3.md</span></div>
+  <h2>Primero, que la IA me pregunte a mí</h2>
+  <div class="dos prompt-dos">
+    <table class="indicaciones">
+      <tr><th>Me pregunta por…</th><th>Para saber</th></tr>
+      <tr><td><b>1 · El problema</b></td><td>¿Qué queremos entender y <b>quién decide</b>? <i>La policía, la alcaldía, un banco, un vecino</i></td></tr>
+      <tr><td><b>2 · El análisis</b></td><td>¿Qué tres o cuatro preguntas responde? <i>¿Dónde? ¿A qué hora? ¿Qué hay cerca?</i></td></tr>
+      <tr><td><b>3 · La zona</b></td><td>¿Todo el país, una provincia, Quito? ¿Con qué <b>datos</b> se cruza?</td></tr>
+      <tr><td><b>4 · Los mapas</b></td><td>¿Zonas pintadas, puntos, calor, hexágonos, círculos de N metros?</td></tr>
+      <tr><td><b>5 · El estilo</b></td><td>¿Qué colores? ¿Claro u oscuro? ¿Portada o informe?</td></tr>
     </table>
-    <div>
-      <figure><img src="figuras/paso3_portada.jpg" alt="Un resultado: la portada de Colegios seguros" style="border:none"></figure>
-      <p class="intro" style="font-size:0.5em;text-align:center;margin:0.2em 0 0">Un resultado posible: «Colegios seguros» (<code>paso_3_tablero_ia.py</code>)</p>
-      <div class="caja bien" style="margin-top:0.3em"><h3>No hay que entenderlo todo</h3><p>Se lee <b>una</b> pieza: qué función del curso usa, qué recibe y qué devuelve. Lo demás se pide en palabras.</p></div>
+    <div class="extracto"><span class="rot">Extracto del prompt</span>
+      <p>Antes de escribir código, hazme <b>al menos cinco preguntas</b>, <b>una por una</b>, y espera mi respuesta a cada una.</p>
+      <p>En cada pregunta dame <b>3 o 4 opciones</b> concretas y dime <b>cuál recomiendas</b>.</p>
+      <p>Cuando tengas todas las respuestas, <b>resúmelas en una lista</b> y espera mi «adelante» antes de programar.</p>
     </div>
   </div>
-  <aside class="notes">Demo: pegar el prompt en Claude Code, responder las preguntas en vivo (o aceptar las recomendadas) y mostrar el resultado. Después abrir el código en el bloque que Claude explicó y leer solo ese: la función de geoia, lo que recibe y lo que devuelve. Claude Code se paga con la suscripción; la API del paso 2, por tokens. Recordar: incidentes simulados y OpenStreetMap incompleto.</aside>
+  <p class="frase-pie"><b>Por qué funciona:</b> sin preguntas, la IA adivina y a todos les hace el mismo tablero. Con sus respuestas, sale el suyo.</p>
+  <aside class="notes">La parte más importante del prompt. Sin preguntas, la IA hace siempre el mismo tablero. Las opciones enseñan qué se puede pedir a quien no sabe; la recomendada saca del apuro a quien duda. El «adelante» es el último momento barato para corregir.</aside>
 </section>
 
-<!-- ================================================================== 10 · CIERRE -->
+<!-- ================================================================== 10 · ROL, CONTEXTO, OBJETIVO -->
+<section>
+  <div class="cabecera"><span class="chip e2">El prompt</span><span class="donde">Secciones 1, 2 y 3 · Rol, contexto y objetivo</span><span class="cuaderno">🖥️ Paso 3 · prompt_paso_3.md</span></div>
+  <h2>Quién eres, qué tienes y qué quiero</h2>
+  <div class="dos prompt-dos">
+    <table class="indicaciones">
+      <tr><th>Sección</th><th>Qué logra</th></tr>
+      <tr><td><b>1 · Rol</b></td><td>Fija el nivel y el tono. <i>No «programador»: analista que le habla a quien decide</i></td></tr>
+      <tr><td><b>2 · Contexto</b></td><td>Le digo qué archivos y funciones <b>ya existen</b>. <i>Si no, inventa las suyas y mide mal</i></td></tr>
+      <tr><td><b>3 · Objetivo</b></td><td>Un archivo con nombre, <b>un capítulo por pregunta</b> y una meta que se puede comprobar: <i>entenderlo en 10 segundos</i></td></tr>
+    </table>
+    <div class="extracto"><span class="rot">Extracto del prompt</span>
+      <p><i>1</i> Actúa como <b>analista geoespacial</b> y desarrollador de tableros […] Tiene que contar una historia clara <b>para quien decide</b>, no solo mostrar gráficos.</p>
+      <p><i>2</i> <code>paso_2_datos.py</code> es el tablero que armé a mano […] <b>Úsalo como punto de partida.</b> El paquete <code>geoia</code> tiene las funciones del curso. <b>Úsalas para todo cálculo.</b></p>
+      <p><i>3</i> Crea <code>paso_3_mi_tablero.py</code> […] con <b>un capítulo por cada pregunta</b>. Cada capítulo tiene un título que es una pregunta, la respuesta en una frase <b>con una cifra</b>, y el gráfico, la tabla o el mapa que la demuestra.</p>
+    </div>
+  </div>
+  <aside class="notes">El contexto es donde más se falla: la gente pide el resultado y no cuenta qué tiene. En el archivo, esta sección lista las funciones de geoia por módulo. El objetivo pide al menos seis funciones de tres módulos, para que el tablero junte lo visto en el curso.</aside>
+</section>
+
+<!-- ================================================================== 11 · REQUISITOS Y RESTRICCIONES -->
+<section>
+  <div class="cabecera"><span class="chip e2">El prompt</span><span class="donde">Secciones 4 y 5 · Requisitos y restricciones</span><span class="cuaderno">🖥️ Paso 3 · prompt_paso_3.md</span></div>
+  <h2>Lo que debe llevar y lo que no puede hacer</h2>
+  <div class="dos prompt-dos">
+    <table class="indicaciones">
+      <tr><th>Indicación</th><th>Por qué la pongo</th></tr>
+      <tr><td><b>4 · Hallazgo</b></td><td>El encabezado dice un resultado, no un título</td></tr>
+      <tr><td><b>4 · Qué hacer</b></td><td>Termina en una lista de lugares, para actuar</td></tr>
+      <tr><td><b>5 · Metros</b></td><td>Las distancias las calcula <code>geoia</code>, no la página</td></tr>
+      <tr><td><b>5 · Códigos</b></td><td><code>"01"</code> es Azuay; como número se pierde el cero</td></tr>
+      <tr><td><b>5 · Claves</b></td><td>Nunca escritas en el código</td></tr>
+      <tr><td><b>5 · No tocar</b></td><td>Protege los archivos que ya funcionan</td></tr>
+    </table>
+    <div class="extracto"><span class="rot">Extracto del prompt</span>
+      <p><i>4</i> Un encabezado que diga el <b>hallazgo</b> principal <b>con una cifra</b>, no solo un título.</p>
+      <p><i>4</i> Un cierre con <b>qué hacer</b>: una lista de las zonas o lugares a atender primero, que se pueda bajar en CSV.</p>
+      <p><i>5</i> Las distancias y áreas las calcula <code>geoia</code> <b>en metros</b>.</p>
+      <p><i>5</i> Los códigos DPA son <b>texto</b> («1701», nunca 1701).</p>
+      <p><i>5</i> <b>Ninguna clave en el código</b> (sale del <code>.env</code>).</p>
+      <p><i>5</i> <b>No modificar</b> <code>paso_1</code>, <code>paso_2</code> […] ni el paquete <code>geoia</code>.</p>
+    </div>
+  </div>
+  <aside class="notes">Los requisitos dicen qué no se negocia; las restricciones son los errores que ya sabemos que comete la IA. Consejo: cada vez que la IA se equivoque en algo, conviértalo en una línea de esta sección.</aside>
+</section>
+
+<!-- ================================================================== 12 · FORMATO Y VERIFICACIÓN -->
+<section>
+  <div class="cabecera"><span class="chip e2">El prompt</span><span class="donde">Secciones 6 y 7 · Formato y verificación</span><span class="cuaderno">🖥️ Paso 3 · prompt_paso_3.md</span></div>
+  <h2>Cómo me lo entrega y cómo sé que está bien</h2>
+  <div class="dos prompt-dos">
+    <table class="indicaciones">
+      <tr><th>Indicación</th><th>Qué gano</th></tr>
+      <tr><td><b>6 · Bloques</b></td><td>Un solo archivo, escrito como el paso 2: se puede leer</td></tr>
+      <tr><td><b>6 · Tabla</b></td><td>De qué módulo salió cada función</td></tr>
+      <tr><td><b>6 · Una pieza</b></td><td>No hay que entenderlo todo: <b>una</b> parte, en cinco líneas</td></tr>
+      <tr><td><b>7 · Revisión</b></td><td>La IA se revisa y corrige <b>antes</b> de entregar</td></tr>
+    </table>
+    <div class="extracto"><span class="rot">Extracto del prompt</span>
+      <p><i>6</i> Un solo archivo, escrito como el paso 2: <b>bloques</b> con un encabezado y, al lado de cada función, un comentario corto en español sencillo.</p>
+      <p><i>6</i> Al inicio, una tabla <b>«Funciones del curso que usa este tablero»</b>.</p>
+      <p><i>6</i> Al terminar, explícame en el chat <b>una sola pieza</b> […] en cinco líneas como máximo: qué pregunta responde, qué función usa, qué recibe y qué devuelve.</p>
+      <p><i>7</i> Ejecuta <code>revisar.py</code> […] y <b>corrige hasta que los seis puntos salgan ✔</b>.</p>
+    </div>
+  </div>
+  <aside class="notes">revisar.py comprueba seis cosas: caché, funciones de geoia, códigos como texto, metros, claves fuera del código y que se ejecute sin errores. Que la IA tenga una prueba que pasar es lo que más mejora el resultado.</aside>
+</section>
+
+<!-- ================================================================== 13 · DE LAS RESPUESTAS AL TABLERO -->
+<section>
+  <div class="cabecera"><span class="chip e2">El prompt</span><span class="donde">Un ejemplo completo</span><span class="cuaderno">🖥️ Paso 3 · prompt_paso_3.md</span></div>
+  <h2>Con estas respuestas, salió este tablero</h2>
+  <div class="dos prompt-dos">
+    <table class="indicaciones">
+      <tr><th>Me preguntó</th><th>Respondí</th></tr>
+      <tr><td><b>El problema</b></td><td>¿Qué tan seguros son los alrededores de los colegios? Para la Secretaría de Seguridad</td></tr>
+      <tr><td><b>El análisis</b></td><td>¿Dónde se concentran? ¿Qué pasa a la puerta? ¿Qué tan lejos queda la UPC? ¿Cuáles atender primero?</td></tr>
+      <tr><td><b>La zona</b></td><td>Quito urbano, con colegios, UPC y comercios de OpenStreetMap</td></tr>
+      <tr><td><b>Los mapas</b></td><td>Hexágonos 3D y un círculo alrededor del colegio</td></tr>
+      <tr><td><b>El estilo</b></td><td>Noche, con portada y capítulos numerados</td></tr>
+    </table>
+    <figure><img src="figuras/paso3_portada.jpg" alt="La portada del tablero Colegios seguros: 64 de cada 100 incidentes ocurren a menos de 300 m de un colegio" style="border:none;width:100%">
+      <figcaption>«Colegios seguros» · <code>paso_3_tablero_ia.py</code> · incidentes simulados</figcaption></figure>
+  </div>
+  <p class="frase">Otras respuestas, otro tablero. Ahora le toca a usted.</p>
+  <aside class="notes">Señalar en la imagen lo que pedimos: el hallazgo con una cifra (requisito 4) y el estilo noche. Demo: pegar el prompt en Claude Code y responder en vivo, o aceptar las recomendadas. El ejemplo se hizo con una versión del prompt con todo ya decidido (extras/prompt_colegios_seguros.md); la tabla son esas decisiones. Claude Code se paga con la suscripción; la API del paso 2, por tokens. Ojo con la lectura: hay 540 colegios, casi toda la ciudad queda cerca de uno; no prueba que los colegios atraigan el delito.</aside>
+</section>
+
+<!-- ================================================================== 14 · CIERRE -->
 <section class="portada cierre" data-background-gradient="linear-gradient(135deg, #0f1e33 0%, #1c3557 100%)">
   <h1>El jefe ya no recibe un Excel y una imagen</h1>
   <div class="valor-grid">
@@ -281,10 +371,9 @@ st.markdown(cadena.invoke({"ficha": ficha}).text)</div>
     <tr class="solo"><td>1–2</td><td>Portada y apertura</td><td>— solo presentación</td><td></td></tr>
     <tr><td>3–4</td><td>El bosquejo y la caché</td><td class="nb">1</td><td>Paso 1 · Cambie colores y tamaños</td></tr>
     <tr><td>5–6</td><td>Tres pasos y la cadena DPA</td><td class="nb">2 · bloques 0 a 3</td><td>Paso 2 · Su provincia y su delito</td></tr>
-    <tr><td>7</td><td>La memoria de la sesión</td><td class="nb">2 · bloque 5</td><td>Paso 2 · Guarde tres vistas y compárelas</td></tr>
-    <tr><td>8</td><td>El mapa y la IA con lo que ya existe</td><td class="nb">2 · bloques 4, 6 y 7</td><td>Paso 2 · Cambie maximo=2000 y la pregunta a Claude</td></tr>
-    <tr><td>9</td><td>El prompt que pregunta primero</td><td class="nb">3</td><td>Taller: su propio tablero (LEEME.md)</td></tr>
-    <tr class="solo"><td>10</td><td>Cierre</td><td>— solo presentación</td><td></td></tr>
+    <tr><td>7</td><td>Lo que vamos a construir</td><td class="nb">2 · completo</td><td>Paso 2 · Cambie la pregunta a Claude</td></tr>
+    <tr><td>8–13</td><td>El prompt, sección por sección, y un ejemplo</td><td class="nb">3</td><td>Taller: su propio tablero (LEEME.md)</td></tr>
+    <tr class="solo"><td>14</td><td>Cierre</td><td>— solo presentación</td><td></td></tr>
   </table>
   <p class="frase">La presentación recuerda la definición; los pasos la muestran funcionando.</p>
 </section>

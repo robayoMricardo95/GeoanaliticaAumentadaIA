@@ -164,6 +164,41 @@ def nominatim() -> plt.Figure:
     return fig
 
 
+def embeddings() -> plt.Figure:
+    """Seis frases en un plano: los 768 números del modelo, resumidos en dos con PCA."""
+    from sentence_transformers import SentenceTransformer
+    from sklearn.decomposition import PCA
+
+    grupos = {"Animales": ("#2b7a8b", ["El perro duerme", "El gato duerme"]),
+              "Muebles": ("#b9802f", ["La cama es cómoda", "El sofá es cómodo"]),
+              "Realeza": ("#5a5fa8", ["El rey gobierna", "La reina gobierna"])}
+    frases = [f for _, lista in grupos.values() for f in lista]
+    modelo = SentenceTransformer("sentence-transformers/paraphrase-multilingual-mpnet-base-v2")
+    plano = PCA(2).fit_transform(modelo.encode(frases, normalize_embeddings=True))
+    fig, ax = plt.subplots(figsize=(7, 5.4))
+    for k, (grupo, (color, lista)) in enumerate(grupos.items()):
+        xy = plano[2 * k:2 * k + 2]
+        centro = xy.mean(axis=0)
+        radio = np.linalg.norm(xy[0] - xy[1]) / 2 + 0.13
+        ax.add_patch(plt.Circle(centro, radio, color=color, alpha=0.13))
+        ax.text(centro[0], centro[1] + radio + 0.1, grupo, ha="center", color=color, fontsize=21, fontweight="bold")
+        ax.scatter(*xy.T, s=150, color=color, zorder=3)
+        arriba = 0 if xy[0][1] > xy[1][1] else 1
+        for i, texto in enumerate(lista):
+            ax.annotate(texto, xy[i], xytext=(0, 13 if i == arriba else -30), textcoords="offset points",
+                        ha="center", fontsize=18, color="#1e2a3b")
+    ax.set_aspect("equal")
+    ax.margins(0.2)
+    ax.autoscale_view()
+    ax.set_xticks([])
+    ax.set_yticks([])
+    for lado in ax.spines.values():
+        lado.set_color("#dfe4ec")
+    fig.tight_layout()
+    plt.close(fig)
+    return fig
+
+
 def main() -> None:
     CARPETA.mkdir(parents=True, exist_ok=True)
     figuras = {
@@ -172,6 +207,7 @@ def main() -> None:
         "versiones_latitud": versiones_latitud,
         "similitud": similitud,
         "nominatim": nominatim,
+        "embeddings": embeddings,
     }
     for nombre, funcion in figuras.items():
         try:
