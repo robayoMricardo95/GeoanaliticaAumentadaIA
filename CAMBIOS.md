@@ -1929,6 +1929,12 @@ Formato: **fecha · módulo · qué cambió · por qué** (constitución, regla 
   - las cifras de las láminas coinciden con las del cuaderno;
   - ninguna lámina se desborda.
 
+## 2026-12-14 · Módulo 06 · De dónde sale la red y de dónde sale el 75
+
+- **Qué cambió** (cuaderno, §1.2 y §3.2): celda comentada que muestra en tres líneas cómo se descargan
+  las calles con osmnx y qué hace `cargar_red`; el 75 se calcula a la vista (4 500 m ÷ 60 minutos).
+- **Por qué**: el autor no encontró explicado el origen de la red ni el de los 75 metros por minuto.
+
 ## 2026-12-14 · Módulo 03 · De §2.6 en adelante, mucho más corto, y lámina de embeddings
 
 - **Qué cambió**:

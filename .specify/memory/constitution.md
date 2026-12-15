@@ -236,7 +236,7 @@ cálculos nuevos; nadie queda bloqueado por no tener una clave de API.
     minutos (láminas, cada sección del cuaderno y un colchón) y se recorta lo que no cabe. El autor
     debe poder leer el cuaderno completo en **15 a 30 minutos**; si tarda más, el cuaderno está
     demasiado largo o demasiado difícil. Duración de la clase por módulo: 01 a 03, 2 h 30; 04,
-    2 h 15; 05, 2 h 30; **06, 1 h**; **07, 2 h**; 08 y 09, 2 h 30. Los «Manos a la obra» y los
+    2 h 15; 05, 2 h 30; **06, 1 h**; **07, 2 h 30**; **08, 5 h**; 09, 2 h 30. Los «Manos a la obra» y los
     talleres son para casa. Lo que sobra va a una carpeta `extras/` o se elimina.
 
     24.6 **Un ejemplo que se entiende sin pensar.** Cada método se presenta con el ejemplo más

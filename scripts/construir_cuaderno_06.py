@@ -204,6 +204,27 @@ md("""
    tramos.
 """)
 py(r'''
+# ¿DE DÓNDE SALIÓ ESTA RED? (celda comentada, solo para leer: la red ya está descargada)
+#
+# Las calles son de OpenStreetMap, un mapa libre hecho por voluntarios. Se piden a su API gratis y
+# sin clave (se llama Overpass). La librería osmnx hace la pregunta por nosotros. En tres líneas:
+
+# centro = (-0.2203, -78.5126)
+# pedacito = ox.graph_from_point(centro, dist=300, network_type="walk")
+# ox.plot_graph(pedacito)
+
+#   · centro       = la Plaza Grande: latitud, longitud
+#   · dist         = cuántos metros alrededor del centro
+#   · network_type = qué calles: "walk" (a pie) o "drive" (en auto)
+# Resultado: unas 200 esquinas y 550 tramos, cada uno con su largo en metros.
+#
+# Con todo Quito se hizo igual, una sola vez: se descargó la red, se calcularon los minutos de cada
+# tramo y se guardó en dos archivos, esquinas y tramos (carpeta datos/publicos/OSM/red_a_pie).
+# ga6.cargar_red no descarga nada: lee esos dos archivos y vuelve a armar la red.
+#
+# Para probar: quite el # de las tres líneas. Si sale un error, la API está llena: espere y repita.
+''')
+py(r'''
 # 1 · La red a pie de Quito urbano (OpenStreetMap), guardada en datos/publicos/OSM
 red_a_pie = ga6.cargar_red(
     "a_pie",                                      # "a_pie" (con veredas, escaleras y calles peatonales) o "auto"
@@ -232,9 +253,21 @@ py(r'''
 tramos.head(3)
 ''')
 py(r'''
-# El peso en minutos, comprobado a mano con el primer tramo
+# ¿Cuánto se tarda en caminar un tramo, de una esquina a la siguiente?
+
+# 1 · ¿Cuánto camina una persona en un minuto? Suponemos un paso normal: 4,5 km por hora
+metros_por_hora = 4500                            # 4,5 km = 4 500 metros
+metros_por_minuto = metros_por_hora / 60          # una hora tiene 60 minutos: 4 500 ÷ 60 = 75
+print("Metros por minuto:", metros_por_minuto)
+
+# 2 · El primer tramo: su largo ÷ lo que se camina en un minuto = los minutos
 primero = tramos.iloc[0]                          # iloc[0]: la primera fila
-print(f"{primero['length']:.1f} m ÷ 75 = {primero['length'] / 75:.3f} min   (la tabla dice {primero['minutos']:.3f})")
+minutos_tramo = primero["length"] / metros_por_minuto
+print(f"{primero['length']:.1f} m ÷ 75 = {minutos_tramo:.3f} min   (la tabla dice {primero['minutos']:.3f})")
+
+# 0,297 minutos son unos 18 segundos (0,297 × 60): lo que se tarda en cruzar ese tramo.
+# ¿Para qué sirve? Sumando los minutos de cada tramo se sabe cuánto dura una ruta (§2) y hasta dónde
+# se llega en 5 minutos (§3).
 ''')
 
 md("""
@@ -495,7 +528,8 @@ mancha = todas_juntas.convex_hull                 # convex_hull: el polígono m�
 mancha = gpd.GeoSeries([mancha], crs=4326).to_crs(32717)   # como GeoSeries y en metros, para medir y dibujar
 
 # 5 · El círculo del mismo tiempo (el buffer del módulo 02)
-radio = 75 * 5                                    # metros por minuto × minutos = 375 m
+# El 75 es el de 1.2: a 4,5 km por hora se caminan 75 metros en un minuto. En 5 minutos, 75 × 5 = 375 m
+radio = 75 * 5
 hospital = gpd.GeoSeries([shapely.Point(lon_h, lat_h)], crs=4326).to_crs(32717)   # en metros
 circulo = hospital.buffer(radio)
 

@@ -16,7 +16,7 @@ se usa y **cómo** se usa; no la lógica complicada que hay detrás.
 
 Antes de construir:
 1. **Presupuesto de minutos** (láminas + cada sección + colchón). Duraciones: 01–03 2 h 30;
-   04 2 h 15; 05 2 h 30; **06 1 h**; **07 2 h**; 08–09 2 h 30. Lo que no cabe va a `extras/` o se va.
+   04 2 h 15; 05 2 h 30; **06 1 h**; **07 2 h 30**; **08 5 h**; 09 2 h 30. Lo que no cabe va a `extras/` o se va.
 2. El autor debe poder **leer el cuaderno en 15 a 30 minutos**.
 3. Cada método, con **el ejemplo más pequeño** que lo muestra (malla 3 × 3, siete zonas, diez
    estaciones), dibujado, antes de los datos del curso.
