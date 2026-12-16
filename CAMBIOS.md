@@ -1963,3 +1963,17 @@ Formato: **fecha · módulo · qué cambió · por qué** (constitución, regla 
   su estructura, cuatro láminas con las indicaciones a la izquierda y extractos literales a la
   derecha, y un ejemplo de respuestas con su resultado.
 - **Por qué**: es la parte más valiosa del módulo y tenía muy poco espacio.
+
+## 2026-12-16 · Módulo 07 · Cuaderno abierto y presentación gráfica
+
+- **Qué cambió en el cuaderno** (`scripts/construir_cuaderno_07.py` y los dos `.ipynb`):
+  - `libpysal` y `esda` se usan abiertas y con cada parámetro comentado, antes de las funciones `ge`;
+  - se juega con los vecinos: el mapa de ajedrez con torre, alfil y reina (I = −1, +1 y −0,08), Quito por zona censal y Pichincha con seis matrices;
+  - las siete zonas inventadas A–G se cambian por siete parroquias reales con su densidad (Censo 2022);
+  - LISA y Getis-Ord se calculan primero con toda Pichincha y después con el país;
+  - de dónde salen los datos del INEC y del ECU 911, en celdas comentadas;
+  - el índice R se compara con puntos lanzados al azar; DBSCAN se hace a mano, ronda por ronda.
+  - cada mapa del país (§4.2 y §4.5) lleva su lectura: provincias de las Alto-Alto y LISA frente a Getis-Ord.
+- **Qué cambió en la presentación** (de 27 a 40 láminas, con menos texto y las figuras calculadas en `presentaciones/figuras_07.py`): qué datos tengo y qué método uso; vecinos y matriz de pesos dibujados; cuándo normalizar; la cuenta de Moran; Moran, LISA y Getis-Ord sobre el mismo mapa; el índice R; cómo crece un grupo en DBSCAN; las variables del ECU 911; los nuevos nodos del agente.
+- **Por qué**: el autor pidió explicar con gráficos, como en sus RPubs, y mostrar cómo se usa cada función, como en los módulos 04, 05 y 06.
+- **Sin cambios**: `geoia/`, `app/`, `tests/` y las preguntas del taller.

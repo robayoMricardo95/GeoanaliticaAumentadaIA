@@ -5,11 +5,14 @@ Uso, desde la carpeta del curso:
     python scripts/construir_cuaderno_07.py .
     python scripts/construir_cuaderno_07.py . soluciones
 
-Rehecho el 13 dic 2026 con el estilo del módulo 05 (y del 06 rehecho):
+Rehecho el 15 dic 2026 con el estilo de los módulos 04, 05 y 06:
+- Las librerías (libpysal y esda) se usan ABIERTAS y explicadas antes de cualquier función `ge`.
+- El ejemplo pequeño son siete parroquias reales de Quito con su densidad (Censo 2022); después,
+  toda Pichincha (61) y, al final, el país (1 021). Se juega con las matrices de pesos (§1.3 y §2.5).
 - Una idea por celda. Cada función nueva se explica la primera vez, con cada argumento.
 - Primero se ve cómo vienen los datos (🗂️ con filas reales); después se calcula a mano; recién al
   final, la función del curso y una tabla de qué agrega.
-- 🔍 Primero con poquitos (mallas de 3 × 3 y 10 × 10, siete zonas A–G, diez puntos) y 📦 después
+- 🔍 Primero con poquitos (mallas de 10 × 10, siete parroquias, diez puntos) y 📦 después
   con todos (las 1 021 parroquias, los 1 488 cajeros de Quito, el ECU 911).
 - Métodos: autocorrelación y escala, matriz de pesos, I de Moran (con el barajado a mano), LISA,
   Getis-Ord, vecino más cercano, DBSCAN y HDBSCAN. El variograma y el kriging van en el 08.
@@ -61,7 +64,7 @@ presentación; aquí está **cómo se hace**. Cada lámina dice a qué sección 
 | § | Sección | La pregunta | ✏️ En casa |
 | --- | --- | --- | --- |
 | 0 | Preparar el entorno | — | — |
-| 1 | ¿Patrón o azar? | ¿Lo cercano se parece? | ✏️ Cambie el patrón |
+| 1 | ¿Patrón o azar? | ¿Lo cercano se parece? | ✏️ Cambie el mapa y los vecinos |
 | 2 | ¿Quién es mi vecino? | ¿Con quién comparo cada zona? | — |
 | 3 | El I de Moran | **¿Hay** agrupamiento en todo el mapa? | ✏️ Moran de su delito |
 | 4 | LISA y Getis-Ord | **¿Dónde** están las zonas calientes? | ✏️ Las zonas calientes de su delito |
@@ -70,12 +73,12 @@ presentación; aquí está **cómo se hace**. Cada lámina dice a qué sección 
 | 7 | 🧩 Taller | — | 🧩 Con revisión automática |
 
 **Cómo leer este cuaderno:** cada método empieza con un ejemplo pequeño (🔍) que se puede mirar
-entero: una malla, **siete zonas de la A a la G** o diez puntos. Después, los datos de verdad (📦).
-Antes de cada función del curso, el mismo cálculo se hace a mano. Cada función se explica **la
+entero: una cuadrícula, **siete parroquias de Quito** o diez puntos. Después, los datos completos (📦).
+Antes de cada función del curso (`ge.…`), lo mismo se hace **abierto**, con las librerías. Cada función se explica **la
 primera vez** que aparece.
 
 **Los datos:** incidentes **simulados** (módulo 02) con la población del **Censo 2022** por
-parroquia, para aprender sin riesgos; y datos **reales**: la densidad de Quito (Censo 2022), los
+parroquia, para aprender sin riesgos; y datos **reales**: la densidad de Quito y Pichincha (Censo 2022), los
 **cajeros** de Quito (Data Points) y las emergencias del **ECU 911** en 2022 (datos abiertos).
 """)
 
@@ -99,7 +102,6 @@ import libpysal
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-from shapely.geometry import box
 
 from geoia import estadistica as ge
 from geoia import operaciones as go
@@ -124,415 +126,584 @@ if not (go.CARPETA_DATA_POINTS / "Delitos ECU.xlsx").exists():
 md("""
 ## 1. ¿Patrón o azar?
 
-### 1.1 🔍 Tres patrones en una malla
+### 1.1 🔍 Tres mapas inventados
 
-**Qué queremos:** ver los tres patrones de la presentación y el número que los distingue.
-
-1. **Una malla inventada** de 10 × 10 celdas → `ge.malla_ejemplo` (no es un lugar real).
-2. **Dibujar las tres** una al lado de la otra.
-3. **Su I de Moran** → `ge.moran_global`. Se explica en el §3; por ahora basta saber que es
-   positivo si se agrupan, negativo si alternan y cerca de 0 si es azar.
+**Qué queremos:** tres mapas de 100 cuadrados donde el patrón se ve a simple vista. Después, el
+**I de Moran** tiene que decir lo mismo que el ojo.
 """)
 py(r'''
-# 1 · Una malla: así viene
-agrupada = ge.malla_ejemplo(
-    "agrupado",                                   # "agrupado", "ajedrez" o "azar"
-    lado=10,                                      # celdas por lado: 10 × 10 = 100 celdas
-)
-
-# 🗂️ MALLA: 100 filas, una por celda (cuadrados de 1 km, en metros: EPSG:32717)
-#     fila  columna  valor  geometry
-#     0     0        0.11   POLYGON (…)
-#   · valor: el dato inventado de cada celda
-agrupada.head(3)
-''')
-py(r'''
-# 2 · Las tres mallas, una al lado de la otra
-ajedrez = ge.malla_ejemplo("ajedrez")
+# ge.malla_ejemplo solo fabrica el dibujo (10 × 10 cuadrados con valores inventados). No hay que aprenderla
+agrupado = ge.malla_ejemplo("agrupado")
 azar = ge.malla_ejemplo("azar")
+ajedrez = ge.malla_ejemplo("ajedrez")
 
 figura, ejes = plt.subplots(1, 3, figsize=(12, 4))   # una figura con 3 dibujos en fila
-agrupada.plot(column="valor", cmap="RdYlBu_r", ax=ejes[0])   # ax: en cuál de los tres dibujos
-ajedrez.plot(column="valor", cmap="RdYlBu_r", ax=ejes[1])
-azar.plot(column="valor", cmap="RdYlBu_r", ax=ejes[2])
+agrupado.plot(column="valor", cmap="Reds", edgecolor="white", ax=ejes[0])   # ax: en cuál de los tres
+azar.plot(column="valor", cmap="Reds", edgecolor="white", ax=ejes[1])
+ajedrez.plot(column="valor", cmap="Reds", edgecolor="white", ax=ejes[2])
 ejes[0].set_title("agrupado")
-ejes[1].set_title("ajedrez")
-ejes[2].set_title("azar")
+ejes[1].set_title("azar")
+ejes[2].set_title("ajedrez")
 for eje in ejes:
     eje.set_axis_off()                            # sin los números de los ejes
 plt.show()
 ''')
-py(r'''
-# 3 · Su I de Moran
-for nombre, malla in [("agrupado", agrupada), ("ajedrez", ajedrez), ("azar", azar)]:
-    prueba = ge.moran_global(
-        malla,                                    # la tabla
-        "valor",                                  # la columna que se mide
-        "torre",                                  # quién es vecino: las que comparten un lado (§2)
-    )
-    print(f"{nombre:9} → I = {prueba['I']:.2f}")
 
-# agrupado → 0,90: cada celda se parece a sus vecinas
-# ajedrez  → −1: cada celda es lo contrario de sus vecinas (el mínimo posible)
-# azar     → casi 0: los vecinos no dicen nada
+md("""
+### 1.2 🔍 El I de Moran, por primera vez
+
+**Qué queremos:** el número que resume el mapa. Siempre son **dos pasos**:
+
+1. **Decir quién es vecino de quién** → la **matriz de pesos**, con `libpysal.weights`. Hoy: torre
+   (♜), los que comparten un lado.
+2. **Calcular el I** → `esda.Moran`, con los valores y esa matriz.
+
+| I cerca de… | Se lee |
+| --- | --- |
+| **+1** | Agrupado: lo alto junto a lo alto, lo bajo junto a lo bajo |
+| **0** | Azar: saber el valor de un vecino no me dice nada del mío |
+| **−1** | Ajedrez: lo alto junto a lo bajo |
+""")
+py(r'''
+# 1 · ¿Quién es vecino de quién?
+vecinos = libpysal.weights.Rook.from_dataframe(   # Rook = torre: vecinos los que comparten un LADO
+    agrupado,                                     # la tabla con los polígonos
+    use_index=True,                               # cada zona se llama como su fila en la tabla
+)
+vecinos.transform = "r"                           # "r" = por filas: se PROMEDIA a los vecinos (se ve en el §2.4)
+
+# 2 · El I de Moran
+prueba = esda.Moran(
+    agrupado["valor"],                            # el valor de cada zona
+    vecinos,                                      # la matriz de pesos del paso 1
+    permutations=999,                             # cuántas veces baraja el mapa para saber si es azar (§3.2)
+)
+print("I de Moran:", round(prueba.I, 2))          # .I: el índice
+print("p-valor:   ", prueba.p_sim)                # .p_sim: menor que 0,05 → no parece azar
+
+# I = 0,9 → muy agrupado, como se ve en el dibujo.
+''')
+py(r'''
+# Lo mismo con los otros dos mapas. Los cuadrados son los mismos: la matriz de vecinos también sirve
+prueba_azar = esda.Moran(azar["valor"], vecinos, permutations=999)
+prueba_ajedrez = esda.Moran(ajedrez["valor"], vecinos, permutations=999)
+print(f"azar:    I = {prueba_azar.I:.2f}")
+print(f"ajedrez: I = {prueba_ajedrez.I:.2f}")
+
+# azar → casi 0 · ajedrez → −1: todos los vecinos de un cuadrado oscuro son claros
 ''')
 
 md("""
-### 1.2 La escala: el mismo dato con zonas chicas y grandes
+### 1.3 🔍 El mismo mapa, otros vecinos: torre, alfil y reina
 
-**Qué queremos:** ver que el resultado depende del tamaño de las zonas. Un dato **real**: la
-densidad de población de Quito urbano (Censo 2022) por **sector** (4 758, chicos) y por **zona**
-(504, grandes).
+**Qué queremos:** ver que **el resultado depende de a quién llamo vecino**. Usamos solo el mapa de
+ajedrez y cambiamos la pieza:
+
+| Pieza | Vecinos | Función |
+| --- | --- | --- |
+| ♜ Torre | Los que comparten un **lado** | `libpysal.weights.Rook` |
+| ♛ Reina | Los que comparten un lado **o una esquina** | `libpysal.weights.Queen` |
+| ♝ Alfil | Solo los de la **esquina**: los de la reina menos los de la torre | `libpysal.weights.w_difference` |
 """)
 py(r'''
-por_sector = ge.densidad_quito("sector")          # "sector" o "zona"
-por_zona = ge.densidad_quito("zona")
+torre = libpysal.weights.Rook.from_dataframe(ajedrez, use_index=True)
+reina = libpysal.weights.Queen.from_dataframe(ajedrez, use_index=True)
+alfil = libpysal.weights.w_difference(            # resta dos matrices
+    reina,                                        # a los vecinos de la reina…
+    torre,                                        # …les quita los de la torre
+    constrained=False,                            # no exige nada más a las dos matrices
+)
 
-# 🗂️ DENSIDAD POR ZONA: 504 filas, una por zona censal
-#     codigo_zona  poblacion  area_km2  densidad  geometry
-#   · densidad = poblacion ÷ area_km2 (personas por km²)
-por_zona.head(3)
+for nombre, matriz in [("torre", torre), ("alfil", alfil), ("reina", reina)]:
+    matriz.transform = "r"                        # por filas, como en 1.2
+    prueba = esda.Moran(ajedrez["valor"], matriz, permutations=999)
+    print(f"{nombre}: I = {prueba.I:.2f}")
+
+# torre → −1,00: por los lados solo hay cuadrados del color CONTRARIO
+# alfil → +1,00: en las diagonales solo hay cuadrados del MISMO color (así se mueve el alfil)
+# reina → −0,08: mira los dos a la vez, y se cancelan
+# Es el mismo mapa. Por eso, junto al I siempre se dice qué vecinos se usaron.
+''')
+
+md("""
+### 1.4 📦 Datos de verdad: la población de Quito por zona censal
+
+**Qué queremos:** conocer los datos nuevos antes de calcular nada.
+
+1. **De dónde salen** → el INEC, Censo 2022 (celda comentada, solo para leer).
+2. **Abrirlos** y ver la tabla.
+3. **El mapa vacío**, con una sola zona marcada.
+4. **El mapa con la densidad.**
+""")
+py(r'''
+# ¿DE DÓNDE SALIERON? (celda comentada, solo para leer: los datos ya están descargados)
+#
+#   · La población: https://www.censoecuador.gob.ec/data-censo-ecuador/  (base por sector, CSV)
+#   · Los polígonos: https://idgn.ecuadorencifras.gob.ec/server/rest/services/Cartografia_Censal_WMS_2022/MapServer/7
+#
+# El archivo del INEC pesa 595 MB. Este programa del curso lo descarga, suma las personas de cada
+# sector y le une su polígono. Sirve para cualquier lugar: se cambia el código (0901 = Guayaquil).
+# En la terminal, desde la carpeta del curso:
+
+# python scripts/preparar_censo.py --codigo 0901
 ''')
 py(r'''
-for nivel, tabla in [("sector", por_sector), ("zona", por_zona)]:
-    prueba = ge.moran_global(tabla, "densidad")   # sin criterio: usa la reina (§2)
-    print(f"{nivel:6} → {len(tabla):5} áreas · I = {prueba['I']:.2f}")
+# 2 · Abrirlos
+quito = ge.densidad_quito("zona")                 # "zona" (504, grandes) o "sector" (4 758, chicas)
+quito = quito.to_crs(32717)                       # a metros, para medir (módulo 02)
 
-# sector → 0,50 · zona → 0,45: al juntar sectores se promedian vecinos distintos.
-# El número depende de la escala: se elige y se dice.
+# 🗂️ QUITO URBANO: 504 filas, una por zona censal
+#   · codigo_zona = provincia, cantón, parroquia y zona (texto)
+#   · poblacion   = personas censadas en 2022
+#   · area_km2    = tamaño de la zona
+#   · densidad    = poblacion ÷ area_km2: personas por km²
+#   · geometry    = el polígono
+quito.head(3)
 ''')
 py(r'''
-por_zona.explore(
-    column="densidad",
+# 3 · El mapa vacío: las 504 zonas, y en rojo la del parque La Carolina
+carolina = quito[quito["codigo_zona"] == "170150156"]
+
+eje = quito.plot(color="#e9edf3", edgecolor="gray", linewidth=0.3, figsize=(5, 9))
+carolina.plot(ax=eje, color="#c0392b")
+eje.set_axis_off()
+plt.show()
+
+personas = carolina["poblacion"].iloc[0]
+km2 = carolina["area_km2"].iloc[0]
+print(f"La Carolina: {personas} personas ÷ {km2} km² = {personas / km2:,.0f} personas por km²")
+
+# La zona típica de Quito tiene unas 10 700: aquí casi todo es parque.
+''')
+py(r'''
+# 4 · La densidad de las 504 zonas
+quito[["codigo_zona", "poblacion", "densidad", "geometry"]].explore(
+    column="densidad",                            # la columna que da el color
     scheme="quantiles",                           # 5 grupos con la misma cantidad de zonas (módulo 02)
     k=5,
     cmap="YlOrRd",                                # amarillo = poca gente, rojo = mucha
-    tooltip=["codigo_zona", "poblacion", "densidad"],
 )
+
+# A ojo: ¿las rojas están juntas? Parece que sí, sobre todo en el sur. El I lo confirma o lo niega.
 ''')
-manos_a_la_obra("cambie el patrón", """
-**Objetivo:** ver cómo responde el I de Moran al patrón y al tamaño de la malla.
+
+md("""
+### 1.5 📦 El I de Moran de Quito, y cómo cambia con los vecinos
+
+Los mismos dos pasos de 1.2. Primero con la reina:
+""")
+py(r'''
+# 1 · Los vecinos
+reina_quito = libpysal.weights.Queen.from_dataframe(quito, use_index=True)
+reina_quito.transform = "r"
+print("Vecinas en promedio:", round(reina_quito.mean_neighbors, 1))   # mean_neighbors: promedio por zona
+
+# 2 · El I
+prueba = esda.Moran(quito["densidad"], reina_quito, permutations=999)
+print(f"I = {prueba.I:.2f} · p-valor = {prueba.p_sim}")
+
+# I = 0,49 → las zonas densas están junto a zonas densas · p = 0,001 → no parece azar
+''')
+py(r'''
+# Ahora con otros vecinos: torre y las 5 zonas más cercanas
+torre_quito = libpysal.weights.Rook.from_dataframe(
+    quito,
+    use_index=True,
+    silence_warnings=True,                        # no avisar por cada zona que se queda sin vecinas
+)
+cercanas_quito = libpysal.weights.KNN.from_dataframe(   # KNN: los k vecinos más cercanos
+    quito,
+    k=5,                                          # cuántos vecinos para cada zona
+    use_index=True,
+)
+
+for nombre, matriz in [("torre", torre_quito), ("reina", reina_quito), ("5 más cercanas", cercanas_quito)]:
+    matriz.transform = "r"
+    prueba = esda.Moran(quito["densidad"], matriz, permutations=999)
+    print(f"{nombre:15} → {matriz.mean_neighbors:.1f} vecinas · {len(matriz.islands)} sin vecinas · I = {prueba.I:.2f}")
+
+# torre 0,53 · reina 0,49 · 5 más cercanas 0,42: el número cambia, la conclusión no.
+# .islands: las zonas que se quedaron sin vecinas (solo tocan a otras en una esquina)
+''')
+md("""
+**También cambia con el tamaño de las zonas** (la escala): el mismo dato, partido en zonas chicas.
+""")
+py(r'''
+sectores = ge.densidad_quito("sector").to_crs(32717)   # 4 758 sectores en lugar de 504 zonas
+reina_sectores = libpysal.weights.Queen.from_dataframe(sectores, use_index=True)
+reina_sectores.transform = "r"
+prueba = esda.Moran(sectores["densidad"], reina_sectores, permutations=999)
+print(f"{len(sectores)} sectores: I = {prueba.I:.2f}")
+
+# 0,56 con sectores, 0,49 con zonas: también se dice el tamaño de la zona.
+''')
+manos_a_la_obra("cambie el mapa y los vecinos", """
+**Objetivo:** ver cómo responde el I al patrón y a la pieza.
 
 1. Ejecute la celda tal como está.
-2. Cambie `PATRON` y `LADO`.
+2. Cambie `PATRON` y `PIEZA`.
 
-**Qué debería ver:** "agrupado" siempre positivo, "ajedrez" siempre −1 y "azar" cerca de 0.
+**Qué debería ver:** "agrupado" sale alto con cualquier pieza; "azar", cerca de 0 con todas; el
+"ajedrez" cambia de signo.
 """, r'''
 # ✏️ Cambie los valores en MAYÚSCULAS
 PATRON = "agrupado"   # "agrupado", "ajedrez" o "azar"
-LADO = 10             # de 2 a 50
+PIEZA = "reina"       # "torre", "alfil" o "reina"
 
 # --- de aquí para abajo no hace falta cambiar nada ---
-mia = ge.malla_ejemplo(PATRON, LADO)
-print(ge.moran_global(mia, "valor", "torre")["interpretacion"])
+mapa = ge.malla_ejemplo(PATRON)
+piezas = {"torre": torre, "alfil": alfil, "reina": reina}   # las matrices de 1.3
+print(f"{PATRON} con {PIEZA}: I = {esda.Moran(mapa['valor'], piezas[PIEZA]).I:.2f}")
 ''')
 
 # ══════════════════════════════════════════════════════════════════════════ §2
 md("""
 ## 2. ¿Quién es mi vecino? La matriz de pesos
 
-### 2.1 🔍 Torre, alfil y reina en una malla de 3 × 3
+### 2.1 🔍 Siete parroquias que conocemos
 
-**Qué queremos:** contar los vecinos de la celda del centro (la 4) y de una esquina (la 0) con cada
-criterio. Las celdas se numeran así:
+**Qué queremos:** un ejemplo tan pequeño que se pueda hacer a mano: Quito, Calderón, Conocoto,
+Cumbayá, Nayón, Tumbaco y Pifo, con su densidad real (**personas por hectárea**; una hectárea es
+una manzana).
 
-```
-6 7 8
-3 4 5
-0 1 2
-```
-
-1. **Torre** → `libpysal.weights.Rook`: vecinas las que comparten un **lado**.
-2. **Reina** → `libpysal.weights.Queen`: lado **o** esquina.
-3. **Alfil** → solo esquina: las de la reina que no son de la torre.
+1. **Las parroquias de Pichincha**, con su población (Censo 2022).
+2. **Su densidad** = población ÷ hectáreas.
+3. **Quedarse con siete** y dibujarlas.
 """)
 py(r'''
-malla = ge.malla_ejemplo(lado=3)                  # 3 × 3 = 9 celdas
+# 1 · Las parroquias de Pichincha
+parroquias = ge.tasa_por_parroquia()              # las 1 021 del país (se ve completa en el §3.4)
+pichincha = parroquias[parroquias["provincia"] == "PICHINCHA"]
+pichincha = pichincha.to_crs(32717)               # a metros
+print("Parroquias de Pichincha:", len(pichincha))
 
-# 1 · Torre
-torre = libpysal.weights.Rook.from_dataframe(
-    malla,                                        # la tabla con los polígonos
-)
-print("Torre · vecinas del centro:  ", torre.neighbors[4])   # .neighbors[i]: la lista de vecinas de la celda i
-print("Torre · vecinas de la esquina:", torre.neighbors[0])
+# 2 · La densidad
+hectareas = pichincha.area / 10_000               # .area da m²; una hectárea son 10 000 m²
+pichincha["densidad"] = pichincha["poblacion"] / hectareas
 
-# 2 · Reina
-reina_malla = libpysal.weights.Queen.from_dataframe(malla)
-print("Reina · vecinas del centro:  ", reina_malla.neighbors[4])
-print("Reina · vecinas de la esquina:", reina_malla.neighbors[0])
+# El nombre como índice, para leer todo por nombre. Algunos traen un segundo nombre: "Calderon (carapungo)"
+pichincha["nombre"] = pichincha["nombre_visible"].str.split(" (", regex=False).str[0]   # lo que va antes del paréntesis
+pichincha = pichincha.set_index("nombre")
+pichincha[["canton", "poblacion", "densidad"]].head(3).round(1)
 ''')
 py(r'''
-# 3 · Alfil: las de la reina que no están en la torre
-alfil_centro = set(reina_malla.neighbors[4]) - set(torre.neighbors[4])   # set: conjunto; − : quitar
-alfil_esquina = set(reina_malla.neighbors[0]) - set(torre.neighbors[0])
-print("Alfil · vecinas del centro:  ", sorted(alfil_centro))
-print("Alfil · vecinas de la esquina:", sorted(alfil_esquina))
+# 3 · Siete parroquias
+siete = pichincha.loc[["Quito", "Calderon", "Conocoto", "Cumbaya", "Nayon", "Tumbaco", "Pifo"]]
+siete = siete[["poblacion", "densidad", "geometry"]]
+siete["densidad"] = siete["densidad"].round(0)    # sin decimales, para seguir la cuenta a mano
 
-# centro → torre 4, alfil 4, reina 8 · esquina → torre 2, alfil 1, reina 3
-''')
-
-md("""
-### 2.2 🔍 Siete zonas: la matriz de pesos entera
-
-**Qué queremos:** siete zonas cuadradas, de la A a la G, cada una con su **tasa**. Son tan pocas que
-la matriz de pesos se ve completa.
-
-1. **Armar las zonas** → `box(oeste, sur, este, norte)` dibuja un cuadrado.
-2. **Dibujarlas** con su tasa.
-3. **La matriz con unos y ceros** → un 1 si las dos zonas se tocan.
-4. **Estandarizarla por filas** → cada fila suma 1, para que una zona con cinco vecinas no pese más
-   que una con dos.
-""")
-py(r'''
-# 1 · Las siete zonas
-siete = gpd.GeoDataFrame(
-    {
-        "zona": ["A", "B", "C", "D", "E", "F", "G"],
-        "tasa": [10.0, 12.0, 30.0, 8.0, 26.0, 28.0, 35.0],   # con decimales: esda los pide así
-    },
-    geometry=[
-        box(0, 1, 1, 2),                          # A: box(oeste, sur, este, norte), arriba a la izquierda
-        box(1, 1, 2, 2),                          # B
-        box(2, 1, 3, 2),                          # C
-        box(0, 0, 1, 1),                          # D: abajo
-        box(1, 0, 2, 1),                          # E
-        box(2, 0, 3, 1),                          # F
-        box(3, 1, 4, 2),                          # G: a la derecha de C
-    ],
-).set_index("zona")                               # la letra como nombre de cada fila
-siete
-''')
-py(r'''
-# 2 · El dibujo: cada zona con su letra y su tasa
-eje = siete.plot(column="tasa", cmap="YlOrRd", edgecolor="white", linewidth=3, figsize=(6, 3))
-for zona, fila in siete.iterrows():               # iterrows: recorre la tabla fila por fila
-    centro = fila.geometry.centroid               # el centro del cuadrado, para escribir ahí
-    eje.annotate(f"{zona}\n{fila['tasa']:.0f}", (centro.x, centro.y), ha="center", va="center")
+eje = siete.plot(column="densidad", cmap="OrRd", vmax=70, edgecolor="white", linewidth=2, figsize=(12, 10))
+for nombre, fila in siete.iterrows():             # iterrows: recorre la tabla fila por fila
+    punto = fila.geometry.representative_point()  # un punto dentro de la parroquia, para escribir ahí
+    eje.annotate(f"{nombre}\n{fila['densidad']:.0f}", (punto.x, punto.y), ha="center", va="center")
 eje.set_axis_off()
 plt.show()
 
-# Arriba: A B C G · abajo: D E F. Las altas (C, E, F, G) están a la derecha.
+# Quito: 48 personas por hectárea. Pifo: 1. Nayón (14) está pegada a Quito, pero tiene poca gente.
+''')
+
+md("""
+### 2.2 🔍 Dibujar los vecinos
+
+**Qué queremos:** **ver** la matriz. Se une con una línea a cada parroquia con sus vecinas. Lo
+haremos muchas veces, así que va en una función corta: `dibujar_vecinos`.
+""")
+py(r'''
+def dibujar_vecinos(zonas, matriz, titulo, eje):
+    zonas.plot(ax=eje, color="#e9edf3", edgecolor="gray", linewidth=0.5)   # el mapa, en gris
+    centros = zonas.centroid                      # el centro de cada zona
+    for zona, sus_vecinas in matriz.neighbors.items():   # .neighbors: {zona: [sus vecinas]}
+        for vecina in sus_vecinas:
+            equis = [centros[zona].x, centros[vecina].x]
+            yes = [centros[zona].y, centros[vecina].y]
+            eje.plot(equis, yes, color="#2c5d8a", linewidth=1.2)           # la línea que las une
+    solas = centros[centros.index.isin(matriz.islands)]
+    if len(solas) > 0:
+        solas.plot(ax=eje, color="#c0392b", markersize=25)                 # rojo: sin vecinas
+    eje.set_title(titulo)
+    eje.set_axis_off()
 ''')
 py(r'''
-# 3 · La matriz con unos y ceros (criterio reina)
-reina = libpysal.weights.Queen.from_dataframe(
+# Tres maneras de decir quién es vecina
+reina_7 = libpysal.weights.Queen.from_dataframe(siete, use_index=True)          # las que se tocan
+cercanas_7 = libpysal.weights.KNN.from_dataframe(siete, k=2, use_index=True)    # las 2 más cercanas
+distancia_7 = libpysal.weights.DistanceBand.from_dataframe(
     siete,
-    use_index=True,                               # que use las letras como nombres
+    threshold=10_000,                             # las que tienen su centro a menos de 10 000 metros
+    use_index=True,
+    silence_warnings=True,
 )
-unos, nombres = reina.full()                      # full(): la matriz completa y los nombres de filas y columnas
-pd.DataFrame(unos, index=nombres, columns=nombres).astype(int)
 
-# fila B → 1 en A, C, D, E y F: B toca a cinco zonas (por lado o por esquina)
-# fila G → solo C y F: G está en la orilla. La matriz es simétrica: si B toca a C, C toca a B
-''')
-py(r'''
-# 4 · Estandarizada por filas
-reina.transform = "r"                             # "r" = por filas: cada vecina pesa 1 ÷ número de vecinas
-pesos, nombres = reina.full()
-pd.DataFrame(pesos, index=nombres, columns=nombres).round(2)
+figura, ejes = plt.subplots(1, 3, figsize=(15, 5))
+dibujar_vecinos(siete, reina_7, "Se tocan (reina)", ejes[0])
+dibujar_vecinos(siete, cercanas_7, "Las 2 más cercanas", ejes[1])
+dibujar_vecinos(siete, distancia_7, "A menos de 10 km", ejes[2])
+plt.show()
 
-# fila B → 0,2 en cada una de sus 5 vecinas · fila G → 0,5 en C y 0,5 en F
+print("Vecinas de Quito (reina):", reina_7.neighbors["Quito"])
+print("Vecinas de Pifo  (reina):", reina_7.neighbors["Pifo"])
+
+# A menos de 10 km, Pifo (el punto rojo) se queda SOLA: su centro está más lejos que eso de todos.
 ''')
 
 md("""
-### 2.3 📦 Las parroquias: cómo viene la tasa
+### 2.3 🔍 La matriz es ese dibujo, escrito como tabla
 
-**Qué queremos:** la **tasa** de incidentes por 100 000 habitantes de cada parroquia de Ecuador
-continental. Junta dos tablas:
-
-1. **Los incidentes** (simulados, módulo 02), contados por parroquia.
-2. **La población** del Censo 2022 por parroquia.
-3. **La tasa** = incidentes ÷ población × 100 000, para comparar parroquias grandes y chicas.
-
-Galápagos queda fuera: no tiene vecinas.
+**Qué queremos:** perderle el miedo a la palabra «matriz». Es una tabla con un **1** donde hay
+línea y un **0** donde no la hay.
 """)
-ver_funcion("ge.tasa_por_parroquia")
 py(r'''
-zonas = ge.tasa_por_parroquia()                   # sin argumentos: todos los delitos
+tabla, nombres = reina_7.full()                   # full(): la tabla completa y el nombre de sus filas
+tabla = pd.DataFrame(tabla, index=nombres, columns=nombres).astype(int)
+tabla["vecinas"] = tabla.sum(axis=1)              # sumar la fila = contar sus vecinas
+tabla
 
-# 🗂️ TASA POR PARROQUIA: una fila por parroquia de Ecuador continental
-#     codigo_parroquia  nombre_visible  canton    provincia  incidentes  poblacion  tasa    geometry
-#     "020150"          Guaranda        GUARANDA  BOLIVAR    402         62611      642.06  POLYGON (…)
-print("Parroquias:", len(zonas))
-print("Sin unir:  ", zonas.attrs["sin_unir"])     # parroquias del censo que no están en el mapa del INEC de 2012
-zonas.head(3)
+# Se lee por FILAS. Quito: 1 en Calderón, Conocoto, Cumbayá y Nayón → 4 vecinas.
+# Pifo: un solo 1, en Tumbaco → 1 vecina.
+''')
+
+md("""
+### 2.4 🔍 ¿Sumar o promediar a las vecinas? Normalizar
+
+**Qué queremos:** saber si una parroquia está rodeada de mucha gente.
+
+**Problema:** Quito tiene 4 vecinas y Calderón, 1. Si **sumo**, gana la que tiene más vecinas.
+**Solución:** **promediar**. Eso es normalizar la matriz por filas: `transform = "r"`.
+""")
+py(r'''
+vecinas_quito = siete["densidad"][reina_7.neighbors["Quito"]]
+vecinas_calderon = siete["densidad"][reina_7.neighbors["Calderon"]]
+
+print("Alrededor de Quito:   ", vecinas_quito.to_dict())
+print("   suma:", vecinas_quito.sum(), "· promedio:", vecinas_quito.mean())
+print("Alrededor de Calderón:", vecinas_calderon.to_dict())
+print("   suma:", vecinas_calderon.sum(), "· promedio:", vecinas_calderon.mean())
+
+# Sumando, Quito está «más rodeada» (99 contra 48), solo porque tiene más vecinas.
+# Promediando es al revés: 24,75 contra 48. La única vecina de Calderón es la más densa de todas.
 ''')
 py(r'''
-# La tasa de Cumbayá, a mano
-cumbaya = zonas[zonas["codigo_parroquia"] == "170157"]   # el código de Cumbayá
-incidentes = cumbaya["incidentes"].iloc[0]
-poblacion = cumbaya["poblacion"].iloc[0]
-print(f"{incidentes} ÷ {poblacion} × 100 000 = {incidentes / poblacion * 100_000:.0f}")
-print(f"La tabla dice: {cumbaya['tasa'].iloc[0]:.0f}")
+# La matriz normalizada: cada 1 se divide para el número de vecinas de su fila
+reina_7.transform = "r"                           # "r" = por filas (promediar) · "b" = unos y ceros (sumar)
+tabla, nombres = reina_7.full()
+tabla = pd.DataFrame(tabla, index=nombres, columns=nombres).round(2)
+tabla["suma"] = tabla.sum(axis=1)
+tabla
+
+# Quito: 0,25 para cada una de sus 4 vecinas. Pifo: 1 entero para Tumbaco. (0,33 × 3 = 0,99 por redondeo)
+# ¿Cuándo? Para comparar zonas (Moran y LISA): normalizada. Para saber cuánto SUMA un grupo
+# (Getis-Ord, §4.4): unos y ceros.
+''')
+
+md("""
+### 2.5 📦 Toda Pichincha: cambio los vecinos y cambia el I
+
+**Qué queremos:** las 61 parroquias, seis maneras de elegir vecinas y el I de Moran de la densidad
+con cada una.
+""")
+py(r'''
+matrices = {
+    "Torre": libpysal.weights.Rook.from_dataframe(pichincha, use_index=True),
+    "Reina": libpysal.weights.Queen.from_dataframe(pichincha, use_index=True),
+    "5 más cercanas": libpysal.weights.KNN.from_dataframe(pichincha, k=5, use_index=True),
+    "10 km": libpysal.weights.DistanceBand.from_dataframe(pichincha, 10_000, use_index=True, silence_warnings=True),
+    "20 km": libpysal.weights.DistanceBand.from_dataframe(pichincha, 20_000, use_index=True, silence_warnings=True),
+    "40 km": libpysal.weights.DistanceBand.from_dataframe(pichincha, 40_000, use_index=True, silence_warnings=True),
+}
+
+figura, ejes = plt.subplots(2, 3, figsize=(16, 9))
+ejes = ejes.flatten()                             # los 6 dibujos en una sola lista
+filas = []
+for numero, (nombre, matriz) in enumerate(matrices.items()):   # enumerate: 0, 1, 2… para saber el dibujo
+    matriz.transform = "r"
+    prueba = esda.Moran(pichincha["densidad"], matriz, permutations=999)
+    dibujar_vecinos(pichincha, matriz, f"{nombre} · I = {prueba.I:.2f}", ejes[numero])
+    filas.append({
+        "vecinos": nombre,
+        "vecinas en promedio": round(matriz.mean_neighbors, 1),
+        "sin vecinas": len(matriz.islands),
+        "I": round(prueba.I, 2),
+        "p-valor": prueba.p_sim,
+    })
+plt.show()
 ''')
 py(r'''
-# Sus vecinas: las parroquias que tocan su borde (touches, módulo 02)
-vecinas = zonas[zonas.touches(cumbaya.geometry.iloc[0])]
-print(vecinas["nombre_visible"].tolist())
+pd.DataFrame(filas)
 
-mapa = vecinas.explore(color="#2c5d8a")           # azul: las vecinas
-cumbaya.explore(m=mapa, color="#c0392b")          # rojo: Cumbayá, encima
-
-# La matriz de pesos de las parroquias es esta misma pregunta, para las 1 021 a la vez.
+# Torre y reina → iguales: entre parroquias casi nunca hay un contacto de una sola esquina.
+#                 La diferencia entre torre, alfil y reina se nota en cuadrículas (1.3) y manzanas (1.5)
+# 5 más cercanas → nadie queda sola; casi el mismo I que la reina
+# 10 km → I = 0,70, el más alto… pero 20 parroquias quedan fuera de la cuenta. ¡Cuidado!
+# 40 km → I = 0,02: cada una tiene 31 vecinas, la mitad de la provincia. Si todas son vecinas, nadie lo es
 ''')
 md("""
-**Cinco criterios de vecindad en las parroquias.** `ge.comparar_criterios` arma la matriz con cada
-uno y cuenta cuántas vecinas tiene cada parroquia.
-""")
-py(r'''
-criterios = ge.comparar_criterios(zonas)
-criterios[["criterio", "parametro", "vecinos_media", "vecinos_min", "vecinos_max", "islas"]]
+**¿Cuál uso?**
 
-# vecinos_media → cuántas vecinas tiene una parroquia, en promedio
-# islas         → parroquias sin ninguna vecina: no se pueden comparar con nadie
-# reina estricta → Cuenca urbana y Huaquillas quedan solas: el mapa del INEC tiene rendijas. Con
-#                  10 m de tolerancia («reina») solo quedan las islas de verdad: Jambelí y Puná
-# knn            → siempre las 5 más cercanas: nunca hay islas, aunque la quinta esté lejísimos
-# distancia      → todas a menos de 10 km: las parroquias grandes se quedan solas (381 islas)
-''')
+| Vecinos | Cuándo | Cuidado |
+| --- | --- | --- |
+| **Reina** | Zonas que se tocan: parroquias, cantones, provincias. **La de siempre** | Las islas se quedan sin vecinas |
+| **Torre** | Cuadrículas y manzanas, si una esquina no basta para ser vecinas | En mapas irregulares da casi lo mismo que la reina |
+| **Alfil** | Casi nunca: sirve para entender la idea | Ignora a las vecinas de al lado |
+| **k más cercanas** | Puntos, islas o zonas de tamaños muy distintos: nadie queda solo | En el Oriente, la quinta puede estar a más de 100 km |
+| **Distancia** | Cuando los metros significan algo: «a 500 m de una UPC» | Muy corta deja islas; muy larga borra el patrón |
+
+Regla práctica: empiece con la **reina**, repita con **k más cercanas**; si la conclusión es la
+misma, es firme.
+""")
 
 # ══════════════════════════════════════════════════════════════════════════ §3
 md("""
-## 3. El I de Moran: ¿los vecinos se parecen?
+## 3. El I de Moran por dentro
 
-### 3.1 🔍 A mano, con las siete zonas
+### 3.1 🔍 A mano, con las siete parroquias
 
-**Qué queremos:** el I de Moran de las siete zonas, paso a paso.
+**Qué queremos:** entender qué hace `esda.Moran`. Son cuatro pasos:
 
-1. **`z`:** cuánto se aleja la tasa de cada zona del promedio (+ arriba, − abajo).
-2. **Sus vecinas:** el promedio de `z` en sus vecinas → `libpysal.weights.lag_spatial`, con la
-   matriz por filas de 2.2.
-3. **El producto** `z × sus vecinas`: positivo si la zona se parece a sus vecinas; negativo si es
-   distinta.
-4. **El I** = la suma de los productos ÷ la suma de los `z²`.
+1. **Yo:** ¿cuánto me alejo del promedio? (+ más gente, − menos gente)
+2. **Mis vecinas:** ¿cuánto se alejan ellas, en promedio? → `lag_spatial`
+3. **Yo × mis vecinas:** positivo si nos parecemos; negativo si somos distintas.
+4. **El I** = la suma de esos productos ÷ la suma de los «yo» al cuadrado.
 """)
 py(r'''
-# 1 · z: la distancia al promedio
-promedio = siete["tasa"].mean()
-z = siete["tasa"] - promedio
-print(f"Promedio: {promedio:.1f}")
+# 1 · Yo: mi distancia al promedio
+promedio = siete["densidad"].mean()
+yo = siete["densidad"] - promedio
+print(f"Promedio: {promedio:.1f} personas por hectárea")
 
-# 2 · El promedio de z en las vecinas
-sus_vecinas = libpysal.weights.lag_spatial(
-    reina,                                        # la matriz por filas
-    z,                                            # el valor que se promedia
+# 2 · Mis vecinas: el promedio de su distancia al promedio
+mis_vecinas = libpysal.weights.lag_spatial(       # para cada zona, promedia el valor de sus vecinas
+    reina_7,                                      # la matriz por filas de 2.4
+    yo,                                           # el valor que se promedia
 )
-sus_vecinas = pd.Series(sus_vecinas, index=z.index)   # con las letras, para leerlo
 
-# 3 · El producto
-a_mano = pd.DataFrame({
-    "tasa": siete["tasa"],
-    "z": z,
-    "sus vecinas": sus_vecinas,
-    "producto": z * sus_vecinas,
-})
+# 3 · Yo × mis vecinas
+a_mano = pd.DataFrame({"densidad": siete["densidad"], "yo": yo, "mis_vecinas": mis_vecinas})
+a_mano["producto"] = a_mano["yo"] * a_mano["mis_vecinas"]
 a_mano.round(1)
 
-# G → alta (13,7) entre vecinas altas: producto grande y positivo. A y D → bajas entre bajas:
-# también positivo. E → alta (4,7) entre vecinas bajas (−3,7): producto NEGATIVO, es distinta
+# Conocoto → 10 × 25 = 255: densa, junto a Quito. Empuja el I hacia ARRIBA
+# Pifo     → −22 × −11 = 237: vacía, junto a vacías. También hacia arriba (menos por menos es más)
+# Nayón    → −9 × 4 = −34: con poca gente, junto a Quito. Es distinta: empuja hacia ABAJO
 ''')
 py(r'''
 # 4 · El I
-I_a_mano = a_mano["producto"].sum() / (z ** 2).sum()
-print(f"I a mano: {I_a_mano:.2f}")
+arriba = a_mano["producto"].sum()
+abajo = (a_mano["yo"] ** 2).sum()
+I_a_mano = arriba / abajo
+print(f"I a mano: {arriba:.0f} ÷ {abajo:.0f} = {I_a_mano:.2f}")
 
-# 0,41: positivo. En general, las zonas se parecen a sus vecinas.
+# Lo mismo con la librería
+print(f"I de esda: {esda.Moran(siete['densidad'], reina_7).I:.2f}")
 ''')
 
 md("""
-### 3.2 🔍 ¿Puede ser casualidad? Barajar
+### 3.2 🔍 ¿Y si fue casualidad? Barajar: el p-valor
 
-**Qué queremos:** saber si 0,41 es mucho. La idea: **barajar** las tasas (ponerlas en otras zonas al
-azar) y volver a calcular el I. Si casi nunca sale tan alto, no es casualidad.
-
-1. **Una barajada** → `np.random.default_rng(1).permutation` reordena las tasas al azar.
-2. **999 barajadas** → contar cuántas dan un I igual o mayor que 0,41.
-3. **El p-valor** = (esas veces + 1) ÷ 1 000.
-4. **Lo mismo con `esda.Moran`**, la librería.
+**Qué queremos:** saber si 0,57 es mucho. La idea: escribir las siete densidades en papelitos,
+**barajarlas** y repartirlas otra vez entre las parroquias. Se calcula el I de ese mapa falso, y se
+repite 999 veces.
 """)
 py(r'''
-# 1 · Una barajada
 generador = np.random.default_rng(1)              # el generador de azar; el 1 hace que siempre salga igual
-barajado = generador.permutation(z.values)        # las mismas 7 tasas, en otro orden
-print("Barajado:", barajado.round(1))
 
-vecinas_b = libpysal.weights.lag_spatial(reina, barajado)
-I_barajado = (barajado * vecinas_b).sum() / (barajado ** 2).sum()
-print(f"I con las tasas barajadas: {I_barajado:.2f}")
-''')
-py(r'''
-# 2 · 999 barajadas
-veces_igual_o_mayor = 0
+I_barajados = []
 for vuelta in range(999):
-    barajado = generador.permutation(z.values)
-    vecinas_b = libpysal.weights.lag_spatial(reina, barajado)
-    I_barajado = (barajado * vecinas_b).sum() / (barajado ** 2).sum()
-    if I_barajado >= I_a_mano:
-        veces_igual_o_mayor = veces_igual_o_mayor + 1
+    barajado = generador.permutation(yo.values)   # los mismos 7 números, en otro orden
+    vecinas_b = libpysal.weights.lag_spatial(reina_7, barajado)
+    I_falso = (barajado * vecinas_b).sum() / (barajado ** 2).sum()   # los pasos 3 y 4 de antes
+    I_barajados.append(I_falso)
 
-# 3 · El p-valor
-p_valor = (veces_igual_o_mayor + 1) / 1000
-print(f"Veces que el azar igualó o superó 0,41: {veces_igual_o_mayor} de 999")
-print(f"p-valor: {p_valor:.3f}")
-
-# p ≈ 0,02: solo unas 20 de 1 000 barajadas se agruparon tanto. Es poco probable que sea casualidad.
+plt.hist(I_barajados, bins=30, color="#b8c2d0")
+plt.axvline(I_a_mano, color="#c0392b", linewidth=3)   # la línea roja: nuestro mapa
+plt.title("El I de 999 mapas barajados y, en rojo, el nuestro")
+plt.xlabel("I de Moran")
+plt.show()
 ''')
 py(r'''
-# 4 · Lo mismo con esda
-prueba = esda.Moran(
-    siete["tasa"],                                # el valor
-    reina,                                        # la matriz de pesos
-    permutations=999,                             # cuántas barajadas
-)
-print(f"I = {prueba.I:.2f} · p-valor = {prueba.p_sim:.3f}")   # p_sim: el p-valor de las barajadas
+iguales_o_mayores = 0
+for I_falso in I_barajados:
+    if I_falso >= I_a_mano:
+        iguales_o_mayores = iguales_o_mayores + 1
 
-# El mismo I. El p cambia un poco en cada corrida: las barajadas son al azar.
+p_valor = (iguales_o_mayores + 1) / 1000          # + 1: el mapa verdadero también cuenta
+print(f"{iguales_o_mayores} de 999 mapas barajados igualaron al nuestro → p-valor = {p_valor:.3f}")
+
+# p < 0,05 → el azar casi nunca agrupa tanto: hay patrón. Esto es lo que hace permutations=999.
 ''')
 
 md("""
-### 3.3 📦 Con las 1 021 parroquias
+### 3.3 📦 Toda Pichincha, y el diagrama de Moran
 
-`ge.moran_global` hace lo de 3.1 y 3.2 con todas las parroquias. Además:
+**Qué queremos:** los mismos pasos 1 y 2 con las 61 parroquias, y dibujar «yo» contra «mis
+vecinas». Cada punto es una parroquia y cae en una de **cuatro esquinas**.
+""")
+py(r'''
+reina_p = matrices["Reina"]                       # la matriz de 2.5
+prueba = esda.Moran(pichincha["densidad"], reina_p, permutations=999)
+print(f"I = {prueba.I:.2f} · p-valor = {prueba.p_sim}")
+
+pichincha["yo"] = pichincha["densidad"] - pichincha["densidad"].mean()
+pichincha["mis_vecinas"] = libpysal.weights.lag_spatial(reina_p, pichincha["yo"])
+
+plt.scatter(pichincha["yo"], pichincha["mis_vecinas"], color="#2c5d8a")
+plt.axhline(0, color="gray")                      # arriba: vecinas densas · abajo: vecinas vacías
+plt.axvline(0, color="gray")                      # derecha: yo densa · izquierda: yo vacía
+for nombre in ["Quito", "Calderon", "Conocoto", "Guangopolo", "Uyumbicho"]:
+    plt.annotate(nombre, (pichincha["yo"][nombre], pichincha["mis_vecinas"][nombre]))
+plt.xlabel("yo (distancia al promedio)")
+plt.ylabel("mis vecinas")
+plt.show()
+
+# Arriba a la derecha  → Alto-Alto: yo densa, mis vecinas también (Calderón, Conocoto)
+# Abajo a la izquierda → Bajo-Bajo: yo vacía, mis vecinas también
+# Arriba a la izquierda → Bajo-Alto: yo vacía entre densas (Guangopolo, Uyumbicho)
+# Abajo a la derecha   → Alto-Bajo: yo densa entre vacías (aquí no hay ninguna)
+''')
+
+md("""
+### 3.4 📦 Todo el país: los incidentes por parroquia
+
+Ahora las 1 021 parroquias del Ecuador continental y la pregunta del curso: **¿los incidentes se
+agrupan?** La tabla junta los incidentes (simulados, módulo 02) con la población del Censo 2022.
+""")
+py(r'''
+# 🗂️ PARROQUIAS: 1 021 filas. Las columnas que importan:
+#   · incidentes = cuántos hubo en la parroquia
+#   · tasa       = incidentes por cada 100 000 habitantes, para comparar grandes con chicas
+parroquias[["nombre_visible", "canton", "incidentes", "poblacion", "tasa"]].head(3)
+''')
+py(r'''
+# La tasa de Cumbayá, a mano
+cumbaya = parroquias[parroquias["nombre_visible"] == "Cumbaya"].iloc[0]
+tasa = cumbaya["incidentes"] / cumbaya["poblacion"] * 100_000
+print(f"{cumbaya['incidentes']} ÷ {cumbaya['poblacion']} × 100 000 = {tasa:.0f}   (la tabla dice {cumbaya['tasa']:.0f})")
+''')
+md("""
+`ge.moran_global` hace los dos pasos de siempre (matriz reina + `esda.Moran`) con las parroquias.
 
 | Qué agrega | Para qué |
 | --- | --- |
-| Arma la matriz con la reina y 10 m de tolerancia | Tapa las rendijas del mapa del INEC (2.3) |
+| 10 m de tolerancia en la reina | El mapa del INEC tiene rendijas: sin ella, Cuenca y Huaquillas quedan solas |
 | Deja fuera las islas (Jambelí y Puná) | Una zona sin vecinas no se puede comparar |
-| `tipo_delito=` y `variable=` | Probar otro delito, o el conteo en vez de la tasa |
-| `interpretacion` | Explica el resultado en una frase |
+| `criterio=`, `tipo_delito=`, `variable=` | Cambiar los vecinos, el delito o la columna |
 """)
 ver_funcion("ge.moran_global")
 py(r'''
-resultado = ge.moran_global()                     # sin argumentos: la tasa de todas las parroquias, con la reina
-print(resultado["interpretacion"])
-pd.Series(resultado)
+resultado = ge.moran_global(
+    criterio="reina",                             # "reina", "torre", "knn" o "distancia"
+)
+print(resultado["interpretacion"])                # la explicación en una frase
 
-# I → 0,18: positivo y débil (el máximo es 1) · esperado → lo que daría el azar (casi 0)
-# p_valor → 0,001: ninguna de 999 barajadas se agrupó tanto · islas_excluidas → Jambelí y Puná
+# I = 0,18: positivo, pero débil. Los incidentes se agrupan bastante menos que la población.
 ''')
-md("""
-### 3.4 Tasa, no conteo
-
-**Qué queremos:** ver por qué siempre se usa la **tasa**. La misma prueba con la tasa y con el
-número de incidentes.
-""")
 py(r'''
+# ¿Por qué la tasa y no el número de incidentes?
 for variable in ["tasa", "incidentes"]:
     prueba = ge.moran_global(variable=variable)
     print(f"{variable:10} → I = {prueba['I']:.2f} · p = {prueba['p_valor']:.3f}")
 
-# tasa       → 0,18: se agrupa
-# incidentes → casi 0: el conteo sigue a la gente (Quito y Guayaquil tienen miles; sus vecinas
-#              rurales, casi nada). Por eso, siempre tasas.
-''')
-md("""
-### 3.5 El diagrama de dispersión de Moran
-
-Las columnas `z` y `sus vecinas` de 3.1, ahora para las 1 021 parroquias: cada punto es una
-parroquia. La pendiente de la recta es el I. Los cuatro cuadrantes son los de LISA (§4).
-""")
-py(r'''
-ge.diagrama_moran()
+# incidentes → casi 0: el conteo solo dice dónde vive más gente (Quito tiene miles; su vecina Lloa, 11).
+# La tasa quita ese efecto y deja ver el patrón. Siempre tasas.
 ''')
 manos_a_la_obra("Moran de su delito", """
 **Objetivo:** probar si un tipo de delito se agrupa más que el total.
@@ -554,119 +725,179 @@ print(ge.moran_global(tipo_delito=DELITO, criterio=CRITERIO)["interpretacion"])
 md("""
 ## 4. ¿Dónde? LISA y Getis-Ord
 
-### 4.1 🔍 LISA a mano, con las siete zonas
+Moran dice **si** hay patrón, con un solo número. Para saber **dónde**, hay dos métodos:
 
-**Qué queremos:** Moran dio **un** número para todo el mapa. LISA da uno **por zona** y la pone en
-un cuadrante según su `z` y el de sus vecinas (las columnas de 3.1).
+| | LISA | Getis-Ord (Gi*) |
+| --- | --- | --- |
+| **Pregunta** | ¿Me parezco a mis vecinas? | ¿Mi grupo (yo **con** mis vecinas) suma mucho o poco? |
+| **Responde** | Alto-Alto, Bajo-Bajo, Alto-Bajo, Bajo-Alto | Caliente o fría |
+| **Sirve para** | Encontrar focos **y zonas raras** | Encontrar focos, sin distraerse con las raras |
 
-1. **El cuadrante** → con los signos de `z` y de `sus vecinas`.
-2. **Su prueba** → `esda.Moran_Local` baraja zona por zona y da un p-valor para cada una.
+### 4.1 🔍 LISA: el I de Moran, parroquia por parroquia
+
+**Qué queremos:** la esquina del diagrama de 3.3 en la que cae cada parroquia, y si puede ser azar →
+`esda.Moran_Local`. Recibe **lo mismo** que `esda.Moran`, pero devuelve un resultado **por zona**.
 """)
 py(r'''
-# 1 · El cuadrante, con los signos
-cuadrantes = []
-for zona in siete.index:
-    propia = z[zona]
-    vecindario = sus_vecinas[zona]
-    if propia > 0 and vecindario > 0:
-        cuadrantes.append("Alto-Alto")            # alta entre altas: zona caliente
-    elif propia < 0 and vecindario < 0:
-        cuadrantes.append("Bajo-Bajo")            # baja entre bajas: zona fría
-    elif propia > 0 and vecindario < 0:
-        cuadrantes.append("Alto-Bajo")            # alta entre bajas: atípica
-    else:
-        cuadrantes.append("Bajo-Alto")            # baja entre altas: atípica
-a_mano["cuadrante"] = cuadrantes
-a_mano[["tasa", "z", "sus vecinas", "cuadrante"]].round(1)
+lisa = esda.Moran_Local(
+    pichincha["densidad"],                        # el valor de cada parroquia
+    reina_p,                                      # la matriz por filas
+    permutations=999,                             # baraja 999 veces, parroquia por parroquia
+    seed=1,                                       # la semilla del azar: que siempre salga igual
+)
+print("Esquina de las 5 primeras:", lisa.q[:5])   # .q: 1 = Alto-Alto, 2 = Bajo-Alto, 3 = Bajo-Bajo, 4 = Alto-Bajo
+print("p-valor de las 5 primeras:", lisa.p_sim[:5])   # .p_sim: un p-valor por parroquia
 ''')
 py(r'''
-# 2 · La prueba de cada zona
-local = esda.Moran_Local(
-    siete["tasa"],
-    reina,
-    permutations=999,
-    seed=1,                                       # la semilla: que salga igual cada vez
-)
-a_mano["p_valor"] = local.p_sim                   # un p-valor por zona
-a_mano[["tasa", "cuadrante", "p_valor"]]
+# Los números, en palabras. Si el p-valor no es menor que 0,05, no se afirma nada
+nombres_esquina = {1: "Alto-Alto", 2: "Bajo-Alto", 3: "Bajo-Bajo", 4: "Alto-Bajo"}
 
-# C y G → Alto-Alto: el foco caliente, a la derecha · A, B y D → Bajo-Bajo: el rincón frío
-# E → Alto-Bajo: alta entre vecinas bajas (el producto negativo de 3.1)
-# p_valor < 0,05 → el cuadrante no parece casualidad; las demás quedan grises en el mapa
+grupos = []
+for esquina, p in zip(lisa.q, lisa.p_sim):        # zip: recorre las dos listas a la vez
+    if p < 0.05:
+        grupos.append(nombres_esquina[esquina])
+    else:
+        grupos.append("No significativa")
+pichincha["lisa"] = grupos
+print(pichincha["lisa"].value_counts())
+''')
+py(r'''
+colores = {"Alto-Alto": "#d7191c", "Bajo-Bajo": "#2c7bb6", "Alto-Bajo": "#fdae61", "Bajo-Alto": "#abd9e9",
+           "Caliente": "#d7191c", "Fria": "#2c7bb6", "No significativa": "#e3e7ec"}
+
+eje = pichincha.plot(color=pichincha["lisa"].map(colores), edgecolor="white", figsize=(10, 7))
+for nombre in ["Quito", "Pifo", "Mindo", "Machachi"]:   # unos nombres, para ubicarse
+    punto = pichincha.geometry[nombre].representative_point()
+    eje.annotate(nombre, (punto.x, punto.y), ha="center", fontsize=9)
+eje.set_title("LISA: densidad de población de Pichincha")
+eje.set_axis_off()
+plt.show()
+
+# 🔴 Alto-Alto: Quito y sus valles · 🔵 Bajo-Bajo: el noroccidente (Mindo, Pacto, Los Bancos)
+# 🩵 Bajo-Alto: Guangopolo y Uyumbicho, con poca gente entre parroquias llenas: las raras (se ven
+#    de cerca en el §4.4)
+# ⬜ No significativa: el parecido podría ser casualidad
 ''')
 
 md("""
-### 4.2 📦 LISA en las parroquias
+### 4.2 📦 LISA en las 1 021 parroquias
 
-`ge.lisa` hace lo de 4.1 con todas las parroquias (con la matriz de 3.3) y les pone el grupo
-«No significativa» a las de p ≥ 0,05.
+`ge.lisa` hace los mismos tres pasos con la tasa de incidentes de todo el país.
 """)
 ver_funcion("ge.lisa")
 py(r'''
 locales = ge.lisa()
+print(locales.attrs["conteo"])                    # cuántas parroquias en cada grupo
 
-# 🗂️ LISA: la tabla de 2.3 con dos columnas más
-#   · grupo   = Alto-Alto, Bajo-Bajo, Alto-Bajo, Bajo-Alto o No significativa
-#   · p_valor = la prueba de cada parroquia
-locales.attrs["conteo"]                           # cuántas parroquias en cada grupo
-
-# Alto-Alto → caliente · Bajo-Bajo → fría · Alto-Bajo, Bajo-Alto → atípicas
-# No significativa → el parecido (o la diferencia) podría ser casualidad
-''')
-py(r'''
-# El mapa. Los bordes de 1 021 parroquias pesan mucho: se simplifican para dibujar
 livianas = locales.copy()
-livianas["geometry"] = locales.simplify(0.003)    # simplify: menos puntos en cada borde (0,003° ≈ 300 m)
-ge.mapa_local(livianas)                           # los colores fijos del curso y la leyenda
+livianas["geometry"] = locales.simplify(0.003)    # menos puntos en cada borde, para que el mapa no pese
+ge.mapa_local(livianas)
+''')
+py(r'''
+# ¿En qué provincias están las Alto-Alto?
+altas = locales[locales["grupo"] == "Alto-Alto"]  # solo las rojas
+altas["provincia"].value_counts().head(5)
+
+# 🔴 76 Alto-Alto: 29 están en Pichincha. Tienen muchos incidentes por habitante, y sus vecinas también
+# 🔵 70 Bajo-Bajo: 24 están en Loja
+# 🩵 36 Bajo-Alto: tranquilas, junto a parroquias con tasas altas · 🟠 11 Alto-Bajo: al revés
+# ⬜ 828 No significativa: 8 de cada 10. No se afirma nada de ellas
+# Ojo: estos incidentes son SIMULADOS. Los reales se ven en el §6.
 ''')
 md("""
-### 4.3 Cuidado: muchas pruebas a la vez
+### 4.3 Cuidado: con muchas pruebas, algunas salen por suerte
 
-Se hizo **una prueba por parroquia**. Al 5 %, unas 50 de 1 021 salen «significativas» por puro
-azar. La corrección por **tasa de falsos descubrimientos** (FDR) exige más a cada una.
+Un p-valor de 0,05 acepta equivocarse **1 de cada 20** veces. Con una prueba no es mucho; aquí se
+hicieron **1 019**: unas **50** parroquias saldrían de color aunque no hubiera ningún patrón.
+
+**Solución:** pedirle más a cada una. La corrección se llama **FDR** (tasa de falsos descubrimientos).
 """)
 py(r'''
-corregido = ge.lisa(
-    corregir=True,                                # True: aplica la corrección por falsos descubrimientos
-)
-print("Significativas sin corregir:", locales.attrs["significativas_sin_corregir"])
-print("Significativas corregidas:  ", corregido.attrs["significativas_fdr"])
+corregido = ge.lisa(corregir=True)                # True: aplica la corrección FDR
+print("De color, sin corregir:", locales.attrs["significativas_sin_corregir"])
+print("De color, corregidas:  ", corregido.attrs["significativas_fdr"])
 
-# 193 sin corregir; 10 corregidas: solo quedan las que resisten la duda del azar.
+# Sin corregir → para EXPLORAR: dónde conviene mirar
+# Corregidas   → para AFIRMAR: las que resisten la duda de la suerte
 ''')
 
 md("""
-### 4.4 🔍 Getis-Ord Gi*, con las siete zonas
+### 4.4 🔍 Getis-Ord: yo y mis vecinas, juntas
 
-**Qué queremos:** Getis-Ord mira la zona **junto** con sus vecinas: si ese grupo suma mucho más que
-el promedio, es **caliente**; si suma mucho menos, **fría**. No marca atípicas.
+**Qué queremos:** saber si el **grupo** suma mucho. A mano, con Guangopolo; después, con
+`esda.G_Local`.
 """)
 py(r'''
-gi = esda.G_Local(
-    siete["tasa"],
-    reina,
-    star=True,                                    # star=True: la zona cuenta junto a sus vecinas (Gi*)
+# A mano: Guangopolo y sus vecinas
+grupo = ["Guangopolo"] + reina_p.neighbors["Guangopolo"]   # ella + sus vecinas
+print(pichincha["densidad"][grupo].round(1))
+print(f"Promedio del grupo:    {pichincha['densidad'][grupo].mean():.1f}")
+print(f"Promedio de Pichincha: {pichincha['densidad'].mean():.1f}")
+
+# Guangopolo sola tiene 4; su GRUPO, unas cuatro veces el promedio de la provincia.
+# LISA dice: «es distinta de sus vecinas» (Bajo-Alto). Getis-Ord dice: «está en un foco» (caliente).
+''')
+py(r'''
+reina_p.transform = "b"                           # "b" = unos y ceros: Getis-Ord SUMA al grupo (2.4)
+getis = esda.G_Local(
+    pichincha["densidad"],
+    reina_p,
+    star=True,                                    # True: la zona cuenta junto a sus vecinas (el * de Gi*)
     permutations=999,
     seed=1,
 )
-a_mano["Gi*"] = gi.Zs                             # + caliente, − fría
-a_mano["p_Gi*"] = gi.p_sim
-a_mano[["tasa", "cuadrante", "Gi*", "p_Gi*"]].round(3)
+reina_p.transform = "r"                           # se deja como estaba
 
-# C y F → calientes (Gi* positivo, p = 0,001) · A y D → frías (negativo, p = 0,001)
-# G, con solo dos vecinas, no alcanza (p ≈ 0,07). E → LISA la marca atípica; Gi* no.
+# .Zs: positivo si el grupo suma más de lo normal, negativo si suma menos · .p_sim: el p-valor
+grupos = []
+for puntaje, p in zip(getis.Zs, getis.p_sim):
+    if p >= 0.05:
+        grupos.append("No significativa")
+    elif puntaje > 0:
+        grupos.append("Caliente")
+    else:
+        grupos.append("Fria")
+pichincha["getis"] = grupos
+print(pichincha["getis"].value_counts())
+''')
+py(r'''
+# Los dos mapas, de cerca: Quito y sus valles
+figura, ejes = plt.subplots(1, 2, figsize=(14, 8))
+for eje, metodo in zip(ejes, ["lisa", "getis"]):
+    pichincha.plot(color=pichincha[metodo].map(colores), edgecolor="white", ax=eje)
+    for nombre in ["Guangopolo", "Uyumbicho"]:
+        punto = pichincha.geometry[nombre].representative_point()
+        eje.annotate(nombre, (punto.x, punto.y), xytext=(punto.x + 9000, punto.y - 6000),   # el nombre, a un lado
+                     arrowprops={"arrowstyle": "->"})
+    eje.set_xlim(760_000, 810_000)                # el pedazo del mapa que se ve, en metros
+    eje.set_ylim(9_945_000, 10_005_000)
+    eje.set_title(metodo)
+    eje.set_axis_off()
+plt.show()
+
+pichincha.loc[["Quito", "Guangopolo", "Uyumbicho", "Mindo"], ["densidad", "lisa", "getis"]].round(1)
+
+# Coinciden en casi todo. Cambian Guangopolo y Uyumbicho: raras para LISA, calientes para Getis-Ord.
 ''')
 md("""
-### 4.5 📦 Getis-Ord en las parroquias
+### 4.5 📦 Getis-Ord en las 1 021 parroquias
 """)
 ver_funcion("ge.getis_ord")
 py(r'''
-getis = ge.getis_ord()
-print(getis.attrs["conteo"])
+calientes = ge.getis_ord()                        # lo mismo, con la tasa de incidentes de todo el país
+print(calientes.attrs["conteo"])
 
-livianas = getis.copy()
-livianas["geometry"] = getis.simplify(0.003)
+livianas = calientes.copy()
+livianas["geometry"] = calientes.simplify(0.003)
 ge.mapa_local(livianas)
+''')
+py(r'''
+# ¿En qué se diferencia de LISA? Cada fila, un grupo de LISA; cada columna, uno de Getis-Ord
+pd.crosstab(locales["grupo"], calientes["grupo"], rownames=["LISA"], colnames=["Getis-Ord"])
+
+# 113 calientes = 76 Alto-Alto + 36 Bajo-Alto + 1 Alto-Bajo
+# 80 frías      = 70 Bajo-Bajo + 10 Alto-Bajo
+# Son las MISMAS 193 parroquias: Getis-Ord dice si el grupo es caliente o frío; LISA, además, cuáles son raras.
 ''')
 manos_a_la_obra("las zonas calientes de su delito", """
 **Objetivo:** encontrar dónde se concentra un tipo de delito.
@@ -679,7 +910,7 @@ manos_a_la_obra("las zonas calientes de su delito", """
 # ✏️ Cambie los valores en MAYÚSCULAS
 DELITO = "ROBO A PERSONAS"
 METODO = "lisa"      # "lisa" o "getis"
-CORREGIR = False     # True para la corrección por falsos descubrimientos
+CORREGIR = False     # True para la corrección FDR
 
 # --- de aquí para abajo no hace falta cambiar nada ---
 if METODO == "lisa":
@@ -687,17 +918,16 @@ if METODO == "lisa":
 else:
     mio = ge.getis_ord(tipo_delito=DELITO, corregir=CORREGIR)
 print(mio.attrs["conteo"])
-calientes = mio[mio["grupo"].isin(["Alto-Alto", "Caliente"])]
-calientes = calientes.sort_values("tasa", ascending=False).head()
-calientes[["nombre_visible", "canton", "incidentes", "poblacion", "tasa"]]
+focos = mio[mio["grupo"].isin(["Alto-Alto", "Caliente"])]
+focos = focos.sort_values("tasa", ascending=False).head()
+focos[["nombre_visible", "canton", "incidentes", "poblacion", "tasa"]]
 ''')
 
 # ══════════════════════════════════════════════════════════════════════════ §5
 md("""
 ## 5. Grupos de puntos: vecino más cercano, DBSCAN y HDBSCAN
 
-Hasta aquí, **zonas** con un valor. Ahora, **puntos** sueltos: no hay tasa ni vecinas por borde;
-solo distancias. Tres preguntas:
+Hasta aquí, **zonas** con un valor. Ahora, **puntos** sueltos: solo hay distancias. Tres preguntas:
 
 | Pregunta | Método |
 | --- | --- |
@@ -705,120 +935,175 @@ solo distancias. Tres preguntas:
 | ¿Qué grupos hay, si digo qué tan cerca es «juntos»? | **DBSCAN** |
 | ¿Y si no sé qué distancia poner? | **HDBSCAN** |
 
-### 5.1 🔍 Diez puntos inventados
+### 5.1 🔍 Diez puntos y su vecino más cercano
+
+**Qué queremos:** para cada punto, la distancia al que tiene más cerca → `NearestNeighbors`.
 """)
 py(r'''
 diez = np.array([
     [0, 0], [0, 1], [1, 0], [1, 1],               # un montón de 4
     [10, 10], [10, 11], [11, 10], [11, 11],       # otro montón de 4
-    [50, 0], [0, 50],                             # dos sueltos
+    [25, 0], [0, 25],                             # dos sueltos
 ])
 
-plt.scatter(diez[:, 0], diez[:, 1], s=80)         # [:, 0] = la columna x · [:, 1] = la columna y
+plt.scatter(diez[:, 0], diez[:, 1], s=40)         # [:, 0] = la columna x · [:, 1] = la columna y
 plt.title("Diez puntos")
 plt.show()
 ''')
-md("""
-### 5.2 🔍 El vecino más cercano, con los diez puntos
-
-**Qué queremos:** para cada punto, la distancia a su vecino más cercano →
-`NearestNeighbors(n_neighbors=2)`. Se piden **2** porque el más cercano de cada punto es él mismo
-(a distancia 0); el segundo es el vecino de verdad.
-""")
 py(r'''
 from sklearn.neighbors import NearestNeighbors
 
 buscador = NearestNeighbors(
-    n_neighbors=2,                                # él mismo + su vecino más cercano
+    n_neighbors=2,                                # 2, porque el más cercano a cada punto es él mismo (a 0)
 ).fit(diez)                                       # fit: aprende dónde está cada punto
 distancias, _ = buscador.kneighbors(diez)         # para cada punto: las 2 distancias (y quiénes son: _)
 al_vecino = distancias[:, 1]                      # la segunda columna: la distancia al vecino de verdad
 print(al_vecino.round(1))
 
-# Los 8 de los montones tienen su vecino a 1; los 2 sueltos, a 40 o más.
+# Los 8 de los montones tienen su vecino a 1; los 2 sueltos, a 17.
 ''')
 
 md("""
-### 5.3 📦 Un caso real: los cajeros de Quito urbano
+### 5.2 📦 Los cajeros de Quito: cómo vienen
 
-**Qué queremos:** saber si los cajeros automáticos de Quito se agrupan.
-
-1. **Cómo vienen** → `gt.cargar_cajeros()` (módulo 03): un registro por cajero **y por mes**.
+1. **Abrirlos** → `gt.cargar_cajeros()` (módulo 03): un registro por cajero **y por mes**.
 2. **Un punto por cajero** → quitar los meses repetidos.
-3. **Solo Quito urbano** y **en metros** (EPSG:32717), para medir distancias.
-4. **La distancia al vecino más cercano**, como en 5.2.
-5. **El índice R** = la distancia promedio observada ÷ la que habría si estuvieran al azar.
-   **R < 1**: agrupados · **R ≈ 1**: azar · **R > 1**: repartidos parejo.
+3. **Solo Quito urbano** y **en metros**, para medir distancias.
 """)
 py(r'''
 # 1 · Cómo vienen
 registros = gt.cargar_cajeros()
 
-# 🗂️ CAJEROS: 25 028 filas, una por cajero y mes (4 meses de 2020). Columnas que se usan:
-#     id_cajero              institucion      nombre_cajero   direccion                         geometry
-#     "BANCO GUAYAQUIL-7851" BANCO GUAYAQUIL  10 DE AGOSTO    AV. 10 DE AGOSTO Y CUERO Y CAICEDO  POINT (-78.494 -0.192)
+# 🗂️ CAJEROS: 25 028 filas, una por cajero y mes (4 meses de 2020)
 print("Registros:", len(registros))
 registros[["id_cajero", "institucion", "nombre_cajero", "direccion", "geometry"]].head(3)
 ''')
 py(r'''
 # 2 · Un punto por cajero
 cajeros = registros.drop_duplicates(subset="id_cajero")   # se queda con la primera fila de cada cajero
+cajeros = cajeros.to_crs(32717)                   # 3 · a metros
 
-# 3 · Solo Quito urbano, en metros
-quito = ge.densidad_quito("zona").union_all()     # el contorno de Quito urbano: todas sus zonas juntas
-cajeros = cajeros[cajeros.within(quito)]          # within: los que caen adentro (módulo 02)
-cajeros = cajeros.to_crs(32717)
+# 3 · Solo Quito urbano
+contorno = quito.union_all()                      # todas las zonas de 1.4, juntas en una sola figura
+cajeros = cajeros[cajeros.within(contorno)]       # within: los que caen adentro (módulo 02)
 print("Cajeros en Quito urbano:", len(cajeros))
-print(cajeros["institucion"].value_counts().head())
+
+eje = quito.plot(color="#e9edf3", figsize=(5, 9))
+cajeros.plot(ax=eje, color="#c0392b", markersize=3)
+eje.set_axis_off()
+plt.show()
 ''')
+
+md("""
+### 5.3 📦 El índice R: ¿40 metros es poco?
+
+**Qué queremos:** decidir si los cajeros se agrupan. Un cajero de Quito tiene a otro a **40 m** en
+promedio. ¿Es poco? Solo se sabe **comparando** con un Quito donde los cajeros se ponen al azar.
+
+1. **Lo observado** → la distancia promedio al vecino, con los cajeros de verdad.
+2. **Lo que habría al azar** → lanzar la misma cantidad de puntos sobre Quito y medir igual.
+3. **R = observado ÷ azar.**
+
+| R | Se lee |
+| --- | --- |
+| **Menor que 1** | Agrupados: el vecino está más cerca de lo que pondría el azar |
+| **Cerca de 1** | Al azar |
+| **Mayor que 1** | Repartidos parejo, como árboles en un huerto (máximo: 2,15) |
+""")
 py(r'''
-# 4 · La distancia al vecino más cercano
+# 1 · Lo observado: como en 5.1, con los 1 488 cajeros
 xy = np.column_stack([cajeros.geometry.x, cajeros.geometry.y])   # una tabla de dos columnas: x, y en metros
 distancias, _ = NearestNeighbors(n_neighbors=2).fit(xy).kneighbors(xy)
 observada = distancias[:, 1].mean()
+print(f"Observada: {observada:.0f} m")
+''')
+py(r'''
+# 2 · Lo que habría al azar: lanzar puntos sobre el rectángulo de Quito y quedarse con los que caen adentro
+generador = np.random.default_rng(1)
+oeste, sur, este, norte = contorno.bounds         # los bordes de Quito, en metros
+equis = generador.uniform(oeste, este, 10_000)    # 10 000 números al azar entre el oeste y el este
+yes = generador.uniform(sur, norte, 10_000)
+lanzados = gpd.GeoSeries(gpd.points_from_xy(equis, yes), crs=32717)
+lanzados = lanzados[lanzados.within(contorno)].head(len(cajeros))   # los mismos 1 488
 
-# 5 · La que habría al azar: 0,5 ÷ raíz(puntos por m²)  (Clark y Evans, 1954)
-area_m2 = gpd.GeoSeries([quito], crs=4326).to_crs(32717).area.iloc[0]
-al_azar = 0.5 / np.sqrt(len(xy) / area_m2)
+xy_azar = np.column_stack([lanzados.x, lanzados.y])
+distancias, _ = NearestNeighbors(n_neighbors=2).fit(xy_azar).kneighbors(xy_azar)
+simulada = distancias[:, 1].mean()
+print(f"Al azar: {simulada:.0f} m")
+''')
+py(r'''
+figura, ejes = plt.subplots(1, 2, figsize=(9, 8))
+for eje, puntos, titulo in [(ejes[0], cajeros.geometry, f"De verdad: {observada:.0f} m"),
+                            (ejes[1], lanzados, f"Al azar: {simulada:.0f} m")]:
+    quito.plot(ax=eje, color="#e9edf3")
+    puntos.plot(ax=eje, color="#c0392b", markersize=3)
+    eje.set_title(titulo)
+    eje.set_axis_off()
+plt.show()
+''')
+py(r'''
+# 3 · R. No hace falta lanzar puntos cada vez: hay una fórmula para la distancia al azar
+#     (Clark y Evans, 1954): 0,5 ÷ raíz de (puntos por metro cuadrado)
+puntos_por_m2 = len(cajeros) / contorno.area
+al_azar = 0.5 / np.sqrt(puntos_por_m2)
 R = observada / al_azar
-print(f"Distancia promedio al vecino: {observada:.0f} m")
-print(f"La que habría al azar:        {al_azar:.0f} m")
+print(f"Al azar, con la fórmula: {al_azar:.0f} m")
 print(f"R = {observada:.0f} ÷ {al_azar:.0f} = {R:.2f}")
 
-# R = 0,16: muy agrupados. Un cajero tiene a otro a 40 m en promedio; al azar estaría a unos 250 m.
+# R = 0,16: el vecino está a solo el 16 % de la distancia que pondría el azar. Muy agrupados.
+# Ojo: Quito urbano incluye laderas del Pichincha donde nadie pondría un cajero. Eso baja el R:
+# con solo la parte habitada seguirían agrupados, pero algo menos.
 ''')
 
 md("""
-### 5.4 🔍 DBSCAN con los diez puntos
+### 5.4 🔍 DBSCAN: cómo crece un grupo
 
-**Qué queremos:** **qué** grupos hay. DBSCAN necesita dos números:
+**Qué queremos:** saber **qué** grupos hay. DBSCAN funciona como una mancha que se extiende:
 
-- `eps`: qué tan cerca es «juntos» (la distancia).
-- `min_samples`: cuántos puntos juntos hacen falta para empezar un grupo.
-
-Los puntos que no quedan en ningún grupo son **ruido** (grupo −1).
+1. Empieza en un punto y traza un círculo de radio **`eps`**.
+2. Si adentro hay al menos **`min_samples`** puntos (contándose él), nace un grupo.
+3. Cada punto que entró traza su propio círculo y mete a los suyos.
+4. Cuando nadie más entra, el grupo está completo. Los que no entraron en ninguno son **ruido**.
 """)
+py(r'''
+# A mano, con los diez puntos: ¿quién entra en el grupo del punto 0, ronda por ronda? (eps = 1)
+adentro = {0}                                     # empieza solo el punto 0, el de (0, 0)
+for ronda in [1, 2, 3]:
+    nuevos = set()
+    for punto in adentro:
+        distancia = np.sqrt(((diez - diez[punto]) ** 2).sum(axis=1))   # de ese punto a los diez
+        cercanos = np.where(distancia <= 1)[0]    # los que caen en su círculo
+        nuevos.update(cercanos.tolist())
+    adentro = adentro | nuevos                    # | : juntar los dos conjuntos
+    print(f"Ronda {ronda}: {sorted(adentro)}")
+
+# Ronda 1: entran el 1 y el 2. Ronda 2: ellos traen al 3, que estaba lejos del 0. Ronda 3: nadie más.
+''')
 py(r'''
 from sklearn.cluster import DBSCAN
 
-grupos = DBSCAN(
-    eps=2,                                        # juntos = a 2 o menos
-    min_samples=3,                                # al menos 3 puntos para formar un grupo
-).fit_predict(diez)                               # fit_predict: busca los grupos y devuelve el de cada punto
-print("eps = 2: ", grupos)
+figura, ejes = plt.subplots(1, 3, figsize=(14, 4.5))
+for eje, distancia in zip(ejes, [0.5, 2, 15]):
+    grupos = DBSCAN(
+        eps=distancia,                            # el radio del círculo: qué tan cerca es «juntos»
+        min_samples=3,                            # al menos 3 puntos para formar un grupo
+    ).fit_predict(diez)                           # fit_predict: el grupo de cada punto; −1 = ruido
+    colores_puntos = pd.Series(grupos).map({-1: "#b8c2d0", 0: "#c0392b", 1: "#2c5d8a"})   # gris: ruido
+    eje.scatter(diez[:, 0], diez[:, 1], c=colores_puntos, s=40)
+    eje.set_title(f"eps = {distancia}: {grupos.max() + 1} grupos, {(grupos == -1).sum()} de ruido")
+plt.show()
 
-grupos = DBSCAN(eps=15, min_samples=3).fit_predict(diez)
-print("eps = 15:", grupos)
-
-# eps = 2  → [0 0 0 0 1 1 1 1 -1 -1]: dos grupos y dos puntos de ruido
-# eps = 15 → los dos montones se juntan en uno: la distancia decide cuántos grupos hay
+# 0,5 → muy chico: nadie alcanza a nadie, todo es ruido
+# 2   → los dos montones
+# 15  → muy grande: los dos montones se juntan en uno. La distancia decide cuántos grupos hay
 ''')
 
 md("""
-### 5.5 🔍 HDBSCAN con los diez puntos
+### 5.5 🔍 HDBSCAN: sin decirle la distancia
 
-**Qué queremos:** lo mismo **sin** decir la distancia. HDBSCAN prueba todas las distancias y se
-queda con los grupos que duran más. Solo pide `min_cluster_size`: el tamaño mínimo de un grupo.
+**Qué queremos:** lo mismo, sin elegir `eps`. HDBSCAN prueba **todas** las distancias, de chica a
+grande, y se queda con los grupos que **duran más** sin romperse ni juntarse. Solo pide el tamaño
+mínimo de un grupo.
 """)
 py(r'''
 from sklearn.cluster import HDBSCAN
@@ -833,39 +1118,44 @@ print(grupos)
 ''')
 
 md("""
-### 5.6 📦 DBSCAN y HDBSCAN con los cajeros
+### 5.6 📦 Los grupos de cajeros de Quito
 
-**Qué queremos:** los grupos de cajeros de Quito: dónde se juntan los bancos.
+**Qué queremos:** las zonas bancarias de Quito. Para DBSCAN hay que traducir los dos números a la
+calle:
 
-1. **DBSCAN** con `eps=300` m y `min_samples=5`.
-2. **HDBSCAN** con `min_cluster_size=10`.
-3. **Los grupos más grandes** y **el mapa**.
+- `eps=300` → **300 metros**: 4 minutos a pie (a 75 m por minuto, módulo 06). «Juntos» = los
+  alcanzo caminando.
+- `min_samples=5` → **5 cajeros**: menos que eso es una agencia suelta, no una zona bancaria.
 """)
 py(r'''
-# 1 · DBSCAN: juntos = a 300 m o menos; un grupo, al menos 5 cajeros
-cajeros["dbscan"] = DBSCAN(eps=300, min_samples=5).fit_predict(xy)
+# ¿Y si cambio los 300 metros?
+for distancia in [200, 300, 500]:
+    grupos = DBSCAN(eps=distancia, min_samples=5).fit_predict(xy)
+    tamanos = pd.Series(grupos[grupos >= 0]).value_counts()   # cuántos cajeros tiene cada grupo
+    print(f"{distancia} m → {len(tamanos)} grupos · el más grande: {tamanos.max()} cajeros · ruido: {(grupos == -1).sum()}")
 
-# 2 · HDBSCAN: sin distancia; un grupo, al menos 10 cajeros
-cajeros["hdbscan"] = HDBSCAN(min_cluster_size=10, copy=True).fit_predict(xy)
-
-for metodo in ["dbscan", "hdbscan"]:
-    cantidad = cajeros[metodo].max() + 1          # los grupos se numeran desde 0
-    ruido = (cajeros[metodo] == -1).sum()
-    print(f"{metodo:8} → {cantidad} grupos · {ruido} cajeros sueltos (ruido)")
-
-# DBSCAN: 53 grupos y 213 sueltos. HDBSCAN: 51 grupos, pero 564 sueltos: es más exigente
-# con lo que llama «grupo» (tiene que durar al cambiar la distancia).
+# Con más distancia, los grupos se tocan y se juntan: hay menos, pero uno se traga a los demás.
+# Con 500 m, la mitad de los cajeros de Quito queda en un solo grupo: ya no dice nada.
 ''')
 py(r'''
-# 3 · Los grupos más grandes de HDBSCAN
-en_grupo = cajeros[cajeros["hdbscan"] >= 0]       # sin el ruido
-tamanos = en_grupo["hdbscan"].value_counts()      # cuántos cajeros tiene cada grupo
-print(tamanos.head())
+# DBSCAN con 300 m y HDBSCAN, lado a lado
+cajeros["dbscan"] = DBSCAN(eps=300, min_samples=5).fit_predict(xy)
+cajeros["hdbscan"] = HDBSCAN(min_cluster_size=10, copy=True).fit_predict(xy)   # al menos 10 cajeros por grupo
 
-# Un ejemplo de nombre por grupo, para saber dónde queda
-for grupo in tamanos.head().index:
-    nombres = en_grupo[en_grupo["hdbscan"] == grupo]["nombre_cajero"]
-    print(f"Grupo {grupo}: {nombres.iloc[0]}, {nombres.iloc[1]}, {nombres.iloc[2]}")
+filas = []
+for metodo in ["dbscan", "hdbscan"]:
+    en_grupo = cajeros[cajeros[metodo] >= 0]      # sin el ruido
+    filas.append({
+        "método": metodo,
+        "grupos": en_grupo[metodo].nunique(),     # nunique: cuántos valores distintos
+        "cajeros en algún grupo": len(en_grupo),
+        "cajeros sueltos (ruido)": len(cajeros) - len(en_grupo),
+        "el grupo más grande": en_grupo[metodo].value_counts().max(),
+    })
+pd.DataFrame(filas)
+
+# DBSCAN → con la misma distancia en todas partes, el centro norte se junta en dos grupos enormes
+# HDBSCAN → parte esa zona en grupos más chicos; a cambio, deja más cajeros sueltos
 ''')
 py(r'''
 dibujo = cajeros.to_crs(4326)                     # a grados, para el mapa
@@ -874,21 +1164,19 @@ mapa = dibujo[dibujo["hdbscan"] == -1].explore(color="#9e9e9e", marker_kwds={"ra
 dibujo[dibujo["hdbscan"] >= 0].explore(
     m=mapa,
     column="grupo",
-    cmap="tab20",                                 # 20 colores distintos
+    cmap="tab20",                                 # 20 colores; con 51 grupos se repiten
     legend=False,
     marker_kwds={"radius": 4},
     tooltip=["institucion", "nombre_cajero", "grupo"],
 )
 
-# Los grupos más grandes caen donde hay comercio: el Centro Histórico, el Condado, la terminal
-# Quitumbe, el Mall El Jardín, la Villaflora…
-# Ojo: un grupo NO es una prueba. DBSCAN y HDBSCAN siempre encuentran algo; la prueba de que
-# los puntos se agrupan es el índice R (5.3).
+# Los más grandes: el Centro Histórico, el Condado, Quitumbe, el Mall El Jardín y la Villaflora.
+# Ojo: DBSCAN y HDBSCAN siempre encuentran algo. La prueba de que hay agrupación es el R (5.3).
 ''')
 md("""
 ### 5.7 📦 La función del curso: los incidentes de Quito
 
-`ge.clusters_puntos` hace lo de 5.6 con los incidentes (simulados) de Quito urbano. Es la que usa
+`ge.clusters_puntos` hace lo de 5.6 (HDBSCAN) con los incidentes de Quito urbano. Es la que usa
 el agente.
 """)
 ver_funcion("ge.clusters_puntos")
@@ -924,19 +1212,26 @@ md("""
 ## 6. El Ecuador real: emergencias del ECU 911
 
 Las mismas funciones con datos **reales y abiertos**: las emergencias que coordinó el ECU 911 en
-2022, contadas por parroquia (qué mide este dato y sus sesgos: en la presentación).
+2022. Vienen **contadas por parroquia**, sin la ubicación de cada una: por eso aquí sirven Moran,
+LISA y Getis-Ord, y no DBSCAN.
 
 ### 6.1 Cómo viene la base
 """)
-ver_funcion("ge.cargar_emergencias_ecu911")
 py(r'''
-emergencias = ge.cargar_emergencias_ecu911()
+# ¿DE DÓNDE SALIÓ? (solo para leer: ya está descargada)
+#   https://www.datosabiertos.gob.ec  → buscar «ECU 911, Base de Emergencias» (licencia libre, CC-BY)
+# Para otro año, en la terminal:
 
-# 🗂️ ECU 911: una fila por parroquia, servicio y subtipo de emergencia (2022)
-#     codigo_parroquia  servicio           subtipo                emergencias
-#     "010150"          Gestión Sanitaria  Accidente de tránsito  65
-#     "010150"          Gestión Sanitaria  Agresión sexual        13
-print("Filas:", len(emergencias))
+# python scripts/descargar_ecu911.py --anio 2024
+''')
+py(r'''
+emergencias = ge.cargar_emergencias_ecu911()      # 2022
+
+# 🗂️ ECU 911: una fila por parroquia, servicio y subtipo de emergencia
+#   · codigo_parroquia = el código del INEC: con él se une al mapa y a la población
+#   · servicio         = quién respondió (Seguridad Ciudadana, Gestión Sanitaria…)
+#   · subtipo          = qué pasó
+#   · emergencias      = cuántas en el año
 print("Emergencias en 2022:", emergencias["emergencias"].sum())
 emergencias.head(3)
 ''')
@@ -944,14 +1239,13 @@ py(r'''
 # Las cinco categorías del curso: cada una junta varios subtipos
 for categoria, descripcion in ge.CATEGORIAS_ECU911.items():
     print(f"{categoria:10} → {descripcion}")
-''')
-py(r'''
+
 # La tasa de una categoría, por parroquia: emergencias ÷ población × 1 000
 violencia = ge.tasa_ecu911("violencia")
 violencia.drop(columns="geometry").head(3)
 ''')
 md("""
-### 6.2 ¿Se agrupan? Moran con datos reales
+### 6.2 ¿Se agrupan?
 """)
 py(r'''
 for categoria in ge.CATEGORIAS_ECU911:
@@ -963,7 +1257,9 @@ for categoria in ge.CATEGORIAS_ECU911:
 # la más agrupada (0,40); la sanitaria, la que menos (0,12).
 ''')
 md("""
-### 6.3 ¿Dónde? Las zonas calientes de la violencia reportada
+### 6.3 ¿Dónde? El mapa y la tabla, juntos
+
+**Qué queremos:** entender por qué una parroquia sale roja. Se mira su tasa **y la de sus vecinas**.
 """)
 py(r'''
 violencia_lisa = ge.lisa(violencia, "tasa")
@@ -972,6 +1268,21 @@ print(violencia_lisa.attrs["conteo"])
 livianas = violencia_lisa.copy()
 livianas["geometry"] = violencia_lisa.simplify(0.003)
 ge.mapa_local(livianas)
+''')
+py(r'''
+# La tasa de las vecinas, con los pasos del §2 y el §3
+en_metros = violencia_lisa.to_crs(32717)
+reina_pais = libpysal.weights.Queen.from_dataframe(en_metros, use_index=True, silence_warnings=True)
+reina_pais.transform = "r"
+violencia_lisa["tasa_vecinas"] = libpysal.weights.lag_spatial(reina_pais, violencia_lisa["tasa"])
+
+print(f"Promedio del país: {violencia_lisa['tasa'].mean():.1f} por cada 1 000 habitantes")
+rojas = violencia_lisa[violencia_lisa["grupo"] == "Alto-Alto"]
+rojas = rojas.sort_values("tasa", ascending=False)
+rojas[["nombre_visible", "canton", "poblacion", "emergencias", "tasa", "tasa_vecinas"]].head().round(1)
+
+# Roja = su tasa Y la de sus vecinas pasan el promedio del país.
+# Ojo con las de poca población: pocas emergencias bastan para una tasa enorme.
 ''')
 
 # ══════════════════════════════════════════════════════════════════════════ §7 · Taller

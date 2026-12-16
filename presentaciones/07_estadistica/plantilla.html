@@ -60,7 +60,7 @@
         <svg viewBox="0 0 60 60"><rect x="6" y="6" width="22" height="22" fill="#2b7a8b"/><rect x="32" y="6" width="22" height="22" fill="#a6cfd8"/><rect x="6" y="32" width="22" height="22" fill="#a6cfd8"/><rect x="32" y="32" width="22" height="22" fill="#2b7a8b"/></svg></div>
       <h4>¿A qué escala?</h4>
       <div class="bloque"><span class="rotulo">¿Qué es?</span>Autocorrelación: cuánto se parece un lugar a sus vecinos.</div>
-      <div class="bloque"><span class="rotulo">Veremos</span>Tres patrones y la densidad real de Quito.</div>
+      <div class="bloque"><span class="rotulo">Veremos</span>Qué datos tengo, tres patrones y la población de Quito.</div>
       <div class="pie-etapa">📓 Cuaderno §0–§1</div>
     </div>
     <div class="etapa e3 fragment">
@@ -68,7 +68,7 @@
         <svg viewBox="0 0 60 60"><rect x="22" y="22" width="16" height="16" fill="#5a5fa8"/><rect x="22" y="4" width="16" height="16" fill="#c9cbe6"/><rect x="22" y="40" width="16" height="16" fill="#c9cbe6"/><rect x="4" y="22" width="16" height="16" fill="#c9cbe6"/><rect x="40" y="22" width="16" height="16" fill="#c9cbe6"/></svg></div>
       <h4>¿Quién es vecino?</h4>
       <div class="bloque"><span class="rotulo">¿Qué es?</span>La matriz de pesos: una decisión que cambia el resultado.</div>
-      <div class="bloque"><span class="rotulo">Veremos</span>Torre, alfil y reina; la matriz de siete zonas.</div>
+      <div class="bloque"><span class="rotulo">Veremos</span>Torre, alfil y reina; siete parroquias y toda Pichincha.</div>
       <div class="pie-etapa">📓 Cuaderno §2</div>
     </div>
     <div class="etapa e4 fragment">
@@ -76,7 +76,7 @@
         <svg viewBox="0 0 60 60"><path d="M8 52 L52 8" stroke="#b9802f" stroke-width="4"/><circle cx="16" cy="40" r="3" fill="#b9802f"/><circle cx="26" cy="34" r="3" fill="#b9802f"/><circle cx="34" cy="22" r="3" fill="#b9802f"/><circle cx="44" cy="18" r="3" fill="#b9802f"/><circle cx="20" cy="46" r="3" fill="#b9802f"/></svg></div>
       <h4>¿Se agrupan?</h4>
       <div class="bloque"><span class="rotulo">¿Qué es?</span>El I de Moran: un número y una prueba.</div>
-      <div class="bloque"><span class="rotulo">Veremos</span>Tasa frente a conteo y el diagrama de Moran.</div>
+      <div class="bloque"><span class="rotulo">Veremos</span>La cuenta a mano, barajar y el diagrama de Moran.</div>
       <div class="pie-etapa">📓 Cuaderno §3</div>
     </div>
     <div class="etapa e2 fragment">
@@ -89,382 +89,552 @@
     </div>
   </div>
   <p class="frase fragment">Moran dice <b>si</b> hay patrón; los indicadores locales dicen <b>dónde</b>.</p>
-  <aside class="notes">Contar la clase en un minuto. Presupuesto (2 h 30): láminas 50 min, cuaderno 85 (§1 10, §2 12, §3 15, §4 15, §5 25, §6 8), colchón 15. En casa: Manos a la obra, taller y Para ir más lejos.</aside>
+  <aside class="notes">Contar la clase en un minuto. Presupuesto (2 h 30): láminas 60 min, cuaderno 80 (§1 15, §2 15, §3 15, §4 13, §5 17, §6 5), colchón 10. Si falta tiempo: §5.7 y §6 del cuaderno quedan para la casa. En casa: Manos a la obra, taller y Para ir más lejos.</aside>
 </section>
 
-<!-- ================================================================== 4 · FICHA AUTOCORRELACIÓN -->
+<!-- ================================================================== ¿QUÉ DATOS TENGO? -->
 <section>
-  <div class="cabecera"><span class="chip e1">1 · Escala</span><span class="donde">Ficha del concepto</span><span class="cuaderno">📓 Cuaderno §1</span></div>
-  <h2>Autocorrelación espacial: ¿lo cercano se parece?</h2>
-  <div class="ficha-metodo">
-    <div>
-    <svg viewBox="0 0 340 160" role="img" aria-label="Tres mallas: agrupada, en ajedrez y al azar"><rect x="10" y="20" width="22" height="22" fill="#c0392b"/><rect x="34" y="20" width="22" height="22" fill="#c0392b"/><rect x="58" y="20" width="22" height="22" fill="#f6d5cf"/><rect x="82" y="20" width="22" height="22" fill="#f6d5cf"/><rect x="10" y="44" width="22" height="22" fill="#c0392b"/><rect x="34" y="44" width="22" height="22" fill="#c0392b"/><rect x="58" y="44" width="22" height="22" fill="#f6d5cf"/><rect x="82" y="44" width="22" height="22" fill="#f6d5cf"/><rect x="10" y="68" width="22" height="22" fill="#c0392b"/><rect x="34" y="68" width="22" height="22" fill="#c0392b"/><rect x="58" y="68" width="22" height="22" fill="#c0392b"/><rect x="82" y="68" width="22" height="22" fill="#f6d5cf"/><rect x="10" y="92" width="22" height="22" fill="#c0392b"/><rect x="34" y="92" width="22" height="22" fill="#c0392b"/><rect x="58" y="92" width="22" height="22" fill="#f6d5cf"/><rect x="82" y="92" width="22" height="22" fill="#f6d5cf"/><rect x="126" y="20" width="22" height="22" fill="#f6d5cf"/><rect x="150" y="20" width="22" height="22" fill="#c0392b"/><rect x="174" y="20" width="22" height="22" fill="#f6d5cf"/><rect x="198" y="20" width="22" height="22" fill="#c0392b"/><rect x="126" y="44" width="22" height="22" fill="#c0392b"/><rect x="150" y="44" width="22" height="22" fill="#f6d5cf"/><rect x="174" y="44" width="22" height="22" fill="#c0392b"/><rect x="198" y="44" width="22" height="22" fill="#f6d5cf"/><rect x="126" y="68" width="22" height="22" fill="#f6d5cf"/><rect x="150" y="68" width="22" height="22" fill="#c0392b"/><rect x="174" y="68" width="22" height="22" fill="#f6d5cf"/><rect x="198" y="68" width="22" height="22" fill="#c0392b"/><rect x="126" y="92" width="22" height="22" fill="#c0392b"/><rect x="150" y="92" width="22" height="22" fill="#f6d5cf"/><rect x="174" y="92" width="22" height="22" fill="#c0392b"/><rect x="198" y="92" width="22" height="22" fill="#f6d5cf"/><rect x="242" y="20" width="22" height="22" fill="#c0392b"/><rect x="266" y="20" width="22" height="22" fill="#f6d5cf"/><rect x="290" y="20" width="22" height="22" fill="#f6d5cf"/><rect x="314" y="20" width="22" height="22" fill="#c0392b"/><rect x="242" y="44" width="22" height="22" fill="#f6d5cf"/><rect x="266" y="44" width="22" height="22" fill="#f6d5cf"/><rect x="290" y="44" width="22" height="22" fill="#c0392b"/><rect x="314" y="44" width="22" height="22" fill="#c0392b"/><rect x="242" y="68" width="22" height="22" fill="#c0392b"/><rect x="266" y="68" width="22" height="22" fill="#f6d5cf"/><rect x="290" y="68" width="22" height="22" fill="#c0392b"/><rect x="314" y="68" width="22" height="22" fill="#f6d5cf"/><rect x="242" y="92" width="22" height="22" fill="#f6d5cf"/><rect x="266" y="92" width="22" height="22" fill="#c0392b"/><rect x="290" y="92" width="22" height="22" fill="#f6d5cf"/><rect x="314" y="92" width="22" height="22" fill="#f6d5cf"/><g font-size="13" font-weight="700" text-anchor="middle" fill="#1e2a3b"><text x="56" y="135">Positiva</text><text x="172" y="135">Negativa</text><text x="288" y="135">Ninguna</text></g><g font-size="12" text-anchor="middle" fill="#5d6b7e"><text x="56" y="152">I = 0,90</text><text x="172" y="152">I = −1</text><text x="288" y="152">I ≈ 0</text></g></svg>
-    <p class="pie-dibujo">La malla de 10 × 10 del cuaderno, en pequeño (§1.1).</p>
-    </div>
-    <div class="filas">
-      <div class="fila"><span class="r">Qué es</span><span>Cuánto se parece el valor de un lugar al de sus vecinos. Es la <b>primera ley de la geografía</b> de Waldo Tobler (1970): «todo está relacionado con todo, pero lo cercano más que lo lejano».</span></div>
-      <div class="fila"><span class="r">Por qué importa</span><span>La estadística clásica supone datos <b>independientes</b>; con autocorrelación, los errores salen mal y uno cree tener más información de la que tiene. Pero también se aprovecha: es la base del kriging (módulo 08).</span></div>
-      <div class="fila"><span class="r">Tres tipos</span><span><b>Positiva:</b> alto junto a alto (contagios, precios de las casas). <b>Negativa:</b> alto junto a bajo (árboles que compiten por luz). <b>Ninguna:</b> arroz lanzado al piso.</span></div>
-      <div class="fila"><span class="r">Qué datos</span><span>Un valor por zona (tasa, densidad) o por punto, y una regla de quién es vecino de quién (§2).</span></div>
-      <div class="fila limite"><span class="r">Limitaciones</span><span>Depende de la <b>escala</b>: la densidad de Quito da I = 0,50 por sector censal y 0,45 por zona censal. Con árboles puede hasta cambiar de signo (la unidad de área modificable del módulo 02).</span></div>
-      <div class="fila lee"><span class="r">Cómo se lee</span><span>Se mide con el I de Moran: cerca de +1, agrupado; −1, ajedrez; 0, azar. La escala se elige <b>y se dice</b>.</span></div>
-    </div>
+  <div class="cabecera"><span class="chip e1">1 · Patrón o azar</span><span class="donde">Antes de elegir un método</span></div>
+  <h2>¿Qué datos tengo?</h2>
+  <figure><img src="figuras/tipos_de_datos.jpg" style="max-height:380px" alt="Cajeros como puntos, cajeros por zona censal y estaciones de lluvia"></figure>
+  <div class="tres" style="margin-top:0.35em">
+    <div class="caja"><h3>Puntos (discreto)</h3><p>Cosas que se cuentan, con su lugar exacto: cajeros, delitos, accidentes.</p></div>
+    <div class="caja"><h3>Zonas (agregado)</h3><p>Un número por parroquia o zona. Se puede comparar con la población, pero se pierde <b>dónde</b> pasó adentro.</p></div>
+    <div class="caja"><h3>Continuo</h3><p>Hay un valor en <b>todo</b> lugar, pero solo se midió en algunos: lluvia, temperatura, altura.</p></div>
   </div>
-  <aside class="notes">Tobler, W. (1970). A computer movie simulating urban growth in the Detroit region. Economic Geography, 46. Por qué importa para el gerente: si los datos vecinos se parecen, 1 000 parroquias no son 1 000 datos independientes.</aside>
+  <p class="frase">De puntos se puede pasar a zonas. De zonas no se puede volver a puntos.</p>
+  <aside class="notes">Los tres mapas son datos del curso: cajeros de Quito (Data Points), los mismos cajeros por km² en cada zona censal y las estaciones de lluvia del INAMHI. La lluvia es el tema del módulo 08.</aside>
 </section>
 
-<!-- ================================================================== 5 · VECINOS -->
+<!-- ================================================================== ¿QUÉ MÉTODO USO? -->
 <section>
-  <div class="cabecera"><span class="chip e3">2 · Vecinos</span><span class="donde">La matriz de pesos</span><span class="cuaderno">📓 Cuaderno §2.1</span></div>
-  <h2>¿Quién es mi vecino?</h2>
-  <div class="dos" style="grid-template-columns: 1.3fr 1fr; align-items:center">
-    <table class="compacta">
-      <tr><th>Criterio</th><th>Regla</th><th>Como en el ajedrez</th><th>Centro · esquina (3 × 3)</th></tr>
-      <tr><td>Torre</td><td>Comparte un lado</td><td>Línea recta</td><td>4 · 2</td></tr>
-      <tr><td>Alfil</td><td>Solo una esquina</td><td>Diagonal</td><td>4 · 1</td></tr>
-      <tr><td>Reina</td><td>Lado o esquina</td><td>Las dos cosas</td><td>8 · 3</td></tr>
-      <tr><td>K vecinos</td><td>Los k centros más próximos</td><td>Exactamente k amigos</td><td>k · k</td></tr>
-      <tr><td>Distancia</td><td>Todos a menos de X metros</td><td>Los de mi radio</td><td>depende</td></tr>
-    </table>
-    <svg viewBox="0 0 180 180" style="max-height:300px" role="img" aria-label="Malla de 3 por 3: la reina incluye lados y esquinas">
-      <g stroke="#fff" stroke-width="3">
-        <rect x="0" y="0" width="60" height="60" fill="#c9cbe6"/><rect x="60" y="0" width="60" height="60" fill="#5a5fa8"/><rect x="120" y="0" width="60" height="60" fill="#c9cbe6"/>
-        <rect x="0" y="60" width="60" height="60" fill="#5a5fa8"/><rect x="60" y="60" width="60" height="60" fill="#0f1e33"/><rect x="120" y="60" width="60" height="60" fill="#5a5fa8"/>
-        <rect x="0" y="120" width="60" height="60" fill="#c9cbe6"/><rect x="60" y="120" width="60" height="60" fill="#5a5fa8"/><rect x="120" y="120" width="60" height="60" fill="#c9cbe6"/>
-      </g>
-      <text x="90" y="96" fill="#fff" font-size="16" text-anchor="middle">yo</text>
-    </svg>
-  </div>
-  <p class="intro">Oscuro: torre. Claro: alfil. Los dos juntos: reina. Los pesos se <b>estandarizan por filas</b>: cada vecino pesa 1 / número de vecinos, para que una zona con 8 vecinos no pese el doble que una con 4.</p>
-  <p class="gancho">"Elegir vecinos es como armar la lista de invitados a un matrimonio: si invitas solo a los de la pared de al lado (torre), quedas mal con los de la esquina."</p>
-  <aside class="notes">En libpysal: Rook, Queen, KNN y DistanceBand. El alfil solo se muestra en la malla: en mapas reales casi no hay zonas que compartan solo una esquina.</aside>
-</section>
-
-<!-- ================================================================== 5b · FICHA MATRIZ DE PESOS -->
-<section>
-  <div class="cabecera"><span class="chip e3">2 · Vecinos</span><span class="donde">Ficha del método</span><span class="cuaderno">📓 Cuaderno §2.2</span></div>
-  <h2>La matriz de pesos: quién es vecino de quién</h2>
-  <div class="ficha-metodo">
-    <div>
-    <svg viewBox="0 0 360 250" role="img" aria-label="Siete zonas: B tiene cinco vecinas que pesan 0,2 cada una"><rect x="20" y="40" width="78" height="78" fill="#8f93cc" stroke="#fff" stroke-width="3"/><text x="59" y="74" font-size="20" font-weight="800" text-anchor="middle" fill="#1e2a3b">A</text><text x="59" y="98" font-size="14" font-weight="700" text-anchor="middle" fill="#1e2a3b">0,2</text><rect x="100" y="40" width="78" height="78" fill="#0f1e33" stroke="#fff" stroke-width="3"/><text x="139" y="74" font-size="20" font-weight="800" text-anchor="middle" fill="#fff">B</text><text x="139" y="98" font-size="14" font-weight="700" text-anchor="middle" fill="#fff">yo</text><rect x="180" y="40" width="78" height="78" fill="#8f93cc" stroke="#fff" stroke-width="3"/><text x="219" y="74" font-size="20" font-weight="800" text-anchor="middle" fill="#1e2a3b">C</text><text x="219" y="98" font-size="14" font-weight="700" text-anchor="middle" fill="#1e2a3b">0,2</text><rect x="260" y="40" width="78" height="78" fill="#e3e7ec" stroke="#fff" stroke-width="3"/><text x="299" y="74" font-size="20" font-weight="800" text-anchor="middle" fill="#1e2a3b">G</text><text x="299" y="98" font-size="14" font-weight="700" text-anchor="middle" fill="#1e2a3b">0</text><rect x="20" y="120" width="78" height="78" fill="#8f93cc" stroke="#fff" stroke-width="3"/><text x="59" y="154" font-size="20" font-weight="800" text-anchor="middle" fill="#1e2a3b">D</text><text x="59" y="178" font-size="14" font-weight="700" text-anchor="middle" fill="#1e2a3b">0,2</text><rect x="100" y="120" width="78" height="78" fill="#8f93cc" stroke="#fff" stroke-width="3"/><text x="139" y="154" font-size="20" font-weight="800" text-anchor="middle" fill="#1e2a3b">E</text><text x="139" y="178" font-size="14" font-weight="700" text-anchor="middle" fill="#1e2a3b">0,2</text><rect x="180" y="120" width="78" height="78" fill="#8f93cc" stroke="#fff" stroke-width="3"/><text x="219" y="154" font-size="20" font-weight="800" text-anchor="middle" fill="#1e2a3b">F</text><text x="219" y="178" font-size="14" font-weight="700" text-anchor="middle" fill="#1e2a3b">0,2</text><text x="20" y="225" font-size="13" fill="#5d6b7e">Fila B: 5 vecinas (reina) → cada una pesa 1/5 = 0,2</text><text x="20" y="243" font-size="13" fill="#5d6b7e">Fila G: 2 vecinas (C y F) → 0,5 cada una</text></svg>
-    <p class="pie-dibujo">Las siete zonas del cuaderno (§2.2), criterio reina.</p>
-    </div>
-    <div class="filas">
-      <div class="fila"><span class="r">Qué es</span><span>Una tabla de <i>n</i> × <i>n</i> zonas: 1 si dos zonas son vecinas, 0 si no. La formalizaron Andrew Cliff y Keith Ord (1973) para medir la autocorrelación en mapas.</span></div>
-      <div class="fila"><span class="r">Cómo se arma</span><span>Se elige un criterio (torre, reina, k vecinos o distancia) y se marca cada par. Después se <b>estandariza por filas</b>: cada vecina pesa 1 / número de vecinas, y cada fila suma 1.</span></div>
-      <div class="fila"><span class="r">Para qué y cuándo</span><span>Es la entrada de Moran, LISA, Getis-Ord y de los modelos espaciales. Contigüidad (torre, reina) para polígonos; k vecinos o distancia para puntos o zonas de tamaños muy distintos.</span></div>
-      <div class="fila"><span class="r">Qué datos</span><span>Polígonos sin huecos ni encimes (o puntos), en un sistema en metros.</span></div>
-      <div class="fila limite"><span class="r">Limitaciones</span><span>Es una <b>decisión</b> y cambia el resultado. Las zonas sin vecinas (islas) quedan fuera. Los mapas reales tienen rendijas: Cuenca urbana sale sola con la reina estricta.</span></div>
-      <div class="fila lee"><span class="r">Cómo se lee</span><span>Fila B: un 1 en A, C, D, E y F → 5 vecinas; por filas, 0,2 cada una. Fila G: 0,5 en C y 0,5 en F. Casi toda la matriz son ceros.</span></div>
-    </div>
-  </div>
-  <aside class="notes">Cliff, A. D. y Ord, J. K. (1973). Spatial Autocorrelation. Pion. En el cuaderno la matriz de las siete zonas se ve entera con libpysal (Queen.from_dataframe y .full()); con las parroquias es la misma pregunta para 1 021 zonas.</aside>
-</section>
-
-<!-- ================================================================== 6 · VECINOS EN LAS PARROQUIAS -->
-<section>
-  <div class="cabecera"><span class="chip e3">2 · Vecinos</span><span class="donde">Cinco criterios, cinco historias</span><span class="cuaderno">📓 Cuaderno §2.3</span></div>
-  <h2>Las parroquias de Ecuador continental</h2>
-  <table class="compacta">
-    <tr><th>Criterio</th><th>Vecinos (promedio)</th><th>Islas</th><th>Qué cuenta</th></tr>
-    <tr><td>Torre</td><td>5,6</td><td>4</td><td>Solo fronteras compartidas</td></tr>
-    <tr><td>Reina estricta</td><td>5,6</td><td>4</td><td>Cuenca urbana y Huaquillas quedan "solas"</td></tr>
-    <tr><td>Reina con 10 m de tolerancia</td><td>5,7</td><td><b>2</b></td><td>Solo las islas reales: Jambelí y Puná</td></tr>
-    <tr><td>5 vecinos más cercanos</td><td>5,0</td><td>0</td><td>Nunca hay islas</td></tr>
-    <tr><td>A menos de 10 km</td><td>2,4</td><td><b>381</b></td><td>Las parroquias grandes tienen el centro lejos</td></tr>
+  <div class="cabecera"><span class="chip e1">1 · Patrón o azar</span><span class="donde">El mapa del módulo</span></div>
+  <h2>El dato decide el método</h2>
+  <table class="compacta" style="font-size:0.5em">
+    <tr><th>Mi dato</th><th>Mi pregunta</th><th>Método</th><th>Por ejemplo</th><th>En el curso</th></tr>
+    <tr><td rowspan="2"><b>Zonas</b><br>un número en cada una</td><td>¿Hay patrón en el mapa?</td><td><b>I de Moran</b></td><td>¿El desempleo se agrupa por cantón?</td><td>Densidad de Pichincha; incidentes por parroquia</td></tr>
+    <tr><td>¿Dónde está?</td><td><b>LISA</b> y <b>Getis-Ord</b></td><td>¿Qué barrios son foco de dengue?</td><td>Emergencias del ECU 911</td></tr>
+    <tr><td rowspan="2"><b>Puntos</b><br>solo el lugar</td><td>¿Están agrupados?</td><td><b>Vecino más cercano (R)</b></td><td>¿Las farmacias se juntan?</td><td>Cajeros de Quito</td></tr>
+    <tr><td>¿Qué grupos hay?</td><td><b>DBSCAN</b> y <b>HDBSCAN</b></td><td>¿Cuáles son las zonas de bares?</td><td>Cajeros e incidentes de Quito</td></tr>
+    <tr><td><b>Continuo</b><br>medido en estaciones</td><td>¿Cuánto vale donde no medí?</td><td>Kriging → <b>módulo 08</b></td><td>¿Cuánto llovió en mi finca?</td><td>Lluvia del INAMHI</td></tr>
   </table>
   <div class="dos" style="margin-top:0.5em">
-    <div class="caja mal"><h3>El mapa tiene rendijas</h3><p>Los límites del INEC de 2012 tienen huecos invisibles entre polígonos. Por eso Cuenca urbana sale sin vecinos con la reina estricta.</p></div>
-    <div class="caja"><h3>¿Y las islas?</h3><p>Una zona sin vecinos no se puede comparar con ellos: se <b>informa</b> y se excluye de las pruebas. Galápagos queda fuera.</p></div>
+    <div class="caja mal"><h3>No sirven si…</h3><p>hay muy pocas zonas (con menos de 30, el resultado es frágil), si comparo <b>conteos</b> de lugares con población distinta, o si solo tengo zonas y quiero grupos de puntos.</p></div>
+    <div class="caja bien"><h3>Ninguno explica el porqué</h3><p>Dicen <b>si</b> hay patrón y <b>dónde</b>. La causa la pone quien conoce el territorio.</p></div>
   </div>
-  <p class="fuente">Fuente: tasa de incidentes simulados por parroquia; población INEC, Censo 2022 (1 023 parroquias con población y polígono).</p>
-  <aside class="notes">Porcentaje de pesos no nulos: enlaces existentes sobre todas las combinaciones posibles; con 1 023 parroquias es 0,56 %. 11 parroquias creadas después de 2012 (89 377 personas) no tienen polígono: se informan como "sin unir".</aside>
+  <aside class="notes">Volver a esta lámina cada vez que alguien pregunte "¿y esto cuándo se usa?". El 30 es una regla práctica, no un límite matemático.</aside>
 </section>
 
-<!-- ================================================================== 7 · AL CUADERNO §0–§2 -->
+<!-- ================================================================== AUTOCORRELACIÓN -->
+<section>
+  <div class="cabecera"><span class="chip e1">1 · Patrón o azar</span><span class="donde">Autocorrelación espacial</span><span class="cuaderno">📓 Cuaderno §1.1–§1.2</span></div>
+  <h2>¿Lo cercano se parece?</h2>
+  <figure><img src="figuras/tres_patrones.jpg" style="max-height:395px" alt="Ajedrez I menos 1, azar I 0, agrupado I 0,90"></figure>
+  <div class="tres" style="margin-top:0.35em">
+    <div class="caja"><h3>I cerca de −1</h3><p>Árboles grandes: cada uno deja sin luz a los de al lado.</p></div>
+    <div class="caja"><h3>I cerca de 0</h3><p>Arroz lanzado al piso. No hay nada que explicar.</p></div>
+    <div class="caja"><h3>I cerca de +1</h3><p>Precio de las casas, contagios, población.</p></div>
+  </div>
+  <p class="gancho">"Todo está relacionado con todo, pero lo cercano está más relacionado que lo lejano." Waldo Tobler, 1970</p>
+  <aside class="notes">Autocorrelación = el parecido de una variable consigo misma en los lugares vecinos. I de Moran es el número que la mide; se calcula más adelante. Tobler, W. (1970), Economic Geography, 46.</aside>
+</section>
+
+<!-- ================================================================== ESCALA -->
+<section>
+  <div class="cabecera"><span class="chip e1">1 · Patrón o azar</span><span class="donde">Primera limitación: el tamaño de las zonas</span><span class="cuaderno">📓 Cuaderno §1.4–§1.5</span></div>
+  <h2>El mismo Quito, partido de dos maneras</h2>
+  <div class="dos" style="grid-template-columns: 1.15fr 1fr; align-items:center">
+    <figure><img src="figuras/escala_quito.jpg" style="max-height:510px" alt="Densidad de Quito por sector y por zona censal"></figure>
+    <div>
+      <div class="caja"><h3>¿Qué se ve?</h3><p>La densidad de población (Censo 2022). Rojo: más gente por km². Es el <b>mismo dato</b>: a la izquierda en 4 758 pedazos chicos; a la derecha, en 504 grandes.</p></div>
+      <div class="caja"><h3>¿Qué cambia?</h3><p>El parecido entre vecinos: el I pasa de 0,56 a 0,49. Al juntar sectores se promedia a la gente, y se pierde detalle.</p></div>
+      <div class="caja bien"><h3>¿Qué hago?</h3><p>Uso las zonas con las que se van a tomar decisiones y lo <b>digo</b>: "I = 0,49, <b>por zona censal</b>".</p></div>
+    </div>
+  </div>
+  <aside class="notes">Es el problema de la unidad de área modificable (módulo 02). Los dos I son con la reina de libpysal, como en el cuaderno. Las funciones ge usan 10 m de tolerancia y dan 0,50 y 0,45: la misma conclusión.</aside>
+</section>
+
+<!-- ================================================================== VECINOS -->
+<section>
+  <div class="cabecera"><span class="chip e3">2 · Vecinos</span><span class="donde">Cinco maneras de decidirlo</span><span class="cuaderno">📓 Cuaderno §2.2</span></div>
+  <h2>¿Quién es mi vecino?</h2>
+  <figure><img src="figuras/vecinos_cinco.jpg" style="width:100%; max-height:330px" alt="Torre, alfil, reina, k más cercanos y distancia"></figure>
+  <table class="compacta" style="font-size:0.46em; margin-top:0.5em">
+    <tr><th></th><th>♜ Torre</th><th>♝ Alfil</th><th>♛ Reina</th><th>K más cercanos</th><th>Distancia</th></tr>
+    <tr><td><b>La regla</b></td><td>Comparten un lado</td><td>Solo se tocan en la esquina</td><td>Lado o esquina</td><td>Los k que estén más cerca</td><td>Todos a menos de X metros</td></tr>
+    <tr><td><b>Cuándo</b></td><td>Cuadrículas y manzanas</td><td>Casi nunca</td><td><b>Parroquias, cantones, provincias</b></td><td>Puntos, islas, zonas de tamaños muy distintos</td><td>Cuando los metros importan: "a 500 m de una UPC"</td></tr>
+    <tr><td><b>Lo bueno</b></td><td>Exige frontera de verdad</td><td>Ayuda a entender la idea</td><td>No deja fuera a nadie que toque</td><td>Nadie se queda solo</td><td>Se explica sola</td></tr>
+    <tr><td><b>Cuidado</b></td><td>Olvida las esquinas</td><td>Olvida al de al lado</td><td>Las islas quedan solas</td><td>El quinto puede estar lejísimos</td><td>Unos con 0 vecinos, otros con 50</td></tr>
+  </table>
+  <aside class="notes">En libpysal: Rook, Queen, KNN y DistanceBand. El alfil se arma quitándole la torre a la reina (w_difference).</aside>
+</section>
+
+<!-- ================================================================== AJEDREZ CON CADA PIEZA -->
+<section>
+  <div class="cabecera"><span class="chip e3">2 · Vecinos</span><span class="donde">Por qué importa la decisión</span><span class="cuaderno">📓 Cuaderno §1.3</span></div>
+  <h2>El mismo mapa, tres respuestas distintas</h2>
+  <figure><img src="figuras/ajedrez_piezas.jpg" style="max-height:465px" alt="Con torre el I es menos 1, con alfil más 1 y con reina menos 0,08"></figure>
+  <p class="frase">El mapa no cambió: cambió <b>a quién le pregunto</b>. Por eso, junto al I siempre se dice qué vecinos se usaron.</p>
+  <aside class="notes">Los I son de la malla completa de 10 × 10. En un mapa real el cambio no es tan extremo: lo veremos con Pichincha.</aside>
+</section>
+
+<!-- ================================================================== MATRIZ DE PESOS -->
+<section>
+  <div class="cabecera"><span class="chip e3">2 · Vecinos</span><span class="donde">La matriz de pesos</span><span class="cuaderno">📓 Cuaderno §2.3</span></div>
+  <h2>Es el mapa de vecinos, escrito como tabla</h2>
+  <figure><img src="figuras/matriz_pesos.jpg" style="width:100%; max-height:430px" alt="Del mapa de siete parroquias a la tabla de unos y ceros, y a la tabla por filas"></figure>
+  <div class="tres" style="margin-top:0.35em">
+    <div class="caja"><h3>¿Para qué?</h3><p>La computadora no ve el mapa. La tabla le dice <b>a quién mirar</b>. Moran, LISA y Getis-Ord la necesitan.</p></div>
+    <div class="caja"><h3>¿Cómo se lee?</h3><p>Por <b>filas</b>. Quito: un 1 en Calderón, Conocoto, Cumbayá y Nayón. Tiene 4 vecinas.</p></div>
+    <div class="caja"><h3>¿Y los 0,25?</h3><p>El 1 de Quito repartido entre sus 4 vecinas: 1 ÷ 4. Es lo que sigue: <b>normalizar</b>.</p></div>
+  </div>
+  <aside class="notes">Cliff y Ord (1973) formalizaron la matriz de pesos. Las siete parroquias son un ejemplo: Quito tiene más vecinas en la realidad (Llano Chico, Zámbiza, Pomasqui…).</aside>
+</section>
+
+<!-- ================================================================== NORMALIZAR -->
+<section>
+  <div class="cabecera"><span class="chip e3">2 · Vecinos</span><span class="donde">Normalizar la matriz</span><span class="cuaderno">📓 Cuaderno §2.4</span></div>
+  <h2>¿Sumo a mis vecinas o las promedio?</h2>
+  <div class="dos" style="grid-template-columns: 1.35fr 1fr; align-items:center">
+    <figure><img src="figuras/normalizar.jpg" style="max-height:430px" alt="Quito suma 99 y promedia 24,8; Calderón suma 48 y promedia 48"></figure>
+    <div>
+      <div class="caja"><h3>¿Quién está rodeada de más gente?</h3><p><b>Sumando</b>, Quito: 99 contra 48. Pero gana solo por tener más vecinas.</p><p><b>Promediando</b>, Calderón: su única vecina es la más densa de todas.</p></div>
+      <div class="caja bien"><h3>Normalizar (promediar)</h3><p>Para <b>comparar</b> zonas: <b>Moran y LISA</b>. Es lo de siempre, si unas tienen 2 vecinas y otras 9.</p></div>
+      <div class="caja"><h3>Dejar unos y ceros (sumar)</h3><p>Si importa <b>cuánto se junta</b>: <b>Getis-Ord</b>, o "¿cuántas personas hay a 1 km?".</p></div>
+    </div>
+  </div>
+  <p class="fuente">Número: personas por hectárea (Censo 2022, INEC). Azul oscuro: la parroquia que miro. Violeta: sus vecinas.</p>
+  <aside class="notes">Normalizar por filas = transform "r" en libpysal. Unos y ceros = transform "b".</aside>
+</section>
+
+<!-- ================================================================== PICHINCHA SEIS -->
+<section>
+  <div class="cabecera"><span class="chip e3">2 · Vecinos</span><span class="donde">Las 61 parroquias, densidad de población</span><span class="cuaderno">📓 Cuaderno §2.5</span></div>
+  <h2>Pichincha: cambio los vecinos, cambia el I</h2>
+  <div class="dos" style="grid-template-columns: 1.9fr 1fr; align-items:center">
+    <figure><img src="figuras/pichincha_seis.jpg" style="max-height:500px" alt="Seis redes de vecinos de Pichincha con su I de Moran"></figure>
+    <div>
+      <div class="caja"><h3>Torre = reina</h3><p>Entre parroquias casi nunca hay un contacto de pura esquina.</p></div>
+      <div class="caja mal"><h3>10 km: 0,70, ¿el mejor?</h3><p>No. 20 parroquias quedaron <b>solas</b> (rojo) y no entran en la cuenta.</p></div>
+      <div class="caja mal"><h3>40 km: 0,02</h3><p>Cada una tiene 31 vecinas. Si todas son vecinas, el patrón se borra.</p></div>
+      <div class="caja bien"><h3>Regla práctica</h3><p>Reina primero; repetir con las 5 más cercanas. Si dicen lo mismo, es firme.</p></div>
+    </div>
+  </div>
+  <aside class="notes">Cada línea une dos parroquias vecinas. Reina 0,48 y 5 más cercanas 0,43: misma conclusión.</aside>
+</section>
+
+<!-- ================================================================== PARROQUIAS SEIS -->
+<section>
+  <div class="cabecera"><span class="chip e3">2 · Vecinos</span><span class="donde">Las 1 021 parroquias, tasa de incidentes</span></div>
+  <h2>Ecuador: cada regla cuenta una historia</h2>
+  <div class="dos" style="grid-template-columns: 1.7fr 1fr; align-items:center">
+    <figure><img src="figuras/parroquias_seis.jpg" style="max-height:540px" alt="Seis redes de vecinos del Ecuador con sus islas en rojo"></figure>
+    <div>
+      <div class="caja"><h3>Puntos rojos: islas</h3><p>Parroquias sin ninguna vecina. No se pueden comparar con nadie.</p></div>
+      <div class="caja mal"><h3>Torre y reina: 4 islas</h3><p>Dos son falsas: <b>Cuenca y Huaquillas</b>. El mapa del INEC tiene rendijas de pocos metros entre parroquias.</p></div>
+      <div class="caja bien"><h3>Con 10 m de tolerancia: 2</h3><p>Se tapan las rendijas y quedan las islas de verdad: <b>Jambelí y Puná</b>. Es la que usa el curso.</p></div>
+      <div class="caja mal"><h3>A menos de 10 km: 381</h3><p>Se mide de centro a centro. En las parroquias grandes, el centro de la vecina está más lejos que eso.</p></div>
+    </div>
+  </div>
+  <aside class="notes">Todas con p = 0,001. El I va de 0,15 a 0,22: positivo en todos los casos.</aside>
+</section>
+
+<!-- ================================================================== AL CUADERNO §0–§2 -->
 <section class="separador" data-background-gradient="linear-gradient(135deg, #0f1e33 0%, #1c3557 100%)">
   <p class="numero">Ahora, al cuaderno</p>
-  <h1>📓 Cuaderno §0 a §2 · Escala y vecinos</h1>
-  <p class="que">Tres patrones, la escala con la densidad de Quito y la matriz de pesos de siete zonas.</p>
+  <h1>📓 Cuaderno §0 a §2 · Patrón y vecinos</h1>
+  <p class="que">Calcular el primer I de Moran, cambiarle los vecinos y ver qué pasa.</p>
   <div class="ruta-nb">
-    <div><b>§0</b>Las librerías de hoy</div>
-    <div><b>§1</b>Agrupado, ajedrez y azar; densidad por sector y por zona</div>
-    <div><b>§2</b>Torre, alfil y reina; la matriz de las siete zonas; las vecinas de Cumbayá y las islas</div>
+    <div><b>§1</b>Tres mapas inventados; torre, alfil y reina; la población de Quito por zona censal</div>
+    <div><b>§2</b>Siete parroquias: dibujar los vecinos, la matriz y normalizar; después, toda Pichincha</div>
   </div>
-  <span class="vuelta">Volvemos a la presentación en la lámina «El I de Moran»</span>
+  <span class="vuelta">Volvemos a la presentación para ver cómo se calcula el I</span>
 </section>
 
-<!-- ================================================================== 7b · FICHA MORAN -->
+<!-- ================================================================== MORAN: LA FÓRMULA -->
 <section>
-  <div class="cabecera"><span class="chip e4">3 · Moran</span><span class="donde">Ficha del método</span><span class="cuaderno">📓 Cuaderno §3.1</span></div>
-  <h2>El I de Moran: un número para todo el mapa</h2>
-  <div class="ficha-metodo">
+  <div class="cabecera"><span class="chip e4">3 · ¿Se agrupan?</span><span class="donde">El I de Moran por dentro</span><span class="cuaderno">📓 Cuaderno §3.1</span></div>
+  <h2>Moran: yo × mis vecinas</h2>
+  <div class="dos" style="grid-template-columns: 1fr 1.15fr; align-items:center">
     <div>
-    <svg viewBox="0 0 380 320" role="img" aria-label="Diagrama de Moran de las siete zonas: la pendiente es 0,41; E queda abajo a la derecha"><rect x="190" y="20" width="160" height="135" fill="#fbe9e7"/><rect x="30" y="155" width="160" height="135" fill="#e8f0f8"/><line x1="30" y1="155" x2="350" y2="155" stroke="#9aa6b4"/><line x1="190" y1="20" x2="190" y2="290" stroke="#9aa6b4"/><line x1="30" y1="247" x2="350" y2="63" stroke="#1e2a3b" stroke-width="2.5" stroke-dasharray="6 4"/><g font-size="12" font-weight="700"><text x="200" y="36" fill="#c0392b">Alto-Alto</text><text x="36" y="282" fill="#2c5d8a">Bajo-Bajo</text><text x="290" y="282" fill="#b9802f">Alto-Bajo</text><text x="36" y="36" fill="#7a8696">Bajo-Alto</text></g><circle cx="69" cy="245" r="8" fill="#2c5d8a"/><text x="80" y="250" font-size="14" font-weight="800" fill="#2c5d8a">A</text><circle cx="91" cy="168" r="8" fill="#2c5d8a"/><text x="102" y="174" font-size="14" font-weight="800" fill="#2c5d8a">B</text><circle cx="283" cy="95" r="8" fill="#2c5d8a"/><text x="294" y="100" font-size="14" font-weight="800" fill="#2c5d8a">C</text><circle cx="48" cy="234" r="8" fill="#2c5d8a"/><text x="24" y="239" font-size="14" font-weight="800" fill="#2c5d8a">D</text><circle cx="240" cy="210" r="8" fill="#c0392b"/><text x="251" y="216" font-size="14" font-weight="800" fill="#c0392b">E</text><circle cx="261" cy="88" r="8" fill="#2c5d8a"/><text x="272" y="92" font-size="14" font-weight="800" fill="#2c5d8a">F</text><circle cx="336" cy="40" r="8" fill="#2c5d8a"/><text x="312" y="45" font-size="14" font-weight="800" fill="#2c5d8a">G</text><text x="190" y="310" font-size="12" text-anchor="middle" fill="#5d6b7e">z de la zona →   ·   ↑ promedio de sus vecinas   ·   pendiente = I = 0,41</text></svg>
-    <p class="pie-dibujo">Las siete zonas a mano (§3.1): seis se parecen a su barrio; E, no.</p>
+      <svg viewBox="0 0 520 170" style="width:100%" role="img" aria-label="I igual a la suma de yo por mis vecinas, dividida para la suma de yo al cuadrado">
+        <g font-family="Inter, sans-serif" font-weight="800" text-anchor="middle">
+          <text x="38" y="95" font-size="40" fill="#1e2a3b">I =</text>
+          <text x="112" y="58" font-size="24" fill="#5d6b7e">suma de</text>
+          <rect x="172" y="24" width="90" height="48" rx="9" fill="#f7e3e0"/><text x="217" y="57" font-size="25" fill="#c0392b">yo</text>
+          <text x="280" y="57" font-size="25" fill="#1e2a3b">×</text>
+          <rect x="298" y="24" width="200" height="48" rx="9" fill="#e2e4f3"/><text x="398" y="57" font-size="25" fill="#5a5fa8">mis vecinas</text>
+          <line x1="72" y1="86" x2="505" y2="86" stroke="#1e2a3b" stroke-width="4"/>
+          <text x="220" y="132" font-size="24" fill="#5d6b7e">suma de</text>
+          <rect x="280" y="100" width="100" height="48" rx="9" fill="#f7e3e0"/><text x="330" y="133" font-size="25" fill="#c0392b">yo²</text>
+        </g>
+      </svg>
+      <div class="caja"><p><b style="color:#c0392b">Yo</b>: mi valor menos el promedio de todas (22,9). Positivo si tengo más; negativo si tengo menos.</p>
+        <p><b style="color:#5a5fa8">Mis vecinas</b>: lo mismo, promediado entre ellas. Aquí entra la matriz de pesos.</p>
+        <p><b>El producto</b>: positivo si nos <b>parecemos</b> (+ × + o − × −); negativo si somos <b>distintas</b>.</p></div>
     </div>
-    <div class="filas">
-      <div class="fila"><span class="r">Qué es</span><span>Un número de −1 a +1 que dice si las zonas vecinas se parecen. Lo propuso el estadístico australiano Patrick Moran (1948 y 1950). Es la correlación llevada al mapa: una variable frente al promedio de sus vecinas.</span></div>
-      <div class="fila"><span class="r">Cómo funciona</span><span>1) <b>z</b> = valor − promedio · 2) promedio de z en las vecinas · 3) su producto. <b>I = Σ productos ÷ Σ z²</b>. Después se barajan los valores 999 veces: el <b>p-valor</b> es qué fracción del azar dio un I tan alto.</span></div>
-      <div class="fila"><span class="r">Para qué y cuándo</span><span>Saber si un fenómeno se agrupa <b>antes</b> de buscar dónde; revisar si los errores de un modelo tienen patrón.</span></div>
-      <div class="fila"><span class="r">Qué datos</span><span>Una variable comparable por zona (<b>tasas</b>, no conteos) y la matriz de pesos.</span></div>
-      <div class="fila limite"><span class="r">Limitaciones</span><span>Dice <b>si</b>, no <b>dónde</b>. Cambia con la matriz y con la escala. Con conteos mide dónde vive la gente. Es de <b>una cola</b>. Con pocas zonas, la prueba tiene poca fuerza.</span></div>
-      <div class="fila lee"><span class="r">Cómo se lee</span><span>I &gt; 0 y p &lt; 0,05: se agrupan (siete zonas: 0,41; parroquias: 0,18, débil). I ≈ 0: azar. I &lt; 0: alternan. La pendiente de la recta del diagrama <b>es</b> el I.</span></div>
-    </div>
-  </div>
-  <aside class="notes">Moran, P. A. P. (1950). Notes on continuous stochastic phenomena. Biometrika, 37. Con la matriz estandarizada por filas, la fórmula general I = (n / S0) · Σ w z z / Σ z² se reduce a la de la lámina porque S0 = n. El cuaderno lo hace a mano con pandas y comprueba con esda.Moran.</aside>
-</section>
-
-<!-- ================================================================== 8 · MORAN EN LAS PARROQUIAS -->
-<section>
-  <div class="cabecera"><span class="chip e4">3 · Moran</span><span class="donde">Con las 1 021 parroquias</span><span class="cuaderno">📓 Cuaderno §3.2–§3.5</span></div>
-  <h2>Moran en las parroquias: débil, pero real</h2>
-  <table class="compacta" style="margin-top:0.5em">
-    <tr><th>Tasa por 100 000 hab. por parroquia (reina)</th><th>I</th><th>p-valor</th></tr>
-    <tr><td>Todos los incidentes</td><td>0,176</td><td>0,001</td></tr>
-    <tr><td>Robos a personas</td><td>0,259</td><td>0,001</td></tr>
-    <tr><td>Conteo (no tasa) de todos los incidentes</td><td>0,008</td><td>no significativo</td></tr>
-  </table>
-  <div class="dos" style="margin-top:0.4em">
-    <div class="caja mal"><h3>Tasa, no conteo</h3><p>Con conteos, Moran detecta dónde vive la gente. Error frecuente: usar conteos.</p></div>
-    <div class="caja"><h3>Una cola</h3><p>Solo buscamos <b>agrupamiento</b>. Error frecuente: llamarla "de dos colas".</p></div>
-  </div>
-  <p class="frase-pie fragment"><b>En el cuaderno, primero a mano con las siete zonas:</b> I = 0,41 (§3.1); barajando 999 veces, solo 19 igualan ese valor: p ≈ 0,02 (§3.2). Después, las 1 021 parroquias: 0,18 (§3.3).</p>
-  <p class="fuente">Fuente: Moran, P. A. P. (1950). Notes on continuous stochastic phenomena. <i>Biometrika</i>, 37. Incidentes simulados; población INEC, Censo 2022.</p>
-  <aside class="notes">El diagrama de dispersión de Moran (cuaderno §3.5): en el eje horizontal el valor de cada zona, en el vertical el promedio de sus vecinos; la pendiente de la recta es I. Cuadrantes: Alto-Alto arriba a la derecha, Bajo-Bajo abajo a la izquierda.</aside>
-</section>
-
-<!-- ================================================================== 8b · FICHA LISA Y GETIS-ORD -->
-<section>
-  <div class="cabecera"><span class="chip e2">4 · ¿Dónde?</span><span class="donde">Ficha del método</span><span class="cuaderno">📓 Cuaderno §4.1</span></div>
-  <h2>LISA y Getis-Ord: dónde están las zonas calientes</h2>
-  <div class="ficha-metodo">
-    <div>
-    <svg viewBox="0 0 360 250" role="img" aria-label="LISA de las siete zonas: C y G calientes, A, B y D frías, E atípica, F no significativa"><rect x="20" y="40" width="78" height="78" fill="#2c7bb6" stroke="#fff" stroke-width="3"/><text x="59" y="74" font-size="20" font-weight="800" text-anchor="middle" fill="#fff">A</text><text x="59" y="98" font-size="14" font-weight="700" text-anchor="middle" fill="#fff">10 · BB</text><rect x="100" y="40" width="78" height="78" fill="#2c7bb6" stroke="#fff" stroke-width="3"/><text x="139" y="74" font-size="20" font-weight="800" text-anchor="middle" fill="#fff">B</text><text x="139" y="98" font-size="14" font-weight="700" text-anchor="middle" fill="#fff">12 · BB</text><rect x="180" y="40" width="78" height="78" fill="#d7191c" stroke="#fff" stroke-width="3"/><text x="219" y="74" font-size="20" font-weight="800" text-anchor="middle" fill="#fff">C</text><text x="219" y="98" font-size="14" font-weight="700" text-anchor="middle" fill="#fff">30 · AA</text><rect x="260" y="40" width="78" height="78" fill="#d7191c" stroke="#fff" stroke-width="3"/><text x="299" y="74" font-size="20" font-weight="800" text-anchor="middle" fill="#fff">G</text><text x="299" y="98" font-size="14" font-weight="700" text-anchor="middle" fill="#fff">35 · AA</text><rect x="20" y="120" width="78" height="78" fill="#2c7bb6" stroke="#fff" stroke-width="3"/><text x="59" y="154" font-size="20" font-weight="800" text-anchor="middle" fill="#fff">D</text><text x="59" y="178" font-size="14" font-weight="700" text-anchor="middle" fill="#fff">8 · BB</text><rect x="100" y="120" width="78" height="78" fill="#fdae61" stroke="#fff" stroke-width="3"/><text x="139" y="154" font-size="20" font-weight="800" text-anchor="middle" fill="#1e2a3b">E</text><text x="139" y="178" font-size="14" font-weight="700" text-anchor="middle" fill="#1e2a3b">26 · AB</text><rect x="180" y="120" width="78" height="78" fill="#e3e7ec" stroke="#d7191c" stroke-width="3" stroke-dasharray="6 4"/><text x="219" y="154" font-size="20" font-weight="800" text-anchor="middle" fill="#1e2a3b">F</text><text x="219" y="178" font-size="14" font-weight="700" text-anchor="middle" fill="#1e2a3b">28 · gris</text><text x="20" y="225" font-size="13" fill="#5d6b7e">AA caliente · BB fría · AB atípica (alta entre bajas)</text><text x="20" y="243" font-size="13" fill="#5d6b7e">F es alta entre altas, pero p = 0,08: queda gris</text></svg>
-    <p class="pie-dibujo">LISA de las siete zonas (§4.1).</p>
-    </div>
-    <div class="filas">
-      <div class="fila"><span class="r">Qué es</span><span>Indicadores <b>locales</b>: una prueba por zona. LISA (Luc Anselin, 1995) parte el I de Moran zona por zona. Gi* (Arthur Getis y Keith Ord, 1992 y 1995) suma la zona con sus vecinas y lo compara con el total.</span></div>
-      <div class="fila"><span class="r">Cómo funciona</span><span>LISA: el producto de cada zona (su z por el de sus vecinas) da el <b>cuadrante</b>; se barajan las vecinas para su p-valor. Gi*: ¿el grupo zona + vecinas suma mucho más, o mucho menos, de lo esperado?</span></div>
-      <div class="fila"><span class="r">Para qué y cuándo</span><span>Después de un Moran significativo, para saber <b>dónde</b>: focos calientes, fríos y atípicos donde poner patrullaje, salud o inversión.</span></div>
-      <div class="fila"><span class="r">Qué datos</span><span>Los mismos de Moran: tasas por zona y la matriz de pesos.</span></div>
-      <div class="fila limite"><span class="r">Limitaciones</span><span>Una prueba por zona: al 5 %, una de cada 20 sale por azar; hay que <b>corregir</b> (tasa de falsos descubrimientos). Las zonas chicas dan tasas extremas; las de la orilla tienen menos vecinas.</span></div>
-      <div class="fila lee"><span class="r">Cómo se lee</span><span>LISA: <b>Alto-Alto</b> caliente, <b>Bajo-Bajo</b> fría, <b>Alto-Bajo</b> y <b>Bajo-Alto</b> atípicas, gris no significativa. Gi*: solo caliente o fría. E es la casa con fiesta en un barrio donde todos duermen.</span></div>
-    </div>
-  </div>
-  <aside class="notes">Anselin, L. (1995). Local indicators of spatial association — LISA. Geographical Analysis, 27(2). Getis, A. y Ord, J. K. (1992). Geographical Analysis, 24(3); Ord y Getis (1995), Gi*. Colores de GeoDa. Con siete zonas los p-valores cambian un poco en cada corrida (las barajadas son al azar).</aside>
-</section>
-
-<!-- ================================================================== 9 · LISA Y GETIS-ORD EN LAS PARROQUIAS -->
-<section>
-  <div class="cabecera"><span class="chip e2">4 · ¿Dónde?</span><span class="donde">Con las 1 021 parroquias</span><span class="cuaderno">📓 Cuaderno §4.2 y §4.5</span></div>
-  <h2>LISA y Getis-Ord en las parroquias</h2>
-  <div class="dos" style="grid-template-columns: 1.2fr 1fr">
-    <table class="compacta">
-      <tr><th>Grupo LISA</th><th>Significado</th><th>Parroquias</th></tr>
-      <tr><td><span style="color:#d7191c">■</span> Alto-Alto</td><td>Zona caliente</td><td>76</td></tr>
-      <tr><td><span style="color:#2c7bb6">■</span> Bajo-Bajo</td><td>Zona fría</td><td>70</td></tr>
-      <tr><td><span style="color:#fdae61">■</span> Alto-Bajo</td><td>Atípico: algo pasa ahí</td><td>11</td></tr>
-      <tr><td><span style="color:#abd9e9">■</span> Bajo-Alto</td><td>Atípico: isla tranquila</td><td>36</td></tr>
-      <tr><td><span style="color:#bbb">■</span> No significativa</td><td>—</td><td>828</td></tr>
+    <table class="compacta" style="font-size:0.52em">
+      <tr><th>Parroquia</th><th>Densidad</th><th style="color:#c0392b">Yo</th><th style="color:#5a5fa8">Mis vecinas</th><th>Producto</th></tr>
+      <tr><td>Quito</td><td>48</td><td>25,1</td><td>1,9</td><td>48</td></tr>
+      <tr><td>Calderón</td><td>32</td><td>9,1</td><td>25,1</td><td>230</td></tr>
+      <tr><td>Conocoto</td><td>33</td><td>10,1</td><td>25,1</td><td>255</td></tr>
+      <tr><td>Cumbayá</td><td>20</td><td>−2,9</td><td>1,8</td><td style="color:#c0392b"><b>−5</b></td></tr>
+      <tr><td>Nayón</td><td>14</td><td>−8,9</td><td>3,8</td><td style="color:#c0392b"><b>−34</b></td></tr>
+      <tr><td>Tumbaco</td><td>12</td><td>−10,9</td><td>−11,2</td><td>122</td></tr>
+      <tr><td>Pifo</td><td>1</td><td>−21,9</td><td>−10,9</td><td>237</td></tr>
+      <tr><td colspan="4"><b>Suma</b></td><td><b>852</b></td></tr>
     </table>
+  </div>
+  <p class="frase">I = 852 ÷ 1 501 = <b>0,57</b>: en general, las parroquias densas están junto a densas, y las vacías junto a vacías.</p>
+  <p class="fuente">1 501 es la suma de cada «yo» al cuadrado. Patrick Moran (1950). La fórmula completa: I = (n ÷ S₀) · ΣΣ w·z·z ÷ Σz²; con la matriz por filas, n ÷ S₀ vale 1 y queda la de arriba.</p>
+  <aside class="notes">Hacer una fila en voz alta: Conocoto tiene 33; el promedio es 22,9; yo = 10,1. Su única vecina del ejemplo es Quito: 48 − 22,9 = 25,1. Producto: 255.</aside>
+</section>
+
+<!-- ================================================================== CUADRANTES -->
+<section>
+  <div class="cabecera"><span class="chip e4">3 · ¿Se agrupan?</span><span class="donde">El diagrama de Moran</span><span class="cuaderno">📓 Cuaderno §3.3</span></div>
+  <h2>Cuatro esquinas: alto-alto, bajo-bajo…</h2>
+  <figure><img src="figuras/moran_cuadrantes.jpg" style="max-height:430px" alt="Diagrama de Moran de siete parroquias y su mapa con los cuatro colores"></figure>
+  <div class="cuatro" style="margin-top:0.35em">
+    <div class="caja" style="border-left:7px solid #d7191c"><h3>Alto-Alto</h3><p>Densa entre densas. Un <b>foco</b>.</p></div>
+    <div class="caja" style="border-left:7px solid #2c7bb6"><h3>Bajo-Bajo</h3><p>Vacía entre vacías. Zona <b>fría</b>.</p></div>
+    <div class="caja" style="border-left:7px solid #abd9e9"><h3>Bajo-Alto</h3><p>Nayón: poca gente, pegada a Quito. <b>Rara</b>.</p></div>
+    <div class="caja" style="border-left:7px solid #fdae61"><h3>Alto-Bajo</h3><p>Llena entre vacías. <b>Rara</b>. Aquí no hay.</p></div>
+  </div>
+  <aside class="notes">Horizontal: yo. Vertical: mis vecinas. Son las dos columnas de la tabla anterior, dibujadas. Estas cuatro esquinas son la base de LISA.</aside>
+</section>
+
+<!-- ================================================================== BARAJAR -->
+<section>
+  <div class="cabecera"><span class="chip e4">3 · ¿Se agrupan?</span><span class="donde">El p-valor</span><span class="cuaderno">📓 Cuaderno §3.2</span></div>
+  <h2>¿Y si fue pura suerte? Se baraja</h2>
+  <div class="dos" style="grid-template-columns: 1.35fr 1fr; align-items:center">
+    <figure><img src="figuras/moran_barajar.jpg" style="max-height:450px" alt="Histograma de los 999 I barajados y el verdadero"></figure>
     <div>
-      <div class="caja"><h3>Getis-Ord Gi*</h3><p>Solo <b>calientes</b> (113) y <b>frías</b> (80); no marca atípicos. Coincide con LISA en lo caliente.</p></div>
-      <div class="caja"><h3>Cómo se lee</h3><p>LISA para ver atípicos; Getis-Ord para un mapa simple de calor y frío.</p></div>
+      <div class="caja"><h3>1 · Barajar</h3><p>Escribo las siete densidades en papelitos y las reparto al azar entre las parroquias.</p></div>
+      <div class="caja"><h3>2 · Repetir</h3><p>Calculo el I de ese mapa falso. Lo hago 999 veces: las barras grises.</p></div>
+      <div class="caja"><h3>3 · Comparar</h3><p>Solo <b>4</b> mapas falsos llegaron a 0,57.</p></div>
+      <div class="caja bien"><h3>p-valor = 5 ÷ 1 000 = 0,005</h3><p>Menor que 0,05: difícil que sea suerte. <b>Hay patrón.</b></p></div>
     </div>
   </div>
-    <p class="frase-pie fragment"><b>En el cuaderno, primero las siete zonas:</b> LISA (§4.1): C y G <b>Alto-Alto</b>, A, B y D <b>Bajo-Bajo</b>, E <b>Alto-Bajo</b>. Gi* (§4.4): C y F calientes, A y D frías. Después, los mapas de las parroquias.</p>
-  <p class="fuente">Fuentes: Anselin, L. (1995). Local indicators of spatial association — LISA. <i>Geographical Analysis</i>, 27(2) · Getis, A. y Ord, J. K. (1992). <i>Geographical Analysis</i>, 24(3).</p>
-  <aside class="notes">Tasa de todos los incidentes simulados, reina con 10 m de tolerancia, 9 999 permutaciones, p &lt; 0,05 sin corregir. Colores de GeoDa.</aside>
+  <aside class="notes">5 = los 4 falsos más el verdadero. Nuestro mapa es uno de los 1 000 posibles.</aside>
 </section>
 
-<!-- ================================================================== 10 · FALSOS DESCUBRIMIENTOS -->
+<!-- ================================================================== MORAN PARROQUIAS -->
 <section>
-  <div class="cabecera"><span class="chip e2">4 · ¿Dónde?</span><span class="donde">Mil pruebas a la vez</span><span class="cuaderno">📓 Cuaderno §4.3</span></div>
-  <h2>Cuidado: 1 021 pruebas, 50 sorpresas por azar</h2>
-  <div class="cadena" style="grid-template-columns: 1fr auto 1fr auto 1fr">
-    <div class="eslabon"><span class="paso-cadena">Sin corregir</span><div class="def e2"><h4>193</h4><p class="pregunta">parroquias con p &lt; 0,05</p></div></div>
-    <div class="flecha">→</div>
-    <div class="eslabon"><span class="paso-cadena">Por azar, al 5 %</span><div class="def e2"><h4>≈ 51</h4><p class="pregunta">saldrían "significativas" aunque no haya nada</p></div></div>
-    <div class="flecha">→</div>
-    <div class="eslabon"><span class="paso-cadena">Tasa de falsos descubrimientos</span><div class="def e2"><h4>10</h4><p class="pregunta">sobreviven a la corrección</p></div></div>
+  <div class="cabecera"><span class="chip e4">3 · ¿Se agrupan?</span><span class="donde">Los incidentes del curso, en el mapa</span><span class="cuaderno">📓 Cuaderno §3.4</span></div>
+  <h2>1 021 parroquias: tres mapas y su I</h2>
+  <figure><img src="figuras/moran_parroquias.jpg" style="max-height:395px" alt="Mapas del conteo, la tasa de incidentes y la tasa de robos, con su I"></figure>
+  <div class="tres" style="margin-top:0.35em">
+    <div class="caja mal"><h3>El conteo engaña</h3><p>Solo dice dónde vive más gente. Quito tiene 29 454 incidentes; su vecina Lloa, 11.</p></div>
+    <div class="caja bien"><h3>La tasa sí se puede leer</h3><p>Incidentes por 100 000 habitantes. El patrón existe, pero es <b>débil</b>: 0,18.</p></div>
+    <div class="caja bien"><h3>Los robos se agrupan más</h3><p>0,26: cada delito tiene su propia geografía.</p></div>
   </div>
-  <div class="dos" style="margin-top:0.5em">
-    <div class="caja mal"><h3>Con 999 permutaciones: ninguna</h3><p>El p más chico posible es 1 / 1 000 = 0,001, y la corrección pide menos. No es que no haya patrón: faltan permutaciones.</p></div>
-    <div class="caja bien"><h3>Con 9 999: tarda lo mismo</h3><p>En esta laptop, unos 12 s. Por eso el curso usa 9 999 en los indicadores locales.</p></div>
-  </div>
-  <p class="fuente">Fuente: Benjamini, Y. y Hochberg, Y. (1995). Controlling the false discovery rate. <i>JRSS B</i>, 57(1).</p>
-  <aside class="notes">Mensaje para el gerente: el mapa sin corregir sirve para explorar; para decidir dónde poner recursos, mire las zonas que sobreviven a la corrección.</aside>
+  <p class="fuente">Rojo oscuro: la quinta parte con los valores más altos. Incidentes simulados del curso; población del Censo 2022 (INEC).</p>
+  <aside class="notes">Moran da un solo número para todo el mapa: no dice dónde están los focos. Ese es el paso siguiente.</aside>
 </section>
 
-<!-- ================================================================== 11 · AL CUADERNO §3–§4 -->
+<!-- ================================================================== TRES PREGUNTAS -->
+<section>
+  <div class="cabecera"><span class="chip e2">4 · ¿Dónde?</span><span class="donde">La idea, antes de las definiciones</span></div>
+  <h2>Un mapa, tres preguntas</h2>
+  <figure><img src="figuras/tres_preguntas.jpg" style="width:100%; max-height:385px" alt="Una ciudad inventada vista con Moran, LISA y Getis-Ord"></figure>
+  <p class="intro" style="margin-top:0.5em">Mire la casilla del borde negro: vale <b>34</b> y está rodeada de 4, 5 y 6. Es una casa de lujo en un barrio humilde.</p>
+  <div class="tres">
+    <div class="caja"><h3>Moran</h3><p>"En esta ciudad hay barrios marcados." No dice cuáles.</p></div>
+    <div class="caja"><h3>LISA</h3><p>"Esa casa es <b>rara</b>: no se parece a sus vecinas." La pinta naranja.</p></div>
+    <div class="caja"><h3>Getis-Ord</h3><p>"Esa casa está en un <b>barrio humilde</b>." Mira la cuadra entera: azul.</p></div>
+  </div>
+  <aside class="notes">Moran: un termómetro para toda la ciudad. LISA: compara a cada uno con su cuadra. Getis-Ord: mide la temperatura de la cuadra. Las casillas grises: podría ser azar. Algunas casillas junto al rincón también salen azules, porque sus vecinas son muy bajas.</aside>
+</section>
+
+<!-- ================================================================== LISA Y GETIS: LA CUENTA -->
+<section>
+  <div class="cabecera"><span class="chip e2">4 · ¿Dónde?</span><span class="donde">LISA y Getis-Ord por dentro</span><span class="cuaderno">📓 Cuaderno §4.1 y §4.4</span></div>
+  <h2>Guangopolo: poca gente, rodeada de mucha</h2>
+  <div class="dos" style="grid-template-columns: 1.25fr 1fr; align-items:center">
+    <figure><img src="figuras/lisa_y_getis_cuenta.jpg" style="max-height:400px" alt="LISA compara a Guangopolo con sus vecinas; Getis-Ord la junta con ellas"></figure>
+    <div>
+      <div class="caja" style="border-left:7px solid #abd9e9"><h3>LISA compara</h3><p>Ella: <b>4</b> personas por hectárea. Sus vecinas: <b>25</b>. La provincia: 5.<br>Ella está abajo y sus vecinas, arriba → <b>Bajo-Alto</b>.</p></div>
+      <div class="caja" style="border-left:7px solid #d7191c"><h3>Getis-Ord junta</h3><p>Las seis, incluida ella, promedian <b>21,5</b>: cuatro veces la provincia → <b>caliente</b>.</p></div>
+      <div class="caja"><h3>Y los dos barajan</h3><p>Cada zona tiene su p-valor. Si no es menor que 0,05, queda <b>gris</b>.</p></div>
+    </div>
+  </div>
+  <table class="compacta" style="font-size:0.47em; margin-top:0.4em">
+    <tr><th></th><th>De dónde viene</th><th>La cuenta</th><th>Úselo para</th><th>Cuidado</th></tr>
+    <tr><td><b>LISA</b></td><td>Luc Anselin, 1995</td><td>Yo × mis vecinas, por zona: el I de Moran en pedazos</td><td>Focos <b>y casos raros</b>: una parroquia segura entre peligrosas</td><td>"Alto" y "bajo" son contra el promedio</td></tr>
+    <tr><td><b>Getis-Ord (Gi*)</b></td><td>Arthur Getis y Keith Ord, 1992</td><td>Lo que suma mi grupo contra lo esperado</td><td>Solo <b>focos</b>: dónde mandar patrullas</td><td>No avisa si una zona del foco es distinta</td></tr>
+  </table>
+  <aside class="notes">Densidad en personas por hectárea, Censo 2022. LISA son las siglas en inglés de indicadores locales de asociación espacial. El asterisco de Gi* quiere decir que la zona se cuenta a sí misma.</aside>
+</section>
+
+<!-- ================================================================== LISA Y GETIS EN PICHINCHA -->
+<section>
+  <div class="cabecera"><span class="chip e2">4 · ¿Dónde?</span><span class="donde">Densidad de población de Pichincha</span><span class="cuaderno">📓 Cuaderno §4.4</span></div>
+  <h2>Casi iguales, salvo en las raras</h2>
+  <figure><img src="figuras/lisa_getis_pichincha.jpg" style="width:100%; max-height:455px" alt="Pichincha con LISA y con Getis-Ord"></figure>
+  <div class="tres" style="margin-top:0.35em">
+    <div class="caja" style="border-left:7px solid #d7191c"><h3>Foco</h3><p>Quito y los valles: los dos métodos coinciden.</p></div>
+    <div class="caja" style="border-left:7px solid #2c7bb6"><h3>Zona fría</h3><p>El noroccidente (Mindo, Pacto, Los Bancos) y la vía a Santo Domingo.</p></div>
+    <div class="caja" style="border-left:7px solid #abd9e9"><h3>Las dos que cambian</h3><p>Guangopolo y Uyumbicho: raras para LISA, calientes para Getis-Ord.</p></div>
+  </div>
+  <aside class="notes">Pregunta para la sala: si usted vendiera terrenos, ¿cuál mapa le sirve? LISA: muestra lugares con poca gente junto a lugares llenos.</aside>
+</section>
+
+<!-- ================================================================== LISA Y GETIS EN EL PAÍS -->
+<section>
+  <div class="cabecera"><span class="chip e2">4 · ¿Dónde?</span><span class="donde">Tasa de incidentes, 1 021 parroquias</span><span class="cuaderno">📓 Cuaderno §4.2 y §4.5</span></div>
+  <h2>Ahora, los incidentes de todo el país</h2>
+  <figure><img src="figuras/lisa_getis_parroquias.jpg" style="max-height:445px" alt="LISA y Getis-Ord de la tasa de incidentes"></figure>
+  <p class="frase">Los dos ven el foco alrededor de Quito y la zona fría del Oriente. LISA separa además 47 parroquias raras (11 + 36).</p>
+  <p class="fuente">Incidentes simulados del curso; población del Censo 2022 (INEC). Reina con 10 m de tolerancia, 999 barajadas.</p>
+  <aside class="notes">El gris no quiere decir "sin delitos": quiere decir que el parecido con las vecinas podría ser casualidad.</aside>
+</section>
+
+<!-- ================================================================== FALSOS DESCUBRIMIENTOS -->
+<section>
+  <div class="cabecera"><span class="chip e2">4 · ¿Dónde?</span><span class="donde">Falsos descubrimientos</span><span class="cuaderno">📓 Cuaderno §4.3</span></div>
+  <h2>Con muchas pruebas, algunas salen por suerte</h2>
+  <div class="dos" style="grid-template-columns: 1fr 1.25fr; align-items:center">
+    <div>
+      <div class="caja"><h3>🎲 Un dado de 20 caras</h3><p>Si lo lanzo <b>una</b> vez y sale 20, me sorprendo. Si lo lanzo <b>1&nbsp;019</b> veces, saldrá unas <b>50</b> veces. Ya no es sorpresa.</p></div>
+      <div class="caja mal"><h3>Es lo que hicimos</h3><p>p &lt; 0,05 es "1 de cada 20". Con una prueba por parroquia, unas 50 saldrían de color <b>aunque no hubiera nada</b>.</p></div>
+      <div class="caja bien"><h3>La solución: exigir más (FDR)</h3><p>Se ordenan los p-valores y solo pasan los más extremos, para que entre los que quedan casi no haya falsos.</p></div>
+    </div>
+    <figure><img src="figuras/falsos_descubrimientos.jpg" style="max-height:400px" alt="193 parroquias sin corregir y 10 corregidas"></figure>
+  </div>
+  <div class="dos" style="margin-top:0.4em">
+    <div class="caja"><h3>193 → para explorar</h3><p>"Conviene mirar aquí." Algunas serán falsas.</p></div>
+    <div class="caja"><h3>10 → para afirmar</h3><p>"Aquí hay un foco", en un informe o ante la prensa.</p></div>
+  </div>
+  <aside class="notes">FDR: tasa de falsos descubrimientos, Benjamini y Hochberg (1995). Son 1 019 pruebas porque Jambelí y Puná no tienen vecinas.</aside>
+</section>
+
+<!-- ================================================================== AL CUADERNO §3–§4 -->
 <section class="separador" data-background-gradient="linear-gradient(135deg, #0f1e33 0%, #1c3557 100%)">
   <p class="numero">Ahora, al cuaderno</p>
   <h1>📓 Cuaderno §3 y §4 · Moran, LISA y Getis-Ord</h1>
-  <p class="que">Primero a mano con las siete zonas; después, las parroquias.</p>
+  <p class="que">La cuenta a mano con siete parroquias; después, las librerías con toda Pichincha y el país.</p>
   <div class="ruta-nb">
-    <div><b>§3</b>Moran a mano y con esda; las parroquias; tasa frente a conteo; el diagrama</div>
-    <div><b>§4</b>LISA de las siete zonas y de las parroquias; falsos descubrimientos; Getis-Ord</div>
+    <div><b>§3</b>El I a mano, barajar, el diagrama de Moran; tasa y conteo</div>
+    <div><b>§4</b>LISA y Getis-Ord en Pichincha; Guangopolo; la corrección FDR</div>
   </div>
-  <span class="vuelta">Volvemos a la presentación en la lámina «Vecino más cercano»</span>
+  <span class="vuelta">Volvemos a la presentación para trabajar con puntos</span>
 </section>
 
-<!-- ================================================================== 12 · FICHA VECINO MÁS CERCANO -->
+<!-- ================================================================== ÍNDICE R -->
 <section>
-  <div class="cabecera"><span class="chip e2">5 · Puntos</span><span class="donde">Ficha del método</span><span class="cuaderno">📓 Cuaderno §5.1–§5.3</span></div>
-  <h2>Vecino más cercano: ¿los puntos se agrupan?</h2>
-  <div class="ficha-metodo">
-    <div>
-    <svg viewBox="0 0 380 300" role="img" aria-label="Diez puntos: los de los montones tienen su vecino a 1; los sueltos, a 40"><g stroke="#2c5d8a" stroke-width="3"><line x1="70" y1="200" x2="70" y2="230"/><line x1="100" y1="200" x2="100" y2="230"/><line x1="230" y1="70" x2="230" y2="100"/><line x1="260" y1="70" x2="260" y2="100"/></g><g stroke="#c0392b" stroke-width="2.5" stroke-dasharray="7 5"><line x1="340" y1="250" x2="100" y2="230"/><line x1="40" y1="40" x2="230" y2="70"/></g><circle cx="70" cy="200" r="8" fill="#2c5d8a"/><circle cx="70" cy="230" r="8" fill="#2c5d8a"/><circle cx="100" cy="200" r="8" fill="#2c5d8a"/><circle cx="100" cy="230" r="8" fill="#2c5d8a"/><circle cx="230" cy="70" r="8" fill="#2c5d8a"/><circle cx="230" cy="100" r="8" fill="#2c5d8a"/><circle cx="260" cy="70" r="8" fill="#2c5d8a"/><circle cx="260" cy="100" r="8" fill="#2c5d8a"/><circle cx="340" cy="250" r="8" fill="#c0392b"/><circle cx="40" cy="40" r="8" fill="#c0392b"/><g font-size="14" font-weight="700"><text x="112" y="220" fill="#2c5d8a">vecino a 1</text><text x="272" y="90" fill="#2c5d8a">vecino a 1</text><text x="220" y="270" fill="#c0392b">vecino a 40</text><text x="70" y="35" fill="#c0392b">vecino a 40</text></g></svg>
-    <p class="pie-dibujo">Los diez puntos del cuaderno (§5.2): ocho con su vecino a 1, dos a 40.</p>
-    </div>
-    <div class="filas">
-      <div class="fila"><span class="r">Qué es</span><span>Una prueba para <b>puntos</b>: ¿están más juntos de lo que estarían al azar? Es el índice <b>R</b> de los ecólogos Philip Clark y Francis Evans (1954), que lo inventaron para contar árboles en un bosque.</span></div>
-      <div class="fila"><span class="r">Cómo funciona</span><span>1) Para cada punto, la distancia a su vecino más cercano · 2) su promedio · 3) la que habría al azar con la misma cantidad de puntos en la misma área: 0,5 ÷ √(puntos por m²). <b>R = observada ÷ al azar.</b></span></div>
-      <div class="fila"><span class="r">Para qué y cuándo</span><span>Antes de buscar grupos: ¿hay agrupamiento de verdad? Es el «Moran» de los puntos.</span></div>
-      <div class="fila"><span class="r">Qué datos</span><span>Coordenadas en <b>metros</b> (EPSG:32717) y el área donde pueden caer.</span></div>
-      <div class="fila limite"><span class="r">Limitaciones</span><span>Depende del área que se elija: un área más grande hace que todo parezca agrupado. Solo mira al vecino más cercano y dice <b>si</b>, no <b>dónde</b>.</span></div>
-      <div class="fila lee"><span class="r">Cómo se lee</span><span><b>R &lt; 1</b> agrupados · <b>R ≈ 1</b> azar · <b>R &gt; 1</b> repartidos parejo. Cajeros de Quito: un cajero tiene otro a <b>40 m</b>; al azar estaría a <b>247 m</b>. R = 0,16: muy agrupados.</span></div>
-    </div>
+  <div class="cabecera"><span class="chip e3">5 · Puntos</span><span class="donde">El vecino más cercano y el índice R</span><span class="cuaderno">📓 Cuaderno §5.1 y §5.3</span></div>
+  <h2>R: ¿más juntos de lo que pondría el azar?</h2>
+  <figure><img src="figuras/indice_r_patrones.jpg" style="max-height:350px" alt="Puntos agrupados R 0,31, al azar R 0,99 y parejos R 1,83"></figure>
+  <div class="dos" style="grid-template-columns: 1.1fr 1fr; margin-top:0.35em; align-items:center">
+    <div class="caja" style="text-align:center"><p style="font-size:1.25em"><b>R</b> = <b style="color:#c0392b">lo que mido</b> ÷ <b style="color:#2c5d8a">lo que daría el azar</b></p>
+      <p><b style="color:#c0392b">Lo que mido</b>: la distancia de cada punto a su vecino más cercano (las líneas), en promedio.</p>
+      <p><b style="color:#2c5d8a">Lo que daría el azar</b>: la misma distancia si los 36 puntos cayeran en cualquier parte: 8,3 m.</p></div>
+    <div class="caja"><h3>Se lee comparando con 1</h3><p><b>0,31</b> → el vecino está al 31 % de lo normal: juntos.<br><b>0,99</b> → lo mismo que el azar.<br><b>1,83</b> → casi el doble: alguien los repartió, como árboles en un huerto.</p></div>
   </div>
-  <aside class="notes">Clark, P. J. y Evans, F. C. (1954). Distance to nearest neighbor as a measure of spatial relationships in populations. Ecology, 35(4). En el cuaderno se hace con sklearn NearestNeighbors(n_neighbors=2): se piden 2 porque el más cercano de cada punto es él mismo.</aside>
+  <p class="fuente">Clark y Evans (1954). Distancia al azar = 0,5 ÷ √(puntos por m²). Aquí: 0,5 ÷ √(36 ÷ 10 000) = 8,3 m.</p>
+  <aside class="notes">El máximo posible es 2,15 (una malla de triángulos). Sirve solo para puntos, en metros, y con un área bien definida.</aside>
 </section>
 
-<!-- ================================================================== 12b · FICHA DBSCAN Y HDBSCAN -->
+<!-- ================================================================== CAJEROS FRENTE AL AZAR -->
 <section>
-  <div class="cabecera"><span class="chip e2">5 · Puntos</span><span class="donde">Ficha del método</span><span class="cuaderno">📓 Cuaderno §5.4–§5.5</span></div>
-  <h2>DBSCAN y HDBSCAN: los grupitos de la fiesta</h2>
-  <div class="ficha-metodo">
+  <div class="cabecera"><span class="chip e3">5 · Puntos</span><span class="donde">Los 1 488 cajeros de Quito urbano</span><span class="cuaderno">📓 Cuaderno §5.2–§5.3</span></div>
+  <h2>¿De dónde salen el 40 y el 247?</h2>
+  <div class="dos" style="grid-template-columns: 1fr 1fr; align-items:center">
+    <figure><img src="figuras/cajeros_frente_al_azar.jpg" style="max-height:540px" alt="Los cajeros de verdad y 1 488 puntos lanzados al azar"></figure>
     <div>
-    <svg viewBox="0 0 380 300" role="img" aria-label="Diez puntos: dos grupos de cuatro y dos puntos de ruido"><rect x="50" y="180" width="70" height="70" rx="22" fill="#2c5d8a" fill-opacity="0.15" stroke="#2c5d8a" stroke-width="2"/><rect x="210" y="50" width="70" height="70" rx="22" fill="#3d7d5e" fill-opacity="0.15" stroke="#3d7d5e" stroke-width="2"/><circle cx="70" cy="200" r="8" fill="#2c5d8a"/><circle cx="70" cy="230" r="8" fill="#2c5d8a"/><circle cx="100" cy="200" r="8" fill="#2c5d8a"/><circle cx="100" cy="230" r="8" fill="#2c5d8a"/><circle cx="230" cy="70" r="8" fill="#3d7d5e"/><circle cx="230" cy="100" r="8" fill="#3d7d5e"/><circle cx="260" cy="70" r="8" fill="#3d7d5e"/><circle cx="260" cy="100" r="8" fill="#3d7d5e"/><circle cx="340" cy="250" r="8" fill="#9aa6b4"/><circle cx="40" cy="40" r="8" fill="#9aa6b4"/><g font-size="14" font-weight="700"><text x="50" y="272" fill="#2c5d8a">grupo 0</text><text x="210" y="140" fill="#3d7d5e">grupo 1</text><text x="285" y="282" fill="#7a8696">ruido (−1)</text><text x="56" y="45" fill="#7a8696">ruido (−1)</text></g></svg>
-    <p class="pie-dibujo">DBSCAN con eps = 2 y al menos 3 puntos (§5.4). Con eps = 15, los dos montones se vuelven uno.</p>
-    </div>
-    <div class="filas">
-      <div class="fila"><span class="r">Qué es</span><span>Algoritmos que agrupan <b>puntos</b> por densidad: encuentran montones de cualquier forma y dejan fuera el <b>ruido</b>. DBSCAN es de Ester, Kriegel, Sander y Xu (1996); HDBSCAN, de Campello, Moulavi y Sander (2013).</span></div>
-      <div class="fila"><span class="r">Cómo funciona</span><span><b>DBSCAN</b> pide dos números: <b>eps</b>, qué tan cerca es «juntos», y <b>min_samples</b>, cuántos hacen un grupo. <b>HDBSCAN</b> prueba todas las distancias y se queda con los grupos que <b>duran más</b>; solo pide el tamaño mínimo.</span></div>
-      <div class="fila"><span class="r">Para qué y cuándo</span><span>Puntos sin zonas (cajeros, incidentes, casos): <b>dónde</b> están las concentraciones. DBSCAN si sabe qué distancia tiene sentido (300 m a pie); HDBSCAN si no la sabe.</span></div>
-      <div class="fila"><span class="r">Qué datos</span><span>Coordenadas en <b>metros</b> y uno o dos números de ajuste.</span></div>
-      <div class="fila limite"><span class="r">Limitaciones</span><span><b>No son una prueba</b>: siempre encuentran algo, incluso en puntos al azar (para eso está R). Los números de ajuste lo cambian todo: eps 200 → 71 grupos; 500 → 29.</span></div>
-      <div class="fila lee"><span class="r">Cómo se lee</span><span>Cada grupo es una zona densa; su número es solo una etiqueta. −1 es ruido: puntos sueltos que no forman grupo.</span></div>
+      <div class="caja" style="border-left:7px solid #c0392b"><h3>40 m: lo que medí</h3><p>Desde cada cajero, los metros hasta el más cercano. El promedio de los 1 488.</p></div>
+      <div class="caja" style="border-left:7px solid #2c5d8a"><h3>247 m: lo que daría el azar</h3><p>La misma cantidad de cajeros, tirados sobre Quito con los ojos cerrados. Son 1 488 en 363 km².</p></div>
+      <div class="caja bien"><h3>R = 40 ÷ 247 = 0,16</h3><p>El vecino está a solo el <b>16 %</b> de lo normal: <b>muy agrupados</b>. Los bancos van donde están los otros bancos.</p></div>
+      <div class="caja mal"><h3>Cuidado con el área</h3><p>Quito urbano incluye laderas donde nadie pondría un cajero. Eso agranda el 247 y baja el R.</p></div>
     </div>
   </div>
-  <p class="gancho">💡 Como el anfitrión que entra a la fiesta y ve los grupitos que conversan y a los que están solos junto a la mesa de la comida.</p>
-  <aside class="notes">Ester, M., Kriegel, H.-P., Sander, J. y Xu, X. (1996). KDD. Campello, R., Moulavi, D. y Sander, J. (2013). PAKDD. k-medias no sirve aquí: pide el número de grupos y los hace redondos.</aside>
+  <aside class="notes">La fórmula da 247; la simulación de la figura, 254: por eso se puede usar la fórmula sin lanzar puntos. R dice SI se agrupan, no dónde: para eso, DBSCAN. Fuente: Data Points (2020).</aside>
 </section>
 
-<!-- ================================================================== 12c · CAJEROS DE QUITO -->
+<!-- ================================================================== DBSCAN PASO A PASO -->
 <section>
-  <div class="cabecera"><span class="chip e2">5 · Puntos</span><span class="donde">Un caso real</span><span class="cuaderno">📓 Cuaderno §5.3 y §5.6</span></div>
-  <h2>Los cajeros de Quito: ¿dónde se juntan los bancos?</h2>
-  <div class="dos" style="grid-template-columns: 0.75fr 1.25fr; align-items:start">
-    <img src="figuras/cajeros_grupos.jpg" alt="Mapa de Quito con los cajeros agrupados por HDBSCAN: Centro Histórico, Mall El Jardín, El Condado" style="max-height:500px">
+  <div class="cabecera"><span class="chip e3">5 · Puntos</span><span class="donde">DBSCAN</span><span class="cuaderno">📓 Cuaderno §5.4</span></div>
+  <h2>Un grupo crece como un chisme</h2>
+  <figure><img src="figuras/dbscan_paso_a_paso.jpg" style="width:100%; max-height:370px" alt="Un grupo que empieza en un punto y se extiende a sus vecinos"></figure>
+  <div class="tres" style="margin-top:0.5em">
+    <div class="caja"><h3><code>eps</code>: el radio</h3><p>Hasta dónde se oye el chisme. Es el círculo: aquí, 70 m.</p></div>
+    <div class="caja"><h3><code>min_samples</code>: cuántos</h3><p>Los que tiene que haber en el círculo para seguir contándolo. Aquí, 3.</p></div>
+    <div class="caja"><h3>Ruido</h3><p>Los que nunca se enteraron: no están en ningún grupo. <b>No es un error</b>, es información.</p></div>
+  </div>
+  <p class="frase">El punto del final está lejos del primero, pero son del mismo grupo: los une la cadena.</p>
+  <aside class="notes">Por eso DBSCAN encuentra grupos de cualquier forma, por ejemplo a lo largo de una avenida. Entre el cuadro 2 y el 3 pasan varias rondas.</aside>
+</section>
+
+<!-- ================================================================== DISTANCIAS EPS -->
+<section>
+  <div class="cabecera"><span class="chip e3">5 · Puntos</span><span class="donde">La distancia lo decide todo</span><span class="cuaderno">📓 Cuaderno §5.4</span></div>
+  <h2>Los círculos crecen… y los grupos chocan</h2>
+  <figure><img src="figuras/dbscan_eps.jpg" style="width:100%; max-height:420px" alt="Los mismos puntos con eps de 18, 45 y 90 metros"></figure>
+  <div class="tres" style="margin-top:0.35em">
+    <div class="caja mal"><h3>Muy chica</h3><p>Casi nadie alcanza a nadie: casi todo es ruido.</p></div>
+    <div class="caja bien"><h3>Intermedia</h3><p>Tres grupos, los que vería cualquiera.</p></div>
+    <div class="caja mal"><h3>Muy grande</h3><p>Los dos de arriba se tocan y se vuelven uno solo.</p></div>
+  </div>
+  <p class="frase">¿Cuál pongo? La que tenga sentido en la calle: 300 m son 4 minutos a pie.</p>
+  <aside class="notes">Puntos inventados. Gris: ruido. Cada círculo tiene de radio el eps.</aside>
+</section>
+
+<!-- ================================================================== DBSCAN Y HDBSCAN -->
+<section>
+  <div class="cabecera"><span class="chip e3">5 · Puntos</span><span class="donde">Las dos definiciones</span><span class="cuaderno">📓 Cuaderno §5.5</span></div>
+  <h2>DBSCAN y HDBSCAN</h2>
+  <figure><img src="figuras/dbscan_hdbscan.jpg" style="max-height:370px" alt="DBSCAN parte el grupo disperso; HDBSCAN encuentra los tres"></figure>
+  <div class="dos" style="margin-top:0.35em">
+    <div class="caja"><h3>DBSCAN · yo digo la distancia</h3><p>Une los puntos que estén a menos de <code>eps</code>. <b>Úselo</b> si la distancia significa algo (300 m a pie).</p><p>Falla si hay grupos apretados y grupos dispersos a la vez: aquí <b>partió en dos</b> el de abajo.</p></div>
+    <div class="caja"><h3>HDBSCAN · él busca la distancia</h3><p>Prueba todas y se queda con los grupos que <b>más duran</b>. Solo pide el tamaño mínimo. <b>Úselo</b> si no sabe qué distancia poner.</p><p>Es más exigente: puede dejar más puntos sueltos.</p></div>
+  </div>
+  <p class="fuente">DBSCAN: Ester, Kriegel, Sander y Xu (1996). HDBSCAN: Campello, Moulavi y Sander (2013).</p>
+  <aside class="notes">Los dos SIEMPRE encuentran algo: no prueban que haya agrupación. Eso lo dice el R.</aside>
+</section>
+
+<!-- ================================================================== CAJEROS: LOS GRUPOS -->
+<section>
+  <div class="cabecera"><span class="chip e3">5 · Puntos</span><span class="donde">Los cajeros de Quito</span><span class="cuaderno">📓 Cuaderno §5.6</span></div>
+  <h2 style="margin-bottom:0.2em">¿Dónde se juntan los bancos?</h2>
+  <div class="dos" style="grid-template-columns: 1.15fr 1fr; align-items:center">
+    <figure><img src="figuras/cajeros_grupos.jpg" style="max-height:600px" alt="Grupos de cajeros en Quito con DBSCAN y HDBSCAN"></figure>
     <div>
-      <table class="compacta" style="font-size:0.62em">
-        <tr><th>Paso</th><th>Resultado</th></tr>
-        <tr><td>Cajeros en Quito urbano</td><td><b>1 488</b> (uno por cajero)</td></tr>
-        <tr><td>¿Se agrupan? (R)</td><td>40 m ÷ 247 m = <b>0,16</b>: sí, mucho</td></tr>
-        <tr><td>DBSCAN · 300 m, 5 cajeros</td><td>53 grupos · 213 sueltos</td></tr>
-        <tr><td>HDBSCAN · tamaño 10</td><td>51 grupos · 564 sueltos</td></tr>
-        <tr><td>Los más grandes (HDBSCAN)</td><td>Centro Histórico 57 · El Condado 44 · Quitumbe 30 · Mall El Jardín 30 · Villaflora 28</td></tr>
+      <table class="compacta" style="font-size:0.5em">
+        <tr><th></th><th>DBSCAN</th><th>HDBSCAN</th></tr>
+        <tr><td>Lo que le pedí</td><td>Cajeros a <b>300 m</b> o menos (4 min a pie), y al menos <b>5</b> juntos</td><td>Grupos de al menos <b>10</b> cajeros</td></tr>
+        <tr><td>Grupos que encontró</td><td><b>53</b></td><td><b>51</b></td></tr>
+        <tr><td>Cajeros en algún grupo</td><td>1 275</td><td>924</td></tr>
+        <tr><td>Cajeros sueltos (gris)</td><td>213</td><td>564</td></tr>
+        <tr><td>Los más grandes</td><td>La Mariscal 245<br>La Carolina 233<br>El Recreo 66<br>Centro Histórico 57</td><td>Centro Histórico 57<br>El Condado 44<br>Quitumbe 30<br>Mall El Jardín 30</td></tr>
       </table>
-      <div class="caja" style="margin-top:0.5em"><h3>Cómo se lee</h3><p>Primero <b>R</b> dice que el agrupamiento es real; después HDBSCAN dice <b>dónde</b>: en el comercio, los centros comerciales y las terminales. Gris: cajeros sueltos (ruido).</p></div>
+      <div class="caja" style="margin-top:0.5em"><h3>¿Por qué no coinciden?</h3><p>En el centro norte hay tantos cajeros que DBSCAN, con 300 m, los une en dos manchas enormes. HDBSCAN los parte.</p></div>
+      <p class="fuente">El número en el mapa: cuántos cajeros tiene el grupo. Color propio, los seis más grandes; azul oscuro, los demás. Data Points (2020).</p>
     </div>
   </div>
-  <p class="fuente">Datos: Cajeros_2020.xlsx (enero a abril de 2020), los mismos del módulo 03. Fondo: © colaboradores de OpenStreetMap.</p>
-  <aside class="notes">La base trae un registro por cajero y por mes: primero se quitan los repetidos (25 028 → 1 488 en Quito urbano). Las coordenadas se pasan a metros (EPSG:32717) antes de medir.</aside>
+  <aside class="notes">El nombre de cada grupo sale de mirar los nombres de sus cajeros y dónde cae en el mapa.</aside>
 </section>
 
-<!-- ================================================================== 12d · LA DISTANCIA DECIDE -->
+<!-- ================================================================== TRES DISTANCIAS -->
 <section>
-  <div class="cabecera"><span class="chip e2">5 · Puntos</span><span class="donde">El número que lo cambia todo</span><span class="cuaderno">📓 Cuaderno §5.6</span></div>
-  <h2>En DBSCAN, la distancia decide cuántos grupos hay</h2>
-  <img src="figuras/dbscan_tres_distancias.jpg" alt="Tres mapas de La Mariscal a La Carolina con DBSCAN a 200, 300 y 500 metros" style="max-height:450px;display:block;margin:0 auto">
-  <p class="intro">A 200 m, cada esquina comercial es su propio grupo. A 500 m, La Mariscal y La Carolina se vuelven <b>un solo</b> grupo. Ninguno está «mal»: la distancia se elige por la pregunta (¿cuánto camina una persona para ir a un cajero?) <b>y se dice</b>.</p>
-  <aside class="notes">Es el «✏️ Manos a la obra · cambie la distancia» del cuaderno §5. Todas con min_samples = 5.</aside>
-</section>
-
-<!-- ================================================================== 13 · EL ECUADOR REAL -->
-<section>
-  <div class="cabecera"><span class="chip e1">6 · El Ecuador real</span><span class="donde">De lo simulado a lo real</span><span class="cuaderno">📓 Cuaderno §6.1</span></div>
-  <h2>Ahora, con el país de verdad</h2>
-  <div class="dos" style="grid-template-columns: 1fr auto 1fr; align-items:center">
-    <div class="caja"><h3>Hasta aquí: simulados</h3><p>Los incidentes del curso sirven para aprender el método sin riesgo. Pero no dicen nada del Ecuador.</p></div>
-    <div class="flecha" style="font-size:1.4em">→</div>
-    <div class="caja bien"><h3>Ahora: datos abiertos del ECU 911</h3><p><b>3 629 882 emergencias</b> coordinadas en 2022, por parroquia, servicio y subtipo. Licencia CC-BY. Mismas parroquias, misma población del Censo 2022, mismas funciones.</p></div>
+  <div class="cabecera"><span class="chip e3">5 · Puntos</span><span class="donde">¿Y si cambio los 300 metros?</span><span class="cuaderno">📓 Cuaderno §5.6</span></div>
+  <h2 style="margin-bottom:0.2em">Los grupos se van tragando unos a otros</h2>
+  <div class="dos" style="grid-template-columns: 1.75fr 1fr; align-items:center">
+    <figure><img src="figuras/dbscan_tres_distancias.jpg" style="max-height:560px" alt="DBSCAN con 200, 300 y 500 metros en todo Quito"></figure>
+    <div>
+      <div class="caja"><h3>200 m</h3><p>71 grupos. El más grande: 175 cajeros. Sueltos: 375.</p></div>
+      <div class="caja bien"><h3>300 m</h3><p>53 grupos. Se distinguen La Mariscal (245) y La Carolina (233).</p></div>
+      <div class="caja mal"><h3>500 m</h3><p>29 grupos, y uno con <b>727</b>: la mitad de los cajeros de Quito. Ya no dice nada.</p></div>
+      <p class="frase" style="font-size:0.55em">Siempre pruebe tres distancias antes de elegir una.</p>
+    </div>
   </div>
-  <div class="caja mal" style="margin-top:0.5em"><h3>Antes de mirar: ¿qué mide este dato?</h3>
-    <p>Alertas <b>atendidas</b> en la parroquia donde se generaron. <b>No</b> son delitos denunciados: dependen de quién llama, de la cobertura y de dónde <b>pasa</b> la gente, no solo de dónde vive.</p></div>
-  <p class="gancho">"Los datos simulados son el simulador de vuelo; los del ECU 911, el primer vuelo con pasajeros."</p>
-  <p class="fuente">Fuente: Servicio Integrado de Seguridad ECU 911, "ECU911_Base de Emergencias", datosabiertos.gob.ec (CC-BY). Se prepara con <code>scripts/descargar_ecu911.py</code>.</p>
-  <aside class="notes">La base pública trae fecha, provincia, cantón, código de parroquia (DPA del INEC), servicio y subtipo; no trae datos de personas ni coordenadas. El script baja los 12 meses (≈ 420 MB temporales, 2 a 3 min) y guarda solo el conteo por parroquia (≈ 5 MB). La prensa reportó 3 630 978 emergencias en 2022: cuadra al 0,03 %. Constitución v4.4.0: se permiten datos abiertos oficiales agregados, rotulados "real".</aside>
+  <aside class="notes">Los tres con min_samples = 5.</aside>
 </section>
 
-<!-- ================================================================== 14 · MORAN REAL -->
+<!-- ================================================================== ECU 911: LA FUENTE -->
 <section>
-  <div class="cabecera"><span class="chip e1">6 · El Ecuador real</span><span class="donde">¿Se agrupan las emergencias reales?</span><span class="cuaderno">📓 Cuaderno §6.2–§6.3</span></div>
-  <h2>Todas se agrupan, pero la violencia mucho más</h2>
-  <table class="compacta">
-    <tr><th>Emergencias reales 2022, por 1 000 habitantes</th><th>I de Moran</th><th>Zonas calientes (LISA)</th></tr>
-    <tr><td><b>Violencia intrafamiliar y contra la mujer</b></td><td><b>0,40</b></td><td>Morona Santiago (33 parroquias), Guayas, Sucumbíos</td></tr>
-    <tr><td>Robos, asaltos y hurtos</td><td>0,28</td><td>Pichincha, El Oro, costa de Esmeraldas (Atacames, Tonsupa)</td></tr>
-    <tr><td>Seguridad ciudadana (todas)</td><td>0,25</td><td>Pichincha, El Oro, Tungurahua</td></tr>
-    <tr><td>Tránsito y movilidad</td><td>0,23</td><td>Las vías Quito–Baeza (Papallacta) y Alóag–Santo Domingo (Tandapi)</td></tr>
-    <tr><td>Gestión sanitaria</td><td>0,12</td><td>Amazonía: Morona Santiago, Pastaza, Sucumbíos</td></tr>
+  <div class="cabecera"><span class="chip e1">6 · El Ecuador real</span><span class="donde">ECU 911, 2022</span><span class="cuaderno">📓 Cuaderno §6.1</span></div>
+  <h2>3 629 882 emergencias de verdad</h2>
+  <div class="dos" style="grid-template-columns: 1.25fr 1fr; align-items:start">
+    <div>
+      <table class="compacta" style="font-size:0.5em">
+        <tr><th>Variable</th><th>Qué es</th><th>Ejemplo</th></tr>
+        <tr><td><code>codigo_parroquia</code></td><td>El código del INEC. Con él se une al mapa y a la población</td><td>010150 (Cuenca)</td></tr>
+        <tr><td><code>servicio</code></td><td>Quién respondió</td><td>Gestión Sanitaria</td></tr>
+        <tr><td><code>subtipo</code></td><td>Qué pasó</td><td>Accidente de tránsito</td></tr>
+        <tr><td><code>emergencias</code></td><td>Cuántas hubo en el año</td><td>65</td></tr>
+      </table>
+      <table class="compacta" style="font-size:0.5em; margin-top:0.6em">
+        <tr><th>Categoría del curso</th><th>Emergencias 2022</th></tr>
+        <tr><td>Seguridad ciudadana (todas)</td><td>2 566 421</td></tr>
+        <tr><td>Robos, asaltos y hurtos</td><td>157 461</td></tr>
+        <tr><td>Violencia intrafamiliar y contra la mujer</td><td>110 841</td></tr>
+        <tr><td>Salud (gestión sanitaria)</td><td>437 466</td></tr>
+        <tr><td>Tránsito y movilidad</td><td>346 497</td></tr>
+      </table>
+    </div>
+    <div>
+      <div class="caja"><h3>Está agregado: no hay puntos</h3><p>Dice <b>cuántas</b> por parroquia, no en qué esquina. Sirven Moran, LISA y Getis-Ord. <b>No</b> sirven R, DBSCAN ni HDBSCAN.</p></div>
+      <div class="caja mal"><h3>¿Qué mide?</h3><p>Emergencias <b>atendidas</b>, no delitos denunciados. Donde la gente llama menos, hay menos.</p></div>
+      <div class="caja bien"><h3>Tasa</h3><p>Emergencias ÷ población × 1 000. La población es la del Censo 2022.</p></div>
+    </div>
+  </div>
+  <p class="fuente">Servicio Integrado de Seguridad ECU 911, «Base de Emergencias», datosabiertos.gob.ec (CC-BY). Se prepara con <code>scripts/descargar_ecu911.py</code>. El curso no guarda fechas ni datos de personas.</p>
+  <aside class="notes">La base original trae además fecha, provincia y cantón. Las categorías del curso se arman juntando subtipos; los robos también cuentan dentro de seguridad ciudadana.</aside>
+</section>
+
+<!-- ================================================================== ECU 911: CINCO MAPAS -->
+<section>
+  <div class="cabecera"><span class="chip e1">6 · El Ecuador real</span><span class="donde">Moran y LISA de cinco emergencias</span><span class="cuaderno">📓 Cuaderno §6.2–§6.3</span></div>
+  <h2>Cada emergencia tiene su propio mapa</h2>
+  <figure><img src="figuras/ecu911_cinco.jpg" style="max-height:325px" alt="Mapas LISA de violencia, robos, seguridad, tránsito y salud, con su I de Moran"></figure>
+  <table class="compacta" style="font-size:0.47em; margin-top:0.4em">
+    <tr><th></th><th>Violencia</th><th>Robos</th><th>Seguridad</th><th>Tránsito</th><th>Salud</th></tr>
+    <tr><td><b>Dónde está lo rojo</b></td><td>Morona Santiago, Sucumbíos, parte de Guayas</td><td>Pichincha, El Oro, playas de Esmeraldas</td><td>Pichincha, El Oro, Tungurahua</td><td>Las carreteras que salen de Quito</td><td>La Amazonía</td></tr>
   </table>
   <div class="dos" style="margin-top:0.4em">
-    <div class="caja"><h3>Simulado frente a real</h3><p>Robo simulado del curso: I = 0,26. Robos reales del ECU 911: I = 0,28. El método da resultados del mismo orden (en casa: <code>ge.comparar_simulado_real</code>).</p></div>
-    <div class="caja bien"><h3>Todas con p = 0,001</h3><p>Ninguna de las 999 permutaciones al azar llega a esos valores. Con la corrección por falsos descubrimientos, la violencia conserva 29 parroquias.</p></div>
+    <div class="caja"><h3>Rojo = yo <b>y</b> mis vecinas pasamos el promedio</h3><p>Macas, en violencia: <b>31,7</b> por cada 1 000 habitantes; sus vecinas, <b>15,3</b>; el país, <b>3,8</b>. Por eso es roja.</p></div>
+    <div class="caja"><h3>El I dice cuánto; el mapa, dónde</h3><p>La violencia es la <b>más agrupada</b> (0,40): se concentra en regiones. La salud, la que menos (0,12): está más repartida.</p></div>
   </div>
-  <p class="fuente">Fuente: ECU 911, Base de Emergencias 2022 (CC-BY); población INEC, Censo 2022. Reina con 10 m de tolerancia; 1 021 parroquias continentales.</p>
-  <aside class="notes">Leer la violencia con cuidado: es violencia REPORTADA al 911. Una zona caliente puede tener más violencia o más denuncias; una fría, menos violencia o menos llamadas. Aun así, que se agrupe tanto (0,40) dice que no está repartida al azar en el territorio.</aside>
+  <p class="fuente">🔴 Alto-Alto · 🔵 Bajo-Bajo · naranja y celeste: las raras · gris: podría ser azar. Todas con p = 0,001. Sin corrección FDR.</p>
+  <aside class="notes">Es violencia REPORTADA al 911: una zona roja puede tener más violencia o más llamadas.</aside>
 </section>
 
-<!-- ================================================================== 15 · LO QUE ENSEÑA LO REAL -->
+<!-- ================================================================== ECU 911: LECCIONES -->
 <section>
-  <div class="cabecera"><span class="chip e1">6 · El Ecuador real</span><span class="donde">Lo que el dato real enseña y el simulado no</span><span class="cuaderno">📓 Cuaderno §6.3</span></div>
-  <h2>Cuatro lecciones que solo da el dato real</h2>
-  <div class="dos">
-    <div class="caja mal"><h3>1 · El denominador engaña</h3><p><b>Tababela</b> sale caliente en seguridad y tránsito: ahí está el aeropuerto de Quito. Muchas alertas, poca gente que <b>vive</b> allí. La población residente no es la que <b>pasa</b>.</p></div>
-    <div class="caja"><h3>2 · Las vías se ven</h3><p>Las parroquias calientes de tránsito (Papallacta, Tandapi, Alóag) están sobre las carreteras más transitadas de la Sierra.</p></div>
-    <div class="caja"><h3>3 · Lo frío puede ser silencio</h3><p>Una zona fría puede tener menos emergencias <b>o</b> menos llamadas: menos cobertura, menos confianza. El sesgo hay que reconocerlo.</p></div>
-    <div class="caja"><h3>4 · Parroquias chicas, tasas extremas</h3><p>Con pocos habitantes, un puñado de alertas dispara la tasa (Lloa, Calacalí). Mire siempre la población junto a la tasa.</p></div>
-  </div>
-  <p class="frase">El método es el mismo; el dato real obliga a pensar qué mide y a quién deja fuera.</p>
-  <aside class="notes">Pregunta para la sala: ¿qué denominador usaría para las emergencias de tránsito? (por ejemplo, kilómetros de vía o vehículos, no habitantes). Otro año: python scripts/descargar_ecu911.py --anio 2024.</aside>
-</section>
-
-<!-- ================================================================== 16 · AGENTE Y CORRECCIONES -->
-<section>
-  <div class="cabecera"><span class="chip">En casa</span><span class="donde">El agente, el tablero y errores frecuentes</span><span class="cuaderno">📓 Para ir más lejos</span></div>
-  <h2>El equipo suma un tercer especialista</h2>
-  <div class="dos">
+  <div class="cabecera"><span class="chip e1">6 · El Ecuador real</span><span class="donde">Antes de publicar una tasa</span><span class="cuaderno">📓 Cuaderno §6.3</span></div>
+  <h2>La tasa también puede engañar</h2>
+  <div class="dos" style="grid-template-columns: 1.1fr 1fr; align-items:center">
+    <figure><img src="figuras/ecu911_lecciones.jpg" style="max-height:480px" alt="Tasa de emergencias de tránsito alrededor de Quito"></figure>
     <div>
-      <div class="caja"><h3>"Estadística espacial"</h3><p><code>moran_global</code> · <code>zonas_calientes</code> · <code>clusters_puntos</code>. No solo devuelve el número: lo explica. <i>"I de Moran = 0,259, significativo: los robos a personas tienden a agruparse en parroquias vecinas."</i></p></div>
-      <div class="caja"><h3>Página 07 del tablero</h3><p>Delito y criterio de vecinos; pestañas Moran, LISA y Getis-Ord, y HDBSCAN.</p></div>
+      <div class="caja mal"><h3>1 · ¿Viven o pasan?</h3><p><b>Papallacta</b>: 208 emergencias y 635 habitantes → 328 por 1 000. Por ahí <b>pasa</b> la vía a Baeza. En <b>Tababela</b> está el aeropuerto. La población no cuenta a los que van de paso.</p></div>
+      <div class="caja"><h3>2 · Parroquias chicas, tasas enormes</h3><p><b>Lloa</b> tiene la tasa de robos más alta del país, 66 por 1 000, con solo 129 casos. Guayaquil, 9. Mire la población junto a la tasa.</p></div>
+      <div class="caja"><h3>3 · Azul puede ser silencio</h3><p>Pocas emergencias, o pocas <b>llamadas</b>: sin señal, sin confianza.</p></div>
+      <div class="caja bien"><h3>¿Qué hago?</h3><p>Cambiar el divisor: para tránsito, <b>kilómetros de vía</b> o vehículos, no habitantes.</p></div>
     </div>
-    <table class="compacta">
-      <tr><th>Error frecuente</th><th>Lo correcto</th></tr>
-      <tr><td>Torre y reina con k vecinos</td><td>Por fronteras compartidas</td></tr>
-      <tr><td>Distancia en grados creyendo que son km</td><td>Metros</td></tr>
-      <tr><td>"Dos colas"</td><td>Una cola</td></tr>
-      <tr><td>Conteos</td><td>Tasas por 100 000 hab.</td></tr>
-    </table>
   </div>
-  <p class="frase">El coordinador no se reescribe: el especialista se agrega al registro.</p>
-  <aside class="notes">Tres especialistas: datos y mapas (11 herramientas), accesibilidad (4) y estadística espacial (3). El agente único sigue viendo las 18.</aside>
+  <aside class="notes">Tandapi (Manuel Cornejo Astorga) y Alóag están en la vía a Santo Domingo. Papallacta, en la vía a Baeza.</aside>
 </section>
 
-<!-- ================================================================== 17 · AL CUADERNO §5–§10 -->
+<!-- ================================================================== AL CUADERNO §5–§6 -->
 <section class="separador" data-background-gradient="linear-gradient(135deg, #0f1e33 0%, #1c3557 100%)">
   <p class="numero">Ahora, al cuaderno</p>
   <h1>📓 Cuaderno §5 y §6 · Puntos y el Ecuador real</h1>
-  <p class="que">Primero diez puntos; después los cajeros de Quito; al final, las emergencias reales del ECU 911.</p>
+  <p class="que">Primero diez puntos; después los cajeros de Quito; al final, las emergencias del ECU 911.</p>
   <div class="ruta-nb">
-    <div><b>§5</b>Diez puntos: vecino más cercano, DBSCAN y HDBSCAN; los cajeros de Quito; los incidentes con la función del curso</div>
-    <div><b>§6</b>El Ecuador real: Moran de cinco categorías y LISA de la violencia</div>
+    <div><b>§5</b>El índice R contra el azar; DBSCAN ronda por ronda; HDBSCAN; los cajeros de Quito</div>
+    <div><b>§6</b>Moran de cinco emergencias; el mapa y la tabla de la violencia</div>
     <div><b>§7</b>🧩 Taller (en casa): ¿se agrupan los delitos de verdad?</div>
   </div>
-  <span class="vuelta">Volvemos a la presentación para el cierre</span>
+  <span class="vuelta">Volvemos a la presentación para el agente y el cierre</span>
+</section>
+
+<!-- ================================================================== LOS NUEVOS NODOS DEL AGENTE -->
+<section>
+  <div class="cabecera"><span class="chip">El agente</span><span class="donde">Los nuevos nodos del módulo 07</span><span class="cuaderno">📓 Para ir más lejos</span></div>
+  <h2>Nuestro agente aprende estadística espacial</h2>
+  <svg viewBox="0 0 1180 430" style="width:100%; max-height:470px" role="img" aria-label="El coordinador reparte entre datos y mapas, accesibilidad y el nuevo especialista en estadística espacial con sus tres herramientas">
+    <g font-family="Inter, sans-serif" text-anchor="middle">
+      <g stroke="#9aa5b5" stroke-width="3" fill="none"><path d="M590 72 L185 130"/><path d="M590 72 L520 130"/></g>
+      <path d="M590 72 L920 130" stroke="#c0392b" stroke-width="5" fill="none"/>
+      <g stroke="#c0392b" stroke-width="3" fill="none"><path d="M920 212 L680 262"/><path d="M920 212 L880 262"/><path d="M920 212 L1065 262"/></g>
+      <rect x="470" y="14" width="240" height="58" rx="14" fill="#1e2a3b"/><text x="590" y="51" font-size="23" font-weight="800" fill="#fff">coordinador</text>
+      <rect x="60" y="130" width="250" height="82" rx="14" fill="#e9edf3"/><text x="185" y="165" font-size="21" font-weight="800" fill="#1e2a3b">datos_y_mapas</text><text x="185" y="194" font-size="17" fill="#5d6b7e">11 herramientas</text>
+      <rect x="395" y="130" width="250" height="82" rx="14" fill="#e9edf3"/><text x="520" y="165" font-size="21" font-weight="800" fill="#1e2a3b">accesibilidad</text><text x="520" y="194" font-size="17" fill="#5d6b7e">4 herramientas</text>
+      <rect x="780" y="130" width="280" height="82" rx="14" fill="#c0392b"/><text x="920" y="165" font-size="21" font-weight="800" fill="#fff">estadistica_espacial</text><text x="920" y="194" font-size="17" fill="#fff">NUEVO · 3 herramientas</text>
+      <g fill="#fdf3f2" stroke="#c0392b" stroke-width="2.5"><rect x="585" y="262" width="185" height="150" rx="12"/><rect x="785" y="262" width="185" height="150" rx="12"/><rect x="985" y="262" width="185" height="150" rx="12"/></g>
+      <g font-size="18" font-weight="800" fill="#c0392b"><text x="677" y="292">moran_global</text><text x="877" y="292">zonas_calientes</text><text x="1077" y="292">clusters_puntos</text></g>
+      <g font-size="16" fill="#1e2a3b"><text x="677" y="324">¿Se agrupan?</text><text x="877" y="324">¿Dónde?</text><text x="1077" y="324">¿Qué grupos?</text>
+        <text x="677" y="348" fill="#5d6b7e">El I y su p-valor,</text><text x="677" y="370" fill="#5d6b7e">en una frase</text>
+        <text x="877" y="348" fill="#5d6b7e">LISA o Getis-Ord,</text><text x="877" y="370" fill="#5d6b7e">con su mapa</text>
+        <text x="1077" y="348" fill="#5d6b7e">HDBSCAN de los</text><text x="1077" y="370" fill="#5d6b7e">incidentes de Quito</text></g>
+      <g text-anchor="start" font-size="19" fill="#1e2a3b"><text x="60" y="290" font-weight="800">Pregúntele:</text>
+        <text x="60" y="322">«¿Los robos a personas se agrupan?»</text><text x="60" y="352">«¿Cuáles son las zonas calientes?»</text><text x="60" y="382">«¿Qué grupos de robos hay en Quito?»</text></g>
+    </g>
+  </svg>
+  <p class="frase">El coordinador no se toca: solo conoce a un especialista más.</p>
+  <aside class="notes">Se prueba en el chat del tablero (streamlit run app/main.py). La página 07 del tablero tiene Moran, LISA y Getis-Ord, y HDBSCAN. Registro en geoia/agentes/especialistas.py.</aside>
 </section>
 
 <!-- ================================================================== 18 · CIERRE -->
@@ -488,18 +658,18 @@
   <h2>Mapa de la clase</h2>
   <table class="mapa-clase">
     <tr><th>Láminas</th><th>Tema</th><th>En clase: cuaderno</th><th>✏️ En casa: Manos a la obra</th></tr>
-    <tr class="solo"><td>2–3</td><td>Apertura y la clase de hoy</td><td>— solo presentación</td><td></td></tr>
-    <tr><td>4–7</td><td>Fichas: autocorrelación y matriz de pesos; los vecinos de las parroquias</td><td class="nb">§0 a §2</td><td>§1 · Cambie el patrón</td></tr>
-    <tr><td>9–13</td><td>Fichas: Moran y LISA/Getis-Ord; las parroquias y los falsos descubrimientos</td><td class="nb">§3 y §4</td><td>§3 · Moran de su delito · §4 · Las zonas calientes de su delito</td></tr>
-    <tr><td>15–21</td><td>Fichas: vecino más cercano y DBSCAN/HDBSCAN; los cajeros de Quito; el Ecuador real (ECU 911)</td><td class="nb">§5 y §6</td><td>§5 · Cambie la distancia</td></tr>
-    <tr><td>22</td><td>El agente y el tablero</td><td>—</td><td>Para ir más lejos</td></tr>
+    <tr class="solo"><td>2–5</td><td>Apertura, la clase de hoy y qué método usar</td><td>— solo presentación</td><td></td></tr>
+    <tr><td>6–13</td><td>Autocorrelación, vecinos, matriz de pesos y normalizar</td><td class="nb">§0 a §2</td><td>§1 · Cambie el mapa y los vecinos</td></tr>
+    <tr><td>15–23</td><td>Moran, barajar; LISA y Getis-Ord; los falsos descubrimientos</td><td class="nb">§3 y §4</td><td>§3 · Moran de su delito · §4 · Las zonas calientes de su delito</td></tr>
+    <tr><td>25–34</td><td>El índice R, DBSCAN y HDBSCAN con los cajeros; el ECU 911</td><td class="nb">§5 y §6</td><td>§5 · Cambie la distancia</td></tr>
+    <tr><td>36</td><td>Los nuevos nodos del agente</td><td>—</td><td>Para ir más lejos</td></tr>
     <tr><td>—</td><td>🧩 Taller: ¿se agrupan los delitos de verdad?</td><td>—</td><td>§7 · Taller con revisión automática</td></tr>
-    <tr class="solo"><td>24</td><td>Cierre</td><td>— solo presentación</td><td></td></tr>
+    <tr class="solo"><td>37</td><td>Cierre</td><td>— solo presentación</td><td></td></tr>
   </table>
   <p class="intro" style="margin-top:0.4em"><b>Sin internet:</b> la población por parroquia y por sector ya viene en <code>datos/publicos/</code>; la carpeta
     <b>Data Points</b> se descarga una vez desde el enlace de <code>datos/LEEME.md</code>. En el <b>taller</b>, la revisión dice ✔, ✘ o "pendiente" sin revelar el valor.</p>
   <p class="frase">La presentación explica el porqué; el cuaderno, el cómo.</p>
-  <aside class="notes">Láminas 8, 14 y 23 son los separadores "Ahora, al cuaderno". Para ir más lejos (en el cuaderno): otros criterios de vecinos, simulado frente a real y otro año del ECU 911. Soluciones del taller en notebooks/07_estadistica_soluciones.ipynb.</aside>
+  <aside class="notes">Láminas 14, 24 y 35 son los separadores "Ahora, al cuaderno". Para ir más lejos (en el cuaderno): otros criterios de vecinos, simulado frente a real y otro año del ECU 911. Soluciones del taller en notebooks/07_estadistica_soluciones.ipynb.</aside>
 </section>
 
 <!-- ================================================================== 20 · GLOSARIO -->
@@ -512,11 +682,13 @@
     <tr><td>Escala</td><td>El tamaño de las zonas con que se mira un fenómeno</td></tr>
     <tr><td>Matriz de pesos</td><td>Tabla que dice quién es vecino de quién y cuánto pesa</td></tr>
     <tr><td>Torre · alfil · reina</td><td>Vecinos por lado · solo por esquina · por lado o esquina</td></tr>
+    <tr><td>Normalizar</td><td>Promediar a los vecinos en lugar de sumarlos</td></tr>
     <tr><td>Isla</td><td>Zona sin vecinos con el criterio elegido</td></tr>
     <tr><td>I de Moran</td><td>Número que resume si los vecinos se parecen (-1 a +1)</td></tr>
-    <tr><td>Permutación</td><td>Reordenar los valores al azar para ver qué daría la casualidad</td></tr>
+    <tr><td>Permutación (barajar)</td><td>Reordenar los valores al azar para ver qué daría la casualidad</td></tr>
     <tr><td>p-valor</td><td>Qué tan raro sería un resultado así por puro azar</td></tr>
-    <tr><td>LISA · Getis-Ord</td><td>Indicadores locales: dónde están las zonas calientes y frías</td></tr>
+    <tr><td>LISA</td><td>Compara cada zona con sus vecinas: focos, zonas frías y casos raros</td></tr>
+    <tr><td>Getis-Ord (Gi*)</td><td>Junta cada zona con sus vecinas: caliente si el grupo suma mucho</td></tr>
     <tr><td>Tasa de falsos descubrimientos</td><td>Corrección cuando se hacen muchas pruebas a la vez</td></tr>
     <tr><td>Vecino más cercano · índice R</td><td>Distancia al punto más próximo · menor que 1: los puntos se agrupan</td></tr>
     <tr><td>DBSCAN · HDBSCAN · ruido</td><td>Agrupan puntos por densidad · los puntos que no caen en ningún grupo</td></tr>
@@ -536,6 +708,7 @@
       <li>Anselin, L. (1995). Local indicators of spatial association — LISA. <i>Geographical Analysis</i>, 27(2).</li>
       <li>Getis, A. y Ord, J. K. (1992). The analysis of spatial association by use of distance statistics. <i>Geographical Analysis</i>, 24(3).</li>
       <li>Benjamini, Y. y Hochberg, Y. (1995). Controlling the false discovery rate. <i>JRSS B</i>, 57(1).</li>
+      <li>Clark, P. J. y Evans, F. C. (1954). Distance to nearest neighbor as a measure of spatial relationships in populations. <i>Ecology</i>, 35(4).</li>
       <li>Ester, M., Kriegel, H.-P., Sander, J. y Xu, X. (1996). A density-based algorithm for discovering clusters. <i>KDD</i>.</li>
       <li>Campello, R., Moulavi, D. y Sander, J. (2013). Density-based clustering based on hierarchical density estimates. <i>PAKDD</i>.</li>
       <li>Rey, S., Arribas-Bel, D. y Wolf, L. (2023). <i>Geographic Data Science with Python</i>. CRC Press.</li>
