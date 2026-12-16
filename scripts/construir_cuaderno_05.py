@@ -704,7 +704,11 @@ grafo.add_node("dividir", dividir)
 grafo.add_node("avisar", avisar)
 grafo.add_node("redactar", redactar)
 grafo.add_edge(START, "sumar")
-grafo.add_conditional_edges("sumar", revisar)       # después de sumar, «revisar» decide a dónde ir
+grafo.add_conditional_edges(
+    "sumar",                                        # al terminar este nodo…
+    revisar,                                        # …esta función decide a cuál seguir
+    ["dividir", "avisar"],                          # los destinos posibles: sin esta lista funciona igual, pero el dibujo sale suelto
+)
 grafo.add_edge("dividir", "redactar")
 grafo.add_edge("avisar", END)
 grafo.add_edge("redactar", END)
@@ -850,13 +854,27 @@ print("\n📖", final["historia"])
 md("""
 ### 5.5 Pensar, actuar, volver a pensar
 
-El ciclo del §4.4, ahora como grafo. El estado es **la lista de mensajes** (`MessagesState`): cada
-nodo le agrega mensajes.
+El ciclo del §4.4, ahora como grafo. Cambia el estado:
+
+| Estado | Qué guarda | Qué pasa cuando un nodo devuelve algo |
+| --- | --- | --- |
+| **Propio** (`EstadoCalculadora`) | Las casillas que usted define: `a`, `b`, `suma`… | **Reemplaza** el valor de la casilla |
+| **`MessagesState`** (ya viene hecho) | Una sola casilla, `messages`: la conversación | **Agrega** el mensaje al final de la lista |
+
+Un agente usa `MessagesState` porque necesita recordar la pregunta, lo que pidió y lo que le respondieron.
 
 - **pensar:** el modelo lee los mensajes y pide herramientas o responde;
 - **actuar:** ejecuta las herramientas pedidas (`ToolNode`);
 - **la flecha que decide** (`tools_condition`): si pidió herramientas, va a actuar; si no, termina;
 - de **actuar** se vuelve a **pensar**: así da las vueltas que necesite.
+
+**¿Quién decide terminar? El modelo, en «pensar».** Cada vez que lee la conversación, hace una de dos cosas:
+
+- le falta un dato → pide una herramienta → `tools_condition` lo manda a `tools`;
+- ya tiene todo → escribe la respuesta, sin pedir nada → `tools_condition` lo manda a `END`.
+
+`ToolNode` no decide nada: ejecuta lo que le piden y devuelve el resultado. Por eso después de `tools` **no va
+`END`**: el grafo pararía con el dato crudo, sin que el modelo lo lea ni redacte la respuesta.
 """)
 py(r'''
 from langgraph.graph import MessagesState
