@@ -1977,3 +1977,17 @@ Formato: **fecha · módulo · qué cambió · por qué** (constitución, regla 
 - **Qué cambió en la presentación** (de 27 a 40 láminas, con menos texto y las figuras calculadas en `presentaciones/figuras_07.py`): qué datos tengo y qué método uso; vecinos y matriz de pesos dibujados; cuándo normalizar; la cuenta de Moran; Moran, LISA y Getis-Ord sobre el mismo mapa; el índice R; cómo crece un grupo en DBSCAN; las variables del ECU 911; los nuevos nodos del agente.
 - **Por qué**: el autor pidió explicar con gráficos, como en sus RPubs, y mostrar cómo se usa cada función, como en los módulos 04, 05 y 06.
 - **Sin cambios**: `geoia/`, `app/`, `tests/` y las preguntas del taller.
+
+## 2026-12-17 · Módulo 07 · Cada número, a la vista
+
+- **Qué cambió en la presentación** (de 40 a 47 láminas):
+  - normalizar: para qué sirve, con tres parroquias y el promedio de las siete como referencia;
+  - el I de Moran en tres pasos: yo, mis vecinas (del mapa al punto del diagrama) y la tabla completa con sus sumas (160, 0, 852 y 1 501);
+  - barajar: qué es, para qué y en qué se diferencia de un bootstrap, con tres mapas barajados;
+  - LISA y Getis-Ord, cada uno con su lámina, antes de compararlos en Guangopolo; los mapas de Pichincha y del país empiezan por el dato;
+  - el índice R: de dónde salen los 8,3 m (medio lado del lote) y una regla para leerlo, de 0 a 2,15.
+- **Corrección**: en los falsos descubrimientos se decía que por suerte saldrían unas 50 parroquias de color. Barajando el mapa salen unas 100 (de 91 a 115); con FDR, ninguna.
+- **Qué cambió en el cuaderno**: las mismas cuentas en §2.4, §3.1, §3.2, §4.3, §4.4 y §5.3.
+- **Por qué**: el autor no podía seguir de dónde salía cada número.
+- **Tiempo**: láminas 75 min, cuaderno 65 y colchón 10. La §5.7 y la §6 del cuaderno quedan para la casa.
+- **Sin cambios**: `geoia/`, `app/` y `tests/`.

@@ -326,20 +326,37 @@ def matriz_pesos() -> plt.Figure:
 
 
 def normalizar() -> plt.Figure:
-    """Sumar o promediar a las vecinas: Quito (cuatro vecinas) frente a Calderón (una)."""
+    """Para qué se promedia: la suma no se puede comparar con el promedio de todas; el promedio, sí."""
     siete = _siete()
+    media = siete["densidad"].mean()
     pesos = _reina(siete)
-    figura, ejes = plt.subplots(1, 2, figsize=(14, 6.6))
-    for ax, yo in zip(ejes, ["Quito", "Calderón"]):
+    casos = ["Quito", "Calderón", "Tumbaco"]
+    figura = plt.figure(figsize=(17, 8.6))
+    rejilla = figura.add_gridspec(2, 6, height_ratios=[1.25, 1], hspace=0.42, wspace=0.5)
+    sumas, medias = [], []
+    for k, yo in enumerate(casos):
+        ax = figura.add_subplot(rejilla[0, 2 * k:2 * k + 2])
         vecinas = [z for z in siete.index if z in pesos.neighbors[yo]]
         colores = [TINTA if z == yo else ("#8f93cc" if z in vecinas else "#e9edf3") for z in siete.index]
-        _pinta_zonas(ax, siete, colores, [f"{z}\n{t:.0f}" for z, t in siete["densidad"].items()], 13)
+        _pinta_zonas(ax, siete, colores, [f"{z}\n{d:.0f}" if z == yo or z in vecinas else "" for z, d in siete["densidad"].items()], 13)
         valores = siete.loc[vecinas, "densidad"]
-        suma = " + ".join(f"{v:.0f}" for v in valores) + (f" = {valores.sum():.0f}" if len(vecinas) > 1 else "")
-        media = _coma(valores.mean(), 1).replace(",0", "")
-        _rotulo(ax, f"{yo}: {len(vecinas)} {'vecinas' if len(vecinas) > 1 else 'vecina'}",
-                f"Sumar: {suma}\nPromediar: {valores.sum():.0f} ÷ {len(vecinas)} = {media}", tam=23)
-    figura.tight_layout()
+        sumas.append(valores.sum())
+        medias.append(valores.mean())
+        cuenta = " + ".join(f"{v:.0f}" for v in valores)
+        _rotulo(ax, f"Alrededor de {yo}", f"suma: {cuenta} = {valores.sum():.0f}\npromedio: {valores.sum():.0f} ÷ {len(vecinas)} = {_coma(valores.mean(), 1).replace(',0', '')}", tam=19)
+    for lado, alturas, titulo in [(slice(0, 3), sumas, "Si SUMO: las tres pasan la línea"), (slice(3, 6), medias, "Si PROMEDIO: se ve quién sí y quién no")]:
+        ax = figura.add_subplot(rejilla[1, lado])
+        for i, v in enumerate(alturas):
+            ax.barh(2 - i, v, color=ROJO if v > media else AZUL, height=0.62)
+            ax.text(v + 1.5, 2 - i, _coma(v, 1).replace(",0", ""), va="center", fontsize=18, fontweight="bold", color=TINTA)
+        ax.axvline(media, color=TINTA, linewidth=3, linestyle="--")
+        ax.text(media + 1, -0.72, f"promedio de las siete: {_coma(media, 1)}", fontsize=15, fontweight="bold", color=TINTA, va="center")
+        ax.set_yticks([2, 1, 0], casos, fontsize=17)
+        ax.set_xlim(0, 112)
+        ax.set_ylim(-1, 2.5)
+        ax.set_xticks([])
+        ax.spines[["top", "right", "bottom"]].set_visible(False)
+        ax.set_title(titulo, fontsize=19, fontweight="bold", color=TINTA, pad=8)
     return figura
 
 
@@ -405,35 +422,114 @@ def _partes_moran():
     return siete, z, vecinas
 
 
+def moran_yo() -> plt.Figure:
+    """Paso 1: de dónde sale el promedio (22,9) y cuánto se aleja cada parroquia."""
+    siete, z, _ = _partes_moran()
+    media = siete["densidad"].mean()
+    figura, ejes = plt.subplots(1, 2, figsize=(17, 6.6), gridspec_kw={"width_ratios": [1, 1.75]})
+    _pinta_zonas(ejes[0], siete, [CLASES["Alto-Alto"] if v > 0 else CLASES["Bajo-Bajo"] for v in z],
+                 [f"{a}\n{d:.0f}" for a, d in siete["densidad"].items()], 14)
+    _rotulo(ejes[0], "El dato: personas por hectárea", "rojo: más que el promedio · azul: menos", tam=19)
+    ax = ejes[1]
+    for i, (zona, d) in enumerate(siete["densidad"].items()):
+        color = CLASES["Alto-Alto"] if d > media else CLASES["Bajo-Bajo"]
+        ax.bar(i, d, color="#dde2ea", width=0.62)
+        ax.annotate("", (i, d), (i, media), arrowprops={"arrowstyle": "-|>", "color": color, "lw": 5, "mutation_scale": 22})
+        signo = "+" if d > media else ""
+        ax.text(i, d + 1.2 if d > media else d - 3.6, signo + _coma(d - media, 1), ha="center", fontsize=20, fontweight="bold", color=color) if zona not in ("Pifo", "Tumbaco", "Nayón", "Cumbayá") else \
+            ax.text(i, media + 1.6, _coma(d - media, 1), ha="center", fontsize=20, fontweight="bold", color=color)
+    ax.axhline(media, color=TINTA, linewidth=3, linestyle="--")
+    ax.text(6.45, media + 7, f"promedio\n{_coma(media, 1)}", ha="right", fontsize=18, fontweight="bold", color=TINTA)
+    ax.set_xticks(range(7), [f"{a}\n{d:.0f}" for a, d in siete["densidad"].items()], fontsize=17, fontweight="bold")
+    ax.set_yticks([])
+    ax.set_ylim(0, 56)
+    ax.spines[["top", "right", "left"]].set_visible(False)
+    ax.set_title("Yo = la flecha: cuánto me alejo del promedio", fontsize=20, fontweight="bold", color=TINTA, pad=10)
+    figura.tight_layout()
+    return figura
+
+
+def _ejes_moran(ax, limite=34):
+    """El fondo del diagrama de Moran: cuatro esquinas con su nombre."""
+    for x, y, clase, fuerza in [(0, 0, "Alto-Alto", 0.10), (-limite, -limite, "Bajo-Bajo", 0.12), (0, -limite, "Alto-Bajo", 0.2), (-limite, 0, "Bajo-Alto", 0.25)]:
+        ax.add_patch(plt.Rectangle((x, y), limite, limite, facecolor=CLASES[clase], alpha=fuerza, zorder=0))
+        ax.text(x + (limite - 1 if x == 0 else 1), y + (limite - 2 if y == 0 else 2), clase.upper(), fontsize=14, fontweight="bold",
+                color=SUAVE, ha="right" if x == 0 else "left", va="center")
+    ax.axhline(0, color=SUAVE, linewidth=1)
+    ax.axvline(0, color=SUAVE, linewidth=1)
+    ax.set_xlim(-limite, limite)
+    ax.set_ylim(-limite, limite)
+    ax.set_aspect("equal")
+    ax.spines[["top", "right"]].set_visible(False)
+    ax.tick_params(labelsize=12)
+
+
+def moran_punto() -> plt.Figure:
+    """Paso 2: cómo una parroquia se vuelve un punto del diagrama (Calderón y Tumbaco)."""
+    siete, z, vecinas = _partes_moran()
+    pesos = _reina(siete)
+    figura, ejes = plt.subplots(1, 4, figsize=(20, 5.9), gridspec_kw={"width_ratios": [0.9, 1.1, 0.9, 1.1]})
+    for k, (yo, clase) in enumerate([("Calderón", "Alto-Alto"), ("Tumbaco", "Bajo-Bajo")]):
+        suyas = pesos.neighbors[yo]
+        mapa, ax = ejes[2 * k], ejes[2 * k + 1]
+        colores = [CLASES[clase] if a == yo else ("#8f93cc" if a in suyas else "#e9edf3") for a in siete.index]
+        _pinta_zonas(mapa, siete, colores, [f"{a}\n{d:.0f}" if a == yo or a in suyas else "" for a, d in siete["densidad"].items()], 14)
+        _rotulo(mapa, f"{yo} en el mapa", tam=20)
+        _ejes_moran(ax)
+        ax.annotate("", (z[yo], 0), (0, 0), arrowprops={"arrowstyle": "-|>", "color": ROJO, "lw": 4, "mutation_scale": 20})
+        ax.annotate("", (z[yo], vecinas[yo]), (z[yo], 0), arrowprops={"arrowstyle": "-|>", "color": "#5a5fa8", "lw": 4, "mutation_scale": 20, "shrinkB": 8})
+        ax.scatter(z[yo], vecinas[yo], s=330, color=CLASES[clase], edgecolor=TINTA, linewidth=2, zorder=5)
+        lado, signo = (1, "+") if z[yo] > 0 else (-1, "")
+        ax.text(z[yo] / 2, -3 * lado, f"① {signo}{_coma(z[yo], 1)}", ha="center", va="center", fontsize=18, fontweight="bold", color=ROJO)
+        ax.text(z[yo] + 2 * lado, vecinas[yo] / 2, f"② {signo}{_coma(vecinas[yo], 1)}", fontsize=18, fontweight="bold", color="#5a5fa8",
+                va="center", ha="left" if lado > 0 else "right")
+        ax.text(z[yo] - 2.6 * lado, vecinas[yo] + 0.3, yo, fontsize=17, fontweight="bold", color=TINTA, ha="right" if lado > 0 else "left", va="center")
+        ax.set_xlabel("① yo", fontsize=17, color=ROJO, fontweight="bold")
+        ax.set_ylabel("② mis vecinas", fontsize=17, color="#5a5fa8", fontweight="bold", labelpad=-4)
+        _rotulo(ax, f"{yo} en el diagrama", tam=20)
+    figura.tight_layout()
+    return figura
+
+
 def moran_cuadrantes() -> plt.Figure:
     """El diagrama de Moran de las siete parroquias y, al lado, el mapa con esos colores."""
     siete, z, vecinas = _partes_moran()
     clases = [("Alto" if a > 0 else "Bajo") + "-" + ("Alto" if b > 0 else "Bajo") for a, b in zip(z, vecinas)]
-    figura, ejes = plt.subplots(1, 2, figsize=(15.5, 6.8), gridspec_kw={"width_ratios": [1, 1]})
+    figura, ejes = plt.subplots(1, 2, figsize=(15.5, 6.9))
     ax = ejes[0]
-    for x, y, clase, fuerza in [(0, 0, "Alto-Alto", 0.10), (-34, -34, "Bajo-Bajo", 0.12), (0, -34, "Alto-Bajo", 0.2), (-34, 0, "Bajo-Alto", 0.25)]:
-        ax.add_patch(plt.Rectangle((x, y), 34, 34, facecolor=CLASES[clase], alpha=fuerza, zorder=0))
-    ax.axhline(0, color=SUAVE, linewidth=1)
-    ax.axvline(0, color=SUAVE, linewidth=1)
+    _ejes_moran(ax)
     pendiente = (z * vecinas).sum() / (z ** 2).sum()
     ax.plot([-34, 34], [-34 * pendiente, 34 * pendiente], color=TINTA, linewidth=2.5, linestyle="--")
-    lugares = {"Quito": (0, -3.6, "center"), "Calderón": (-1.4, 0, "right"), "Conocoto": (1.4, 0, "left"), "Cumbayá": (1.4, -2.6, "left"),
-               "Nayón": (-1.4, 1.5, "right"), "Tumbaco": (1.6, -1, "left"), "Pifo": (0, -3.6, "center")}
+    lugares = {"Quito": (0, -3.6, "center"), "Calderón": (-1.6, 0, "right"), "Conocoto": (1.6, 0, "left"), "Cumbayá": (1.4, -3, "left"),
+               "Nayón": (-1.6, 1.5, "right"), "Tumbaco": (1.8, -1, "left"), "Pifo": (0, -4, "center")}
     for zona, clase in zip(siete.index, clases):
         ax.scatter(z[zona], vecinas[zona], s=240, color=CLASES[clase], edgecolor=TINTA, linewidth=1.3, zorder=4)
         dx, dy, lado = lugares[zona]
         ax.text(z[zona] + dx, vecinas[zona] + dy, zona, fontsize=16, fontweight="bold", color=TINTA, va="center", ha=lado, zorder=5)
-    for x, y, texto in [(33, 31, "ALTO–ALTO"), (-33, -31, "BAJO–BAJO"), (33, -31, "ALTO–BAJO"), (-33, 31, "BAJO–ALTO")]:
-        ax.text(x, y, texto, fontsize=15, fontweight="bold", color=SUAVE, ha="right" if x > 0 else "left", va="center")
-    ax.set_xlim(-34, 34)
-    ax.set_ylim(-34, 34)
-    ax.set_xlabel("Yo: ¿cuánto me alejo del promedio?", fontsize=17)
-    ax.set_ylabel("Mis vecinas", fontsize=17)
-    ax.tick_params(labelsize=13)
-    ax.spines[["top", "right"]].set_visible(False)
-    ax.set_title(f"La pendiente de la recta es el I: {_coma(pendiente)}", fontsize=20, fontweight="bold", pad=12)
-    _pinta_zonas(ejes[1], siete, [CLASES[c] for c in clases], [f"{a}\n{t:.0f}" for a, t in siete["densidad"].items()], 14)
+    ax.set_xlabel("① yo:  ← menos gente · más gente →", fontsize=16, color=ROJO, fontweight="bold")
+    ax.set_ylabel("② mis vecinas", fontsize=16, color="#5a5fa8", fontweight="bold")
+    ax.set_title(f"La inclinación de la recta es el I: {_coma(pendiente)}", fontsize=20, fontweight="bold", pad=12)
+    _pinta_zonas(ejes[1], siete, [CLASES[c] for c in clases], [f"{a}\n{d:.0f}" for a, d in siete["densidad"].items()], 14)
     _rotulo(ejes[1], "Las mismas, en el mapa", "Personas por hectárea · promedio: 22,9", tam=20)
+    figura.tight_layout()
+    return figura
+
+
+def barajar_mapas() -> plt.Figure:
+    """El mapa verdadero y tres con las mismas siete densidades repartidas al azar, cada uno con su I."""
+    siete, z, _ = _partes_moran()
+    pesos = _reina(siete)
+    generador = np.random.default_rng(1)
+    figura, ejes = plt.subplots(1, 4, figsize=(20, 6.2))
+    for k, ax in enumerate(ejes):
+        orden = np.arange(7) if k == 0 else generador.permutation(7)
+        yo = z.values[orden]
+        indice = (yo * libpysal.weights.lag_spatial(pesos, yo)).sum() / (yo ** 2).sum()
+        colores = [plt.get_cmap("Reds")(0.06 + 0.8 * d / 48) for d in siete["densidad"].values[orden]]
+        _pinta_zonas(ax, siete, colores, [f"{d:.0f}" for d in siete["densidad"].values[orden]], 19)
+        _rotulo(ax, "El verdadero" if k == 0 else f"Barajado {k}", tam=22, color=ROJO if k == 0 else SUAVE)
+        ax.text(0.5, -0.1, f"I = {_coma(indice)}", transform=ax.transAxes, ha="center", fontsize=30, fontweight="bold", color=ROJO if k == 0 else SUAVE)
+        print("   ", k, round(indice, 2))
     figura.tight_layout()
     return figura
 
@@ -483,7 +579,10 @@ def moran_parroquias() -> plt.Figure:
         zonas.plot(ax=ax, color=tonos[grupo], edgecolor="white", linewidth=0.15)
         ax.set_axis_off()
         lectura = "podría ser azar" if prueba["p_valor"] >= 0.05 else "se agrupa"
-        _rotulo(ax, nombre, f"I = {_coma(prueba['I'])} · p = {_coma(prueba['p_valor'], 3)}\n{lectura}", tam=22)
+        _rotulo(ax, nombre, tam=22)
+        ax.text(0.5, -0.07, f"I de Moran = {_coma(prueba['I'])}", transform=ax.transAxes, ha="center", fontsize=28, fontweight="bold",
+                color=SUAVE if prueba["p_valor"] >= 0.05 else ROJO)
+        ax.text(0.5, -0.15, f"p = {_coma(prueba['p_valor'], 3)} · {lectura}", transform=ax.transAxes, ha="center", fontsize=19, color=TINTA)
     figura.tight_layout()
     return figura
 
@@ -559,41 +658,104 @@ def _locales_pichincha():
     return zonas
 
 
+def getis_cuadras() -> plt.Figure:
+    """Getis-Ord en la ciudad inventada: lo que suma una cuadra de 3 × 3 contra lo que le tocaría."""
+    ciudad = _ciudad_juguete()
+    media = ciudad["valor"].mean()
+    figura, ejes = plt.subplots(1, 3, figsize=(16, 6.8))
+    for ax, fila_c, col_c, clase, titulo in [(ejes[0], 1, 5, "Caliente", "Suma MUCHO → caliente"), (ejes[1], 3, 3, "No significativa", "Suma LO NORMAL → gris"),
+                                             (ejes[2], 5, 1, "Fría", "Suma POCO → fría")]:
+        grupo = []
+        for i, valor in enumerate(ciudad["valor"]):
+            f, c = divmod(i, 7)
+            dentro = abs(f - fila_c) <= 1 and abs(c - col_c) <= 1
+            if dentro:
+                grupo.append(valor)
+            fondo = (CLASES[clase] if clase != "No significativa" else "#c3cad5") if dentro else "#f3f5f9"
+            ax.add_patch(plt.Rectangle((c, 6 - f), 1, 1, facecolor=fondo, edgecolor="white", linewidth=2))
+            ax.text(c + 0.5, 6.5 - f, f"{valor:.0f}", ha="center", va="center", fontsize=17, fontweight="bold" if dentro else "normal",
+                    color=("white" if clase != "No significativa" else TINTA) if dentro else "#a9b2bf")
+        ax.add_patch(plt.Rectangle((col_c - 1, 5 - fila_c), 3, 3, facecolor="none", edgecolor=TINTA, linewidth=3.5))
+        ax.add_patch(plt.Rectangle((col_c, 6 - fila_c), 1, 1, facecolor="none", edgecolor=TINTA, linewidth=3.5))
+        ax.set_xlim(-0.1, 7.1)
+        ax.set_ylim(-0.1, 7.1)
+        ax.set_aspect("equal")
+        ax.set_axis_off()
+        _rotulo(ax, titulo, f"la cuadra suma {sum(grupo):.0f}\nle tocaría: 9 × {_coma(media, 1)} = {9 * media:.0f}", tam=22)
+    figura.tight_layout()
+    return figura
+
+
+def lisa_cuenta() -> plt.Figure:
+    """LISA de Guangopolo: en el mapa y en el diagrama de Moran de las 61 parroquias."""
+    zonas = _pichincha()
+    pesos = _reina(zonas)
+    vecinas = pesos.neighbors["Guangopolo"]
+    grupo = zonas.loc[["Guangopolo", *vecinas]]
+    yo = zonas["densidad"] - zonas["densidad"].mean()
+    ellas = pd.Series(libpysal.weights.lag_spatial(pesos, yo), index=yo.index)
+    figura, ejes = plt.subplots(1, 2, figsize=(14, 6.8))
+    _pinta_zonas(ejes[0], grupo, [CLASES["Bajo-Alto"]] + ["#8f93cc"] * len(vecinas), [f"{a}\n{d:.0f}" for a, d in grupo["densidad"].items()], 13)
+    grupo.iloc[[0]].boundary.plot(ax=ejes[0], color=TINTA, linewidth=4)
+    _rotulo(ejes[0], "En el mapa", f"ella: {_coma(grupo['densidad'].iloc[0], 1)} · sus vecinas: {_coma(zonas.loc[vecinas, 'densidad'].mean(), 1)}", tam=20)
+    ax = ejes[1]
+    _ejes_moran(ax, 45)
+    ax.scatter(yo, ellas, s=45, color="#9aa5b4", zorder=3)
+    ax.scatter(yo["Guangopolo"], ellas["Guangopolo"], s=300, color=CLASES["Bajo-Alto"], edgecolor=TINTA, linewidth=2, zorder=5)
+    ax.text(yo["Guangopolo"] - 3, ellas["Guangopolo"] + 1, "Guangopolo", fontsize=16, fontweight="bold", ha="right", va="center", color=TINTA)
+    ax.text(yo["Quito"], ellas["Quito"] + 3, "Quito", fontsize=14, ha="center", color=TINTA)
+    ax.set_xlabel("① yo", fontsize=17, color=ROJO, fontweight="bold")
+    ax.set_ylabel("② mis vecinas", fontsize=17, color="#5a5fa8", fontweight="bold")
+    _rotulo(ax, "En el diagrama: 61 parroquias", tam=20)
+    figura.tight_layout()
+    return figura
+
+
 def lisa_y_getis_cuenta() -> plt.Figure:
     """Guangopolo con cada método: LISA la compara con sus vecinas; Gi* la junta con ellas."""
     zonas = _pichincha()
     vecinas = _reina(zonas).neighbors["Guangopolo"]
     grupo = zonas.loc[["Guangopolo", *vecinas]]
-    print("   promedio vecinas", round(zonas.loc[vecinas, "densidad"].mean(), 1), "grupo", round(grupo["densidad"].mean(), 1), "provincia", round(zonas["densidad"].mean(), 1))
-    figura, ejes = plt.subplots(1, 2, figsize=(14, 6.6))
+    media = zonas["densidad"].mean()
+    figura, ejes = plt.subplots(1, 2, figsize=(15, 7.2))
     textos = [f"{z}\n{d:.0f}" for z, d in grupo["densidad"].items()]
-    for ax, propio, vecino, titulo in [(ejes[0], CLASES["Bajo-Alto"], "#f1b3aa", "LISA: ella CONTRA sus vecinas"),
-                                       (ejes[1], "#e58a80", "#e58a80", "Gi*: ella JUNTO CON sus vecinas")]:
+    pies = [f"ella {_coma(grupo['densidad'].iloc[0], 1)}  contra  vecinas {_coma(zonas.loc[vecinas, 'densidad'].mean(), 1)}",
+            f"las seis suman {grupo['densidad'].sum():.0f}; les tocaría 6 × {_coma(media, 1)} = {6 * media:.0f}"]
+    for ax, propio, vecino, titulo, pie in [(ejes[0], CLASES["Bajo-Alto"], "#f1b3aa", "LISA: ella CONTRA sus vecinas", pies[0]),
+                                            (ejes[1], "#e58a80", "#e58a80", "Getis-Ord: ella JUNTO CON ellas", pies[1])]:
         _pinta_zonas(ax, grupo, [propio] + [vecino] * len(vecinas), textos, 13)
         borde = grupo.iloc[[0]] if ax is ejes[0] else grupo.buffer(60).to_frame("geometry").dissolve()
         borde.boundary.plot(ax=ax, color=TINTA, linewidth=4)
-        ax.set_title(titulo, fontsize=22, fontweight="bold", color=TINTA, pad=12)
+        _rotulo(ax, titulo, pie, tam=21)
     figura.tight_layout()
     return figura
 
 
 def lisa_getis_pichincha() -> plt.Figure:
-    """Los dos métodos con la densidad de Pichincha: cambian Guangopolo y Uyumbicho."""
+    """El dato y lo que cada método dice de él: densidad de las 61 parroquias de Pichincha."""
     zonas = _locales_pichincha()
-    figura, ejes = plt.subplots(1, 2, figsize=(17, 7))
-    for ax, columna, titulo, orden in [(ejes[0], "lisa", "LISA", ["Alto-Alto", "Bajo-Bajo", "Bajo-Alto", "No significativa"]),
-                                       (ejes[1], "getis", "Getis-Ord Gi*", ["Caliente", "Fría", "No significativa"])]:
+    figura, ejes = plt.subplots(1, 3, figsize=(21, 7))
+    cortes, nombres = [-1, 1, 5, 15, 30, 100], ["menos de 1", "1 a 5", "5 a 15", "15 a 30", "más de 30"]
+    tonos = ["#fdf3e1", "#fdd9a5", "#f9a15c", "#dd5430", "#8f1d10"]
+    grados = pd.cut(zonas["densidad"], cortes, labels=False)
+    zonas.plot(ax=ejes[0], color=[tonos[g] for g in grados], edgecolor="#c9b8a0", linewidth=0.8)
+    ejes[0].legend(handles=[Patch(color=c, label=n) for c, n in zip(tonos, nombres)], title="personas por hectárea", title_fontsize=15,
+                   fontsize=15, frameon=False, loc="lower left", bbox_to_anchor=(-0.04, -0.1))
+    _rotulo(ejes[0], "1 · El dato: cuánta gente", tam=24)
+    for ax, columna, titulo, orden in [(ejes[1], "lisa", "2 · LISA", ["Alto-Alto", "Bajo-Bajo", "Bajo-Alto", "No significativa"]),
+                                       (ejes[2], "getis", "3 · Getis-Ord", ["Caliente", "Fría", "No significativa"])]:
         zonas.plot(ax=ax, color=zonas[columna].map(CLASES), edgecolor="white", linewidth=0.8)
-        for nombre, dx, dy in [("Guangopolo", 26_000, 4_000), ("Uyumbicho", -34_000, -22_000)]:
+        conteo = zonas[columna].value_counts()
+        ax.legend(handles=[Patch(color=CLASES[c], label=f"{c}: {conteo[c]}") for c in orden], fontsize=15, frameon=False,
+                  loc="lower left", bbox_to_anchor=(-0.04, -0.1))
+        _rotulo(ax, titulo, tam=24)
+    for ax in ejes:
+        for nombre, dx, dy in [("Guangopolo", 34_000, 4_000), ("Mindo", -14_000, 34_000), ("Quito", 30_000, 24_000)]:
             punto = zonas.geometry[nombre].representative_point()
             ax.annotate(nombre, (punto.x, punto.y), xytext=(punto.x + dx, punto.y + dy), fontsize=17, fontweight="bold", color=TINTA,
                         ha="center", va="center", arrowprops={"arrowstyle": "->", "color": TINTA, "lw": 2},
                         bbox={"boxstyle": "round,pad=0.2", "fc": "white", "ec": TINTA})
-        conteo = zonas[columna].value_counts()
-        ax.legend(handles=[Patch(color=CLASES[c], label=f"{c}: {conteo[c]}") for c in orden], fontsize=14, frameon=False,
-                  loc="lower left", bbox_to_anchor=(-0.02, -0.06))
         ax.set_axis_off()
-        _rotulo(ax, titulo, tam=24)
     figura.tight_layout()
     return figura
 
@@ -607,27 +769,40 @@ def _mapa_clases(ax, zonas, titulo, pie="", tam=20):
 
 
 def lisa_getis_parroquias() -> plt.Figure:
-    """LISA y Gi* de la tasa de incidentes en las parroquias, con sus cifras en la leyenda."""
-    figura, ejes = plt.subplots(1, 2, figsize=(16, 7.4))
+    """El dato (tasa de incidentes), LISA y Gi* en las parroquias del país."""
+    figura, ejes = plt.subplots(1, 3, figsize=(21, 7.6))
+    zonas = _parroquias()
+    grupo = pd.qcut(zonas["tasa"].rank(method="first"), 5, labels=False)
+    tonos = plt.get_cmap("YlOrRd")(np.linspace(0.08, 0.95, 5))
+    zonas.plot(ax=ejes[0], color=tonos[grupo], edgecolor="white", linewidth=0.15)
+    ejes[0].set_axis_off()
+    ejes[0].legend(handles=[Patch(color=tonos[4], label="las más altas"), Patch(color=tonos[0], label="las más bajas")], loc="lower right",
+                   bbox_to_anchor=(1.08, 0), fontsize=16, frameon=False)
+    _rotulo(ejes[0], "1 · El dato: la tasa", tam=25)
     for ax, tabla, titulo, orden in [
-            (ejes[0], ge.lisa(), "LISA", ["Alto-Alto", "Bajo-Bajo", "Alto-Bajo", "Bajo-Alto", "No significativa"]),
-            (ejes[1], ge.getis_ord(), "Getis-Ord Gi*", ["Caliente", "Fría", "No significativa"])]:
+            (ejes[1], ge.lisa(), "2 · LISA", ["Alto-Alto", "Bajo-Bajo", "Alto-Bajo", "Bajo-Alto", "No significativa"]),
+            (ejes[2], ge.getis_ord(), "3 · Getis-Ord", ["Caliente", "Fría", "No significativa"])]:
         conteo = tabla.attrs["conteo"]
         _mapa_clases(ax, tabla, titulo, tam=25)
         ax.legend(handles=[Patch(color=CLASES[c], label=f"{c}: {conteo[c]}") for c in orden], loc="lower right",
-                  bbox_to_anchor=(1.12, 0), fontsize=17, title="parroquias", title_fontsize=16, frameon=False)
+                  bbox_to_anchor=(1.12, 0), fontsize=16, frameon=False)
     figura.tight_layout()
     return figura
 
 
 def falsos_descubrimientos() -> plt.Figure:
-    """El mapa LISA sin corregir y el que sobrevive a la corrección."""
-    figura, ejes = plt.subplots(1, 2, figsize=(13, 6.6))
-    for ax, corregir, titulo in zip(ejes, [False, True], ["Sin corregir", "Corregido"]):
-        tabla = ge.lisa(corregir=corregir)
+    """LISA en un mapa barajado (todo lo que sale es falso), en el verdadero, y en el verdadero corregido."""
+    falso = ge.tasa_por_parroquia()
+    falso["barajada"] = np.random.default_rng(1).permutation(falso["tasa"].values)
+    figura, ejes = plt.subplots(1, 3, figsize=(20, 7))
+    casos = [(ge.lisa(falso, "barajada"), "Mapa BARAJADO", "de color: todas falsas"),
+             (ge.lisa(), "Mapa verdadero", "de color: ¿cuáles son suerte?"),
+             (ge.lisa(corregir=True), "Verdadero, con FDR", "las que podemos afirmar")]
+    for ax, (tabla, titulo, pie) in zip(ejes, casos):
         significativas = tabla[tabla["grupo"] != "No significativa"]
-        _mapa_clases(ax, tabla, titulo, f"{len(significativas)} parroquias", tam=25)
-        if corregir:
+        _mapa_clases(ax, tabla, titulo, f"{len(significativas)} {pie}", tam=24)
+        print("   ", titulo, len(significativas))
+        if tabla.attrs["corregido"]:
             centros = significativas.to_crs(32717).centroid
             ax.scatter(centros.x, centros.y, s=300, facecolor="none", edgecolor=TINTA, linewidth=2)
     figura.tight_layout()
@@ -663,7 +838,40 @@ def indice_r_patrones() -> plt.Figure:
         ax.set_ylim(-1, 101)
         ax.set_aspect("equal")
         ax.set_axis_off()
-        _rotulo(ax, nombre, f"{_coma(observada, 1)} m ÷ {_coma(esperada, 1)} m\nR = {_coma(observada / esperada)}", color, 22)
+        _rotulo(ax, nombre, f"las líneas miden, en promedio, {_coma(observada, 1)} m\nR = {_coma(observada, 1)} ÷ {_coma(esperada, 1)} = {_coma(observada / esperada)}", color, 20)
+    figura.tight_layout()
+    return figura
+
+
+def r_lote() -> plt.Figure:
+    """De dónde sale 8,3 m: el terreno se reparte en 36 lotes iguales y se toma medio lado."""
+    xy = np.random.default_rng(4).uniform(2, 98, (36, 2))
+    lado = 100 / 6
+    figura, ejes = plt.subplots(1, 3, figsize=(18, 6.8))
+    for ax in ejes[:2]:
+        ax.add_patch(plt.Rectangle((0, 0), 100, 100, facecolor="#f0f2f7", edgecolor=TINTA, linewidth=2))
+        ax.scatter(*xy.T, s=70, color=SUAVE, zorder=3)
+        ax.set_xlim(-2, 102)
+        ax.set_ylim(-2, 102)
+    for k in range(1, 6):
+        ejes[1].plot([k * lado] * 2, [0, 100], color=AZUL, linewidth=1.5)
+        ejes[1].plot([0, 100], [k * lado] * 2, color=AZUL, linewidth=1.5)
+    ejes[1].add_patch(plt.Rectangle((2 * lado, 3 * lado), lado, lado, facecolor="#9fc0dd", edgecolor=AZUL, linewidth=3))
+    ax = ejes[2]
+    ax.add_patch(plt.Rectangle((0, 0), lado, lado, facecolor="#dbe8f3", edgecolor=AZUL, linewidth=4))
+    ax.annotate("", (0, -1), (lado, -1), arrowprops={"arrowstyle": "<->", "color": AZUL, "lw": 3})
+    ax.text(lado / 2, -2.3, "lado: √278 = 16,7 m", ha="center", va="center", fontsize=20, fontweight="bold", color=AZUL)
+    ax.annotate("", (lado / 2, lado / 2), (lado, lado / 2), arrowprops={"arrowstyle": "<->", "color": ROJO, "lw": 4})
+    ax.text(lado * 0.75, lado / 2 + 1.1, "8,3 m", ha="center", fontsize=24, fontweight="bold", color=ROJO)
+    ax.scatter(lado / 2, lado / 2, s=200, color=TINTA, zorder=4)
+    ax.text(lado / 2, lado * 0.8, "278 m²", ha="center", fontsize=22, fontweight="bold", color=AZUL)
+    ax.set_xlim(-1, lado + 1)
+    ax.set_ylim(-3.4, lado + 0.6)
+    for ax, titulo, pie in zip(ejes, ["1 · El terreno", "2 · Un lote para cada uno", "3 · La mitad del lado"],
+                               ["36 puntos en 100 × 100 m\n= 10 000 m²", "10 000 ÷ 36\n= 278 m² por punto", "16,7 ÷ 2 = 8,3 m\nlo que daría el azar"]):
+        ax.set_aspect("equal")
+        ax.set_axis_off()
+        _rotulo(ax, titulo, pie, tam=23)
     figura.tight_layout()
     return figura
 
@@ -871,8 +1079,8 @@ def ecu911_lecciones() -> plt.Figure:
 
 
 FIGURAS = [tipos_de_datos, tres_patrones, ajedrez_piezas, escala_quito, vecinos_cinco, matriz_pesos, normalizar, pichincha_seis, parroquias_seis,
-           moran_cuadrantes, moran_barajar, moran_parroquias, tres_preguntas, lisa_y_getis_cuenta, lisa_getis_pichincha, lisa_getis_parroquias,
-           falsos_descubrimientos, indice_r_patrones, cajeros_frente_al_azar, dbscan_paso_a_paso, dbscan_eps, dbscan_hdbscan,
+           moran_yo, moran_punto, moran_cuadrantes, barajar_mapas, moran_barajar, moran_parroquias, tres_preguntas, lisa_cuenta, getis_cuadras, lisa_y_getis_cuenta, lisa_getis_pichincha, lisa_getis_parroquias,
+           falsos_descubrimientos, indice_r_patrones, r_lote, cajeros_frente_al_azar, dbscan_paso_a_paso, dbscan_eps, dbscan_hdbscan,
            cajeros_grupos, dbscan_tres_distancias, ecu911_cinco, ecu911_lecciones]
 
 
@@ -885,6 +1093,6 @@ if __name__ == "__main__":
         print(funcion.__name__)
         figura = funcion()
         ruta = CARPETA / f"{funcion.__name__}.jpg"
-        figura.savefig(ruta, dpi=100, bbox_inches="tight", facecolor="white", pil_kwargs={"quality": 84})
+        figura.savefig(ruta, dpi=100, bbox_inches="tight", facecolor="white", pil_kwargs={"quality": 76})
         plt.close(figura)
         print("  ", ruta.stat().st_size // 1024, "KB")

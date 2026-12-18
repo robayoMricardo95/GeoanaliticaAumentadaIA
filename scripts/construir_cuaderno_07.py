@@ -465,22 +465,25 @@ tabla
 md("""
 ### 2.4 🔍 ¿Sumar o promediar a las vecinas? Normalizar
 
-**Qué queremos:** saber si una parroquia está rodeada de mucha gente.
+**Qué queremos:** saber si una parroquia está rodeada de **mucha** o de **poca** gente. «Mucha» es
+más que el promedio de las siete.
 
-**Problema:** Quito tiene 4 vecinas y Calderón, 1. Si **sumo**, gana la que tiene más vecinas.
+**Problema:** si **sumo** a las vecinas, gana la que tiene más vecinas.
 **Solución:** **promediar**. Eso es normalizar la matriz por filas: `transform = "r"`.
 """)
 py(r'''
-vecinas_quito = siete["densidad"][reina_7.neighbors["Quito"]]
-vecinas_calderon = siete["densidad"][reina_7.neighbors["Calderon"]]
+promedio = siete["densidad"].mean()
+print(f"Promedio de las siete: {promedio:.1f}")
 
-print("Alrededor de Quito:   ", vecinas_quito.to_dict())
-print("   suma:", vecinas_quito.sum(), "· promedio:", vecinas_quito.mean())
-print("Alrededor de Calderón:", vecinas_calderon.to_dict())
-print("   suma:", vecinas_calderon.sum(), "· promedio:", vecinas_calderon.mean())
+for parroquia in ["Quito", "Calderon", "Tumbaco"]:
+    sus_vecinas = siete["densidad"][reina_7.neighbors[parroquia]]   # la densidad de las que la tocan
+    print(f"Alrededor de {parroquia}: {sus_vecinas.to_dict()}")
+    print(f"   suma: {sus_vecinas.sum():.0f} · promedio: {sus_vecinas.mean():.1f}")
 
-# Sumando, Quito está «más rodeada» (99 contra 48), solo porque tiene más vecinas.
-# Promediando es al revés: 24,75 contra 48. La única vecina de Calderón es la más densa de todas.
+# Si SUMO     → las tres pasan de 22,9: las tres «parecen» rodeadas de gente
+# Si PROMEDIO → Calderón: 48, mucha gente (su única vecina es Quito)
+#               Quito: 24,8, apenas más que el promedio
+#               Tumbaco: 11,7, poca gente. La suma (35) engañaba: son tres vecinas con 20, 14 y 1
 ''')
 py(r'''
 # La matriz normalizada: cada 1 se divide para el número de vecinas de su fila
@@ -490,9 +493,8 @@ tabla = pd.DataFrame(tabla, index=nombres, columns=nombres).round(2)
 tabla["suma"] = tabla.sum(axis=1)
 tabla
 
-# Quito: 0,25 para cada una de sus 4 vecinas. Pifo: 1 entero para Tumbaco. (0,33 × 3 = 0,99 por redondeo)
-# ¿Cuándo? Para comparar zonas (Moran y LISA): normalizada. Para saber cuánto SUMA un grupo
-# (Getis-Ord, §4.4): unos y ceros.
+# Quito: 0,25 para cada una de sus 4 vecinas → 0,25×32 + 0,25×33 + 0,25×20 + 0,25×14 = 24,8: su promedio
+# ¿Para qué? Ese promedio es el número «mis vecinas», con el que se calculan el I de Moran y LISA (§3 y §4)
 ''')
 
 md("""
@@ -557,54 +559,107 @@ md("""
 
 ### 3.1 🔍 A mano, con las siete parroquias
 
-**Qué queremos:** entender qué hace `esda.Moran`. Son cuatro pasos:
+**Qué queremos:** entender qué hace `esda.Moran`. Son tres pasos:
 
-1. **Yo:** ¿cuánto me alejo del promedio? (+ más gente, − menos gente)
-2. **Mis vecinas:** ¿cuánto se alejan ellas, en promedio? → `lag_spatial`
-3. **Yo × mis vecinas:** positivo si nos parecemos; negativo si somos distintas.
-4. **El I** = la suma de esos productos ÷ la suma de los «yo» al cuadrado.
+1. **Yo:** mi densidad menos el promedio. `+` tengo más gente; `−` tengo menos.
+2. **Mis vecinas:** el promedio de ellas (2.4), menos el mismo promedio general.
+3. **Yo × mis vecinas:** positivo si nos parecemos; negativo si somos distintas. Se suma todo y se
+   divide para la suma de **yo × yo**.
 """)
 py(r'''
-# 1 · Yo: mi distancia al promedio
-promedio = siete["densidad"].mean()
+# 1 · Yo
+print(f"Promedio: {siete['densidad'].sum():.0f} ÷ {len(siete)} = {promedio:.1f} personas por hectárea")
 yo = siete["densidad"] - promedio
-print(f"Promedio: {promedio:.1f} personas por hectárea")
 
-# 2 · Mis vecinas: el promedio de su distancia al promedio
-mis_vecinas = libpysal.weights.lag_spatial(       # para cada zona, promedia el valor de sus vecinas
-    reina_7,                                      # la matriz por filas de 2.4
-    yo,                                           # el valor que se promedia
+# 2 · Mis vecinas
+promedio_vecinas = libpysal.weights.lag_spatial(  # para cada zona, promedia el valor de sus vecinas
+    reina_7,                                      # la matriz normalizada de 2.4
+    siete["densidad"],                            # el valor que se promedia
 )
+mis_vecinas = promedio_vecinas - promedio
 
-# 3 · Yo × mis vecinas
-a_mano = pd.DataFrame({"densidad": siete["densidad"], "yo": yo, "mis_vecinas": mis_vecinas})
-a_mano["producto"] = a_mano["yo"] * a_mano["mis_vecinas"]
+# 3 · Las multiplicaciones
+a_mano = pd.DataFrame({
+    "densidad": siete["densidad"],
+    "yo": yo,
+    "promedio_vecinas": promedio_vecinas,
+    "mis_vecinas": mis_vecinas,
+    "yo_x_vecinas": yo * mis_vecinas,
+    "yo_x_yo": yo * yo,
+})
+a_mano.loc["SUMA"] = a_mano.sum()                 # una fila más, con la suma de cada columna
 a_mano.round(1)
 
-# Conocoto → 10 × 25 = 255: densa, junto a Quito. Empuja el I hacia ARRIBA
-# Pifo     → −22 × −11 = 237: vacía, junto a vacías. También hacia arriba (menos por menos es más)
-# Nayón    → −9 × 4 = −34: con poca gente, junto a Quito. Es distinta: empuja hacia ABAJO
+# Calderón → 32 − 22,9 = 9,1 · su vecina: 48 − 22,9 = 25,1 · 9,1 × 25,1 = 230. Se parecen: SUMA
+# Tumbaco  → −10,9 × −11,2 = 122. También se parecen (poca gente las dos): menos por menos es más
+# Nayón    → −8,9 × 3,8 = −34. Poca gente, junto a Quito: es distinta, RESTA
+# «yo» suma 0: lo que le sobra a unas les falta a otras. Por eso abajo se usa yo × yo
 ''')
 py(r'''
-# 4 · El I
-arriba = a_mano["producto"].sum()
-abajo = (a_mano["yo"] ** 2).sum()
+# 4 · El I: una suma dividida para la otra
+arriba = a_mano.loc["SUMA", "yo_x_vecinas"]
+abajo = a_mano.loc["SUMA", "yo_x_yo"]
 I_a_mano = arriba / abajo
 print(f"I a mano: {arriba:.0f} ÷ {abajo:.0f} = {I_a_mano:.2f}")
 
 # Lo mismo con la librería
 print(f"I de esda: {esda.Moran(siete['densidad'], reina_7).I:.2f}")
 ''')
+py(r'''
+# Las columnas «yo» y «mis_vecinas», dibujadas: cada parroquia es un punto
+plt.figure(figsize=(6, 6))
+plt.scatter(yo, mis_vecinas, color="#2c5d8a", s=60)
+for nombre in siete.index:
+    lado = "right" if nombre == "Calderon" else "left"   # Calderón a la izquierda: está pegada a Conocoto
+    fila = siete.index.get_loc(nombre)            # en qué fila está esa parroquia
+    plt.annotate(nombre, (yo[nombre], mis_vecinas[fila]), ha=lado)
+plt.axhline(0, color="gray")                      # arriba: mis vecinas tienen más que el promedio
+plt.axvline(0, color="gray")                      # derecha: yo tengo más que el promedio
+plt.plot([-30, 30], [-30 * I_a_mano, 30 * I_a_mano], "--", color="#c0392b")   # la recta: su inclinación es el I
+plt.xlabel("yo")
+plt.ylabel("mis vecinas")
+plt.show()
+
+# Calderón: 9,1 a la derecha y 25,1 hacia arriba → Alto-Alto
+# Tumbaco: 10,9 a la izquierda y 11,2 hacia abajo → Bajo-Bajo
+# Nayón: a la izquierda, pero arriba              → Bajo-Alto: distinta de sus vecinas
+''')
 
 md("""
 ### 3.2 🔍 ¿Y si fue casualidad? Barajar: el p-valor
 
-**Qué queremos:** saber si 0,57 es mucho. La idea: escribir las siete densidades en papelitos,
-**barajarlas** y repartirlas otra vez entre las parroquias. Se calcula el I de ese mapa falso, y se
-repite 999 veces.
+**Qué queremos:** saber si 0,57 pudo salir por pura suerte.
+
+**La idea:** fabricar mapas donde **sabemos** que no hay patrón. Se toman los mismos siete números y
+se reparten al azar entre las parroquias, como cartas. Se llama **permutación**. El I verdadero no
+cambia; lo que se averigua es qué valores da la casualidad.
+
+> No es un *bootstrap*. El *bootstrap* saca muestras **repitiendo** datos, para saber qué tan exacto
+> es un resultado. Aquí nada se repite: solo cambia de lugar.
 """)
 py(r'''
+# 🔍 Primero, tres mapas barajados
 generador = np.random.default_rng(1)              # el generador de azar; el 1 hace que siempre salga igual
+
+figura, ejes = plt.subplots(1, 4, figsize=(16, 4))
+siete.plot(ax=ejes[0], column="densidad", cmap="Reds", edgecolor="gray")
+ejes[0].set_title(f"El verdadero · I = {I_a_mano:.2f}")
+for numero in [1, 2, 3]:
+    barajada = siete.copy()
+    barajada["densidad"] = generador.permutation(siete["densidad"])   # los mismos 7 números, en otro orden
+    I_falso = esda.Moran(barajada["densidad"], reina_7).I
+    barajada.plot(ax=ejes[numero], column="densidad", cmap="Reds", edgecolor="gray")
+    ejes[numero].set_title(f"Barajado {numero} · I = {I_falso:.2f}")
+for eje in ejes:
+    eje.set_axis_off()
+plt.show()
+
+# Al barajar, Quito y sus vecinas dejan de parecerse: el I baja.
+''')
+
+py(r'''
+# 📦 Ahora, 999 veces
+generador = np.random.default_rng(1)
 
 I_barajados = []
 for vuelta in range(999):
@@ -628,7 +683,8 @@ for I_falso in I_barajados:
 p_valor = (iguales_o_mayores + 1) / 1000          # + 1: el mapa verdadero también cuenta
 print(f"{iguales_o_mayores} de 999 mapas barajados igualaron al nuestro → p-valor = {p_valor:.3f}")
 
-# p < 0,05 → el azar casi nunca agrupa tanto: hay patrón. Esto es lo que hace permutations=999.
+# p = 0,005 → el azar da algo así 5 de cada 1 000 veces. Es menos que 0,05: hay patrón.
+# Esto es lo que hace permutations=999 dentro de esda.Moran.
 ''')
 
 md("""
@@ -807,36 +863,52 @@ altas["provincia"].value_counts().head(5)
 md("""
 ### 4.3 Cuidado: con muchas pruebas, algunas salen por suerte
 
-Un p-valor de 0,05 acepta equivocarse **1 de cada 20** veces. Con una prueba no es mucho; aquí se
-hicieron **1 019**: unas **50** parroquias saldrían de color aunque no hubiera ningún patrón.
+**La prueba:** barajar las tasas de todo el país (3.2) y aplicar LISA. En ese mapa **no hay ningún
+patrón**: todo lo que salga de color es falso.
 
-**Solución:** pedirle más a cada una. La corrección se llama **FDR** (tasa de falsos descubrimientos).
+**Solución:** pedirle más a cada parroquia. La corrección se llama **FDR** (tasa de falsos
+descubrimientos).
 """)
 py(r'''
-corregido = ge.lisa(corregir=True)                # True: aplica la corrección FDR
-print("De color, sin corregir:", locales.attrs["significativas_sin_corregir"])
-print("De color, corregidas:  ", corregido.attrs["significativas_fdr"])
+falso = ge.tasa_por_parroquia()
+falso["tasa"] = np.random.default_rng(1).permutation(falso["tasa"])   # las mismas tasas, en otras parroquias
 
-# Sin corregir → para EXPLORAR: dónde conviene mirar
-# Corregidas   → para AFIRMAR: las que resisten la duda de la suerte
+mapa_falso = ge.lisa(falso, "tasa")
+corregido = ge.lisa(corregir=True)                # True: aplica la corrección FDR
+
+print("Mapa barajado:              ", mapa_falso.attrs["significativas_sin_corregir"], "de color, todas falsas")
+print("Mapa barajado, corregido:   ", mapa_falso.attrs["significativas_fdr"])
+print("Mapa verdadero:             ", locales.attrs["significativas_sin_corregir"], "de color")
+print("Mapa verdadero, corregido:  ", corregido.attrs["significativas_fdr"])
+
+# Es como la lotería: con un boleto es difícil ganar; con 1 019, alguno sale. Aquí hay una prueba por parroquia
+# Sin corregir → para EXPLORAR: dónde conviene mirar. Muchas podrían ser suerte
+# Corregidas   → para AFIRMAR: FDR no dejó pasar ninguna del mapa falso
 ''')
 
 md("""
 ### 4.4 🔍 Getis-Ord: yo y mis vecinas, juntas
 
-**Qué queremos:** saber si el **grupo** suma mucho. A mano, con Guangopolo; después, con
-`esda.G_Local`.
+**Qué es:** un buscador de focos. Suma el valor de una zona **y** el de sus vecinas, y compara esa
+suma con la que **le tocaría** a un grupo de ese tamaño. Mucho más → **caliente**; mucho menos →
+**fría**. Se llama así por sus autores, Getis y Ord.
+
+A mano, con Guangopolo; después, con `esda.G_Local`.
 """)
 py(r'''
 # A mano: Guangopolo y sus vecinas
-grupo = ["Guangopolo"] + reina_p.neighbors["Guangopolo"]   # ella + sus vecinas
+grupo = ["Guangopolo"] + reina_p.neighbors["Guangopolo"]   # ella + sus 5 vecinas
 print(pichincha["densidad"][grupo].round(1))
-print(f"Promedio del grupo:    {pichincha['densidad'][grupo].mean():.1f}")
-print(f"Promedio de Pichincha: {pichincha['densidad'].mean():.1f}")
 
-# Guangopolo sola tiene 4; su GRUPO, unas cuatro veces el promedio de la provincia.
-# LISA dice: «es distinta de sus vecinas» (Bajo-Alto). Getis-Ord dice: «está en un foco» (caliente).
+suma = pichincha["densidad"][grupo].sum()
+le_tocaria = len(grupo) * pichincha["densidad"].mean()     # 6 parroquias × el promedio de Pichincha
+print(f"El grupo suma:  {suma:.0f}")
+print(f"Le tocaría:     {len(grupo)} × {pichincha['densidad'].mean():.1f} = {le_tocaria:.0f}")
+
+# 129 contra 31: cuatro veces más. El grupo es CALIENTE, aunque Guangopolo sola tenga 4.
+# LISA la COMPARA con sus vecinas: «es distinta» (Bajo-Alto). Getis-Ord la JUNTA: «está en un foco».
 ''')
+
 py(r'''
 reina_p.transform = "b"                           # "b" = unos y ceros: Getis-Ord SUMA al grupo (2.4)
 getis = esda.G_Local(
@@ -1042,14 +1114,21 @@ for eje, puntos, titulo in [(ejes[0], cajeros.geometry, f"De verdad: {observada:
 plt.show()
 ''')
 py(r'''
-# 3 · R. No hace falta lanzar puntos cada vez: hay una fórmula para la distancia al azar
-#     (Clark y Evans, 1954): 0,5 ÷ raíz de (puntos por metro cuadrado)
-puntos_por_m2 = len(cajeros) / contorno.area
-al_azar = 0.5 / np.sqrt(puntos_por_m2)
+# 3 · ¿Y sin lanzar puntos? Se reparte el terreno: un lote igual para cada cajero
+lote = contorno.area / len(cajeros)               # metros cuadrados que le tocan a cada uno
+lado = np.sqrt(lote)                              # el lado de ese lote, si fuera un cuadrado
+al_azar = lado / 2                                # Clark y Evans (1954): el azar deja al vecino a medio lado
+print(f"Terreno: {contorno.area / 1e6:.0f} km² ÷ {len(cajeros)} cajeros = {lote:,.0f} m² por cajero")
+print(f"Lado del lote: {lado:.0f} m → la mitad: {al_azar:.0f} m")
+
+# Casi lo mismo que lanzando los puntos. No es un número fijo: con más cajeros, o menos terreno, baja
+''')
+py(r'''
+# 4 · R
 R = observada / al_azar
-print(f"Al azar, con la fórmula: {al_azar:.0f} m")
 print(f"R = {observada:.0f} ÷ {al_azar:.0f} = {R:.2f}")
 
+# Cerca de 0 → casi todos encima · cerca de 1 → al azar · más de 1 → separados, hasta 2,15
 # R = 0,16: el vecino está a solo el 16 % de la distancia que pondría el azar. Muy agrupados.
 # Ojo: Quito urbano incluye laderas del Pichincha donde nadie pondría un cajero. Eso baja el R:
 # con solo la parte habitada seguirían agrupados, pero algo menos.
